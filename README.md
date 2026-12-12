@@ -8,7 +8,7 @@ I study Applied Computer Science at UCM in Trnava, Slovakia. My interests are ga
 
 Download the one-page game portfolio in [Slovak](https://ivan-beneda.vezen.chatgpt.site/Ivan-Beneda-Portfolio-sk.pdf) or [English](https://ivan-beneda.vezen.chatgpt.site/Ivan-Beneda-Portfolio-en.pdf). A separate brief covers apps and websites in [Slovak](https://ivan-beneda.vezen.chatgpt.site/Ivan-Beneda-Apps-sk.pdf) and [English](https://ivan-beneda.vezen.chatgpt.site/Ivan-Beneda-Apps-en.pdf).
 
-Browse [games](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=games#projekty), [apps and tools](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=apps#projekty), [web projects](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=web#projekty), [Windows downloads](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=windows#projekty) or [all 28 projects](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=all#projekty).
+Browse [games](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=games#projekty), [apps and tools](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=apps#projekty), [web projects](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=web#projekty), [Windows downloads](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=windows#projekty) [projects for Trnava](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=trnava#projekty) or [all 30 projects](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=all#projekty).
 
 ## Where to start
 
@@ -36,6 +36,8 @@ Browse [games](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=games#projek
 | [Orbit Workshop](https://ivan-beneda.vezen.chatgpt.site/?p=orbit-workshop&lang=en) | Launch a body between two stars and follow its predicted path and energy drift. | [TypeScript, Canvas 2D, Leapfrog](https://github.com/Ivan-Beneda/orbit-workshop) | — |
 | [Economy Lab](https://ivan-beneda.vezen.chatgpt.site/?p=economy-lab&lang=en) | When is an upgrade worth buying? Compare two strategies with identical random draws. | [Python, TypeScript, SVG, CSV](https://github.com/Ivan-Beneda/economy-lab) | — |
 | [Trnky · miniTrnava](https://ivan-beneda.vezen.chatgpt.site/?p=minitrnava-lab&lang=en) | Run a day in a children’s city. Find a job, earn tokens and vote on a town project. | [SVG, Node.js, SQLite](https://github.com/Ivan-Beneda/minitrnava-lab) | — |
+| [Mestský servis](https://ivan-beneda.vezen.chatgpt.site/?p=mestsky-servis&lang=en) | Find a collection point in Trnava and dispatch a crew to a fictional case. | [Node.js, SQLite, OpenStreetMap](https://github.com/Ivan-Beneda/mestsky-servis) | — |
+| [Rozpočet Trnavy](https://ivan-beneda.vezen.chatgpt.site/?p=rozpocet-trnavy&lang=en) | Compare Trnava’s revenue and spending since 2009, drill into a category and export the results. | [Python, Open Data, CSV](https://github.com/Ivan-Beneda/rozpocet-trnavy) | — |
 
 The web player builds in `public/play/` come from their linked repositories. Harbor Shift is a recording of the Windows game. Dielňa uses session-local examples on the public web. The desktop edition runs Python and SQLite. Montio’s sample workspace has fictional data and no payout connection. The Windows builds are unsigned. The GitHub releases include SHA-256 checksums.
 
@@ -86,6 +88,9 @@ npm run test:browser
 Use `CHANNEL=msedge` when testing with an installed Microsoft Edge browser. The browser test checks game interactions, keyboard controls, level sharing, the language switch, imports, audio, downloads and layout at four viewport widths. Set `PORT` to test a different loopback port.
 
 ## Server and storage
+
+- [Mestský servis](app/api/civic/route.ts) stores fictional cases in [isolated simulations](drizzle/0003_civic.sql). The [read-only adapter](app/api/zber/route.ts) calls the public municipal endpoint with an empty object, without forwarding visitor data. The [123 public points](https://opendata.trnava.sk/sk/dataset/kontajnerove-hniezda) and [programme budget](https://opendata.trnava.sk/sk/dataset/programovy-rozpocet) are adapted from Mesto Trnava, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), retrieved 12 December 2026. The separate [map layer](public/play/mestsky-servis/map.svg) is derived from [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). [Source and attribution](https://github.com/Ivan-Beneda/mestsky-servis).
+- [Rozpočet Trnavy](https://github.com/Ivan-Beneda/rozpocet-trnavy) processes decimal figures in Python and exposes only grouped cents and counts. Its 2025 report comparison shows a €48,467.07 difference in operating expenditure, with cause unconfirmed. The feed covers one organisation identifier and cannot establish the consolidated balance.
 
 - [Trnky](app/api/trnky/route.ts) uses [anonymous game snapshots](drizzle/0002_trnky.sql). One command updates one revision. A stale claim gets HTTP 409. See the [standalone server and tests](https://github.com/Ivan-Beneda/minitrnava-lab) for bounded storage, the 24-hour logical expiry and the independent educational model inspired by the [city’s rules](https://www.trnava.sk/stranka/minitrnava). No real registration or personal records.
 

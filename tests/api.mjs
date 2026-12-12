@@ -59,3 +59,19 @@ assert.equal((await trnky()).state.people[3].wallet, 30);
 assert.equal((await trnky({ revision: 1, action: ['cash', 3, 1] })).status, 422);
 assert.equal((await sandbox('trnky')()).state.people[3].wallet, 0);
 console.log('Trnky paid a single voucher once and kept two game days separate');
+
+const civic = sandbox('civic');
+const issue = ['file', 73, 2, 4, 0];
+const reports = await Promise.all(
+  Array.from({ length: 10 }, () => civic({ revision: 0, action: issue })),
+);
+assert.equal(reports.filter((r) => r.status === 200).length, 1);
+assert.equal(reports.filter((r) => r.status === 409).length, 9);
+assert.equal((await civic()).state.cases.length, 8);
+assert.equal((await civic({ revision: 1, action: issue })).status, 422);
+const visits = await Promise.all(
+  [4, 8].map((id) => civic({ revision: 1, action: ['assign', id, 2, 8] })),
+);
+assert.deepEqual(visits.map((v) => v.status).sort(), [200, 409]);
+assert.equal((await sandbox('civic')()).state.cases.length, 7);
+console.log('Mestský servis prevented duplicate registration and conflicting dispatch');

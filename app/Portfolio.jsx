@@ -6,6 +6,7 @@ import {
   FileText,
   X,
   Globe,
+  Landmark,
   Gamepad2,
   Play,
   LayoutGrid,
@@ -39,8 +40,8 @@ const available = {
   tune: Tune,
   frame: FrameLab,
 };
-const categories = [LayoutGrid, Gamepad2, AppWindow, Globe, MonitorDown];
-const views = ['all', 'games', 'apps', 'web', 'windows'];
+const categories = [LayoutGrid, Gamepad2, AppWindow, Globe, MonitorDown, Landmark];
+const views = ['all', 'games', 'apps', 'web', 'windows', 'trnava'];
 function cataloguePath(en, view) {
   const base = en ? '/?lang=en' : '/';
   return views.includes(view) ? base + (en ? '&' : '?') + 'view=' + view + '#projekty' : base;
@@ -51,6 +52,7 @@ const kinds = (t) => [
   t('Aplikácie', 'Apps'),
   t('Weby', 'Web'),
   'Windows',
+  'Trnava',
 ];
 const typeName = (type, t) =>
   [null, t('Hra', 'Game'), t('Aplikácia', 'App'), t('Web', 'Web')][type];
@@ -337,7 +339,9 @@ function Gallery({ projects, t, en, view, setView }) {
       ? p.type === 3 || ['frame', 'editor', 'tune', 'pixels', 'montio-workflow'].includes(p.id)
       : filter === 4
         ? !!p.download
-        : !filter || p.type === filter;
+        : filter === 5
+          ? ['minitrnava-lab', 'mestsky-servis', 'rozpocet-trnavy'].includes(p.id)
+          : !filter || p.type === filter;
   const list = projects.filter(
     (p) =>
       matches(p) &&
@@ -345,7 +349,7 @@ function Gallery({ projects, t, en, view, setView }) {
         plain([p.title, p.desc, p.tech.join(' '), p.size ? 'windows' : ''].join(' ')).includes(q)),
   );
   const picked = !filter && !q;
-  const limit = picked ? 11 : list.length;
+  const limit = picked ? 14 : list.length;
   useEffect(() => {
     if (looking) searchBox.current?.focus();
   }, [looking]);
