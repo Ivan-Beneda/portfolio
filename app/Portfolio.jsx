@@ -44,7 +44,7 @@ const available = {
 };
 const categories = [LayoutGrid, Gamepad2, AppWindow, Globe, MonitorDown, Landmark, MapPinned];
 const views = ['all', 'games', 'apps', 'web', 'windows', 'trnava', 'slovensko'];
-const slovakProjects = [...cityProjects, 'atlas-obci'];
+const slovakProjects = [...cityProjects, 'atlas-obci', 'semester-fpv'];
 function cataloguePath(en, view) {
   const base = en ? '/?lang=en' : '/';
   return views.includes(view) ? base + (en ? '&' : '?') + 'view=' + view + '#projekty' : base;

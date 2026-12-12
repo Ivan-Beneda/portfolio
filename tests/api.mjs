@@ -48,6 +48,15 @@ function sandbox(route) {
     return { status: response.status, ...(await response.json()) };
   };
 }
+const study = (query) => fetch(new URL('/api/semester?' + query, endpoint));
+const draft = await (await study('plan=APIN-BcD19&track=games')).json();
+assert.equal(draft.before, 170);
+assert.equal(draft.selected, 180);
+assert.ok(draft.courses.some((c) => c.code === 'KAI/bd49/21'));
+assert.equal((await study('plan=APIN-BcD19&track=missing')).status, 400);
+const deadlines = await study('plan=APIN-MgD19&calendar=final&lang=en&format=ics');
+assert.match(deadlines.headers.get('content-type'), /^text\/calendar/);
+assert.match(await deadlines.text(), /DTSTART;VALUE=DATE:20270520/);
 const atlas = (query) => fetch(new URL('/api/atlas?' + query, endpoint));
 assert.equal((await (await atlas('id=SK0')).json()).areas[0].count, 5409407);
 assert.equal((await (await atlas('q=terchova')).json()).results[0].id, 'SK031B518042');

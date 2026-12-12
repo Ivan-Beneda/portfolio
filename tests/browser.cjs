@@ -144,18 +144,18 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
     await click('Stlmiť táborák');
     for (const [name, n] of [
       ['Hry', 13],
-      ['Aplikácie', 16],
+      ['Aplikácie', 17],
       ['Weby', 8],
       ['Windows', 6],
       ['Trnava', 3],
-      ['Slovensko', 4],
+      ['Slovensko', 5],
       ['Všetko', 14],
     ]) {
       await click(name);
       assert.equal(await page.locator('.project').count(), n);
     }
     await page.locator('.more').click();
-    assert.equal(await page.locator('.project').count(), 32);
+    assert.equal(await page.locator('.project').count(), 33);
     await page.evaluate(async () =>
       Promise.all(
         [...document.images].map((el) => {
@@ -169,7 +169,7 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
     await page.locator('html[lang=en]').waitFor();
     assert.equal(await page.locator('html').getAttribute('lang'), 'en');
     await checkPortfolio('en');
-    assert.equal(await page.locator('.project').count(), 32);
+    assert.equal(await page.locator('.project').count(), 33);
     await click('Windows');
     assert.equal(new URL(page.url()).searchParams.get('view'), 'windows');
     await page.reload();
@@ -179,10 +179,11 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
     await go('?view=games#projekty');
     assert.equal(await page.locator('.project').count(), 13);
     await go('?view=apps#projekty');
-    assert.equal(await page.locator('.project').count(), 16);
+    assert.equal(await page.locator('.project').count(), 17);
     await go('?view=slovensko#projekty');
-    assert.equal(await page.locator('.project').count(), 4);
+    assert.equal(await page.locator('.project').count(), 5);
     await expectText(page.locator('.project'), 'Atlas obcí');
+    await expectText(page.locator('.project'), 'Semester FPV');
     await go('?view=trnava#projekty');
     assert.equal(await page.locator('.project').count(), 3);
     await go('?view=unknown');
