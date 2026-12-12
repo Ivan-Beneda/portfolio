@@ -1,0 +1,66 @@
+/** A 7×7 tile map is encoded as 49 URL-safe characters. X wall, _ floor,
+ * o target, b box, B filled target, p player, P player on target. */
+export const levels=[
+  'XXXXXXX/X_____X/X_____X/X_pb_oX/X_____X/X_____X/XXXXXXX',
+  'XXXXXXX/X____oX/X_____X/X___b_X/Xp____X/X_____X/XXXXXXX',
+  'XXXXXXX/X_____X/X__o__X/X_X_b_X/X_o_b_X/X__p__X/XXXXXXX',
+  'XXXXXXX/Xo_X__X/X_____X/X_b_b_X/X__X_pX/X__X_oX/XXXXXXX',
+  'XXXXXXX/X__o__X/X_X_X_X/X_bop_X/X__b__X/X__X__X/XXXXXXX',
+  'XXXXXXX/X___o_X/X_b__XX/X_X___X/Xp_b__X/XX__o_X/XXXXXXX',
+  'XXXXXXX/Xo__X_X/X__b__X/X_X_b_X/X_pX__X/X____oX/XXXXXXX',
+  'XXXXXXX/XX__o_X/X_p___X/X_Xbb_X/X___X_X/Xo____X/XXXXXXX'
+].map(x=>x.replaceAll('/',''));
+export type Board={map:string;player:number;boxes:number[];targets:number[]};
+export const offsets=[-7,1,7,-1];
+export function decode(code:string):Board|null {
+  if(typeof code!=='string'||!/^[X_obBpP]{49}$/.test(code))return null;
+  let player=-1;
+  const boxes:number[]=[],targets:number[]=[];
+  for(let i=0;i<49;i++) {
+    const c=code[i];
+    if((i<7||i>=42||i%7===0||i%7===6)&&c!=='X')return null;
+    if(c==='p'||c==='P'){if(player>=0)return null;player=i}
+    if(c==='o'||c==='B'||c==='P')targets.push(i);
+    if(c==='b'||c==='B')boxes.push(i);
+  }
+  if(player<0||!boxes.length||boxes.length!==targets.length||boxes.length>2)return null;
+  return {map:code,player,boxes,targets};
+}
+export function solved(b:Board) {return b.boxes.every(k=>b.targets.includes(k))}
+export function move(b:Board,dir:number):Board|null {
+  const d=offsets[dir], k=b.player+d;
+  if(!d||b.map[k]==='X')return null;
+  let boxes=b.boxes;
+  if(boxes.includes(k)){
+    if(b.map[k+d]==='X'||boxes.includes(k+d))return null;
+    boxes=boxes.map(i=>i===k?k+d:i);
+  }
+  return {...b,player:k,boxes};
+}
+export function encode(b:Board) {
+  return [...b.map].map((c,k)=>{
+    if(c==='X')return c;
+    const goal=b.targets.includes(k);
+    return b.player===k?(goal?'P':'p'):b.boxes.includes(k)?(goal?'B':'b'):goal?'o':'_';
+  }).join('');
+}
+function key(b:Board) {
+  const a=b.boxes[0], z=b.boxes[1]??0;
+  return b.player+49*(Math.min(a,z)+49*Math.max(a,z));
+}
+// At most 25 * C(24,2) distinct states. Each legal step costs one move.
+export function shortest(b:Board):string|null {
+  const queue=[{board:b,path:''}];
+  const seen=new Set([key(b)]);
+  for(let i=0; i<queue.length; i++){
+    const {board,path}=queue[i];
+    if(solved(board))return path;
+    for(let d=0;d<4;d++){
+      const next=move(board,d);
+      if(!next||seen.has(key(next)))continue;
+      seen.add(key(next));
+      queue.push({board:next,path:path+d});
+    }
+  }
+  return null;
+}
