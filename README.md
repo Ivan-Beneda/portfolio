@@ -8,9 +8,11 @@ I study Applied Computer Science at UCM in Trnava, Slovakia. My interests are ga
 
 Download the one-page game portfolio in [Slovak](https://ivan-beneda.vezen.chatgpt.site/Ivan-Beneda-Portfolio-sk.pdf) or [English](https://ivan-beneda.vezen.chatgpt.site/Ivan-Beneda-Portfolio-en.pdf). A separate brief covers apps and websites in [Slovak](https://ivan-beneda.vezen.chatgpt.site/Ivan-Beneda-Apps-sk.pdf) and [English](https://ivan-beneda.vezen.chatgpt.site/Ivan-Beneda-Apps-en.pdf).
 
+A two-page field guide to open data and UCM links to the Nitra district comparison, a cross-section of the Tatras, transport in the Bratislava region, budget figures and classroom codes. Read it in [Slovak](https://ivan-beneda.vezen.chatgpt.site/Ivan-Beneda-Slovensko-sk.pdf) or [English](https://ivan-beneda.vezen.chatgpt.site/Ivan-Beneda-Slovensko-en.pdf#page=1).
+
 The city brief is available in [Slovak](https://ivan-beneda.vezen.chatgpt.site/Ivan-Beneda-Trnava-sk.pdf) and [English](https://ivan-beneda.vezen.chatgpt.site/Ivan-Beneda-Trnava-en.pdf). Open [Trnky](https://ivan-beneda.vezen.chatgpt.site/?p=minitrnava-lab&lang=en) for a 52-second walkthrough with captions, a single-use QR demo and six printable cards. The film uses captures of the simulation, a pointer overlay, a synthesised score and a permanent link to a fresh application in place of the temporary pass.
 
-Browse [games](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=games#projekty), [apps and tools](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=apps#projekty), [web projects](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=web#projekty), [Windows downloads](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=windows#projekty), [projects for Trnava](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=trnava#projekty), [Slovakia](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=slovensko#projekty), [UCM](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=ucm#projekty) or [all 38 projects](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=all#projekty).
+Browse [games](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=games#projekty), [apps and tools](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=apps#projekty), [web projects](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=web#projekty), [Windows downloads](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=windows#projekty), [projects for Trnava](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=trnava#projekty), [Slovakia](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=slovensko#projekty), [UCM](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=ucm#projekty) or [all 39 projects](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=all#projekty).
 
 ## Where to start
 
@@ -48,6 +50,7 @@ Browse [games](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=games#projek
 | [Bellwood](https://ivan-beneda.vezen.chatgpt.site/?p=bellwood&lang=en) | Morning has gone missing in Stillford. Find three voices for the belfry and decide what to promise their keepers. | [TypeScript, Canvas 2D, Web Audio](https://github.com/Ivan-Beneda/bellwood) | — |
 | [Prestup BK](https://ivan-beneda.vezen.chatgpt.site/?p=prestup-bk&lang=en) | Compare regional buses and Bratislava public transport. Check platforms, transfer margins and late-night services. | [JavaScript, GTFS, Web Workers, Python](https://github.com/Ivan-Beneda/prestup-bk) | — |
 | [Kóta](https://ivan-beneda.vezen.chatgpt.site/?p=kota-terrain&lang=en) | Cut through the Tatras from Kriváň to Gerlachovský štít. Trace the height profile on the map and export the terrain as a 3D model. | [JavaScript, Python, NumPy, PROJ, glTF](https://github.com/Ivan-Beneda/kota-terrain) | — |
+| [Snowline 47](https://ivan-beneda.vezen.chatgpt.site/?p=snowline-47&lang=en) | The beacon has gone dark. Drive the last tram across four viaducts and keep the promises you made to the passengers. | [Godot 4.7, GDScript, Blender, Python](https://github.com/Ivan-Beneda/snowline-47) | [Release](https://github.com/Ivan-Beneda/snowline-47/releases/latest) |
 
 The web player builds in `public/play/` come from their linked repositories. Harbor Shift compiles the Unreal project’s shared C++ rules to WebAssembly, with a web renderer and a separate recording of the Windows edition. Dielňa uses session-local examples on the public web. The desktop edition runs Python and SQLite. Montio’s sample workspace has fictional data and no payout connection. The Windows builds are unsigned. The GitHub releases include SHA-256 checksums.
 
@@ -98,6 +101,8 @@ npm run test:browser
 Use `CHANNEL=msedge` when testing with an installed Microsoft Edge browser. The browser test checks game interactions, keyboard controls, level sharing, the language switch, imports, audio, downloads and layout at four viewport widths. Set `PORT` to test a different loopback port.
 
 ## Server and storage
+
+- [Snowline 47](https://github.com/Ivan-Beneda/snowline-47) runs the same Godot 4.7.2 game on Windows and the web. The browser streams two compressed assets, mirrors visible game choices into an optional F2 reading panel and stores checkpoints locally. The short card loop is independent of the 59-second recording with Slovak and English captions.
 
 - [Kóta](https://github.com/Ivan-Beneda/kota-terrain) renders a High Tatras subset of [DMR 5.0 © ÚGKK SR](https://www.skgeodesy.sk/geoportal/zbgis/lls/poskytovanie/) and [geographical names © GKÚ Bratislava](https://www.skgeodesy.sk/geoportal-en/inspire/download-services/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The browser reads GPX locally and computes section plots, printable maps, CSV files and GLB meshes. Sections between points may cross impassable ground. The model is unsuitable for surveying and navigation.
 

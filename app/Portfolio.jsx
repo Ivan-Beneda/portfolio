@@ -24,7 +24,7 @@ import {
   FolderOpen,
 } from 'lucide-react';
 import { cityProjects, cityFile, townChapters, townNarrative } from '../lib/labs/city.js';
-import { collection, repo } from '../lib/projects.js';
+import { collection, collectionMeta, repo } from '../lib/projects.js';
 import { translation, route, Share } from './ui.jsx';
 import { decode } from '../lib/crates.ts';
 import Arcade from './Arcade.jsx';
@@ -382,10 +382,14 @@ function Card({ p, t, en, eager, selected }) {
 }
 
 const showcase = {
-  games: ['solstice-drift', 'harbor-shift', 'tideglass', 'bellwood', 'numerion'],
+  games: ['snowline-47', 'harbor-shift', 'solstice-drift', 'tideglass', 'numerion'],
   tools: ['montio-workflow', 'minitrnava-lab', 'atlas-obci'],
 };
 const labels = {
+  'snowline-47': [
+    'Odvez poslednú električku na hvezdáreň. V každej stanici na teba čaká nový sľub.',
+    'Drive the last tram to the observatory. A new promise awaits at each station.',
+  ],
   'solstice-drift': [
     'Preraz cez svetelné roje v kaňone. Po lete si môžeš prehrať aj posledný manéver.',
     'Break through swarms of light in the canyon. Watch your final manoeuvre in a replay.',
@@ -665,6 +669,41 @@ function ProjectsGallery({ projects, t, en, view, setView }) {
           </button>
         </div>
       )}
+      {(view === 'slovensko' || view === 'ucm') && !q && (
+        <div className="townLinks">
+          <p>
+            {view === 'ucm'
+              ? t(
+                  'Z rozvrhu na FPV až do učebne. Dve neoficiálne pomôcky pre študentov UCM.',
+                  'From a timetable at FPV to the right classroom. Two independent guides for UCM students.',
+                )
+              : t(
+                  'Porovnaj Nitru s okresom, zmeraj svah v Tatrách alebo si naplánuj prestup.',
+                  'Compare Nitra to its district, measure a slope in the Tatras or plan a transfer.',
+                )}
+          </p>
+          <div className="row">
+            <a
+              className="secondary"
+              target="_blank"
+              rel="noopener noreferrer"
+              type="application/pdf"
+              href={
+                '/Ivan-Beneda-Slovensko-' +
+                (en ? 'en' : 'sk') +
+                '.pdf' +
+                (view === 'ucm' ? '#page=2' : '')
+              }
+            >
+              <FileText />
+              {view === 'ucm'
+                ? t('Návod pre UCM', 'UCM guide')
+                : t('Údaje a zdroje', 'Data and sources')}{' '}
+              · PDF
+            </a>
+          </div>
+        </div>
+      )}
       {view === 'trnava' && !q && (
         <div className="townLinks">
           <p>{t('Tri nezávislé ukážky pre Trnavu', 'Three independent studies for Trnava')}</p>
@@ -886,7 +925,12 @@ function Detail({ p, t, en, map, projects }) {
           className="nativeClip"
           onToggle={(event) => {
             const box = event.currentTarget;
-            if (!box.open) box.querySelector('video')?.pause();
+            const player = box.querySelector('video');
+            if (!box.open) player?.pause();
+            else if (player?.readyState === 0 && player.networkState !== 2) {
+              player.preload = 'metadata';
+              player.load();
+            }
           }}
         >
           <summary>
@@ -908,6 +952,14 @@ function Detail({ p, t, en, map, projects }) {
         </div>
         <div>
           <p>{p.detail}</p>
+          {p.id === 'snowline-47' && (
+            <p className="disclosure">
+              {t(
+                'Web načíta približne 14 MB. Postup ostáva v tomto prehliadači. Po návrate sa cesta obnoví na poslednej stanici. Nastavenia ponúkajú menej pohybu, nižšie detaily aj automatické brzdenie.',
+                'The web player loads about 14 MB. Progress stays in this browser and resumes at the last station. The settings include reduced motion, lower detail and automatic braking.',
+              )}
+            </p>
+          )}
           {p.note && !p.video && <p className="disclosure">{p.note}</p>}
           {p.download && (
             <p className="disclosure">
@@ -951,6 +1003,9 @@ export default function Portfolio({ id, en, map, view }) {
     projects = collection(t),
     p = projects.find((x) => x.id === id);
   const home = en ? '/?lang=en' : '/';
+  useEffect(() => {
+    if (!p) document.title = collectionMeta(section, translation(en)).title;
+  }, [section, en, id]);
   useEffect(() => {
     document.documentElement.lang = en ? 'en' : 'sk';
     setReady(true);

@@ -4,13 +4,15 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const base = 'http://127.0.0.1:' + (Number(process.env.PORT) || 5173);
 const issues = [];
+// Slow CI runners may share a GPU with the native builds.
+const factor = Math.min(12, Math.max(1, Number(process.env.TEST_TIMEOUT_FACTOR) || 1));
 async function earlyFrame(browser, url, slug = 'ink-trail') {
   const page = await browser.newPage({
     viewport: { width: 390, height: 860 },
     isMobile: true,
     hasTouch: true,
   });
-  page.setDefaultTimeout(10500);
+  page.setDefaultTimeout(10500 * factor);
   let resume;
   const paused = new Promise((r) => (resume = r));
   await page.route('**/*', async (route) => {
@@ -49,7 +51,7 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
             );
           },
           null,
-          { timeout: 3500 },
+          { timeout: 3500 * factor },
         )
         .catch(() => {});
       const [a, b] = await measure();
@@ -86,7 +88,7 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
       viewport: { width: 1280, height: 840 },
       reducedMotion: 'reduce',
     });
-    page.setDefaultTimeout(7500);
+    page.setDefaultTimeout(7500 * factor);
     page.on('pageerror', (e) => issues.push(e.message));
     page.on('response', (r) => {
       if (r.status() >= 400) issues.push([r.status(), r.url()]);
@@ -143,14 +145,14 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
     await click('Zapnúť zvuk táboráka');
     await click('Stlmiť táborák');
     for (const [name, n] of [
-      ['Hry', 15],
+      ['Hry', 16],
       ['Aplikácie', 20],
       ['Weby', 8],
-      ['Windows', 6],
+      ['Windows', 7],
       ['Trnava', 3],
       ['Slovensko', 8],
       ['UCM', 2],
-      ['Všetko', 38],
+      ['Všetko', 39],
       ['Výber', 8],
     ]) {
       if (['Windows', 'Trnava', 'Slovensko', 'UCM'].includes(name))
@@ -168,7 +170,7 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('.topicToggle').getAttribute('aria-expanded'), 'false');
     await page.locator('.more').click();
-    assert.equal(await page.locator('.project').count(), 38);
+    assert.equal(await page.locator('.project').count(), 39);
     await page.evaluate(async () =>
       Promise.all(
         [...document.images].map((el) => {
@@ -182,19 +184,25 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
     await page.locator('html[lang=en]').waitFor();
     assert.equal(await page.locator('html').getAttribute('lang'), 'en');
     await checkPortfolio('en');
-    assert.equal(await page.locator('.project').count(), 38);
+    assert.equal(await page.locator('.project').count(), 39);
     await page.locator('.topicToggle').click();
     await click('Windows');
     assert.equal(new URL(page.url()).searchParams.get('view'), 'windows');
     await page.reload();
     await page.locator('[data-ready=yes]').waitFor();
-    assert.equal(await page.locator('.project').count(), 6);
+    assert.equal(await page.locator('.project').count(), 7);
     await expectText(page.locator('.project'), 'Ink Trail');
     await go('?view=games#projekty');
-    assert.equal(await page.locator('.project').count(), 15);
+    assert.equal(await page.locator('.project').count(), 16);
+    await expectText(page.locator('.project'), 'Snowline 47');
     await go('?view=apps#projekty');
     assert.equal(await page.locator('.project').count(), 20);
     await go('?view=slovensko#projekty');
+    assert.equal(await page.title(), 'Slovensko · Ivan Beneda');
+    assert.equal(
+      await page.locator('.townLinks a').getAttribute('href'),
+      '/Ivan-Beneda-Slovensko-sk.pdf',
+    );
     assert.equal(await page.locator('.project').count(), 8);
     await expectText(page.locator('.project'), 'Atlas obcí');
     await expectText(page.locator('.project'), 'Semester FPV');
@@ -202,14 +210,31 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
     await expectText(page.locator('.project'), 'Prestup BK');
     await expectText(page.locator('.project'), 'Kóta');
     await go('?view=ucm#projekty');
+    assert.equal(await page.title(), 'UCM · Ivan Beneda');
+    assert.equal(
+      await page.locator('.townLinks a').getAttribute('href'),
+      '/Ivan-Beneda-Slovensko-sk.pdf#page=2',
+    );
     assert.equal(await page.locator('.project').count(), 2);
     await expectText(page.locator('.project'), 'Kompas UCM');
     await expectText(page.locator('.project'), 'Semester FPV');
+    await go('?lang=en&view=ucm#projekty');
+    assert.equal(
+      await page.locator('.townLinks a').getAttribute('href'),
+      '/Ivan-Beneda-Slovensko-en.pdf#page=2',
+    );
+    for (const language of ['sk', 'en']) {
+      const guide = await page.request.get(base + '/Ivan-Beneda-Slovensko-' + language + '.pdf');
+      assert.equal(guide.status(), 200);
+      assert.equal((await guide.body()).toString('ascii', 0, 5), '%PDF-');
+    }
     await go('?view=trnava#projekty');
     assert.equal(await page.locator('.project').count(), 3);
     await go('?view=unknown');
     assert.equal(await page.locator('.project').count(), 8);
-    console.log('Gallery, all covers, sound, language and all six portfolio PDFs OK');
+    console.log(
+      'Gallery, all covers, sound, language and bilingual portfolios and field guides OK',
+    );
     await go('?p=editor&map=XXXXXXXX___XoXX____XXX___b_XXp____XX_____XXXXXXXX');
     await click('Overiť riešenie');
     await expectText(page.locator('.notice'), 'Mapa nemá riešenie');
@@ -345,7 +370,7 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
     await page.waitForFunction(
       () => document.querySelector('dialog[open] video')?.textTracks[0]?.cues?.length === 13,
       undefined,
-      { timeout: 20000 },
+      { timeout: 20000 * factor },
     );
     assert.equal(await townPlayer.evaluate((v) => v.textTracks[0].mode), 'showing');
     await page.locator('dialog[open] summary').click();
@@ -356,7 +381,7 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
         return v && v.currentTime > 37.1 && !v.seeking && v.readyState >= 2;
       },
       undefined,
-      { timeout: 25000 },
+      { timeout: 25000 * factor },
     );
     await page.keyboard.press('Escape');
     await page.locator('dialog[open]').waitFor({ state: 'detached' });

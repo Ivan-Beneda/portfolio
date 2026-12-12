@@ -89,11 +89,22 @@ export function Footage({ p, t }) {
         poster={'/' + p.id + '.webp'}
         controls
         playsInline
-        muted
-        loop
-        preload="metadata"
+        preload={p.embed ? 'none' : 'metadata'}
         aria-label={p.title + t(' · záznam z hry vo Windows', ' · Windows gameplay')}
-      ></video>
+      >
+        {p.captions && (
+          <>
+            <track kind="captions" src={'/' + p.id + '.sk.vtt'} srcLang="sk" label="Slovenčina" />
+            <track
+              kind="captions"
+              src={'/' + p.id + '.en.vtt'}
+              srcLang="en"
+              label="English"
+              default={t(false, true)}
+            />
+          </>
+        )}
+      </video>
       <div>
         <p>
           {p.title} · {p.tech[0]} · Windows
@@ -122,7 +133,8 @@ export function CoverFilm({ p }) {
       !matchMedia('(hover: hover)').matches
     )
       return;
-    if (!node.src) node.src = p.video;
+    if (navigator.connection?.saveData) return;
+    if (!node.src) node.src = p.clip || p.video;
     node
       .play()
       .then(() => {

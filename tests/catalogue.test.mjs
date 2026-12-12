@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { statSync } from 'node:fs';
-import { collection } from '../lib/projects.js';
+import { collection, collectionMeta } from '../lib/projects.js';
 import { labs } from '../lib/labs.js';
 import { handle } from '../lib/labs/meadow/api.ts';
 import { validate } from '../lib/labs/request.ts';
@@ -10,6 +10,20 @@ import { create, snapshot, points, suggest, buy, tick } from '../lib/labs/meadow
 const en = (a, b) => b,
   sk = (a, b) => a;
 const asset = (p) => assert.ok(statSync(new URL('../public/' + p, import.meta.url)).size > 0, p);
+test('Collection links have matching titles, previews and field guides', () => {
+  for (const key of ['all', 'games', 'apps', 'web', 'windows', 'slovensko', 'ucm', 'trnava']) {
+    for (const t of [en, sk]) {
+      const meta = collectionMeta(key, t);
+      assert.match(meta.title, / · Ivan Beneda$/);
+      assert.ok(meta.description.length > 38);
+      asset(meta.image + '.webp');
+    }
+  }
+  for (const key of ['constructor', '__proto__', 'unknown'])
+    assert.deepEqual(collectionMeta(key, sk), collectionMeta('', sk));
+  for (const lang of ['sk', 'en']) asset('Ivan-Beneda-Slovensko-' + lang + '.pdf');
+});
+
 test('Catalogue uses stable identifiers, complete local assets and bilingual entries', () => {
   const projects = collection(en),
     slovak = collection(sk);
@@ -24,14 +38,20 @@ test('Catalogue uses stable identifiers, complete local assets and bilingual ent
     if (p.extra) asset(p.extra + '.webp');
     if (p.related) assert.ok(ids.includes(p.related));
     if (p.video) asset(p.video.slice(1));
+    if (p.clip) {
+      assert.ok(p.video && p.video !== p.clip);
+      const short = statSync(new URL('../public/' + p.clip.slice(1), import.meta.url));
+      assert.ok(short.size > 0 && short.size < 2000000, 'hover excerpt exceeds the card budget');
+    }
+    if (p.captions) for (const lang of ['sk', 'en']) asset(p.id + '.' + lang + '.vtt');
     if (p.embed) asset('play/' + p.id + '/index.html');
     assert.notEqual(p.desc, slovak.find((q) => q.id === p.id).desc);
   }
 });
 test('Every independent project has its own source link and any download has a known size', () => {
   const entries = labs(en);
-  assert.equal(entries.length, 26);
-  assert.equal(entries.filter((p) => p.download).length, 6);
+  assert.equal(entries.length, 27);
+  assert.equal(entries.filter((p) => p.download).length, 7);
   for (const p of entries) {
     assert.equal(p.source, 'https://github.com/Ivan-Beneda/' + p.id);
     assert.ok(p.embed || p.video);
