@@ -35,3 +35,27 @@ while (!s.done) {
 assert.ok(s.win);
 assert.equal((await request({ action: 'score', game: 'luna', stage: 0, inputs })).score, s.score);
 console.log('Local D1 checks passed, including concurrent scores and invalid replays');
+
+// The same conditional write protects both the standalone version and this route.
+function sandbox(route) {
+  const key = crypto.randomUUID().replaceAll('-', '');
+  return async (data = {}) => {
+    const response = await fetch(new URL('/api/' + route, endpoint), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-sandbox-key': key },
+      body: JSON.stringify(data),
+    });
+    return { status: response.status, ...(await response.json()) };
+  };
+}
+const trnky = sandbox('trnky');
+assert.equal((await trnky()).revision, 0);
+const payments = await Promise.all(
+  Array.from({ length: 8 }, () => trnky({ revision: 0, action: ['cash', 3, 1] })),
+);
+assert.equal(payments.filter((r) => r.status === 200).length, 1);
+assert.equal(payments.filter((r) => r.status === 409).length, 7);
+assert.equal((await trnky()).state.people[3].wallet, 30);
+assert.equal((await trnky({ revision: 1, action: ['cash', 3, 1] })).status, 422);
+assert.equal((await sandbox('trnky')()).state.people[3].wallet, 0);
+console.log('Trnky paid a single voucher once and kept two game days separate');

@@ -8,7 +8,7 @@ I study Applied Computer Science at UCM in Trnava, Slovakia. My interests are ga
 
 Download the one-page game portfolio in [Slovak](https://ivan-beneda.vezen.chatgpt.site/Ivan-Beneda-Portfolio-sk.pdf) or [English](https://ivan-beneda.vezen.chatgpt.site/Ivan-Beneda-Portfolio-en.pdf). A separate brief covers apps and websites in [Slovak](https://ivan-beneda.vezen.chatgpt.site/Ivan-Beneda-Apps-sk.pdf) and [English](https://ivan-beneda.vezen.chatgpt.site/Ivan-Beneda-Apps-en.pdf).
 
-Browse [games](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=games#projekty), [apps and tools](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=apps#projekty), [web projects](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=web#projekty), [Windows downloads](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=windows#projekty) or [all 27 projects](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=all#projekty).
+Browse [games](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=games#projekty), [apps and tools](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=apps#projekty), [web projects](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=web#projekty), [Windows downloads](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=windows#projekty) or [all 28 projects](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=all#projekty).
 
 ## Where to start
 
@@ -35,6 +35,7 @@ Browse [games](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=games#projek
 | [Ink Trail](https://ivan-beneda.vezen.chatgpt.site/?p=ink-trail&lang=en) | Write an interactive story and play it in Godot. The Last Ferry has three endings. | [Godot 4, GDScript, TypeScript, HTML](https://github.com/Ivan-Beneda/ink-trail) | [Release](https://github.com/Ivan-Beneda/ink-trail/releases/latest) |
 | [Orbit Workshop](https://ivan-beneda.vezen.chatgpt.site/?p=orbit-workshop&lang=en) | Launch a body between two stars and follow its predicted path and energy drift. | [TypeScript, Canvas 2D, Leapfrog](https://github.com/Ivan-Beneda/orbit-workshop) | — |
 | [Economy Lab](https://ivan-beneda.vezen.chatgpt.site/?p=economy-lab&lang=en) | When is an upgrade worth buying? Compare two strategies with identical random draws. | [Python, TypeScript, SVG, CSV](https://github.com/Ivan-Beneda/economy-lab) | — |
+| [Trnky · miniTrnava](https://ivan-beneda.vezen.chatgpt.site/?p=minitrnava-lab&lang=en) | Run a day in a children’s city. Find a job, earn tokens and vote on a town project. | [SVG, Node.js, SQLite](https://github.com/Ivan-Beneda/minitrnava-lab) | — |
 
 The web player builds in `public/play/` come from their linked repositories. Harbor Shift is a recording of the Windows game. Dielňa uses session-local examples on the public web. The desktop edition runs Python and SQLite. Montio’s sample workspace has fictional data and no payout connection. The Windows builds are unsigned. The GitHub releases include SHA-256 checksums.
 
@@ -85,6 +86,8 @@ npm run test:browser
 Use `CHANNEL=msedge` when testing with an installed Microsoft Edge browser. The browser test checks game interactions, keyboard controls, level sharing, the language switch, imports, audio, downloads and layout at four viewport widths. Set `PORT` to test a different loopback port.
 
 ## Server and storage
+
+- [Trnky](app/api/trnky/route.ts) uses [anonymous game snapshots](drizzle/0002_trnky.sql). One command updates one revision. A stale claim gets HTTP 409. See the [standalone server and tests](https://github.com/Ivan-Beneda/minitrnava-lab) for bounded storage, the 24-hour logical expiry and the independent educational model inspired by the [city’s rules](https://www.trnava.sk/stranka/minitrnava). No real registration or personal records.
 
 - [Dvorná](app/api/booking/route.ts) uses the [studio migration](drizzle/0001_studio.sql). A guarded SQL insert rejects overlaps. A 10-minute hold stores an interval, the digest of a random browser claim and its expiry. No client names, account, contact details or payment are involved. Expired holds no longer block a slot. The [Java server](https://github.com/Ivan-Beneda/dvorna) uses a separate SQLite file.
 - [Meadowline](app/api/meadow/route.ts) reruns the timetable, checks every purchase and recomputes arrivals and points for winning networks.
