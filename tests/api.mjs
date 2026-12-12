@@ -60,6 +60,46 @@ assert.equal((await trnky({ revision: 1, action: ['cash', 3, 1] })).status, 422)
 assert.equal((await sandbox('trnky')()).state.people[3].wallet, 0);
 console.log('Trnky paid a single voucher once and kept two game days separate');
 
+const household = sandbox('trnky');
+const enrolled = await household({ revision: 0, action: ['register', 1, 0, 1, 3, 1] });
+assert.equal(enrolled.status, 200);
+const invite = enrolled.state.visits[1].code;
+const phone = async (id, body, join = false) => {
+  const res = await fetch(new URL('/api/trnky', endpoint), {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-trnky-player': id,
+      ...(join ? { 'x-trnky-invite': invite } : {}),
+    },
+    body: JSON.stringify(body),
+  });
+  return { status: res.status, ...(await res.json()) };
+};
+const scanners = Array.from({ length: 6 }, () => crypto.randomUUID().replaceAll('-', ''));
+const wave = await Promise.all(
+  scanners.map((k) => phone(k, { revision: 1, action: ['enter', 1] }, true)),
+);
+assert.equal(wave.filter((x) => x.status === 200).length, 1);
+const device = scanners[wave.findIndex((x) => x.status === 200)];
+const ticket = await phone(device, {});
+assert.equal(ticket.state.id, 1);
+assert.ok(!ticket.state.people && !ticket.state.visits);
+assert.equal((await phone(device, { revision: 2, action: ['limit', 0, 4] })).status, 403);
+assert.equal((await household({ revision: 2, action: ['leave', 1] })).status, 200);
+assert.equal((await phone(device, {})).status, 403);
+assert.equal((await trnky({ revision: 1, action: ['order', 3, 0] })).status, 200);
+const kitchen = await Promise.all(
+  [
+    ['serve', 3, 1],
+    ['refund', 3, 1],
+  ].map((action) => trnky({ revision: 2, action })),
+);
+assert.deepEqual(kitchen.map((x) => x.status).sort(), [200, 409]);
+const receipt = (await trnky()).state;
+assert.equal(receipt.people[3].wallet, receipt.orders[0].served === null ? 30 : 18);
+console.log('Trnky paired a single device, revoked it and settled one food order atomically');
+
 const civic = sandbox('civic');
 const issue = ['file', 73, 2, 4, 0];
 const reports = await Promise.all(

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { ExternalLink, Maximize, Download } from 'lucide-react';
+import { ExternalLink, Maximize, Download, QrCode } from 'lucide-react';
 
 export function Lab({ p, t, en }) {
   const frame = useRef(null);
@@ -41,6 +41,12 @@ export function Lab({ p, t, en }) {
       <div className="labBand">
         <p>{p.guide}</p>
         <div>
+          {p.id === 'minitrnava-lab' && (
+            <a target="_blank" rel="noopener noreferrer" href={src + '&tab=home'}>
+              <QrCode />
+              {t('Vstup cez QR', 'QR registration')}
+            </a>
+          )}
           {fullscreen && (
             <button
               type="button"
