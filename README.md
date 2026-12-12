@@ -24,6 +24,9 @@ Download a one-page selection of projects in [Slovak](https://ivan-beneda.vezen.
 | [Montio](https://ivan-beneda.vezen.chatgpt.site/?p=montio-workflow&lang=en) | Submit a reward claim, switch to review and prepare a batch payout. | [JavaScript, TypeScript, HTTP API](https://github.com/Ivan-Beneda/montio-workflow) | — |
 | [Dielňa](https://ivan-beneda.vezen.chatgpt.site/?p=dielna&lang=en) | A small workshop’s job book, from materials and labour through delivery and payment. | [Python, SQLite, PDF](https://github.com/Ivan-Beneda/dielna) | [Release](https://github.com/Ivan-Beneda/dielna/releases/latest) |
 | [Echo Crossing](https://ivan-beneda.vezen.chatgpt.site/?p=echo-crossing&lang=en) | Record a jump. Your echo repeats it and holds the switch on your next run. | [Canvas 2D, TypeScript](https://github.com/Ivan-Beneda/echo-crossing) | — |
+| [Amber Circuit](https://ivan-beneda.vezen.chatgpt.site/?p=amber-circuit&lang=en) | Two laps, three circuits and a ghost of your fastest run. | [Three.js, WebGL, TypeScript](https://github.com/Ivan-Beneda/amber-circuit) | — |
+| [Atlas Forge](https://ivan-beneda.vezen.chatgpt.site/?p=atlas-forge&lang=en) | Pack a game texture and recover its individual sprites from the PNG and frame data. | [C#, .NET 11, WinForms, Canvas 2D](https://github.com/Ivan-Beneda/atlas-forge) | [Release](https://github.com/Ivan-Beneda/atlas-forge/releases/latest) |
+| [Dvorná](https://ivan-beneda.vezen.chatgpt.site/?p=dvorna&lang=en) | Book a photography studio from a shared calendar and export a time slot. | [Java 21, SQLite, D1, JavaScript](https://github.com/Ivan-Beneda/dvorna) | — |
 
 The web player builds in `public/play/` come from their linked repositories. Harbor Shift is a recording of the Windows game. Dielňa uses session-local examples on the public web. The desktop edition runs Python and SQLite. Montio’s sample workspace has fictional data and no payout connection. The Windows builds are unsigned. The GitHub releases include SHA-256 checksums.
 
@@ -75,6 +78,9 @@ Use `CHANNEL=msedge` when testing with an installed Microsoft Edge browser. The 
 
 ## Server and storage
 
+- [Dvorná](app/api/booking/route.ts) uses the [studio migration](drizzle/0001_studio.sql). A guarded SQL insert rejects overlaps. A 10-minute hold stores an interval, the digest of a random browser claim and its expiry. No client names, account, contact details or payment are involved. Expired holds no longer block a slot. The [Java server](https://github.com/Ivan-Beneda/dvorna) uses a separate SQLite file.
+- [Amber Circuit](app/api/amber/route.ts) replays the input stream and verifies six sector crossings. This endpoint keeps no recording.
+
 - `POST /api/sky`, `POST /api/echo` and `POST /api/montio` replay input under the same TypeScript rules as their standalone repositories. Request bodies are limited to 32 KiB. These endpoints return computed results and do not write to the score database.
 
 - [Arcade API](app/api/arcade/route.ts) accepts same-origin JSON requests with a 4,608-byte body limit. `GET /api/arcade?game=crates&stage=0` reads a record. Levels are zero-based in the API.
@@ -85,4 +91,4 @@ Use `CHANNEL=msedge` when testing with an installed Microsoft Edge browser. The 
 
 ## Assets
 
-Gameplay images and project screenshots illustrate the cited projects. The hero, Ember Run and Luna Drift environments were generated for this portfolio. The showreel uses recorded gameplay, engine replays, interface captures and original synthesized music. Font files include their licenses in [public/fonts](public/fonts). The GitHub mark is from [Octicons](public/octicons-license.txt). No reuse license is granted for third-party projects or their branding.
+Gameplay images and project screenshots illustrate the cited projects. The campsite, the Ember Run and Luna Drift environments and Dvorná’s illustrative studio photograph were generated for this portfolio. The showreel uses recorded gameplay, engine replays, interface captures and original synthesized music. Font files include their licenses in [public/fonts](public/fonts). The GitHub mark is from [Octicons](public/octicons-license.txt). No reuse license is granted for third-party projects or their branding.

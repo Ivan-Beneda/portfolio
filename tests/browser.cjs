@@ -56,16 +56,16 @@ const issues = [];
     await click('Stlmiť táborák');
     for (const [name, n] of [
       ['Hry', 9],
-      ['Aplikácie', 7],
-      ['Weby', 6],
-      ['Windows', 3],
+      ['Aplikácie', 8],
+      ['Weby', 7],
+      ['Windows', 4],
       ['Všetko', 8],
     ]) {
       await click(name);
       assert.equal(await page.locator('.project').count(), n);
     }
     await page.locator('.more').click();
-    assert.equal(await page.locator('.project').count(), 18);
+    assert.equal(await page.locator('.project').count(), 21);
     await page.evaluate(async () =>
       Promise.all(
         [...document.images].map((el) => {
@@ -152,13 +152,11 @@ const issues = [];
     const csv = await download('CSV');
     assert.equal(csv.toString().split('\n').length, 16);
     await click('Vlastné dáta');
-    await page
-      .locator('input[type=file]')
-      .setInputFiles({
-        name: 'demo.csv',
-        mimeType: 'text/csv',
-        buffer: Buffer.from('ms\n16\n18\n26'),
-      });
+    await page.locator('input[type=file]').setInputFiles({
+      name: 'demo.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from('ms\n16\n18\n26'),
+    });
     await expectText(page.locator('.metrics'), '50.00');
     await page
       .locator('input[type=file]')

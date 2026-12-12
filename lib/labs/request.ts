@@ -1,4 +1,4 @@
-// The three replay services accept inputs, never a claimed result.
+// The replay services accept inputs, never a claimed result.
 const reply = (data: unknown, status = 200) =>
   Response.json(data, {
     status,
