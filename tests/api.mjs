@@ -48,6 +48,36 @@ function sandbox(route) {
     return { status: response.status, ...(await response.json()) };
   };
 }
+{
+  const mapCatalogue = (query) => fetch(new URL('/play/kompas-ucm/api/kompas' + query, endpoint));
+  const place = await (await mapCatalogue('?room=SM%C5%A021')).json();
+  assert.equal(place.place.id, 'spacince');
+  assert.deepEqual(
+    place.rooms.map((r) => r.code),
+    ['SMŠ21'],
+  );
+  assert.equal((await mapCatalogue('?room=x')).status, 404);
+  assert.equal((await mapCatalogue('?room=SMS35&place=herdu')).status, 400);
+  assert.equal((await (await mapCatalogue('')).json()).rooms.length, 21);
+  console.log('Kompas matched an exact Unicode code and rejected unknown or ambiguous lookups');
+
+  const { createFlight, pack, encode, step, report } =
+    await import('../lib/labs/solstice/flight.ts');
+  const verifyFlight = sandbox('solstice');
+  const run = createFlight(0),
+    cmd = pack(0, 0, true, false);
+  let inputs = '';
+  while (run.result === 'flying' && inputs.length < 10000) {
+    inputs += encode(cmd);
+    step(run, cmd);
+  }
+  const tape = { v: 1, sector: 0, inputs };
+  assert.deepEqual(await verifyFlight(tape), { status: 200, ...report(run) });
+  assert.equal((await verifyFlight({ ...tape, score: 400000 })).status, 400);
+  assert.equal((await verifyFlight({ ...tape, inputs: inputs.slice(2) })).status, 400);
+  console.log('Solstice re-simulated a full flight and refused a score or truncated tape');
+}
+
 const study = (query) => fetch(new URL('/api/semester?' + query, endpoint));
 const draft = await (await study('plan=APIN-BcD19&track=games')).json();
 assert.equal(draft.before, 170);

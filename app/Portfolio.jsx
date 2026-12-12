@@ -9,6 +9,7 @@ import {
   Globe,
   Landmark,
   MapPinned,
+  GraduationCap,
   Gamepad2,
   Play,
   LayoutGrid,
@@ -43,9 +44,19 @@ const available = {
   tune: Tune,
   frame: FrameLab,
 };
-const categories = [LayoutGrid, Gamepad2, AppWindow, Globe, MonitorDown, Landmark, MapPinned];
-const views = ['all', 'games', 'apps', 'web', 'windows', 'trnava', 'slovensko'];
-const slovakProjects = [...cityProjects, 'atlas-obci', 'semester-fpv'];
+const categories = [
+  LayoutGrid,
+  Gamepad2,
+  AppWindow,
+  Globe,
+  MonitorDown,
+  Landmark,
+  MapPinned,
+  GraduationCap,
+];
+const views = ['all', 'games', 'apps', 'web', 'windows', 'trnava', 'slovensko', 'ucm'];
+const universityProjects = ['kompas-ucm', 'semester-fpv'];
+const slovakProjects = [...cityProjects, 'atlas-obci', ...universityProjects];
 function cataloguePath(en, view) {
   const base = en ? '/?lang=en' : '/';
   return views.includes(view) ? base + (en ? '&' : '?') + 'view=' + view + '#projekty' : base;
@@ -58,6 +69,7 @@ const kinds = (t) => [
   'Windows',
   'Trnava',
   t('Slovensko', 'Slovakia'),
+  'UCM',
 ];
 const typeName = (type, t) =>
   [null, t('Hra', 'Game'), t('Aplikácia', 'App'), t('Web', 'Web')][type];
@@ -364,10 +376,18 @@ function Card({ p, t, en, eager, selected }) {
 }
 
 const showcase = {
-  games: ['harbor-shift', 'tideglass', 'numerion', 'amber-circuit', 'echo-crossing'],
+  games: ['solstice-drift', 'harbor-shift', 'tideglass', 'bellwood', 'numerion'],
   tools: ['montio-workflow', 'minitrnava-lab', 'atlas-obci'],
 };
 const labels = {
+  'solstice-drift': [
+    'Preraz cez svetelné roje v kaňone. Po lete si môžeš prehrať aj posledný manéver.',
+    'Break through swarms of light in the canyon. Watch your final manoeuvre in a replay.',
+  ],
+  bellwood: [
+    'Tri sľuby a jedno stratené ráno. Od tvojich rozhodnutí závisí, ako sa dedina prebudí.',
+    'Three promises and a missing morning. Your choices shape the village that wakes up.',
+  ],
   'harbor-shift': [
     'Presuň náklad na správne móla. Dvanásť hlavolamov používa rovnaké pravidlá v Unreal Engine aj v prehliadači.',
     'Route cargo to the right piers. The same C++ rules run twelve puzzles in Unreal Engine and in your browser.',
@@ -415,6 +435,8 @@ const collect = (p, name) => {
       return !!p.download;
     case 'trnava':
       return cityProjects.includes(p.id);
+    case 'ucm':
+      return universityProjects.includes(p.id);
     case 'slovensko':
       return slovakProjects.includes(p.id);
     default:
