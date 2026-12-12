@@ -23,7 +23,14 @@ export function Lab({ p, t, en }) {
       take(event.data.value);
     };
     addEventListener('message', measure);
-    return () => removeEventListener('message', measure);
+    // The embedded app can finish loading and post its height before React
+    // hydrates the host. Read its current height after subscribing as well.
+    loaded();
+    addEventListener('pageshow', loaded);
+    return () => {
+      removeEventListener('message', measure);
+      removeEventListener('pageshow', loaded);
+    };
   }, [src]);
   function loaded() {
     const root = frame.current?.contentDocument?.querySelector('#app');

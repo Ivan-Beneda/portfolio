@@ -4,6 +4,78 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const base = 'http://127.0.0.1:' + (Number(process.env.PORT) || 5173);
 const issues = [];
+async function earlyFrame(browser, url, slug = 'ink-trail') {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 860 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  page.setDefaultTimeout(10500);
+  let resume;
+  const paused = new Promise((r) => (resume = r));
+  await page.route('**/*', async (route) => {
+    const request = route.request();
+    if (request.resourceType() === 'script' && request.frame() === page.mainFrame()) await paused;
+    return route.continue();
+  });
+  try {
+    await page.goto(url + '/?p=' + slug + '&lang=en', { waitUntil: 'commit' });
+    const frame = page.frameLocator('iframe');
+    await frame.locator('body[data-ready=true]').waitFor();
+    await page.waitForFunction(
+      () => document.querySelector('iframe').contentDocument.readyState === 'complete',
+    );
+    assert.equal(await page.locator('[data-ready=yes]').count(), 0);
+    await page.waitForTimeout(100);
+    resume();
+    await page.locator('[data-ready=yes]').waitFor();
+    const measure = () =>
+      page
+        .locator('iframe')
+        .evaluate((f) => [
+          f.getBoundingClientRect().height,
+          f.contentDocument.querySelector('#app').getBoundingClientRect().height,
+        ]);
+    const match = async () => {
+      await page
+        .waitForFunction(
+          () => {
+            const f = document.querySelector('iframe');
+            return (
+              Math.abs(
+                f.getBoundingClientRect().height -
+                  f.contentDocument.querySelector('#app').getBoundingClientRect().height,
+              ) < 2
+            );
+          },
+          null,
+          { timeout: 3500 },
+        )
+        .catch(() => {});
+      const [a, b] = await measure();
+      assert.ok(Math.abs(a - b) < 2, slug + ' parent ' + a + ' child ' + b);
+      return a;
+    };
+    const large = await match();
+    if (slug === 'ink-trail') {
+      await frame.locator('#play').click();
+      await page.waitForFunction(
+        (h) =>
+          document
+            .querySelector('iframe')
+            .contentDocument.querySelector('#app')
+            .getBoundingClientRect().height <
+          h - 50,
+        large,
+      );
+      assert.ok((await match()) < large);
+    }
+    console.log(slug, 'initial frame loaded before hydration and stayed in sync');
+  } finally {
+    resume();
+    await page.close();
+  }
+}
 (async () => {
   const browser = await chromium.launch({
     headless: true,
@@ -46,6 +118,7 @@ const issues = [];
       assert.match(response.headers()['content-type'], /^application\/pdf/);
       assert.equal((await response.body()).toString('ascii', 0, 5), '%PDF-');
     }
+    await earlyFrame(browser, base);
     await go('');
     await checkPortfolio('sk');
     await click('Video · 44 s');
