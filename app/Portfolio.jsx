@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   AppWindow,
   Menu,
+  FileText,
   X,
   Globe,
   Gamepad2,
@@ -323,10 +324,22 @@ function About({ t, en }) {
               'I work with Unity and C# and have used GDScript in Godot. I use JavaScript and TypeScript for web tools. I’m looking for opportunities to work on gameplay or tools for designers.',
             )}
           </p>
-          <a className="secondary" href="https://github.com/Ivan-Beneda">
-            <GH />
-            Ivan-Beneda
-          </a>
+          <div className="row">
+            <a
+              className="secondary"
+              href={en ? '/Ivan-Beneda-Portfolio-en.pdf' : '/Ivan-Beneda-Portfolio-sk.pdf'}
+              target="_blank"
+              rel="noreferrer"
+              type="application/pdf"
+            >
+              <FileText />
+              {t('Portfólio v PDF', 'Portfolio PDF')}
+            </a>
+            <a className="secondary" href="https://github.com/Ivan-Beneda">
+              <GH />
+              Ivan-Beneda
+            </a>
+          </div>
         </article>
         <div className="history">
           {journey.map(([year, name, desc, id]) => (

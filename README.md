@@ -6,10 +6,12 @@
 
 I study Applied Computer Science at UCM in Trnava, Slovakia. My interests are gameplay programming, tools for designers and real-time graphics.
 
+Download a one-page selection of projects in [Slovak](https://ivan-beneda.vezen.chatgpt.site/Ivan-Beneda-Portfolio-sk.pdf) or [English](https://ivan-beneda.vezen.chatgpt.site/Ivan-Beneda-Portfolio-en.pdf).
+
 ## Where to start
 
 - [Numerion](https://ivan-beneda.vezen.chatgpt.site/?p=numerion&lang=en) is a team project. [My C# change from 30 November 2026](https://github.com/UCM-MS/Amogus67-Numerion/commit/b837448bc91d2d6e1741629cbfbd188fbbc2d052) covers guide steps, field journal rules and tests. The public web edition evolves separately.
-- [Level Kit](https://ivan-beneda.vezen.chatgpt.site/?p=editor&lang=en) can check and share a custom [Crate Trail](https://ivan-beneda.vezen.chatgpt.site/?p=crates&lang=en) map. Try moving a crate into a corner, validating the map, then undoing the edit.
+- [Level Kit](https://ivan-beneda.vezen.chatgpt.site/?p=editor&lang=en) can check and share a custom [Crate Trail](https://ivan-beneda.vezen.chatgpt.site/?p=crates&lang=en) map. [Open this blocked puzzle](https://ivan-beneda.vezen.chatgpt.site/?p=editor&lang=en&map=XXXXXXXX___XoXX____XXX___b_XXp____XX_____XXXXXXXX). Select **Validate map**, replace the wall just below the target with **Floor**, then validate again. The shortest solution takes eight moves.
 - [Frame Lab](https://ivan-beneda.vezen.chatgpt.site/?p=frame&lang=en) compares 120 Unreal Engine runs. With S1 at 1080p selected, switch from frame time to GPU time. The order of Nanite and traditional LODs reverses.
 
 ## Projects and implementation
