@@ -15,12 +15,15 @@ import {
   CirclePlay,
   CodeXml,
   Images,
+  MonitorDown,
+  Search,
   FolderOpen,
 } from 'lucide-react';
 import { collection, repo } from '../lib/projects.js';
 import { translation, route, Share } from './ui.jsx';
 import { decode } from '../lib/crates.ts';
 import Arcade from './Arcade.jsx';
+import { Lab, WindowsRelease, Footage, CoverFilm } from './Lab.jsx';
 import FrameLab from './FrameLab.jsx';
 import { Crates, Editor, Flux } from './Boards.jsx';
 import { Pixels, Tune } from './Studio.jsx';
@@ -36,9 +39,16 @@ const available = {
   tune: Tune,
   frame: FrameLab,
 };
-const categories = [LayoutGrid, Gamepad2, AppWindow, Globe];
-const kinds = (t) => [t('Všetko', 'All'), t('Hry', 'Games'), t('Aplikácie', 'Apps'), t('Weby', 'Web')];
-const typeName = (type, t) => [null, t('Hra', 'Game'), t('Aplikácia', 'App'), t('Web', 'Web')][type];
+const categories = [LayoutGrid, Gamepad2, AppWindow, Globe, MonitorDown];
+const kinds = (t) => [
+  t('Všetko', 'All'),
+  t('Hry', 'Games'),
+  t('Aplikácie', 'Apps'),
+  t('Weby', 'Web'),
+  'Windows',
+];
+const typeName = (type, t) =>
+  [null, t('Hra', 'Game'), t('Aplikácia', 'App'), t('Web', 'Web')][type];
 
 function Reel({ t }) {
   const box = useRef(null),
@@ -142,9 +152,13 @@ function Ambience({ t }) {
         const random = Math.random() * 2 - 1;
         noise = (noise + 0.023 * random) / 1.023;
         crackle = Math.random() < 0.00013 ? 0.105 : crackle * 0.996;
-        const melody = [220, 329.625, 293.665, 246.94, 196, 329.625, 369.99, 293.665][Math.floor(s / 2)];
-        const pad = Math.sin(2 * Math.PI * 110 * s) * 0.017 + Math.sin(2 * Math.PI * 165 * s) * 0.009;
-        const note = Math.sin(2 * Math.PI * melody * s) * 0.027 * Math.sin(((s % 2) * Math.PI) / 2) ** 2;
+        const melody = [220, 329.625, 293.665, 246.94, 196, 329.625, 369.99, 293.665][
+          Math.floor(s / 2)
+        ];
+        const pad =
+          Math.sin(2 * Math.PI * 110 * s) * 0.017 + Math.sin(2 * Math.PI * 165 * s) * 0.009;
+        const note =
+          Math.sin(2 * Math.PI * melody * s) * 0.027 * Math.sin(((s % 2) * Math.PI) / 2) ** 2;
         pcm[i] = (pad + note + noise * 0.32 + random * crackle) * Math.min(1, s * 4, (16 - s) * 4);
       }
       const node = ctx.createBufferSource();
@@ -161,14 +175,20 @@ function Ambience({ t }) {
     ? t('Stlmiť táborák', 'Mute campfire')
     : t('Zapnúť zvuk táboráka', 'Play campfire ambience');
   return (
-    <button aria-pressed={on} aria-label={label} title={label} className="ambience" onClick={toggle}>
+    <button
+      aria-pressed={on}
+      aria-label={label}
+      title={label}
+      className="ambience"
+      onClick={toggle}
+    >
       {error ? t('Zvuk nedostupný', 'Audio unavailable') : on ? <Volume2 /> : <VolumeX />}
     </button>
   );
 }
 function Card({ p, t, en }) {
   const Icon = categories[p.type],
-    internal = available[p.id];
+    internal = available[p.id] || p.embed;
   const src = '/' + p.id + '.webp';
   return (
     <a className="project" href={route(p.id, en)}>
@@ -178,14 +198,21 @@ function Card({ p, t, en }) {
           alt=""
           width="780"
           height="436"
-          loading={['ember', 'numerion', 'luna'].includes(p.id) ? 'eager' : 'lazy'}
+          loading={['harbor-shift', 'tideglass', 'numerion'].includes(p.id) ? 'eager' : 'lazy'}
         />
+        {p.video && <CoverFilm p={p} />}
         <span className="badge">
           <Icon />
-          {typeName(p.type, t)}
+          {p.video
+            ? 'Windows'
+            : p.id === 'tideglass'
+              ? 'Web + Windows'
+              : p.id === 'dielna'
+                ? 'Windows'
+                : typeName(p.type, t)}
         </span>
         <span className="launch" aria-hidden="true">
-          {p.type === 1 && (internal || p.live) ? (
+          {p.type === 1 && (internal || p.live || p.video) ? (
             <Play fill="currentColor" />
           ) : p.extra ? (
             <Images />
@@ -209,11 +236,40 @@ function Card({ p, t, en }) {
 
 function Gallery({ projects, t, en }) {
   const [filter, choose] = useState(0),
-    [all, expand] = useState(false);
-  const list =
+    [all, expand] = useState(false),
+    [query, search] = useState(''),
+    [looking, look] = useState(false);
+  const searchBox = useRef(null);
+  const plain = (s) =>
+    s
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim()
+      .toLowerCase();
+  const q = plain(query);
+  const matches = (p) =>
     filter === 3
-      ? projects.filter((p) => p.type === 3 || ['frame', 'editor', 'tune', 'pixels'].includes(p.id))
-      : projects.filter((p) => !filter || p.type === filter);
+      ? p.type === 3 || ['frame', 'editor', 'tune', 'pixels', 'montio-workflow'].includes(p.id)
+      : filter === 4
+        ? !!p.download
+        : !filter || p.type === filter;
+  const list = projects.filter(
+    (p) =>
+      matches(p) &&
+      (!q ||
+        plain([p.title, p.desc, p.tech.join(' '), p.size ? 'windows' : ''].join(' ')).includes(q)),
+  );
+  const picked = !filter && !q;
+  const limit = picked ? 8 : 9;
+  useEffect(() => {
+    if (looking) searchBox.current?.focus();
+  }, [looking]);
+  const reset = () => {
+    choose(0);
+    search('');
+    look(false);
+    expand(false);
+  };
   return (
     <section id="projekty" className="section wrap">
       <div className="galleryHead">
@@ -235,14 +291,61 @@ function Gallery({ projects, t, en }) {
               </button>
             );
           })}
+          <button
+            className="findButton"
+            aria-label={t('Hľadať projekt', 'Search projects')}
+            aria-expanded={looking}
+            onClick={() => {
+              look(!looking);
+              search('');
+            }}
+          >
+            {looking ? <X /> : <Search />}
+          </button>
         </div>
       </div>
-      <div className="gallery">
-        {list.slice(0, all ? list.length : 6).map((p) => (
+      {looking && (
+        <div className="findRow">
+          <Search />
+          <input
+            ref={searchBox}
+            maxLength={70}
+            type="search"
+            aria-label={t('Názov alebo technológia', 'Title or technology')}
+            placeholder={t(
+              'Hľadať podľa názvu alebo technológie…',
+              'Search by title or technology…',
+            )}
+            value={query}
+            onChange={(e) => search(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                search('');
+                look(false);
+              }
+            }}
+          />
+          <span role="status">
+            {list.length} / {projects.length}
+          </span>
+        </div>
+      )}
+      {list.length === 0 && (
+        <div className="noResults">
+          <p>
+            {t('V tejto kategórii sa nenašiel žiadny projekt.', 'No matches in this category.')}
+          </p>
+          <button className="secondary" onClick={reset}>
+            {t('Zrušiť filtre', 'Clear filters')}
+          </button>
+        </div>
+      )}
+      <div className={'gallery' + (picked ? ' highlights' : '')}>
+        {list.slice(0, all || q ? list.length : limit).map((p) => (
           <Card p={p} t={t} en={en} key={p.id} />
         ))}
       </div>
-      {list.length > 6 && (
+      {!q && list.length > limit && (
         <button
           className="secondary more"
           aria-expanded={all}
@@ -253,7 +356,7 @@ function Gallery({ projects, t, en }) {
         >
           {all
             ? t('Zobraziť menej', 'Show less')
-            : t('Všetky projekty', 'All projects') + ' (' + list.length + ')'}
+            : t('Zobraziť všetky', 'Show all') + ' (' + list.length + ')'}
           <ChevronDown />
         </button>
       )}
@@ -306,6 +409,15 @@ function About({ t, en }) {
       ),
       'clockwork',
     ],
+    [
+      '12 / 2026',
+      'Montio',
+      t(
+        'Evidencia odmien pre partnerov, kontrola žiadostí a príprava výplat.',
+        'Partner rewards, claim review and batch payout preparation.',
+      ),
+      'montio-workflow',
+    ],
   ];
   return (
     <section className="about" id="o-mne">
@@ -320,8 +432,8 @@ function About({ t, en }) {
           </p>
           <p>
             {t(
-              'Pracujem s Unity a C#, v Godote som skúšal GDScript. Pri vývoji webových nástrojov používam JavaScript a TypeScript. Hľadám príležitosť pracovať na hernej logike alebo nástrojoch pre dizajnérov.',
-              'I work with Unity and C# and have used GDScript in Godot. I use JavaScript and TypeScript for web tools. I’m looking for opportunities to work on gameplay or tools for designers.',
+              'V tímovom Numerione som sa venoval sprievodcovi a terénnemu denníku. Na tomto portfóliu si môžeš vyskúšať aj novšie prototypy, ktoré vznikli s pomocou AI. V hernom tíme by som sa chcel venovať hernej logike a nástrojom pre dizajnérov.',
+              'On the Numerion team I worked on the tutorial and field journal. You can also try newer prototypes built with AI assistance here. I’m looking for a role in gameplay programming or tools for designers.',
             )}
           </p>
           <div className="row">
@@ -369,6 +481,7 @@ function Detail({ p, t, en, map, projects }) {
         </div>
         <div className="row">
           <Share t={t} />
+          {p.download && <WindowsRelease p={p} t={t} />}
           {link && (
             <a className="secondary" href={link} target="_blank" rel="noreferrer">
               <GH />
@@ -383,7 +496,11 @@ function Detail({ p, t, en, map, projects }) {
           )}
         </div>
       </div>
-      {Component ? (
+      {p.video ? (
+        <Footage p={p} t={t} />
+      ) : p.embed ? (
+        <Lab key={p.id + en} p={p} t={t} en={en} />
+      ) : Component ? (
         <Component game={p.id} t={t} en={en} map={decode(map) ? map : null} />
       ) : (
         <div className={'galleryShots case-' + p.id}>
@@ -411,6 +528,15 @@ function Detail({ p, t, en, map, projects }) {
         </div>
         <div>
           <p>{p.detail}</p>
+          {p.note && !p.video && <p className="disclosure">{p.note}</p>}
+          {p.download && (
+            <p className="disclosure">
+              {t(
+                'Verzia pre Windows x64 je nepodpísaná. Pred spustením rozbaľ celý ZIP. Na GitHube je dostupný aj kontrolný súčet SHA-256.',
+                'The Windows x64 build is unsigned. Extract the entire ZIP before starting it. The release page includes its SHA-256 checksum.',
+              )}
+            </p>
+          )}
           {p.type === 1 && Component && (
             <p className="disclosure">
               {t(
@@ -450,9 +576,13 @@ export default function Portfolio({ id, en, map }) {
     const listen = () => {
       let anchor = 'uvod';
       for (const token of ['projekty', 'o-mne'])
-        if (document.getElementById(token)?.getBoundingClientRect().top <= window.innerHeight * 0.36)
+        if (
+          document.getElementById(token)?.getBoundingClientRect().top <=
+          window.innerHeight * 0.36
+        )
           anchor = token;
-      if (window.innerHeight + scrollY >= document.documentElement.scrollHeight - 4) anchor = 'o-mne';
+      if (window.innerHeight + scrollY >= document.documentElement.scrollHeight - 4)
+        anchor = 'o-mne';
       mark(anchor);
     };
     listen();
@@ -492,7 +622,11 @@ export default function Portfolio({ id, en, map }) {
               <Globe />
               {en ? 'SK' : 'EN'}
             </a>
-            <a className="secondary headGit" href="https://github.com/Ivan-Beneda" aria-label="GitHub">
+            <a
+              className="secondary headGit"
+              href="https://github.com/Ivan-Beneda"
+              aria-label="GitHub"
+            >
               <GH />
               <span>GitHub</span>
             </a>
@@ -536,15 +670,15 @@ export default function Portfolio({ id, en, map }) {
             <div className="wrap heroContent">
               <div className="intro">
                 <div className="role">
-                  <CodeXml /> Game &amp; Web Developer
+                  <CodeXml /> {t('Vývoj hier a softvéru', 'Gameplay & software development')}
                 </div>
                 <h1>
                   Ivan Beneda<span>.</span>
                 </h1>
                 <p>
                   {t(
-                    'Tvorím hry, weby a aplikácie. Baví ma herná logika, 3D grafika a vývoj nástrojov pre tvorcov hier.',
-                    'I build games, websites and apps. I love gameplay programming, 3D graphics and tools for game creators.',
+                    'Študujem aplikovanú informatiku v Trnave. Robím hry v Unreale a Unity, weby aj programy pre malé prevádzky.',
+                    'I study applied computer science in Trnava, Slovakia. I build games in Unreal and Unity, websites and software for small businesses.',
                   )}
                 </p>
                 <div className="row">

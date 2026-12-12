@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import './globals.css';
 import './machines.css';
+import './labs.css';
 
 export const metadata: Metadata = {
   title: 'Ivan Beneda · Hry a aplikácie',

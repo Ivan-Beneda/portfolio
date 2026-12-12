@@ -50,21 +50,22 @@ const issues = [];
     await checkPortfolio('sk');
     await click('Video · 44 s');
     await page.locator('dialog[open] video').waitFor();
-    await page.waitForFunction(() => document.querySelector('video')?.readyState >= 2);
+    await page.waitForFunction(() => document.querySelector('dialog[open] video')?.readyState >= 2);
     await click('Zavrieť');
     await click('Zapnúť zvuk táboráka');
     await click('Stlmiť táborák');
     for (const [name, n] of [
-      ['Hry', 6],
-      ['Aplikácie', 5],
-      ['Weby', 5],
-      ['Všetko', 6],
+      ['Hry', 9],
+      ['Aplikácie', 7],
+      ['Weby', 6],
+      ['Windows', 3],
+      ['Všetko', 8],
     ]) {
       await click(name);
       assert.equal(await page.locator('.project').count(), n);
     }
     await page.locator('.more').click();
-    assert.equal(await page.locator('.project').count(), 12);
+    assert.equal(await page.locator('.project').count(), 18);
     await page.evaluate(async () =>
       Promise.all(
         [...document.images].map((el) => {
@@ -153,7 +154,11 @@ const issues = [];
     await click('Vlastné dáta');
     await page
       .locator('input[type=file]')
-      .setInputFiles({ name: 'demo.csv', mimeType: 'text/csv', buffer: Buffer.from('ms\n16\n18\n26') });
+      .setInputFiles({
+        name: 'demo.csv',
+        mimeType: 'text/csv',
+        buffer: Buffer.from('ms\n16\n18\n26'),
+      });
     await expectText(page.locator('.metrics'), '50.00');
     await page
       .locator('input[type=file]')
