@@ -14,7 +14,7 @@ Browse [games](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=games#projek
 
 ## Where to start
 
-- [Numerion](https://ivan-beneda.vezen.chatgpt.site/?p=numerion&lang=en) is a team project. [My C# change from 30 November 2026](https://github.com/UCM-MS/Amogus67-Numerion/commit/b837448bc91d2d6e1741629cbfbd188fbbc2d052) covers guide steps, field journal rules and tests. The public web edition evolves separately.
+- [Numerion](https://ivan-beneda.vezen.chatgpt.site/?p=numerion&lang=en) is a maths adventure in Unity. [C# code and tests, 30 November 2026](https://github.com/UCM-MS/Amogus67-Numerion/commit/b837448bc91d2d6e1741629cbfbd188fbbc2d052) cover the tutorial and field journal.
 - [Level Kit](https://ivan-beneda.vezen.chatgpt.site/?p=editor&lang=en) can check and share a custom [Crate Trail](https://ivan-beneda.vezen.chatgpt.site/?p=crates&lang=en) map. [Open this blocked puzzle](https://ivan-beneda.vezen.chatgpt.site/?p=editor&lang=en&map=XXXXXXXX___XoXX____XXX___b_XXp____XX_____XXXXXXXX). Select **Validate map**, replace the wall just below the target with **Floor**, then validate again. The shortest solution takes eight moves.
 - [Frame Lab](https://ivan-beneda.vezen.chatgpt.site/?p=frame&lang=en) compares 120 Unreal Engine runs. With S1 at 1080p selected, switch from frame time to GPU time. The order of Nanite and traditional LODs reverses.
 
@@ -52,7 +52,7 @@ The web player builds in `public/play/` come from their linked repositories. Har
 
 ## Projects and implementation
 
-The new browser prototypes, portfolio implementation and illustrations were built with AI assistance in December 2026. The earlier team, school and personal work is identified separately. Project dates describe the underlying work. The Git history records when this portfolio was built.
+The new browser prototypes, portfolio implementation and illustrations were built with AI assistance in December 2026. Earlier projects are listed separately. Project dates describe the underlying work. The Git history records when this portfolio was built.
 
 | Browser demo | What to try | Source |
 | --- | --- | --- |

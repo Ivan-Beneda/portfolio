@@ -397,8 +397,8 @@ const labels = {
     'Bring water to the islands. Turn a single channel and watch the flow change across the whole network.',
   ],
   numerion: [
-    'Tímová adventúra pre školákov. Pracoval som na pravidlách sprievodcu a terénneho denníka.',
-    'A team adventure for young learners. I worked on the tutorial and field journal logic.',
+    'Matematická adventúra pre školákov. Preskúmaj ostrovy a doplň terénny denník.',
+    'A maths adventure for young learners. Explore the islands and fill in the field journal.',
   ],
   'amber-circuit': [
     'Tri okruhy a dve merané kolá. Na trati uvidíš aj záznam svojej najrýchlejšej jazdy.',
@@ -730,8 +730,8 @@ function About({ t, en }) {
       '11 / 2026',
       'Numerion',
       t(
-        'Tímová hra v Unity. Pravidlá sprievodcu a terénneho denníka.',
-        'Team game in Unity. Tutorial and field guide rules.',
+        'Matematická adventúra v Unity s výpravami a terénnym denníkom.',
+        'A Unity maths adventure with expeditions and a field journal.',
       ),
       'numerion',
     ],
@@ -748,8 +748,8 @@ function About({ t, en }) {
       '12 / 2026',
       'Montio',
       t(
-        'Evidencia odmien pre partnerov, kontrola žiadostí a príprava výplat.',
-        'Partner rewards, claim review and batch payout preparation.',
+        'Samostatná simulácia odmien pre partnerov, kontroly žiadostí a prípravy výplat.',
+        'A separate simulation of partner rewards, claim review and payout preparation.',
       ),
       'montio-workflow',
     ],
@@ -761,14 +761,14 @@ function About({ t, en }) {
           <h2>{t('O mne', 'About me')}</h2>
           <p>
             {t(
-              'Pri práci na hre ma zaujíma aj to, čo hráč nevidí. V Harbor Shift preto viem pre každú úroveň overiť najkratšie riešenie. V nástroji Level Kit si zase môžeš poskladať mapu a hneď zistiť, či sa dá dokončiť.',
-              'I like working on the systems behind a game. In Harbor Shift I can verify the shortest solution to each level. In Level Kit you can build a map and immediately test whether it is solvable.',
+              'Ako zistiť, či má úroveň riešenie? V Harbor Shift nájde nápoveda najkratší postup aj po nesprávnom ťahu. V nástroji Level Kit si môžeš poskladať mapu a hneď si overiť, či sa dá dokončiť.',
+              'How can you tell if a level is solvable? In Harbor Shift, the hint system finds a shortest path even after a wrong move. In Level Kit, you can build a map and immediately test whether it can be completed.',
             )}
           </p>
           <p>
             {t(
-              'V tíme Numerion som sa venoval sprievodcovi a terénnemu denníku. Mimo hier riešim aj praktické úlohy, od evidencie odmien v Montiu po spracovanie otvorených dát. Pri nových prototypoch mi pomáha AI.',
-              'On the Numerion team I worked on the tutorial and field journal. Outside games, I work on software ranging from tracking rewards in Montio to exploring public data. I use AI to help build my newer prototypes.',
+              'V Numerione si hráč zaznamenáva výpravy do terénneho denníka. Medzi aplikáciami nájdeš aj samostatnú simuláciu postupu z Montia s vymyslenými údajmi a nástroje na prácu s otvorenými dátami. Nové prototypy vznikli s pomocou AI.',
+              'In Numerion, players record expeditions in a field journal. The apps include an independent simulation of the Montio workflow with fictional data and tools for exploring open data. The new prototypes were built with AI assistance.',
             )}
           </p>
           <div className="row">
@@ -841,7 +841,9 @@ function Detail({ p, t, en, map, projects }) {
           {link && (
             <a className="secondary" href={link} target="_blank" rel="noreferrer">
               <GH />
-              {t('Zdrojový kód', 'Source code')}
+              {p.id === 'numerion'
+                ? t('Kód a testy v C#', 'C# code and tests')
+                : t('Zdrojový kód', 'Source code')}
             </a>
           )}
           {p.live && (
@@ -883,8 +885,7 @@ function Detail({ p, t, en, map, projects }) {
         >
           <summary>
             <CirclePlay aria-hidden="true" />
-            {t('Záznam z hry pre Windows', 'Windows gameplay recording')}{' '}
-            <span>Unreal Engine 5</span>
+            {t('Záznam z hry pre Windows', 'Windows gameplay recording')} <span>{p.tech[0]}</span>
             <ChevronDown aria-hidden="true" />
           </summary>
           <Footage p={p} t={t} />
@@ -1055,8 +1056,8 @@ export default function Portfolio({ id, en, map, view }) {
                 </h1>
                 <p>
                   {t(
-                    'Študujem aplikovanú informatiku na UCM v Trnave. V Unity a Unreale sa venujem hernej logike a nástrojom pre dizajnérov.',
-                    'I study applied computer science at UCM in Trnava, Slovakia. I work on gameplay and tools for designers in Unity and Unreal.',
+                    'Študujem aplikovanú informatiku na UCM v Trnave. Zaujíma ma herná logika v Unity a Unreale aj vývoj nástrojov pre dizajnérov.',
+                    'I study applied computer science at UCM in Trnava, Slovakia. I’m interested in gameplay programming in Unity and Unreal, as well as building tools for designers.',
                   )}
                 </p>
                 <div className="row">

@@ -92,10 +92,12 @@ export function Footage({ p, t }) {
         muted
         loop
         preload="metadata"
-        aria-label={t('Ukážka presúvania kontajnerov v hre', 'Container transfer gameplay')}
+        aria-label={p.title + t(' · záznam z hry vo Windows', ' · Windows gameplay')}
       ></video>
       <div>
-        <p>{t('Pôvodná verzia pre Windows', 'Original Windows version')}</p>
+        <p>
+          {p.title} · {p.tech[0]} · Windows
+        </p>
         <small>{p.note}</small>
       </div>
     </section>
