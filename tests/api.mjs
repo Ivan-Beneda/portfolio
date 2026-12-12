@@ -48,6 +48,15 @@ function sandbox(route) {
     return { status: response.status, ...(await response.json()) };
   };
 }
+const atlas = (query) => fetch(new URL('/api/atlas?' + query, endpoint));
+assert.equal((await (await atlas('id=SK0')).json()).areas[0].count, 5409407);
+assert.equal((await (await atlas('q=terchova')).json()).results[0].id, 'SK031B518042');
+assert.equal((await atlas('id=SK0&to=2013')).status, 400);
+assert.equal(
+  (await atlas('id=SK0,SK_CAP&format=csv')).headers.get('Content-Type').split(';')[0],
+  'text/csv',
+);
+console.log('Atlas regional search, national total and CSV passed');
 const yard = sandbox('harbor');
 assert.deepEqual(await yard({ shift: 1, route: '32' }), {
   status: 200,

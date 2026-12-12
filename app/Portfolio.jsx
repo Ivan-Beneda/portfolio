@@ -7,6 +7,7 @@ import {
   X,
   Globe,
   Landmark,
+  MapPinned,
   Gamepad2,
   Play,
   LayoutGrid,
@@ -41,8 +42,9 @@ const available = {
   tune: Tune,
   frame: FrameLab,
 };
-const categories = [LayoutGrid, Gamepad2, AppWindow, Globe, MonitorDown, Landmark];
-const views = ['all', 'games', 'apps', 'web', 'windows', 'trnava'];
+const categories = [LayoutGrid, Gamepad2, AppWindow, Globe, MonitorDown, Landmark, MapPinned];
+const views = ['all', 'games', 'apps', 'web', 'windows', 'trnava', 'slovensko'];
+const slovakProjects = [...cityProjects, 'atlas-obci'];
 function cataloguePath(en, view) {
   const base = en ? '/?lang=en' : '/';
   return views.includes(view) ? base + (en ? '&' : '?') + 'view=' + view + '#projekty' : base;
@@ -54,6 +56,7 @@ const kinds = (t) => [
   t('Weby', 'Web'),
   'Windows',
   'Trnava',
+  t('Slovensko', 'Slovakia'),
 ];
 const typeName = (type, t) =>
   [null, t('Hra', 'Game'), t('Aplikácia', 'App'), t('Web', 'Web')][type];
@@ -377,7 +380,9 @@ function Gallery({ projects, t, en, view, setView }) {
         ? !!p.download
         : filter === 5
           ? cityProjects.includes(p.id)
-          : !filter || p.type === filter;
+          : filter === 6
+            ? slovakProjects.includes(p.id)
+            : !filter || p.type === filter;
   const list = projects.filter(
     (p) =>
       matches(p) &&

@@ -478,3 +478,44 @@
     display: none;
   }
 }
+
+@media (min-width: 681px) and (max-width: 1260px) {
+  .galleryHead {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .galleryHead .filters {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+}
+@media (min-width: 560px) and (max-width: 830px) {
+  .galleryHead .filters button:not(.findButton) svg {
+    display: none;
+  }
+}
+@media (max-width: 680px) {
+  .galleryHead .filters {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.22rem;
+  }
+  .galleryHead .filters .findButton {
+    position: static;
+    width: 100%;
+    justify-content: center;
+    min-height: 40px;
+  }
+  .galleryHead .filters button:not(.findButton) {
+    font-size: clamp(0.72rem, 3.2vw, 0.86rem);
+    padding-inline: 0.15rem;
+    justify-content: center;
+  }
+}
+@media (max-width: 346px) {
+  .galleryHead .filters button:not(.findButton) {
+    font-size: 0.683rem;
+    padding-inline: 0.06rem;
+  }
+}

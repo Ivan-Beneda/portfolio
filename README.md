@@ -10,7 +10,7 @@ Download the one-page game portfolio in [Slovak](https://ivan-beneda.vezen.chatg
 
 The city brief is available in [Slovak](https://ivan-beneda.vezen.chatgpt.site/Ivan-Beneda-Trnava-sk.pdf) and [English](https://ivan-beneda.vezen.chatgpt.site/Ivan-Beneda-Trnava-en.pdf). Open [Trnky](https://ivan-beneda.vezen.chatgpt.site/?p=minitrnava-lab&lang=en) for a 52-second walkthrough with captions, a single-use QR demo and six printable cards. The film uses captures of the simulation, a pointer overlay, a synthesised score and a permanent link to a fresh application in place of the temporary pass.
 
-Browse [games](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=games#projekty), [apps and tools](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=apps#projekty), [web projects](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=web#projekty), [Windows downloads](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=windows#projekty) [projects for Trnava](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=trnava#projekty) or [all 31 projects](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=all#projekty).
+Browse [games](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=games#projekty), [apps and tools](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=apps#projekty), [web projects](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=web#projekty), [Windows downloads](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=windows#projekty) [projects for Trnava](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=trnava#projekty), [Slovakia](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=slovensko#projekty) or [all 32 projects](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=all#projekty).
 
 ## Where to start
 
@@ -41,6 +41,7 @@ Browse [games](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=games#projek
 | [Mestský servis](https://ivan-beneda.vezen.chatgpt.site/?p=mestsky-servis&lang=en) | Find a collection point in Trnava and dispatch a crew to a fictional case. | [Node.js, SQLite, OpenStreetMap](https://github.com/Ivan-Beneda/mestsky-servis) | — |
 | [Rozpočet Trnavy](https://ivan-beneda.vezen.chatgpt.site/?p=rozpocet-trnavy&lang=en) | Compare Trnava’s revenue and spending since 2009, drill into a category and export the results. | [Python, Open Data, CSV](https://github.com/Ivan-Beneda/rozpocet-trnavy) | — |
 | [Kurzovňa](https://ivan-beneda.vezen.chatgpt.site/?p=kurzovna&lang=en) | Eight crypto markets in euros and dollars. Explore a candlestick chart, set a threshold or export a price series to CSV. | [Go, Canvas, REST API](https://github.com/Ivan-Beneda/kurzovna) | [Release](https://github.com/Ivan-Beneda/kurzovna/releases/latest) |
+| [Atlas obcí](https://ivan-beneda.vezen.chatgpt.site/?p=atlas-obci&lang=en) | Explore population trends and compare age groups across Slovakia. | [Python, GIS, Node.js, Open Data](https://github.com/Ivan-Beneda/atlas-obci) | — |
 
 The web player builds in `public/play/` come from their linked repositories. Harbor Shift compiles the Unreal project’s shared C++ rules to WebAssembly, with a web renderer and a separate recording of the Windows edition. Dielňa uses session-local examples on the public web. The desktop edition runs Python and SQLite. Montio’s sample workspace has fictional data and no payout connection. The Windows builds are unsigned. The GitHub releases include SHA-256 checksums.
 
@@ -101,6 +102,7 @@ Use `CHANNEL=msedge` when testing with an installed Microsoft Edge browser. The 
 
 - [Dvorná](app/api/booking/route.ts) uses the [studio migration](drizzle/0001_studio.sql). A guarded SQL insert rejects overlaps. A 10-minute hold stores an interval, the digest of a random browser claim and its expiry. No client names, account, contact details or payment are involved. Expired holds no longer block a slot. The [Java server](https://github.com/Ivan-Beneda/dvorna) uses a separate SQLite file.
 - [Meadowline](app/api/meadow/route.ts) reruns the timetable, checks every purchase and recomputes arrivals and points for winning networks.
+- [Atlas obcí](app/api/atlas/route.ts) provides read-only municipal search, comparative population profiles and CSV downloads. The full data pipeline, reconciliation checks, licensing and official source links are in the [Atlas repository](https://github.com/Ivan-Beneda/atlas-obci).
 - [Harbor Shift](app/api/harbor/route.ts) replays a bounded list of container lifts against a starting position generated from the same C++ rules. It does not save replays.
 - [Amber Circuit](app/api/amber/route.ts) replays the input stream and verifies six sector crossings. This endpoint keeps no recording.
 
