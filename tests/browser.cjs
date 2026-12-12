@@ -55,17 +55,17 @@ const issues = [];
     await click('Zapnúť zvuk táboráka');
     await click('Stlmiť táborák');
     for (const [name, n] of [
-      ['Hry', 9],
-      ['Aplikácie', 8],
+      ['Hry', 12],
+      ['Aplikácie', 13],
       ['Weby', 7],
-      ['Windows', 4],
-      ['Všetko', 8],
+      ['Windows', 5],
+      ['Všetko', 11],
     ]) {
       await click(name);
       assert.equal(await page.locator('.project').count(), n);
     }
     await page.locator('.more').click();
-    assert.equal(await page.locator('.project').count(), 21);
+    assert.equal(await page.locator('.project').count(), 27);
     await page.evaluate(async () =>
       Promise.all(
         [...document.images].map((el) => {
@@ -79,6 +79,19 @@ const issues = [];
     await page.locator('html[lang=en]').waitFor();
     assert.equal(await page.locator('html').getAttribute('lang'), 'en');
     await checkPortfolio('en');
+    assert.equal(await page.locator('.project').count(), 27);
+    await click('Windows');
+    assert.equal(new URL(page.url()).searchParams.get('view'), 'windows');
+    await page.reload();
+    await page.locator('[data-ready=yes]').waitFor();
+    assert.equal(await page.locator('.project').count(), 5);
+    await expectText(page.locator('.project'), 'Ink Trail');
+    await go('?view=games#projekty');
+    assert.equal(await page.locator('.project').count(), 12);
+    await go('?view=apps#projekty');
+    assert.equal(await page.locator('.project').count(), 13);
+    await go('?view=unknown');
+    assert.equal(await page.locator('.project').count(), 11);
     console.log('Gallery, all covers, sound, language and both portfolio PDFs OK');
     await go('?p=editor&map=XXXXXXXX___XoXX____XXX___b_XXp____XX_____XXXXXXXX');
     await click('Overiť riešenie');

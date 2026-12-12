@@ -8,6 +8,8 @@ I study Applied Computer Science at UCM in Trnava, Slovakia. My interests are ga
 
 Download a one-page selection of projects in [Slovak](https://ivan-beneda.vezen.chatgpt.site/Ivan-Beneda-Portfolio-sk.pdf) or [English](https://ivan-beneda.vezen.chatgpt.site/Ivan-Beneda-Portfolio-en.pdf).
 
+Browse [games](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=games#projekty), [apps and tools](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=apps#projekty), [web projects](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=web#projekty), [Windows downloads](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=windows#projekty) or [all 27 projects](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=all#projekty).
+
 ## Where to start
 
 - [Numerion](https://ivan-beneda.vezen.chatgpt.site/?p=numerion&lang=en) is a team project. [My C# change from 30 November 2026](https://github.com/UCM-MS/Amogus67-Numerion/commit/b837448bc91d2d6e1741629cbfbd188fbbc2d052) covers guide steps, field journal rules and tests. The public web edition evolves separately.
@@ -27,6 +29,12 @@ Download a one-page selection of projects in [Slovak](https://ivan-beneda.vezen.
 | [Amber Circuit](https://ivan-beneda.vezen.chatgpt.site/?p=amber-circuit&lang=en) | Two laps, three circuits and a ghost of your fastest run. | [Three.js, WebGL, TypeScript](https://github.com/Ivan-Beneda/amber-circuit) | — |
 | [Atlas Forge](https://ivan-beneda.vezen.chatgpt.site/?p=atlas-forge&lang=en) | Pack a game texture and recover its individual sprites from the PNG and frame data. | [C#, .NET 11, WinForms, Canvas 2D](https://github.com/Ivan-Beneda/atlas-forge) | [Release](https://github.com/Ivan-Beneda/atlas-forge/releases/latest) |
 | [Dvorná](https://ivan-beneda.vezen.chatgpt.site/?p=dvorna&lang=en) | Book a photography studio from a shared calendar and export a time slot. | [Java 21, SQLite, D1, JavaScript](https://github.com/Ivan-Beneda/dvorna) | — |
+| [Island Lab](https://ivan-beneda.vezen.chatgpt.site/?p=island-lab&lang=en) | Shape an island, adjust the sea level and export a 3D mesh or a heightmap. | [Three.js, WebGL, TypeScript, OBJ](https://github.com/Ivan-Beneda/island-lab) | — |
+| [Meadowline](https://ivan-beneda.vezen.chatgpt.site/?p=meadowline&lang=en) | Build a railway and manage transfers before the platforms fill up. | [Canvas 2D, TypeScript, HTTP API](https://github.com/Ivan-Beneda/meadowline) | — |
+| [Pathsmith](https://ivan-beneda.vezen.chatgpt.site/?p=pathsmith&lang=en) | Draw obstacles and compare three pathfinding algorithms on the same terrain. | [C++17, WebAssembly, A*, Dijkstra, BFS](https://github.com/Ivan-Beneda/pathsmith) | — |
+| [Ink Trail](https://ivan-beneda.vezen.chatgpt.site/?p=ink-trail&lang=en) | Write an interactive story and play it in Godot. The Last Ferry has three endings. | [Godot 4, GDScript, TypeScript, HTML](https://github.com/Ivan-Beneda/ink-trail) | [Release](https://github.com/Ivan-Beneda/ink-trail/releases/latest) |
+| [Orbit Workshop](https://ivan-beneda.vezen.chatgpt.site/?p=orbit-workshop&lang=en) | Launch a body between two stars and follow its predicted path and energy drift. | [TypeScript, Canvas 2D, Leapfrog](https://github.com/Ivan-Beneda/orbit-workshop) | — |
+| [Economy Lab](https://ivan-beneda.vezen.chatgpt.site/?p=economy-lab&lang=en) | When is an upgrade worth buying? Compare two strategies with identical random draws. | [Python, TypeScript, SVG, CSV](https://github.com/Ivan-Beneda/economy-lab) | — |
 
 The web player builds in `public/play/` come from their linked repositories. Harbor Shift is a recording of the Windows game. Dielňa uses session-local examples on the public web. The desktop edition runs Python and SQLite. Montio’s sample workspace has fictional data and no payout connection. The Windows builds are unsigned. The GitHub releases include SHA-256 checksums.
 
@@ -79,6 +87,7 @@ Use `CHANNEL=msedge` when testing with an installed Microsoft Edge browser. The 
 ## Server and storage
 
 - [Dvorná](app/api/booking/route.ts) uses the [studio migration](drizzle/0001_studio.sql). A guarded SQL insert rejects overlaps. A 10-minute hold stores an interval, the digest of a random browser claim and its expiry. No client names, account, contact details or payment are involved. Expired holds no longer block a slot. The [Java server](https://github.com/Ivan-Beneda/dvorna) uses a separate SQLite file.
+- [Meadowline](app/api/meadow/route.ts) reruns the timetable, checks every purchase and recomputes arrivals and points for winning networks.
 - [Amber Circuit](app/api/amber/route.ts) replays the input stream and verifies six sector crossings. This endpoint keeps no recording.
 
 - `POST /api/sky`, `POST /api/echo` and `POST /api/montio` replay input under the same TypeScript rules as their standalone repositories. Request bodies are limited to 32 KiB. These endpoints return computed results and do not write to the score database.

@@ -29,5 +29,12 @@ export async function generateMetadata({ searchParams }: { searchParams: Params 
 }
 export default async function Page({ searchParams }: { searchParams: Params }) {
   const params = await searchParams;
-  return <Portfolio id={one(params.p)} en={params.lang === 'en'} map={one(params.map)} />;
+  return (
+    <Portfolio
+      id={one(params.p)}
+      en={params.lang === 'en'}
+      map={one(params.map)}
+      view={one(params.view)}
+    />
+  );
 }

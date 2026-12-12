@@ -40,6 +40,11 @@ const available = {
   frame: FrameLab,
 };
 const categories = [LayoutGrid, Gamepad2, AppWindow, Globe, MonitorDown];
+const views = ['all', 'games', 'apps', 'web', 'windows'];
+function cataloguePath(en, view) {
+  const base = en ? '/?lang=en' : '/';
+  return views.includes(view) ? base + (en ? '&' : '?') + 'view=' + view + '#projekty' : base;
+}
 const kinds = (t) => [
   t('Všetko', 'All'),
   t('Hry', 'Games'),
@@ -234,10 +239,14 @@ function Card({ p, t, en }) {
   );
 }
 
-function Gallery({ projects, t, en }) {
-  const [filter, choose] = useState(0),
-    [all, expand] = useState(false),
-    [query, search] = useState(''),
+function Gallery({ projects, t, en, view, setView }) {
+  const filter = Math.max(0, views.indexOf(view));
+  const all = view === 'all';
+  const select = (name) => {
+    setView(name);
+    history.replaceState(history.state, '', cataloguePath(en, name) + (name ? '' : '#projekty'));
+  };
+  const [query, search] = useState(''),
     [looking, look] = useState(false);
   const searchBox = useRef(null);
   const plain = (s) =>
@@ -260,15 +269,14 @@ function Gallery({ projects, t, en }) {
         plain([p.title, p.desc, p.tech.join(' '), p.size ? 'windows' : ''].join(' ')).includes(q)),
   );
   const picked = !filter && !q;
-  const limit = picked ? 8 : 9;
+  const limit = picked ? 11 : list.length;
   useEffect(() => {
     if (looking) searchBox.current?.focus();
   }, [looking]);
   const reset = () => {
-    choose(0);
+    select('');
     search('');
     look(false);
-    expand(false);
   };
   return (
     <section id="projekty" className="section wrap">
@@ -282,8 +290,7 @@ function Gallery({ projects, t, en }) {
                 key={i}
                 aria-pressed={i === filter}
                 onClick={() => {
-                  choose(i);
-                  expand(false);
+                  select(i ? views[i] : '');
                 }}
               >
                 <Icon />
@@ -351,7 +358,7 @@ function Gallery({ projects, t, en }) {
           aria-expanded={all}
           onClick={() => {
             if (all) document.getElementById('projekty').scrollIntoView();
-            expand(!all);
+            select(all ? '' : 'all');
           }}
         >
           {all
@@ -551,7 +558,7 @@ function Detail({ p, t, en, map, projects }) {
                 {related.title}
               </a>
             )}
-            <a className="secondary" href={(en ? '/?lang=en' : '/') + '#projekty'}>
+            <a className="secondary" href={cataloguePath(en, 'all')}>
               <LayoutGrid />
               {t('Všetky projekty', 'All projects')}
             </a>
@@ -561,7 +568,8 @@ function Detail({ p, t, en, map, projects }) {
     </main>
   );
 }
-export default function Portfolio({ id, en, map }) {
+export default function Portfolio({ id, en, map, view }) {
+  const [section, setSection] = useState(views.includes(view) ? view : '');
   const [ready, setReady] = useState(false),
     [menu, toggle] = useState(false),
     [active, mark] = useState(id ? 'projekty' : 'uvod');
@@ -616,7 +624,7 @@ export default function Portfolio({ id, en, map }) {
           <div className="row topTools">
             <a
               className="lang"
-              href={p ? route(p.id, !en, decode(map) ? map : null) : en ? '/' : '/?lang=en'}
+              href={p ? route(p.id, !en, decode(map) ? map : null) : cataloguePath(!en, section)}
               title={en ? 'Slovenčina' : 'English'}
             >
               <Globe />
@@ -692,7 +700,7 @@ export default function Portfolio({ id, en, map }) {
               <Ambience t={t} />
             </div>
           </section>
-          <Gallery projects={projects} en={en} t={t} />
+          <Gallery projects={projects} en={en} t={t} view={section} setView={setSection} />
           <About t={t} en={en} />
         </main>
       )}
