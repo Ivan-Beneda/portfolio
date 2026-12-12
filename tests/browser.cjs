@@ -149,11 +149,23 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
       ['Windows', 6],
       ['Trnava', 3],
       ['Slovensko', 5],
-      ['Všetko', 14],
+      ['Všetko', 33],
+      ['Výber', 8],
     ]) {
+      if (['Windows', 'Trnava', 'Slovensko'].includes(name))
+        await page.locator('.topicToggle').click();
       await click(name);
       assert.equal(await page.locator('.project').count(), n);
     }
+    await page.locator('.findButton').click();
+    await page.locator('.findRow input').fill('dielna PDF');
+    await expectText(page.locator('.project'), 'Dielňa');
+    assert.equal(await page.locator('.project').count(), 1);
+    await page.locator('.findRow input').press('Escape');
+    assert.equal(await page.locator('.project').count(), 8);
+    await page.locator('.topicToggle').click();
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('.topicToggle').getAttribute('aria-expanded'), 'false');
     await page.locator('.more').click();
     assert.equal(await page.locator('.project').count(), 33);
     await page.evaluate(async () =>
@@ -165,11 +177,12 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
       ),
     );
     await page.locator('.lang').click();
-    await expectText(page.locator('.galleryHead'), 'My projects');
+    await expectText(page.locator('.galleryHead'), 'Projects');
     await page.locator('html[lang=en]').waitFor();
     assert.equal(await page.locator('html').getAttribute('lang'), 'en');
     await checkPortfolio('en');
     assert.equal(await page.locator('.project').count(), 33);
+    await page.locator('.topicToggle').click();
     await click('Windows');
     assert.equal(new URL(page.url()).searchParams.get('view'), 'windows');
     await page.reload();
@@ -187,7 +200,7 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
     await go('?view=trnava#projekty');
     assert.equal(await page.locator('.project').count(), 3);
     await go('?view=unknown');
-    assert.equal(await page.locator('.project').count(), 14);
+    assert.equal(await page.locator('.project').count(), 8);
     console.log('Gallery, all covers, sound, language and all six portfolio PDFs OK');
     await go('?p=editor&map=XXXXXXXX___XoXX____XXX___b_XXp____XX_____XXXXXXXX');
     await click('Overiť riešenie');

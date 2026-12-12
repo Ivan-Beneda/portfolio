@@ -130,22 +130,7 @@
 .coverFilm.visible {
   opacity: 1;
 }
-.filters {
-  max-width: 100%;
-  flex-wrap: wrap;
-}
-.filters .findButton {
-  border: 1px solid var(--stroke);
-  border-radius: 8px;
-  min-width: 42px;
-  width: 42px;
-  padding: 0;
-}
-.filters .findButton svg {
-  width: 19px;
-  height: 19px;
-  display: block;
-}
+
 .findRow {
   display: flex;
   align-items: center;
@@ -311,9 +296,6 @@
   }
 }
 @media (max-width: 880px) {
-  .filters button {
-    padding: 0.52rem 0.8rem;
-  }
   .gallery {
     row-gap: 2.35rem;
   }
@@ -326,29 +308,7 @@
   .gallery .cardCopy {
     padding-top: 0.82rem;
   }
-  .filters {
-    display: flex;
-    flex-flow: row wrap;
-    gap: 0.3rem;
-    justify-content: flex-start;
-    width: 100%;
-  }
-  .filters button {
-    font-size: 0.86rem;
-    gap: 0.4rem;
-    padding: 0.4rem 0.46rem;
-    min-height: 39px;
-    min-width: auto;
-  }
-  .filters button:not(.findButton) svg {
-    display: none;
-  }
-  .filters .findButton {
-    min-width: 38px;
-    width: 38px;
-    min-height: 38px;
-    margin-left: auto;
-  }
+
   .labBand {
     margin-bottom: 0.7rem;
   }
@@ -373,66 +333,13 @@
     order: 0;
   }
 }
-@media (max-width: 415px) {
-  .filters {
-    gap: 0.14rem;
-  }
-  .filters button {
-    font-size: 0.81rem;
-    padding: 0.44rem 0.34rem;
-  }
-  .filters .findButton {
-    min-width: 34px;
-    width: 34px;
-  }
-}
-@media (max-width: 365px) {
-  .filters {
-    justify-content: start;
-    gap: 0;
-  }
-  .filters button {
-    padding: 0.35rem 0.23rem;
-    font-size: 0.755rem;
-  }
-  .filters .findButton {
-    min-width: 30px;
-    width: 30px;
-  }
-}
 
-@media (min-width: 681px) and (max-width: 1040px) {
-  .filters button {
-    padding-inline: 0.62rem;
-  }
-  .filters {
-    flex-wrap: wrap;
-  }
-}
 @media (max-width: 560px) {
   .galleryHead {
     position: relative;
   }
   .galleryHead h2 {
     padding-right: 44px;
-  }
-  .galleryHead .filters {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.25rem;
-  }
-  .galleryHead .filters button:not(.findButton) {
-    width: 100%;
-    min-height: 40px;
-    font-size: 0.86rem;
-    justify-content: center;
-  }
-  .galleryHead .filters .findButton {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 38px;
-    height: 38px;
   }
 }
 
@@ -479,43 +386,437 @@
   }
 }
 
-@media (min-width: 681px) and (max-width: 1260px) {
-  .galleryHead {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
+/* A short, curated landing page and an independently filterable project catalogue. */
+.skipMain {
+  position: absolute;
+  z-index: 25;
+  top: 0.7rem;
+  left: 1rem;
+  transform: translateY(-180%);
+  padding: 0.6rem 1rem;
+  background: white;
+  color: #100e1e;
+  border-radius: 0.4rem;
+  font-weight: 700;
+}
+.skipMain:focus {
+  transform: none;
+}
+.selection:focus {
+  outline: none;
+}
+.selection .galleryHead {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 0 0.84rem;
+}
+.catalogueTools,
+.topicToggle,
+.findButton,
+.topicList button,
+.projectModes,
+.projectModes button,
+.cardAction,
+.toolsHeading,
+.collectionHeading,
+.textAction {
+  display: flex;
+  align-items: center;
+}
+.catalogueTools {
+  gap: 0.65rem;
+}
+.topic {
+  position: relative;
+}
+.topicToggle,
+.findButton {
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  gap: 0.56rem;
+  color: #d5d3e2;
+  border-radius: 7px;
+  padding: 0.55rem 0.92rem;
+  font-size: 0.94rem;
+  font-weight: 650;
+}
+.findButton {
+  border: 1px solid #444256;
+}
+.topicToggle svg:last-child {
+  width: 15px;
+  height: 15px;
+}
+.topicToggle[data-filtered='true'],
+.topicToggle:hover,
+.findButton:hover,
+.catalogueTools button[aria-expanded='true'] {
+  background: #222132;
+  color: #f3eeff;
+}
+.topicToggle[aria-expanded='true'] svg:last-child {
+  transform: rotate(180deg);
+}
+.topicList {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.35rem);
+  min-width: 218px;
+  border: 1px solid #44405a;
+  background: #191827;
+  box-shadow: 0 12px 45px #060612ac;
+  border-radius: 10px;
+  padding: 0.35rem;
+  z-index: 8;
+}
+.topicList button {
+  min-height: 46px;
+  width: 100%;
+  padding: 0.55rem 0.8rem;
+  gap: 0.7rem;
+  border-radius: 6px;
+  justify-content: flex-start;
+  font-weight: 650;
+  font-size: 0.95rem;
+  color: #d4d2e8;
+}
+.topicList button span {
+  margin-left: auto;
+  color: var(--mute);
+  font: 400 0.82rem var(--mono);
+}
+.topicList button:hover,
+.topicList button[aria-pressed='true'] {
+  background: #30294a;
+  color: white;
+}
+.topicList button svg {
+  color: #cdbfff;
+}
+.projectModes {
+  border-bottom: 1px solid #343141;
+  margin-bottom: 1.9rem;
+  gap: clamp(22px, 3vw, 48px);
+  justify-content: flex-start;
+}
+.projectModes button {
+  position: relative;
+  min-height: 52px;
+  color: #b9b7cb;
+  font-weight: 650;
+  gap: 0.56rem;
+  line-height: 1.2;
+  font-size: 1.01rem;
+  padding: 6px 1px 9px;
+}
+.projectModes button span {
+  color: #a7a5bd;
+  font: 400 0.8em/1.1 var(--mono);
+}
+.projectModes button:hover {
+  color: white;
+}
+.projectModes button[aria-pressed='true'] {
+  color: white;
+}
+.projectModes button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--accent);
+}
+.selection .gallery {
+  row-gap: 2.5rem;
+}
+.selection .cardLabel {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem 1rem;
+  margin-bottom: 0.6rem;
+}
+.selection .cardLabel h3 {
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+  letter-spacing: -0.03em;
+}
+.cardAction {
+  color: #d1c4fa;
+  line-height: 1.3;
+  font-size: 0.86rem;
+  font-weight: 690;
+  gap: 0.36rem;
+  min-height: 24px;
+}
+.cardAction svg {
+  width: 16px;
+  height: 16px;
+}
+.cardAction .lucide-play {
+  width: 12px;
+  height: 12px;
+}
+.selection .cardCopy p {
+  margin-bottom: 1.05rem;
+  font-size: 1rem;
+  line-height: 1.57;
+}
+.selection .tech {
+  color: #b4b1c9;
+  row-gap: 0.36rem;
+}
+.selection .tech .system {
+  color: #d8d1f6;
+  gap: 0.35rem;
+}
+.selection .tech svg {
+  width: 16px;
+  height: 16px;
+}
+.selection .project:is(:focus-visible, :hover) .cardAction {
+  color: white;
+}
+.selection .project:is(:focus-visible, :hover) .cover {
+  border-color: #ae95ff;
+}
+.selection .project {
+  transition: none;
+}
+.selection .project:is(:focus-visible, :hover) {
+  transform: none;
+}
+.selection .project:hover .cover > img {
+  transform: scale(1.02);
+}
+.toolsHeading,
+.collectionHeading {
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.toolsHeading {
+  padding: 2.5rem 0 1.65rem;
+  margin-top: 3rem;
+  border-top: 1px solid var(--stroke);
+}
+.collectionHeading {
+  margin: -0.3rem 0 1.54rem;
+}
+.toolsHeading h3,
+.collectionHeading h3 {
+  font-size: clamp(1.55rem, 2.4vw, 2.15rem);
+  font-weight: 750;
+}
+.textAction {
+  gap: 0.45rem;
+  color: var(--violet);
+  font-size: 0.92rem;
+  min-height: 44px;
+}
+.textAction:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  color: white;
+}
+.selection .more {
+  padding-inline: 1.55rem;
+  min-height: 50px;
+  margin-top: 2.7rem;
+}
+.selection .noResults {
+  min-height: 175px;
+}
+.selection .findRow {
+  margin-top: -0.6rem;
+}
+.selection .findRow:focus-within {
+  box-shadow: 0 0 0 1px var(--accent);
+}
+@media (min-width: 881px) {
+  .selection .highlights .project:nth-child(-n + 2) .cardAction {
+    font-size: 0.96rem;
   }
-  .galleryHead .filters {
-    max-width: 100%;
-    flex-wrap: wrap;
+  .selection .highlights .project:nth-child(-n + 2) .cardCopy p {
+    max-width: 52ch;
+  }
+  .selection .highlights .project:nth-child(-n + 2) .cardLabel {
+    margin-bottom: 0.72rem;
   }
 }
-@media (min-width: 560px) and (max-width: 830px) {
-  .galleryHead .filters button:not(.findButton) svg {
-    display: none;
+@media (min-width: 681px) and (max-width: 880px) {
+  .selection .gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .selection .gallery:has(.project:nth-child(odd):last-child) .project:first-child {
+    grid-column: 1/-1;
+  }
+  .selection .project:first-child .cardCopy p {
+    max-width: 55ch;
   }
 }
 @media (max-width: 680px) {
-  .galleryHead .filters {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .selection .galleryHead {
+    gap: 0.25rem;
+    margin-bottom: 0.65rem;
+  }
+  .selection .galleryHead h2 {
+    padding: 0;
+    font-size: clamp(2.15rem, 9.3vw, 2.95rem);
+  }
+  .findButton {
+    padding: 0;
+  }
+  .findButton span {
+    display: none;
+  }
+  .topicToggle {
+    padding: 0.35rem 0.5rem;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+  }
+  .topicToggle svg:first-child {
+    display: none;
+  }
+  .catalogueTools {
+    gap: 0.35rem;
+  }
+  .topicList {
+    right: -2.7rem;
+  }
+  .projectModes {
+    justify-content: space-between;
     gap: 0.22rem;
+    margin-bottom: 1.34rem;
   }
-  .galleryHead .filters .findButton {
-    position: static;
-    width: 100%;
-    justify-content: center;
-    min-height: 40px;
+  .projectModes button {
+    font-size: clamp(0.81rem, 3.8vw, 1rem);
+    min-height: 46px;
+    padding: 2px 0 8px;
   }
-  .galleryHead .filters button:not(.findButton) {
-    font-size: clamp(0.72rem, 3.2vw, 0.86rem);
-    padding-inline: 0.15rem;
-    justify-content: center;
+  .projectModes button span {
+    display: none;
+  }
+  .selection .cardCopy p {
+    margin-bottom: 0.8rem;
+  }
+  .selection .tech span {
+    font-size: 0.78rem;
+  }
+  .selection .gallery {
+    row-gap: 2.4rem;
+  }
+  .toolsHeading {
+    margin-top: 2.35rem;
+    gap: 0.35rem;
+    padding: 1.55rem 0 1rem;
+  }
+  .toolsHeading h3 {
+    font-size: 1.35rem;
+  }
+  .toolsHeading .textAction {
+    font-size: 0.84rem;
+    gap: 0.3rem;
+  }
+  .textAction svg {
+    width: 16px;
+  }
+  .findRow {
+    gap: 0.55rem;
+    padding-inline: 0.65rem;
+  }
+  .findRow span {
+    font-size: 0.75rem;
+  }
+  .selection .findRow {
+    margin-top: 0;
   }
 }
-@media (max-width: 346px) {
-  .galleryHead .filters button:not(.findButton) {
-    font-size: 0.683rem;
-    padding-inline: 0.06rem;
+@media (max-width: 380px) {
+  .topicToggle {
+    font-size: 0.82rem;
+    padding: 0.4rem;
+  }
+  .selection .galleryHead h2 {
+    font-size: 2rem;
+  }
+  .projectModes button {
+    font-size: 0.79rem;
+  }
+  .selection .cardLabel h3 {
+    font-size: 1.37rem;
+  }
+  .selection .cardLabel {
+    gap: 0.5rem;
+  }
+  .cardAction {
+    font-size: 0.8rem;
+  }
+  .toolsHeading .textAction {
+    min-height: 38px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .selection .project:hover .cover > img {
+    transform: none;
+  }
+}
+@media (min-width: 310px) and (max-width: 385px) {
+  .hero .intro .row {
+    flex-wrap: nowrap;
+    gap: 0.45rem;
+  }
+  .hero .intro .row .primary,
+  .hero .intro .row .secondary {
+    min-height: 44px;
+    padding: 0.68rem 0.58rem;
+    font-size: 0.81rem;
+    gap: 0.4rem;
+  }
+  .hero .intro .row svg {
+    width: 17px;
+    height: 17px;
+  }
+}
+@media (min-width: 310px) and (max-width: 343px) {
+  .hero .intro .row .primary,
+  .hero .intro .row .secondary {
+    padding-inline: 0.43rem;
+  }
+}
+.selection .gallery .cardLabel .cardAction {
+  flex-shrink: 0;
+}
+.selection .gallery .tech span {
+  font-size: 0.84rem;
+}
+.about .history a,
+footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+}
+@media (max-width: 680px) {
+  .selection .gallery .tech span {
+    font-size: 0.8rem;
+  }
+  .topTools .headGit,
+  .topTools .menu,
+  .topTools .lang {
+    min-height: 42px;
+  }
+  .topTools .headGit,
+  .topTools .menu {
+    width: 38px;
+    min-width: 38px;
+  }
+  .topTools {
+    gap: 0.42rem;
   }
 }
