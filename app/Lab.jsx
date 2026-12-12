@@ -47,6 +47,11 @@ export function Lab({ p, t, en }) {
               {t('Vstup cez QR', 'QR registration')}
             </a>
           )}
+          {p.id === 'harbor-shift' && (
+            <a target="_blank" rel="noopener noreferrer" href={src + '&model=brizka'}>
+              <ExternalLink /> {t('3D model', '3D model')}
+            </a>
+          )}
           {fullscreen && (
             <button
               type="button"
@@ -90,7 +95,7 @@ export function Footage({ p, t }) {
         aria-label={t('Ukážka presúvania kontajnerov v hre', 'Container transfer gameplay')}
       ></video>
       <div>
-        <p>{p.guide}</p>
+        <p>{t('Pôvodná verzia pre Windows', 'Original Windows version')}</p>
         <small>{p.note}</small>
       </div>
     </section>

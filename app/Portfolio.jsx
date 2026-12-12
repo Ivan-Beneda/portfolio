@@ -339,7 +339,7 @@ function Card({ p, t, en, eager }) {
           <h3>{p.title}</h3>
           <span className="badge">
             <Icon />
-            {p.video ? 'Windows' : p.download && p.embed ? 'Web + Windows' : typeName(p.type, t)}
+            {p.download && p.embed ? 'Web + Windows' : p.video ? 'Windows' : typeName(p.type, t)}
           </span>
         </div>
         <p>{p.desc}</p>
@@ -649,10 +649,10 @@ function Detail({ p, t, en, map, projects }) {
           )}
         </div>
       </div>
-      {p.video ? (
-        <Footage p={p} t={t} />
-      ) : p.embed ? (
+      {p.embed ? (
         <Lab key={p.id + en} p={p} t={t} en={en} />
+      ) : p.video ? (
+        <Footage p={p} t={t} />
       ) : Component ? (
         <Component game={p.id} t={t} en={en} map={decode(map) ? map : null} />
       ) : (
@@ -669,6 +669,23 @@ function Detail({ p, t, en, map, projects }) {
             />
           )}
         </div>
+      )}
+      {p.video && p.embed && (
+        <details
+          className="nativeClip"
+          onToggle={(event) => {
+            const box = event.currentTarget;
+            if (!box.open) box.querySelector('video')?.pause();
+          }}
+        >
+          <summary>
+            <CirclePlay aria-hidden="true" />
+            {t('Záznam z hry pre Windows', 'Windows gameplay recording')}{' '}
+            <span>Unreal Engine 5</span>
+            <ChevronDown aria-hidden="true" />
+          </summary>
+          <Footage p={p} t={t} />
+        </details>
       )}
       <div className="detailText">
         <div>

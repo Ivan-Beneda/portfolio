@@ -22,7 +22,7 @@ Browse [games](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=games#projek
 
 | Project | Try it | Source | Windows |
 | --- | --- | --- | --- |
-| [Harbor Shift](https://ivan-beneda.vezen.chatgpt.site/?p=harbor-shift&lang=en) | Move containers to matching bays and leave the last bay empty. | [Unreal Engine 5, C++](https://github.com/Ivan-Beneda/harbor-shift) | [Release](https://github.com/Ivan-Beneda/harbor-shift/releases/latest) |
+| [Harbor Shift](https://ivan-beneda.vezen.chatgpt.site/?p=harbor-shift&lang=en) | Move containers to matching bays and leave the last bay empty. | [Unreal Engine 5, C++, WebAssembly, Blender](https://github.com/Ivan-Beneda/harbor-shift) | [Release](https://github.com/Ivan-Beneda/harbor-shift/releases/latest) |
 | [Tideglass](https://ivan-beneda.vezen.chatgpt.site/?p=tideglass&lang=en) | Turn the canals to carry water to every island. The first of twelve puzzles takes two moves. | [Unity 6, C#, URP](https://github.com/Ivan-Beneda/tideglass) | [Release](https://github.com/Ivan-Beneda/tideglass/releases/latest) |
 | [Skyweave](https://ivan-beneda.vezen.chatgpt.site/?p=skyweave&lang=en) | Fly a glider through a mountain pass. Aim for the centre and chain gates across three courses. | [Three.js, WebGL, TypeScript](https://github.com/Ivan-Beneda/skyweave) | — |
 | [Montio](https://ivan-beneda.vezen.chatgpt.site/?p=montio-workflow&lang=en) | Submit a reward claim, switch to review and prepare a batch payout. | [JavaScript, TypeScript, HTTP API](https://github.com/Ivan-Beneda/montio-workflow) | — |
@@ -42,7 +42,7 @@ Browse [games](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=games#projek
 | [Rozpočet Trnavy](https://ivan-beneda.vezen.chatgpt.site/?p=rozpocet-trnavy&lang=en) | Compare Trnava’s revenue and spending since 2009, drill into a category and export the results. | [Python, Open Data, CSV](https://github.com/Ivan-Beneda/rozpocet-trnavy) | — |
 | [Kurzovňa](https://ivan-beneda.vezen.chatgpt.site/?p=kurzovna&lang=en) | Eight crypto markets in euros and dollars. Explore a candlestick chart, set a threshold or export a price series to CSV. | [Go, Canvas, REST API](https://github.com/Ivan-Beneda/kurzovna) | [Release](https://github.com/Ivan-Beneda/kurzovna/releases/latest) |
 
-The web player builds in `public/play/` come from their linked repositories. Harbor Shift is a recording of the Windows game. Dielňa uses session-local examples on the public web. The desktop edition runs Python and SQLite. Montio’s sample workspace has fictional data and no payout connection. The Windows builds are unsigned. The GitHub releases include SHA-256 checksums.
+The web player builds in `public/play/` come from their linked repositories. Harbor Shift compiles the Unreal project’s shared C++ rules to WebAssembly, with a web renderer and a separate recording of the Windows edition. Dielňa uses session-local examples on the public web. The desktop edition runs Python and SQLite. Montio’s sample workspace has fictional data and no payout connection. The Windows builds are unsigned. The GitHub releases include SHA-256 checksums.
 
 ## Projects and implementation
 
@@ -101,6 +101,7 @@ Use `CHANNEL=msedge` when testing with an installed Microsoft Edge browser. The 
 
 - [Dvorná](app/api/booking/route.ts) uses the [studio migration](drizzle/0001_studio.sql). A guarded SQL insert rejects overlaps. A 10-minute hold stores an interval, the digest of a random browser claim and its expiry. No client names, account, contact details or payment are involved. Expired holds no longer block a slot. The [Java server](https://github.com/Ivan-Beneda/dvorna) uses a separate SQLite file.
 - [Meadowline](app/api/meadow/route.ts) reruns the timetable, checks every purchase and recomputes arrivals and points for winning networks.
+- [Harbor Shift](app/api/harbor/route.ts) replays a bounded list of container lifts against a starting position generated from the same C++ rules. It does not save replays.
 - [Amber Circuit](app/api/amber/route.ts) replays the input stream and verifies six sector crossings. This endpoint keeps no recording.
 
 - `POST /api/sky`, `POST /api/echo` and `POST /api/montio` replay input under the same TypeScript rules as their standalone repositories. Request bodies are limited to 32 KiB. These endpoints return computed results and do not write to the score database.

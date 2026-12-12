@@ -435,3 +435,46 @@
     height: 38px;
   }
 }
+
+.nativeClip {
+  margin: 1rem 0 2rem;
+  border-top: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+}
+.nativeClip summary {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  list-style: none;
+  padding: 0.95rem 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+.nativeClip summary::-webkit-details-marker {
+  display: none;
+}
+.nativeClip summary svg {
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+}
+.nativeClip summary svg:last-child {
+  margin-left: auto;
+}
+.nativeClip summary span {
+  font-size: 0.86em;
+  font-weight: 400;
+  opacity: 0.76;
+}
+.nativeClip[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.nativeClip .playback {
+  margin-top: 0;
+  margin-bottom: 1.2rem;
+}
+@media (max-width: 620px) {
+  .nativeClip summary span {
+    display: none;
+  }
+}

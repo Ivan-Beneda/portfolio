@@ -48,6 +48,18 @@ function sandbox(route) {
     return { status: response.status, ...(await response.json()) };
   };
 }
+const yard = sandbox('harbor');
+assert.deepEqual(await yard({ shift: 1, route: '32' }), {
+  status: 200,
+  shift: 1,
+  lifts: 1,
+  par: 1,
+  optimal: true,
+});
+assert.equal((await yard({ shift: 1, route: '122132' })).optimal, false);
+assert.equal((await yard({ shift: 1, route: '11' })).status, 400);
+assert.equal((await yard({ shift: 1, route: '32', lifts: 0 })).status, 400);
+console.log('Harbor Shift short, inefficient and invalid lifts checked');
 const trnky = sandbox('trnky');
 assert.equal((await trnky()).revision, 0);
 const payments = await Promise.all(
