@@ -20,10 +20,10 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
   });
   try {
     await page.goto(url + '/?p=' + slug + '&lang=en', { waitUntil: 'commit' });
-    const frame = page.frameLocator('iframe');
+    const frame = page.frameLocator('.labStage iframe');
     await frame.locator('body[data-ready=true]').waitFor();
     await page.waitForFunction(
-      () => document.querySelector('iframe').contentDocument.readyState === 'complete',
+      () => document.querySelector('.labStage iframe').contentDocument.readyState === 'complete',
     );
     assert.equal(await page.locator('[data-ready=yes]').count(), 0);
     await page.waitForTimeout(100);
@@ -31,7 +31,7 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
     await page.locator('[data-ready=yes]').waitFor();
     const measure = () =>
       page
-        .locator('iframe')
+        .locator('.labStage iframe')
         .evaluate((f) => [
           f.getBoundingClientRect().height,
           f.contentDocument.querySelector('#app').getBoundingClientRect().height,
@@ -40,7 +40,7 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
       await page
         .waitForFunction(
           () => {
-            const f = document.querySelector('iframe');
+            const f = document.querySelector('.labStage iframe');
             return (
               Math.abs(
                 f.getBoundingClientRect().height -
@@ -62,7 +62,7 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
       await page.waitForFunction(
         (h) =>
           document
-            .querySelector('iframe')
+            .querySelector('.labStage iframe')
             .contentDocument.querySelector('#app')
             .getBoundingClientRect().height <
           h - 50,
@@ -111,19 +111,34 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
       return bytes;
     };
     async function checkPortfolio(lang) {
-      const file = await page.locator('.about a[type="application/pdf"]').getAttribute('href');
-      assert.equal(file, '/Ivan-Beneda-Portfolio-' + lang + '.pdf');
-      const response = await page.request.get(base + file);
-      assert.equal(response.status(), 200);
-      assert.match(response.headers()['content-type'], /^application\/pdf/);
-      assert.equal((await response.body()).toString('ascii', 0, 5), '%PDF-');
+      const expected = ['Portfolio', 'Apps'].map(
+        (kind) => '/Ivan-Beneda-' + kind + '-' + lang + '.pdf',
+      );
+      const files = await page
+        .locator('.about a[type="application/pdf"]')
+        .evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+      assert.deepEqual(files, expected);
+      for (const file of files) {
+        const response = await page.request.get(base + file);
+        assert.equal(response.status(), 200);
+        assert.match(response.headers()['content-type'], /^application\/pdf/);
+        assert.equal((await response.body()).toString('ascii', 0, 5), '%PDF-');
+      }
     }
     await earlyFrame(browser, base);
     await go('');
     await checkPortfolio('sk');
-    await click('Video · 44 s');
+    await click('Video · 60 s');
     await page.locator('dialog[open] video').waitFor();
     await page.waitForFunction(() => document.querySelector('dialog[open] video')?.readyState >= 2);
+    const show = page.locator('dialog[open] video');
+    assert.ok(Math.abs((await show.evaluate((v) => v.duration)) - 60) < 0.15);
+    await page.locator('dialog[open] summary').click();
+    assert.equal(await page.locator('.reelIndex button').count(), 10);
+    await page.locator('.reelIndex button').filter({ hasText: 'Ink Trail' }).click();
+    await page.waitForFunction(
+      () => document.querySelector('dialog[open] video').currentTime >= 46,
+    );
     await click('Zavrieť');
     await click('Zapnúť zvuk táboráka');
     await click('Stlmiť táborák');
@@ -165,7 +180,7 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
     assert.equal(await page.locator('.project').count(), 13);
     await go('?view=unknown');
     assert.equal(await page.locator('.project').count(), 11);
-    console.log('Gallery, all covers, sound, language and both portfolio PDFs OK');
+    console.log('Gallery, all covers, sound, language and all four portfolio PDFs OK');
     await go('?p=editor&map=XXXXXXXX___XoXX____XXX___b_XXp____XX_____XXXXXXXX');
     await click('Overiť riešenie');
     await expectText(page.locator('.notice'), 'Mapa nemá riešenie');

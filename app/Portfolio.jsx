@@ -58,6 +58,59 @@ const typeName = (type, t) =>
 function Reel({ t }) {
   const box = useRef(null),
     video = useRef(null);
+  const localFile = useRef(''),
+    pending = useRef(null);
+  const [chapterStatus, setChapterStatus] = useState('');
+  function releaseFile() {
+    pending.current?.abort();
+    pending.current = null;
+    if (localFile.current) URL.revokeObjectURL(localFile.current);
+    localFile.current = '';
+  }
+  useEffect(() => releaseFile, []);
+  async function seek(time) {
+    const player = video.current;
+    pending.current?.abort();
+    const controller = new AbortController();
+    pending.current = controller;
+    setChapterStatus('');
+    try {
+      // Static hosts can return a complete 200 response even for a byte range.
+      // Keep native streaming until a requested chapter needs a seekable blob.
+      const last = player.seekable.length ? player.seekable.end(player.seekable.length - 1) : 0;
+      if (time > last && !localFile.current) {
+        setChapterStatus(t('Načítavam kapitolu…', 'Loading chapter…'));
+        const response = await fetch('/showreel.mp4', { signal: controller.signal });
+        if (!response.ok) throw Error('unavailable');
+        const bytes = await response.blob();
+        if (controller.signal.aborted) return;
+        localFile.current = URL.createObjectURL(bytes);
+        player.src = localFile.current;
+      }
+      if (!player.readyState) {
+        await new Promise((resolve, reject) => {
+          const options = { once: true, signal: controller.signal };
+          player.addEventListener('loadedmetadata', resolve, options);
+          player.addEventListener('error', reject, options);
+          controller.signal.addEventListener('abort', reject, { once: true });
+        });
+      }
+      if (controller.signal.aborted) return;
+      player.currentTime = time;
+      player.play().catch(() => {});
+      player.focus({ preventScroll: true });
+      box.current.scrollTop = 0;
+      setChapterStatus('');
+    } catch {
+      if (!controller.signal.aborted)
+        setChapterStatus(
+          t(
+            'Kapitolu sa nepodarilo načítať. Skús to znova.',
+            'Could not load the chapter. Please retry.',
+          ),
+        );
+    }
+  }
   function open() {
     window.dispatchEvent(new Event('play-reel'));
     box.current.showModal();
@@ -67,7 +120,7 @@ function Reel({ t }) {
     <>
       <button className="secondary" onClick={open}>
         <CirclePlay />
-        {t('Video · 44 s', 'Showreel · 44s')}
+        {t('Video · 60 s', 'Showreel · 60s')}
       </button>
       <dialog
         className="reel"
@@ -79,6 +132,9 @@ function Reel({ t }) {
         onClose={() => {
           video.current.pause();
           video.current.currentTime = 0;
+          if (localFile.current) video.current.src = '/showreel.mp4';
+          releaseFile();
+          setChapterStatus('');
         }}
       >
         <div>
@@ -103,13 +159,33 @@ function Reel({ t }) {
             aria-label={t('Ukážky hier a nástrojov', 'Games and tools showcase')}
           />
           <details>
-            <summary>{t('Obsah videa', 'Video description')}</summary>
+            <summary>{t('Kapitoly a obsah videa', 'Chapters and video description')}</summary>
             <p>
               {t(
-                'Video s hudbou bez hovoreného slova. Po behu cez ruiny v Ember Run nasleduje tímová akadémia Numerion a zábery zo simulátora CLOCKWORK. Editor Level Kit preverí úroveň a v Crate Trail sa debna dostane do cieľa. Frame Lab porovná výkon, Loop Deck prehrá rytmus a v Luna Drift modul pristane na mesiaci.',
-                'Music only, no speech. A run through the ruins in Ember Run leads into the Numerion team project and screenshots of CLOCKWORK. Level Kit validates a map, and a crate reaches its goal in Crate Trail. Frame Lab compares performance, Loop Deck plays a beat and Luna Drift ends with a safe landing.',
+                'Hudba bez hovoreného slova. Žeriav premiestňuje kontajnery, voda pretečie posledným kanálom a po návšteve akadémie nasleduje montáž počítača. Po meraniach výkonu uvidíš preteky, let, železnicu, príbeh s voľbami a dve aplikácie pre malé prevádzky.',
+                'Music only. A crane moves containers, water flows through a canal and a tour of the academy leads to a PC assembly demo. Performance charts, a race, a glider flight and a railway follow. The final scenes show an interactive story and two business apps.',
               )}
             </p>
+            {chapterStatus && <p role="status">{chapterStatus}</p>}
+            <div className="reelIndex">
+              {[
+                [0, 'Harbor Shift'],
+                [8, 'Tideglass'],
+                [14, 'Numerion'],
+                [20, 'CLOCKWORK'],
+                [24, 'Frame Lab'],
+                [30, 'Amber Circuit'],
+                [36, 'Skyweave'],
+                [42, 'Meadowline'],
+                [46, 'Ink Trail'],
+                [52, 'Dielňa · Montio'],
+              ].map(([time, title]) => (
+                <button key={time} type="button" onClick={() => seek(time)}>
+                  <time>{'0:' + String(time).padStart(2, '0')}</time>
+                  {title}
+                </button>
+              ))}
+            </div>
           </details>
         </div>
       </dialog>
@@ -452,7 +528,17 @@ function About({ t, en }) {
               type="application/pdf"
             >
               <FileText />
-              {t('Portfólio v PDF', 'Portfolio PDF')}
+              {t('Hry · PDF', 'Games · PDF')}
+            </a>
+            <a
+              className="secondary"
+              href={en ? '/Ivan-Beneda-Apps-en.pdf' : '/Ivan-Beneda-Apps-sk.pdf'}
+              target="_blank"
+              rel="noreferrer"
+              type="application/pdf"
+            >
+              <FileText />
+              {t('Aplikácie · PDF', 'Apps · PDF')}
             </a>
             <a className="secondary" href="https://github.com/Ivan-Beneda">
               <GH />

@@ -1,12 +1,12 @@
 # Ivan Beneda · Gameplay and tools
 
-[Portfolio in Slovak](https://ivan-beneda.vezen.chatgpt.site/) · [English portfolio](https://ivan-beneda.vezen.chatgpt.site/?lang=en) · [44-second showreel](https://ivan-beneda.vezen.chatgpt.site/showreel.mp4)
+[Portfolio in Slovak](https://ivan-beneda.vezen.chatgpt.site/) · [English portfolio](https://ivan-beneda.vezen.chatgpt.site/?lang=en) · [60-second showreel](https://ivan-beneda.vezen.chatgpt.site/showreel.mp4)
 
 ![A pixel-art campsite in the mountains](public/hero.webp)
 
 I study Applied Computer Science at UCM in Trnava, Slovakia. My interests are gameplay programming, tools for designers and real-time graphics.
 
-Download a one-page selection of projects in [Slovak](https://ivan-beneda.vezen.chatgpt.site/Ivan-Beneda-Portfolio-sk.pdf) or [English](https://ivan-beneda.vezen.chatgpt.site/Ivan-Beneda-Portfolio-en.pdf).
+Download the one-page game portfolio in [Slovak](https://ivan-beneda.vezen.chatgpt.site/Ivan-Beneda-Portfolio-sk.pdf) or [English](https://ivan-beneda.vezen.chatgpt.site/Ivan-Beneda-Portfolio-en.pdf). A separate brief covers apps and websites in [Slovak](https://ivan-beneda.vezen.chatgpt.site/Ivan-Beneda-Apps-sk.pdf) and [English](https://ivan-beneda.vezen.chatgpt.site/Ivan-Beneda-Apps-en.pdf).
 
 Browse [games](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=games#projekty), [apps and tools](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=apps#projekty), [web projects](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=web#projekty), [Windows downloads](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=windows#projekty) or [all 27 projects](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=all#projekty).
 
