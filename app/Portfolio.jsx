@@ -56,7 +56,13 @@ const categories = [
 ];
 const views = ['all', 'games', 'apps', 'web', 'windows', 'trnava', 'slovensko', 'ucm'];
 const universityProjects = ['kompas-ucm', 'semester-fpv'];
-const slovakProjects = [...cityProjects, 'atlas-obci', 'prestup-bk', ...universityProjects];
+const slovakProjects = [
+  ...cityProjects,
+  'atlas-obci',
+  'prestup-bk',
+  'kota-terrain',
+  ...universityProjects,
+];
 function cataloguePath(en, view) {
   const base = en ? '/?lang=en' : '/';
   return views.includes(view) ? base + (en ? '&' : '?') + 'view=' + view + '#projekty' : base;
