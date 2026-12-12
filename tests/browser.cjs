@@ -1,0 +1,198 @@
+// Run only against an isolated local preview with the migration applied.
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const base = 'http://127.0.0.1:' + (Number(process.env.PORT) || 5173);
+const issues = [];
+(async () => {
+  const browser = await chromium.launch({
+    headless: true,
+    ...(process.env.CHANNEL ? { channel: process.env.CHANNEL } : {}),
+  });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 1280, height: 840 },
+      reducedMotion: 'reduce',
+    });
+    page.setDefaultTimeout(7500);
+    page.on('pageerror', (e) => issues.push(e.message));
+    page.on('response', (r) => {
+      if (r.status() >= 400) issues.push([r.status(), r.url()]);
+    });
+    const go = async (path) => {
+      const r = await page.goto(base + '/' + path, { waitUntil: 'domcontentloaded' });
+      assert.equal(r.status(), 200, path);
+      await page.locator('[data-ready=yes]').waitFor();
+      assert.equal(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+        true,
+        path,
+      );
+    };
+    const click = (label) => page.getByRole('button', { name: label, exact: true }).click();
+    const expectText = async (locator, part) => {
+      await locator.filter({ hasText: part }).first().waitFor({ state: 'visible' });
+    };
+    const download = async (label) => {
+      const [file] = await Promise.all([page.waitForEvent('download'), click(label)]);
+      const bytes = await fs.readFile(await file.path());
+      return bytes;
+    };
+    await go('');
+    await click('Video · 44 s');
+    await page.locator('dialog[open] video').waitFor();
+    await page.waitForFunction(() => document.querySelector('video')?.readyState >= 2);
+    await click('Zavrieť');
+    await click('Zapnúť zvuk táboráka');
+    await click('Stlmiť táborák');
+    for (const [name, n] of [
+      ['Hry', 6],
+      ['Aplikácie', 5],
+      ['Weby', 5],
+      ['Všetko', 6],
+    ]) {
+      await click(name);
+      assert.equal(await page.locator('.project').count(), n);
+    }
+    await page.locator('.more').click();
+    assert.equal(await page.locator('.project').count(), 12);
+    await page.evaluate(async () =>
+      Promise.all(
+        [...document.images].map((el) => {
+          el.loading = 'eager';
+          return el.decode();
+        }),
+      ),
+    );
+    await page.locator('.lang').click();
+    await expectText(page.locator('.galleryHead'), 'My projects');
+    await page.locator('html[lang=en]').waitFor();
+    assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+    console.log('Gallery, all covers, sound and language OK');
+    await go('?p=crates');
+    await click('Nápoveda');
+    await expectText(page.locator('.notice'), 'Vpravo');
+    await page.keyboard.press('ArrowRight');
+    await click('Späť');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await expectText(page.locator('.panel'), 'Hotovo!');
+    await expectText(page.locator('.records'), 'Overené');
+    await click('Ďalšia úroveň');
+    assert.equal(await page.locator('select').inputValue(), '1');
+    await page.getByRole('link', { name: 'Upraviť mapu' }).click();
+    await page.locator('[data-ready=yes] .brushes').waitFor();
+    await click('Overiť riešenie');
+    await expectText(page.locator('.notice'), '8');
+    await click('Uložiť');
+    await click('Prázdna mapa');
+    await click('Overiť riešenie');
+    await expectText(page.locator('.notice'), 'Pridaj jedného');
+    await click('Otvoriť');
+    await click('Overiť riešenie');
+    await page.getByRole('link', { name: 'Hrať', exact: true }).click();
+    await page.locator('[data-ready=yes] .dpad').waitFor();
+    assert.equal(await page.locator('select').inputValue(), '-1');
+    for (const key of '01112100')
+      await page.keyboard.press(['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'][+key]);
+    await expectText(page.locator('.panel'), 'Hotovo');
+    console.log('Level editor, server validation, shared puzzle, undo and verified record OK');
+    await go('?p=flux');
+    for (let i = 0; i < 4; i++) await click('Stĺpec 1');
+    await expectText(page.locator('.panel'), 'Fialová vyhrala');
+    await expectText(page.locator('.records'), 'Overené');
+    await page.locator('select').selectOption('2');
+    for (const n of [1, 2, 1, 2, 1, 2, 1]) await click('Stĺpec ' + n);
+    assert.equal(await page.locator('.glowing').count(), 4);
+    console.log('Flux CPU and local multiplayer OK');
+    await go('?p=ember');
+    await click('Štart');
+    await page.keyboard.press('Space');
+    await page.keyboard.press('p');
+    await click('Pokračovať');
+    await expectText(page.locator('.records'), 'Overené');
+    await click('Znova');
+    await click('Reštart');
+    await page.getByText('Štart', { exact: true }).waitFor();
+    await go('?p=luna');
+    await click('Štart');
+    await page.keyboard.down('ArrowUp');
+    await page.waitForTimeout(200);
+    await page.keyboard.up('ArrowUp');
+    await page.keyboard.press('Escape');
+    await click('Pokračovať');
+    await expectText(page.locator('.scrim'), 'Tvrdé pristátie');
+    await page.locator('select').selectOption('4');
+    await expectText(page.locator('.instructions'), '1,55');
+    console.log('Runner score, jump, pause and lander controls OK');
+    await go('?p=frame');
+    await page.getByText('Jednotlivé behy a metodika').click();
+    assert.equal(await page.locator('tbody td').count(), 15);
+    await page.locator('select').nth(2).selectOption('g');
+    await expectText(page.locator('.bench h3'), '17,8 % kratší');
+    const csv = await download('CSV');
+    assert.equal(csv.toString().split('\n').length, 16);
+    await click('Vlastné dáta');
+    await page
+      .locator('input[type=file]')
+      .setInputFiles({ name: 'demo.csv', mimeType: 'text/csv', buffer: Buffer.from('ms\n16\n18\n26') });
+    await expectText(page.locator('.metrics'), '50.00');
+    await page
+      .locator('input[type=file]')
+      .setInputFiles({ name: 'bad.csv', mimeType: 'text/csv', buffer: Buffer.from('bad') });
+    await page.getByRole('alert').waitFor();
+    console.log('Benchmark comparison, export, valid and invalid CSV import OK');
+    await go('?p=tune');
+    await click('Prehrať');
+    await page.locator('.beat button.on').first().waitFor();
+    await click('Zastaviť');
+    await click('Vyčistiť');
+    await page.locator('.beat button').first().click();
+    await click('Uložiť');
+    await click('Pôvodný rytmus');
+    await click('Otvoriť');
+    assert.equal(await page.locator('.beat button[aria-pressed=true]').count(), 1);
+    const wav = await download('WAV');
+    assert.equal(wav.toString('ascii', 0, 4), 'RIFF');
+    assert.ok(wav.length > 10000);
+    await go('?p=pixels');
+    await click('Duplikovať');
+    await click('Vyčistiť');
+    await page.locator('.pixelBoard canvas').click();
+    await click('Späť');
+    await click('Uložiť');
+    await click('Odstrániť snímku');
+    await click('Otvoriť');
+    const png = await download('PNG');
+    assert.equal(png.readUInt32BE(16), 32);
+    assert.equal(png.readUInt32BE(20), 16);
+    console.log('Audio playback, saving, WAV and PNG export OK');
+    for (const width of [320, 390, 768, 1024]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const p of [
+        '',
+        'editor',
+        'crates',
+        'flux',
+        'frame',
+        'tune',
+        'pixels',
+        'luna',
+        'loans',
+        'clockwork',
+        'numerion',
+        'cabin',
+        'ember',
+      ]) {
+        await go('?p=' + p + '&lang=en');
+      }
+    }
+    assert.deepEqual(issues, []);
+    console.log('All projects pass layout checks at four widths. No browser errors.');
+  } finally {
+    await browser.close();
+  }
+})().catch((err) => {
+  console.error(err, issues);
+  process.exitCode = 1;
+});

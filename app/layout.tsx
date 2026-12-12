@@ -1,0 +1,24 @@
+import type { Metadata } from 'next';
+import { headers } from 'next/headers';
+import './globals.css';
+import './machines.css';
+
+export const metadata: Metadata = {
+  title: 'Ivan Beneda · Hry a aplikácie',
+  description:
+    'Portfólio Ivana Benedu. Hrateľné projekty v prehliadači, herné nástroje a merania v Unreal Engine.',
+  icons: { icon: '/favicon.svg' },
+  openGraph: {
+    title: 'Ivan Beneda · Game & Web Development',
+    description: 'Hry, weby a nástroje na vývoj hier. Playable games, web projects and tools.',
+    images: ['https://ivan-beneda.vezen.chatgpt.site/hero.webp'],
+  },
+};
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const language = (await headers()).get('x-portfolio-language') === 'en' ? 'en' : 'sk';
+  return (
+    <html lang={language}>
+      <body>{children}</body>
+    </html>
+  );
+}
