@@ -111,7 +111,7 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
       return bytes;
     };
     async function checkPortfolio(lang) {
-      const expected = ['Portfolio', 'Apps'].map(
+      const expected = ['Portfolio', 'Apps', 'Trnava'].map(
         (kind) => '/Ivan-Beneda-' + kind + '-' + lang + '.pdf',
       );
       const files = await page
@@ -183,7 +183,7 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
     assert.equal(await page.locator('.project').count(), 3);
     await go('?view=unknown');
     assert.equal(await page.locator('.project').count(), 14);
-    console.log('Gallery, all covers, sound, language and all four portfolio PDFs OK');
+    console.log('Gallery, all covers, sound, language and all six portfolio PDFs OK');
     await go('?p=editor&map=XXXXXXXX___XoXX____XXX___b_XXp____XX_____XXXXXXXX');
     await click('Overiť riešenie');
     await expectText(page.locator('.notice'), 'Mapa nemá riešenie');
@@ -312,6 +312,41 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
         await go('?p=' + p + '&lang=en');
       }
     }
+    await go('?lang=en&view=trnava#projekty');
+    assert.equal(await page.locator('.project').count(), 3);
+    await page.locator('.townLinks button').filter({ hasText: 'Trnky' }).click();
+    const townPlayer = page.locator('dialog[open] video');
+    await page.waitForFunction(
+      () => document.querySelector('dialog[open] video')?.textTracks[0]?.cues?.length === 13,
+      undefined,
+      { timeout: 20000 },
+    );
+    assert.equal(await townPlayer.evaluate((v) => v.textTracks[0].mode), 'showing');
+    await page.locator('dialog[open] summary').click();
+    await page.locator('dialog[open] .reelIndex button').filter({ hasText: 'Pickup' }).click();
+    await page.waitForFunction(
+      () => {
+        const v = document.querySelector('dialog[open] video');
+        return v && v.currentTime > 37.1 && !v.seeking && v.readyState >= 2;
+      },
+      undefined,
+      { timeout: 25000 },
+    );
+    await page.keyboard.press('Escape');
+    await page.locator('dialog[open]').waitFor({ state: 'detached' });
+    for (const width of [320, 390, 840, 1150]) {
+      await page.setViewportSize({ width, height: 820 });
+      await go('?p=minitrnava-lab&lang=en');
+      assert.equal(
+        await page.locator('.labBand a[href*="tab=home"]').getAttribute('href'),
+        '/play/minitrnava-lab/?lang=en&tab=home',
+      );
+      assert.equal(
+        await page.locator('.detailText a[type="application/pdf"]').getAttribute('href'),
+        '/Trnky-karty-en.pdf',
+      );
+    }
+    console.log('Trnky player, subtitles, chapters, registration and print links OK');
     assert.deepEqual(issues, []);
     console.log('All projects pass layout checks at four widths. No browser errors.');
   } finally {

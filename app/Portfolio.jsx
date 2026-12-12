@@ -20,6 +20,7 @@ import {
   Search,
   FolderOpen,
 } from 'lucide-react';
+import { cityProjects, cityFile, townChapters, townNarrative } from '../lib/labs/city.js';
 import { collection, repo } from '../lib/projects.js';
 import { translation, route, Share } from './ui.jsx';
 import { decode } from '../lib/crates.ts';
@@ -57,7 +58,19 @@ const kinds = (t) => [
 const typeName = (type, t) =>
   [null, t('Hra', 'Game'), t('Aplikácia', 'App'), t('Web', 'Web')][type];
 
-function Reel({ t }) {
+function CitySheet({ id, en, t }) {
+  const [title, path] = cityFile(id, en, t);
+  return (
+    <a className="secondary" target="_blank" rel="noreferrer" type="application/pdf" href={path}>
+      <FileText />
+      {title} · PDF
+    </a>
+  );
+}
+
+function Reel({ t, town = false, en = false }) {
+  const film = town ? '/Trnky.mp4' : '/showreel.mp4',
+    label = town ? 'town-heading' : 'reel-heading';
   const box = useRef(null),
     video = useRef(null);
   const localFile = useRef(''),
@@ -82,7 +95,7 @@ function Reel({ t }) {
       const last = player.seekable.length ? player.seekable.end(player.seekable.length - 1) : 0;
       if (time > last && !localFile.current) {
         setChapterStatus(t('Načítavam kapitolu…', 'Loading chapter…'));
-        const response = await fetch('/showreel.mp4', { signal: controller.signal });
+        const response = await fetch(film, { signal: controller.signal });
         if (!response.ok) throw Error('unavailable');
         const bytes = await response.blob();
         if (controller.signal.aborted) return;
@@ -122,26 +135,30 @@ function Reel({ t }) {
     <>
       <button className="secondary" onClick={open}>
         <CirclePlay />
-        {t('Video · 60 s', 'Showreel · 60s')}
+        {town ? t('Trnky · 52 s', 'Trnky · 52s') : t('Video · 60 s', 'Showreel · 60s')}
       </button>
       <dialog
         className="reel"
         ref={box}
-        aria-labelledby="reel-heading"
+        aria-labelledby={label}
         onClick={(e) => {
           if (e.target === box.current) box.current.close();
         }}
         onClose={() => {
           video.current.pause();
           video.current.currentTime = 0;
-          if (localFile.current) video.current.src = '/showreel.mp4';
+          if (localFile.current) video.current.src = film;
           releaseFile();
           setChapterStatus('');
         }}
       >
         <div>
           <div className="toolbar">
-            <h3 id="reel-heading">Ivan Beneda · Showreel</h3>
+            <h3 id={label}>
+              {town
+                ? t('Trnky · Deň v detskom meste', 'Trnky · A day in the city')
+                : 'Ivan Beneda · Showreel'}
+            </h3>
             <button
               type="button"
               className="square right"
@@ -156,32 +173,54 @@ function Reel({ t }) {
             controls
             preload="none"
             ref={video}
-            src="/showreel.mp4"
-            poster="/hero.webp"
-            aria-label={t('Ukážky hier a nástrojov', 'Games and tools showcase')}
-          />
+            src={film}
+            poster={town ? '/Trnky-poster.webp' : '/hero.webp'}
+            aria-label={
+              town
+                ? t('Ukážka hry Trnky', 'Trnky walkthrough')
+                : t('Ukážky hier a nástrojov', 'Games and tools showcase')
+            }
+          >
+            {town && (
+              <>
+                <track
+                  kind="subtitles"
+                  srcLang="en"
+                  label="English"
+                  src="/Trnky-en.vtt"
+                  default={en}
+                />
+                <track kind="subtitles" srcLang="sk" label="Slovenčina" src="/Trnky-sk.vtt" />
+              </>
+            )}
+          </video>
           <details>
             <summary>{t('Kapitoly a obsah videa', 'Chapters and video description')}</summary>
             <p>
-              {t(
-                'Hudba bez hovoreného slova. Žeriav premiestňuje kontajnery, voda pretečie posledným kanálom a po návšteve akadémie nasleduje montáž počítača. Po meraniach výkonu uvidíš preteky, let, železnicu, príbeh s voľbami a dve aplikácie pre malé prevádzky.',
-                'Music only. A crane moves containers, water flows through a canal and a tour of the academy leads to a PC assembly demo. Performance charts, a race, a glider flight and a railway follow. The final scenes show an interactive story and two business apps.',
-              )}
+              {town
+                ? townNarrative(t)
+                : t(
+                    'Hudba bez hovoreného slova. Žeriav premiestňuje kontajnery, voda pretečie posledným kanálom a po návšteve akadémie nasleduje montáž počítača. Po meraniach výkonu uvidíš preteky, let, železnicu, príbeh s voľbami a dve aplikácie pre malé prevádzky.',
+                    'Music only. A crane moves containers, water flows through a canal and a tour of the academy leads to a PC assembly demo. Performance charts, a race, a glider flight and a railway follow. The final scenes show an interactive story and two business apps.',
+                  )}
             </p>
             {chapterStatus && <p role="status">{chapterStatus}</p>}
             <div className="reelIndex">
-              {[
-                [0, 'Harbor Shift'],
-                [8, 'Tideglass'],
-                [14, 'Numerion'],
-                [20, 'CLOCKWORK'],
-                [24, 'Frame Lab'],
-                [30, 'Amber Circuit'],
-                [36, 'Skyweave'],
-                [42, 'Meadowline'],
-                [46, 'Ink Trail'],
-                [52, 'Dielňa · Montio'],
-              ].map(([time, title]) => (
+              {(town
+                ? townChapters(t)
+                : [
+                    [0, 'Harbor Shift'],
+                    [8, 'Tideglass'],
+                    [14, 'Numerion'],
+                    [20, 'CLOCKWORK'],
+                    [24, 'Frame Lab'],
+                    [30, 'Amber Circuit'],
+                    [36, 'Skyweave'],
+                    [42, 'Meadowline'],
+                    [46, 'Ink Trail'],
+                    [52, 'Dielňa · Montio'],
+                  ]
+              ).map(([time, title]) => (
                 <button key={time} type="button" onClick={() => seek(time)}>
                   <time>{'0:' + String(time).padStart(2, '0')}</time>
                   {title}
@@ -269,7 +308,7 @@ function Ambience({ t }) {
     </button>
   );
 }
-function Card({ p, t, en }) {
+function Card({ p, t, en, eager }) {
   const Icon = categories[p.type],
     internal = available[p.id] || p.embed;
   const src = '/' + p.id + '.webp';
@@ -281,19 +320,10 @@ function Card({ p, t, en }) {
           alt=""
           width="780"
           height="436"
-          loading={['harbor-shift', 'tideglass', 'numerion'].includes(p.id) ? 'eager' : 'lazy'}
+          loading={eager ? 'eager' : 'lazy'}
+          fetchPriority={['harbor-shift', 'tideglass', 'numerion'].includes(p.id) ? 'auto' : 'low'}
         />
         {p.video && <CoverFilm p={p} />}
-        <span className="badge">
-          <Icon />
-          {p.video
-            ? 'Windows'
-            : p.id === 'tideglass'
-              ? 'Web + Windows'
-              : p.id === 'dielna'
-                ? 'Windows'
-                : typeName(p.type, t)}
-        </span>
         <span className="launch" aria-hidden="true">
           {p.type === 1 && (internal || p.live || p.video) ? (
             <Play fill="currentColor" />
@@ -305,7 +335,13 @@ function Card({ p, t, en }) {
         </span>
       </div>
       <div className="cardCopy">
-        <h3>{p.title}</h3>
+        <div className="cardLabel">
+          <h3>{p.title}</h3>
+          <span className="badge">
+            <Icon />
+            {p.video ? 'Windows' : p.download && p.embed ? 'Web + Windows' : typeName(p.type, t)}
+          </span>
+        </div>
         <p>{p.desc}</p>
         <div className="tech">
           {p.tech.map((v) => (
@@ -340,7 +376,7 @@ function Gallery({ projects, t, en, view, setView }) {
       : filter === 4
         ? !!p.download
         : filter === 5
-          ? ['minitrnava-lab', 'mestsky-servis', 'rozpocet-trnavy'].includes(p.id)
+          ? cityProjects.includes(p.id)
           : !filter || p.type === filter;
   const list = projects.filter(
     (p) =>
@@ -427,9 +463,18 @@ function Gallery({ projects, t, en, view, setView }) {
           </button>
         </div>
       )}
+      {view === 'trnava' && !q && (
+        <div className="townLinks">
+          <p>{t('Tri nezávislé ukážky pre Trnavu', 'Three independent studies for Trnava')}</p>
+          <div className="row">
+            <Reel town t={t} en={en} />
+            <CitySheet t={t} en={en} />
+          </div>
+        </div>
+      )}
       <div className={'gallery' + (picked ? ' highlights' : '')}>
-        {list.slice(0, all || q ? list.length : limit).map((p) => (
-          <Card p={p} t={t} en={en} key={p.id} />
+        {list.slice(0, all || q ? list.length : limit).map((p, i) => (
+          <Card eager={i < 14} p={p} t={t} en={en} key={p.id} />
         ))}
       </div>
       {!q && list.length > limit && (
@@ -544,6 +589,16 @@ function About({ t, en }) {
               <FileText />
               {t('Aplikácie · PDF', 'Apps · PDF')}
             </a>
+            <a
+              className="secondary"
+              type="application/pdf"
+              target="_blank"
+              rel="noreferrer"
+              href={cityFile(null, en, t)[1]}
+            >
+              <FileText />
+              Trnava · PDF
+            </a>
             <a className="secondary" href="https://github.com/Ivan-Beneda">
               <GH />
               Ivan-Beneda
@@ -577,6 +632,7 @@ function Detail({ p, t, en, map, projects }) {
           <h1>{p.title}</h1>
         </div>
         <div className="row">
+          {p.id === 'minitrnava-lab' && <Reel town en={en} t={t} />}
           <Share t={t} />
           {p.download && <WindowsRelease p={p} t={t} />}
           {link && (
@@ -643,6 +699,7 @@ function Detail({ p, t, en, map, projects }) {
             </p>
           )}
           <div className="row">
+            {cityProjects.includes(p.id) && <CitySheet id={p.id} t={t} en={en} />}
             {related && (
               <a className="primary" href={route(related.id, en)}>
                 {related.title}

@@ -37,9 +37,46 @@
 .gallery .cardCopy {
   padding: 1.04rem 0 0;
 }
-.gallery .cardCopy h3 {
+.gallery .cardLabel {
+  display: flex;
+  gap: 0.25rem 0.6rem;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
   margin-bottom: 0.38rem;
 }
+.gallery .cardLabel h3 {
+  margin: 0;
+}
+.gallery .cardLabel .badge {
+  position: static;
+  background: none;
+  backdrop-filter: none;
+  border: 0;
+  white-space: nowrap;
+  line-height: 1.55;
+  padding: 0;
+  font-weight: 550;
+  color: #c6c4d6;
+  gap: 0.38rem;
+}
+.gallery .cardLabel .badge svg {
+  width: 15px;
+  height: 15px;
+  align-self: center;
+}
+.gallery .cardCopy {
+  container-type: inline-size;
+}
+@container (max-width:342px) {
+  .gallery .cardLabel h3 {
+    font-size: clamp(1.21rem, 6.8cqi, 1.42rem);
+  }
+  .gallery .cardLabel .badge {
+    font-size: 0.77rem;
+  }
+}
+
 .gallery .cardCopy p {
   color: #c6c4d6;
   margin-bottom: 0.95rem;
@@ -221,8 +258,36 @@
   max-width: 33em;
   color: var(--mute);
 }
+.townLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem 1.4rem;
+  margin: 0 0 1.6rem;
+  padding: 0.9rem 0;
+  border-block: 1px solid var(--stroke);
+}
+.townLinks p {
+  color: #dad7e9;
+  line-height: 1.55;
+}
+.townLinks .row,
 .detailHeading .row {
   flex-wrap: wrap;
+}
+.townLinks .secondary {
+  min-height: 40px;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.92rem;
+}
+@media (max-width: 620px) {
+  .townLinks .row {
+    gap: 0.65rem;
+  }
+  .townLinks .secondary {
+    font-size: 0.87rem;
+  }
 }
 .detailHeading .windowsRelease {
   order: 5;
