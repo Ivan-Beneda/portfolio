@@ -10,7 +10,7 @@ Download the one-page game portfolio in [Slovak](https://ivan-beneda.vezen.chatg
 
 The city brief is available in [Slovak](https://ivan-beneda.vezen.chatgpt.site/Ivan-Beneda-Trnava-sk.pdf) and [English](https://ivan-beneda.vezen.chatgpt.site/Ivan-Beneda-Trnava-en.pdf). Open [Trnky](https://ivan-beneda.vezen.chatgpt.site/?p=minitrnava-lab&lang=en) for a 52-second walkthrough with captions, a single-use QR demo and six printable cards. The film uses captures of the simulation, a pointer overlay, a synthesised score and a permanent link to a fresh application in place of the temporary pass.
 
-Browse [games](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=games#projekty), [apps and tools](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=apps#projekty), [web projects](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=web#projekty), [Windows downloads](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=windows#projekty), [projects for Trnava](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=trnava#projekty), [Slovakia](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=slovensko#projekty), [UCM](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=ucm#projekty) or [all 36 projects](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=all#projekty).
+Browse [games](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=games#projekty), [apps and tools](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=apps#projekty), [web projects](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=web#projekty), [Windows downloads](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=windows#projekty), [projects for Trnava](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=trnava#projekty), [Slovakia](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=slovensko#projekty), [UCM](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=ucm#projekty) or [all 37 projects](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=all#projekty).
 
 ## Where to start
 
@@ -46,6 +46,7 @@ Browse [games](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=games#projek
 | [Kompas UCM](https://ivan-beneda.vezen.chatgpt.site/?p=kompas-ucm&lang=en) | Enter a classroom code and find your way from the station. Add a stop at another building for your next class. | [JavaScript, Python, OpenStreetMap, A*, SVG](https://github.com/Ivan-Beneda/kompas-ucm) | — |
 | [Solstice Drift](https://ivan-beneda.vezen.chatgpt.site/?p=solstice-drift&lang=en) | Cross a coral canyon, scatter drone swarms and expose the heart of the eclipse in a final showdown. | [WebGL, Three.js, TypeScript, Blender](https://github.com/Ivan-Beneda/solstice-drift) | — |
 | [Bellwood](https://ivan-beneda.vezen.chatgpt.site/?p=bellwood&lang=en) | Morning has gone missing in Stillford. Find three voices for the belfry and decide what to promise their keepers. | [TypeScript, Canvas 2D, Web Audio](https://github.com/Ivan-Beneda/bellwood) | — |
+| [Prestup BK](https://ivan-beneda.vezen.chatgpt.site/?p=prestup-bk&lang=en) | Compare regional buses and Bratislava public transport. Check platforms, transfer margins and late-night services. | [JavaScript, GTFS, Web Workers, Python](https://github.com/Ivan-Beneda/prestup-bk) | — |
 
 The web player builds in `public/play/` come from their linked repositories. Harbor Shift compiles the Unreal project’s shared C++ rules to WebAssembly, with a web renderer and a separate recording of the Windows edition. Dielňa uses session-local examples on the public web. The desktop edition runs Python and SQLite. Montio’s sample workspace has fictional data and no payout connection. The Windows builds are unsigned. The GitHub releases include SHA-256 checksums.
 
@@ -96,6 +97,8 @@ npm run test:browser
 Use `CHANNEL=msedge` when testing with an installed Microsoft Edge browser. The browser test checks game interactions, keyboard controls, level sharing, the language switch, imports, audio, downloads and layout at four viewport widths. Set `PORT` to test a different loopback port.
 
 ## Server and storage
+
+- [Prestup BK](https://github.com/Ivan-Beneda/prestup-bk) starts with a local practice network. After the visitor requests real schedules, its worker reads the two official ArcGIS GTFS archives directly. Queries stay in the tab. Coverage includes Bratislava public transport and regional buses. It has no fare or live-delay feed.
 
 - [Kompas UCM](https://github.com/Ivan-Beneda/kompas-ucm/blob/main/docs/api.md) provides a read-only catalogue at `GET /play/kompas-ucm/api/kompas`. Map rendering, search and A* walking directions use local files. Semester FPV only links the 21 known codes through URL fragments. Custom classroom names remain in the timetable.
 - [Solstice Drift](https://github.com/Ivan-Beneda/solstice-drift) sends a compact input tape to `POST /api/solstice`. The server recomputes the flight at 60 ticks per second using the same fixed-step rules. Bellwood saves locally and makes no progress requests.
