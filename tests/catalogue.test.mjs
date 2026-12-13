@@ -11,7 +11,17 @@ const en = (a, b) => b,
   sk = (a, b) => a;
 const asset = (p) => assert.ok(statSync(new URL('../public/' + p, import.meta.url)).size > 0, p);
 test('Collection links have matching titles, previews and field guides', () => {
-  for (const key of ['all', 'games', 'apps', 'web', 'windows', 'slovensko', 'ucm', 'trnava']) {
+  for (const key of [
+    'all',
+    'games',
+    'apps',
+    'web',
+    'windows',
+    'slovensko',
+    'ucm',
+    'trnava',
+    'gamedev',
+  ]) {
     for (const t of [en, sk]) {
       const meta = collectionMeta(key, t);
       assert.match(meta.title, / · Ivan Beneda$/);
@@ -21,7 +31,15 @@ test('Collection links have matching titles, previews and field guides', () => {
   }
   for (const key of ['constructor', '__proto__', 'unknown'])
     assert.deepEqual(collectionMeta(key, sk), collectionMeta('', sk));
-  for (const lang of ['sk', 'en']) asset('Ivan-Beneda-Slovensko-' + lang + '.pdf');
+  for (const lang of ['sk', 'en']) {
+    asset('Ivan-Beneda-Slovensko-' + lang + '.pdf');
+    asset('Ivan-Beneda-Game-Dev-' + lang + '.pdf');
+    asset('copperwake-all.' + lang + '.vtt');
+  }
+  asset('copperwake-all.mp4');
+  asset('copperwake-all.webp');
+  asset('models/index.html');
+  for (const name of ['pip', 'tram', 'tug', 'lark']) asset('model-' + name + '.webp');
 });
 
 test('Catalogue uses stable identifiers, complete local assets and bilingual entries', () => {
@@ -50,8 +68,8 @@ test('Catalogue uses stable identifiers, complete local assets and bilingual ent
 });
 test('Every independent project has its own source link and any download has a known size', () => {
   const entries = labs(en);
-  assert.equal(entries.length, 27);
-  assert.equal(entries.filter((p) => p.download).length, 7);
+  assert.equal(entries.length, 28);
+  assert.equal(entries.filter((p) => p.download).length, 8);
   for (const p of entries) {
     assert.equal(p.source, 'https://github.com/Ivan-Beneda/' + p.id);
     assert.ok(p.embed || p.video);

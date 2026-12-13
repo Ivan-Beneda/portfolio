@@ -820,3 +820,280 @@ footer a {
     gap: 0.42rem;
   }
 }
+
+.studioLinks {
+  align-items: flex-start;
+  padding: 1.3rem 0 1.4rem;
+  margin-bottom: 0;
+  gap: 1.2rem 1rem;
+}
+.studioLinks p {
+  flex: 1 1 25rem;
+  max-width: 62ch;
+}
+.studioLinks + .studioGroup .toolsHeading {
+  border-top: 0;
+  margin-top: 0;
+}
+.studioGroup .toolsHeading h3 {
+  font-size: clamp(1.3rem, 2.2vw, 1.75rem);
+  line-height: 1.18;
+}
+.playback .routeFilms {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0.6rem;
+  padding: 0 0 0.95rem;
+}
+.routeFilms button {
+  min-height: 44px;
+  padding: 0.65rem 0.95rem;
+  justify-content: center;
+  font-size: 0.94rem;
+  background: #19192b;
+  color: #dddcef;
+  border: 1px solid #47445d;
+  border-radius: 8px;
+  font-weight: 670;
+}
+.routeFilms button[aria-pressed='true'] {
+  border-color: #b6a2ff;
+  color: #f3edff;
+  background: #322952;
+}
+.routeFilms button:hover {
+  border-color: var(--violet);
+}
+.playback video {
+  aspect-ratio: 16 / 9;
+}
+.playback small {
+  line-height: 1.5;
+}
+@media (max-width: 960px) and (min-width: 681px) {
+  .headerRow {
+    gap: 0.75rem;
+  }
+  .headerRow nav {
+    gap: clamp(0.65rem, 1.6vw, 1.2rem);
+  }
+  .headerRow nav a {
+    font-size: 0.92rem;
+  }
+}
+@media (max-width: 780px) and (min-width: 681px) {
+  .headerRow .headGit span {
+    display: none;
+  }
+  .headerRow nav a {
+    font-size: 0.865rem;
+  }
+}
+@media (max-width: 520px) {
+  .routeFilms button {
+    flex: 1 1 118px;
+    min-height: 48px;
+    font-size: 0.84rem;
+    padding: 0.46rem 0.4rem;
+    line-height: 1.28;
+  }
+  .studioLinks .row {
+    gap: 0.6rem;
+  }
+  .studioLinks .row .secondary {
+    padding-inline: 0.7rem;
+  }
+}
+
+.nativeClip.modelDetails {
+  border-color: var(--stroke);
+  margin: 1.3rem 0 2.2rem;
+}
+.nativeClip:not(.modelDetails) + .modelDetails {
+  margin-top: -2rem;
+  border-top: 0;
+}
+.modelDetails > summary:hover,
+.modelDetails[open] > summary {
+  color: var(--violet);
+}
+.modelShelf,
+#model-view {
+  scroll-margin-top: 7rem;
+}
+.modelShelf .toolsHeading p,
+.modelBar p {
+  font-size: 0.99rem;
+  color: #cecbdf;
+  line-height: 1.5;
+}
+.modelButtons {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.85rem, 2vw, 1.65rem);
+}
+.modelButtons button {
+  position: relative;
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: #f9f8ff;
+  padding: 0;
+  text-align: left;
+  border-radius: 0.55rem;
+}
+.modelButtons img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16/9;
+  border-radius: 0.55rem;
+  background: #10101e;
+  outline: 1px solid #ffffff20;
+  outline-offset: -1px;
+}
+.modelButtons button:is([aria-expanded='true'], :hover) img {
+  outline: 2px solid #bcabff;
+  outline-offset: 2px;
+}
+.modelButtons button[aria-expanded='true'] .modelName {
+  color: var(--violet);
+}
+.modelName {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0.8rem 0 0.22rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.18;
+}
+.modelName svg {
+  width: 17px;
+  height: 17px;
+  color: var(--violet);
+  flex-shrink: 0;
+}
+.modelGame {
+  font: 400 0.84rem var(--mono);
+  color: var(--mute);
+}
+.modelStage {
+  padding: 0.6rem 0 1.2rem;
+}
+.modelShelf .modelStage {
+  padding-top: 1.8rem;
+}
+.modelBar,
+.modelActions,
+.modelActions a,
+.modelActions button {
+  display: flex;
+  align-items: center;
+}
+.modelBar {
+  justify-content: space-between;
+  gap: 0.45rem 1rem;
+  margin-bottom: 0.6rem;
+  flex-wrap: wrap;
+}
+.modelActions {
+  gap: 0.3rem 1.2rem;
+  flex-wrap: wrap;
+}
+.modelActions a,
+.modelActions button {
+  gap: 0.4rem;
+  color: var(--violet);
+  padding: 0.25rem 0;
+  min-height: 44px;
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+.modelActions button {
+  justify-content: center;
+  min-width: 44px;
+}
+.modelActions a:hover,
+.modelActions button:hover {
+  color: white;
+}
+.modelActions a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.modelActions svg {
+  width: 18px;
+  height: 18px;
+}
+.modelStage iframe {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: clamp(470px, 71svh, 715px);
+  border: 0;
+  border-radius: 0.75rem;
+  background: #0e1626;
+  box-shadow: 0 0 0 1px #ffffff18;
+}
+#model-view:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 0.35rem;
+}
+@media (max-width: 760px) {
+  .modelButtons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 1.4rem;
+  }
+  .modelShelf .toolsHeading {
+    padding-bottom: 1.2rem;
+  }
+  .modelName {
+    font-size: 1.05rem;
+    margin: 0.75rem 0 0.22rem;
+  }
+  .modelGame {
+    font-size: 0.77rem;
+  }
+  .modelStage iframe {
+    height: clamp(510px, 70svh, 620px);
+    border-radius: 0.5rem;
+  }
+  .modelActions {
+    gap: 0 0.88rem;
+  }
+  .modelActions a {
+    font-size: 0.89rem;
+  }
+  .modelShelf .modelBar {
+    position: relative;
+  }
+  .modelShelf .modelBar p {
+    padding-right: 44px;
+  }
+  .modelShelf .modelActions button {
+    position: absolute;
+    top: -0.5rem;
+    right: -0.34rem;
+  }
+}
+@media (max-width: 390px) {
+  .modelActions {
+    gap: 0 0.65rem;
+  }
+  .modelActions a {
+    font-size: 0.83rem;
+  }
+  .modelActions a svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .modelStage iframe {
+    height: max(305px, 87svh);
+  }
+}

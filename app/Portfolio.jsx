@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   AppWindow,
+  Box,
   ArrowUpRight,
   Menu,
   FileText,
@@ -30,6 +31,7 @@ import { decode } from '../lib/crates.ts';
 import Arcade from './Arcade.jsx';
 import { Lab, WindowsRelease, Footage, CoverFilm } from './Lab.jsx';
 import FrameLab from './FrameLab.jsx';
+import { ModelDetail, ModelShelf } from './Models.jsx';
 import { Crates, Editor, Flux } from './Boards.jsx';
 import { Pixels, Tune } from './Studio.jsx';
 
@@ -53,8 +55,23 @@ const categories = [
   Landmark,
   MapPinned,
   GraduationCap,
+  CodeXml,
 ];
-const views = ['all', 'games', 'apps', 'web', 'windows', 'trnava', 'slovensko', 'ucm'];
+const views = ['all', 'games', 'apps', 'web', 'windows', 'trnava', 'slovensko', 'ucm', 'gamedev'];
+const studioSections = [
+  {
+    label: ['Hry a merania výkonu', 'Games and performance analysis'],
+    list: ['numerion', 'frame', 'clockwork'],
+  },
+  {
+    label: ['Hrateľné prototypy', 'Playable prototypes'],
+    list: ['copperwake', 'snowline-47', 'tideglass', 'harbor-shift', 'solstice-drift', 'bellwood'],
+  },
+  {
+    label: ['Nástroje na tvorbu hier', 'Tools for making games'],
+    list: ['kota-terrain', 'ink-trail', 'atlas-forge', 'pathsmith', 'editor', 'island-lab'],
+  },
+];
 const universityProjects = ['kompas-ucm', 'semester-fpv'];
 const slovakProjects = [
   ...cityProjects,
@@ -76,6 +93,7 @@ const kinds = (t) => [
   'Trnava',
   t('Slovensko', 'Slovakia'),
   'UCM',
+  t('Vývoj hier', 'Game development'),
 ];
 const typeName = (type, t) =>
   [null, t('Hra', 'Game'), t('Aplikácia', 'App'), t('Web', 'Web')][type];
@@ -90,9 +108,9 @@ function CitySheet({ id, en, t }) {
   );
 }
 
-function Reel({ t, town = false, en = false }) {
+function Reel({ t, town = false, en = false, studio = false }) {
   const film = town ? '/Trnky.mp4' : '/showreel.mp4',
-    label = town ? 'town-heading' : 'reel-heading';
+    label = town ? 'town-heading' : studio ? 'studio-reel-heading' : 'reel-heading';
   const box = useRef(null),
     video = useRef(null);
   const localFile = useRef(''),
@@ -336,10 +354,20 @@ function Card({ p, t, en, eager, selected }) {
     ? p.type === 1
       ? t('Hrať', 'Play')
       : t('Otvoriť', 'Open')
-    : p.live
-      ? t('Projekt', 'Project')
-      : t('Ukážka', 'Preview');
-  const Icon = internal ? (p.type === 1 ? Play : ArrowUpRight) : p.live ? ArrowUpRight : Images;
+    : p.video
+      ? t('Video', 'Video')
+      : p.live
+        ? t('Projekt', 'Project')
+        : t('Ukážka', 'Preview');
+  const Icon = internal
+    ? p.type === 1
+      ? Play
+      : ArrowUpRight
+    : p.video
+      ? CirclePlay
+      : p.live
+        ? ArrowUpRight
+        : Images;
   const desc = selected && labels[p.id] ? t(...labels[p.id]) : p.desc;
   const src = '/' + p.id + '.webp';
   return (
@@ -382,10 +410,14 @@ function Card({ p, t, en, eager, selected }) {
 }
 
 const showcase = {
-  games: ['snowline-47', 'harbor-shift', 'solstice-drift', 'tideglass', 'numerion'],
+  games: ['snowline-47', 'copperwake', 'harbor-shift', 'tideglass', 'numerion'],
   tools: ['montio-workflow', 'minitrnava-lab', 'atlas-obci'],
 };
 const labels = {
+  copperwake: [
+    'Pip nesie posledný lúč rána. Plachti medzi hvezdárňami a doruč obálku skôr, než sa údolie prebudí.',
+    'Pip carries the last ray of dawn. Glide between observatories and deliver the letter before the valley wakes.',
+  ],
   'snowline-47': [
     'Odvez poslednú električku na hvezdáreň. V každej stanici na teba čaká nový sľub.',
     'Drive the last tram to the observatory. A new promise awaits at each station.',
@@ -435,6 +467,8 @@ const collect = (p, name) => {
   switch (name) {
     case 'games':
       return p.type === 1;
+    case 'gamedev':
+      return studioSections.some((s) => s.list.includes(p.id));
     case 'apps':
       return p.type === 2;
     case 'web':
@@ -713,7 +747,52 @@ function ProjectsGallery({ projects, t, en, view, setView }) {
           </div>
         </div>
       )}
-      {featured ? (
+      {view === 'gamedev' && !q ? (
+        <>
+          <div className="townLinks studioLinks">
+            <p>
+              {t(
+                'V Numerione hráč objavuje ostrovy a rieši úlohy. Frame Lab porovná čas GPU s trvaním celej snímky. Nové prototypy a nástroje vznikli s pomocou AI.',
+                'Explore islands and solve puzzles in Numerion. In Frame Lab, compare GPU time with total frame time. The new prototypes and tools were built with AI assistance.',
+              )}
+            </p>
+            <div className="row">
+              <Reel studio en={en} t={t} />
+              <a className="secondary" href="#modely">
+                <Box aria-hidden="true" />
+                {t('3D modely', '3D models')}
+              </a>
+              <a
+                className="secondary"
+                target="_blank"
+                rel="noopener noreferrer"
+                type="application/pdf"
+                href={en ? '/Ivan-Beneda-Portfolio-en.pdf' : '/Ivan-Beneda-Portfolio-sk.pdf'}
+              >
+                <FileText /> {t('Prehľad hier', 'Game portfolio')} · PDF
+              </a>
+              <a
+                className="secondary"
+                target="_blank"
+                rel="noopener noreferrer"
+                type="application/pdf"
+                href={en ? '/Ivan-Beneda-Game-Dev-en.pdf' : '/Ivan-Beneda-Game-Dev-sk.pdf'}
+              >
+                <FileText /> {t('Ako fungujú hry', 'Inside four games')} · PDF
+              </a>
+            </div>
+          </div>
+          {studioSections.map((section, i) => (
+            <div className="studioGroup" key={section.list[0]}>
+              <div className="toolsHeading">
+                <h3>{t(...section.label)}</h3>
+              </div>
+              <div className="gallery">{cards(chosen(section.list), i === 0 ? 3 : 0)}</div>
+              {i === 0 && <ModelShelf en={en} t={t} />}
+            </div>
+          ))}
+        </>
+      ) : featured ? (
         <>
           <div className="gallery highlights">{cards(chosen(showcase.games), 5)}</div>
           <div className="toolsHeading">
@@ -941,6 +1020,7 @@ function Detail({ p, t, en, map, projects }) {
           <Footage p={p} t={t} />
         </details>
       )}
+      <ModelDetail slug={p.id} t={t} en={en} />
       <div className="detailText">
         <div>
           <h2>{t('O projekte', 'About the project')}</h2>
@@ -1041,12 +1121,21 @@ export default function Portfolio({ id, en, map, view }) {
             {[
               ['uvod', t('Úvod', 'Home')],
               ['projekty', t('Projekty', 'Projects')],
+              ['gamedev', t('Pre štúdiá', 'For studios')],
               ['o-mne', t('O mne', 'About')],
             ].map(([key, title]) => (
               <a
-                data-active={active === key}
+                data-active={
+                  active === 'projekty' && section === 'gamedev' && !p
+                    ? key === 'gamedev'
+                    : active === key
+                }
                 key={key}
-                href={(p ? home : '') + '#' + key}
+                href={
+                  key === 'gamedev'
+                    ? cataloguePath(en, 'gamedev')
+                    : (p || (key === 'projekty' && section === 'gamedev') ? home : '') + '#' + key
+                }
                 onClick={() => toggle(false)}
               >
                 {title}

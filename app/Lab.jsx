@@ -82,11 +82,37 @@ export function Lab({ p, t, en }) {
 }
 
 export function Footage({ p, t }) {
+  const hasRoutes = p.id === 'copperwake';
+  const [allLights, selectRoute] = useState(hasRoutes && t(false, true));
+  const filename = allLights ? 'copperwake-all' : p.id;
+  const routes = [
+    t('Priama trasa · SK', 'Direct route · SK'),
+    t('Všetky svetlá · EN', 'All lights · EN'),
+  ];
   return (
-    <section className="playback">
+    <section className="playback" aria-label={t('Záznam z hry', 'Gameplay recording')}>
+      {hasRoutes && (
+        <div
+          className="routeFilms"
+          role="group"
+          aria-label={t('Vybrať záznam', 'Choose recording')}
+        >
+          {routes.map((label, i) => (
+            <button
+              type="button"
+              aria-pressed={i === Number(allLights)}
+              key={label}
+              onClick={() => selectRoute(i === 1)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       <video
-        src={p.video}
-        poster={'/' + p.id + '.webp'}
+        key={filename}
+        src={allLights ? '/copperwake-all.mp4' : p.video}
+        poster={'/' + filename + '.webp'}
         controls
         playsInline
         preload={p.embed ? 'none' : 'metadata'}
@@ -94,10 +120,16 @@ export function Footage({ p, t }) {
       >
         {p.captions && (
           <>
-            <track kind="captions" src={'/' + p.id + '.sk.vtt'} srcLang="sk" label="Slovenčina" />
             <track
               kind="captions"
-              src={'/' + p.id + '.en.vtt'}
+              src={'/' + filename + '.sk.vtt'}
+              srcLang="sk"
+              label="Slovenčina"
+              default={allLights && t(true, false)}
+            />
+            <track
+              kind="captions"
+              src={'/' + filename + '.en.vtt'}
               srcLang="en"
               label="English"
               default={t(false, true)}
@@ -107,7 +139,7 @@ export function Footage({ p, t }) {
       </video>
       <div>
         <p>
-          {p.title} · {p.tech[0]} · Windows
+          {p.title} · {p.tech[0]} · Windows{hasRoutes && ' · ' + routes[Number(allLights)]}
         </p>
         <small>{p.note}</small>
       </div>

@@ -1,0 +1,13 @@
+Original artwork and software
+
+The Courier, Snowline 47 railcar, Brízka and Lark retain the terms of
+their respective source projects. None of the third-party licenses below
+grants permission to reuse these models or other original project files.
+No separate license grant for the original work is made here.
+
+Third-party notices
+
+The build places the complete three.js MIT license and the Manrope
+SIL Open Font License alongside this file as three-license.txt and
+manrope-OFL.txt respectively. The dependencies are provided under
+their own terms. esbuild and Playwright are development tools only.
