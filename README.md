@@ -2,6 +2,8 @@
 
 [Portfolio in Slovak](https://ivan-beneda.vezen.chatgpt.site/) · [English portfolio](https://ivan-beneda.vezen.chatgpt.site/?lang=en) · [60-second showreel](https://ivan-beneda.vezen.chatgpt.site/showreel.mp4)
 
+[Seven games in 48 seconds](https://ivan-beneda.vezen.chatgpt.site/studio/en/) · [Sedem hier za 48 sekúnd](https://ivan-beneda.vezen.chatgpt.site/studio/)
+
 ![A pixel-art campsite in the mountains](public/hero.webp)
 
 I study Applied Computer Science at UCM in Trnava, Slovakia. My interests are gameplay programming, tools for designers and real-time graphics.
@@ -102,6 +104,18 @@ npm run test:browser
 ```
 
 Use `CHANNEL=msedge` when testing with an installed Microsoft Edge browser. The browser test checks game interactions, keyboard controls, level sharing, the language switch, imports, audio, downloads and layout at four viewport widths. Set `PORT` to test a different loopback port.
+
+## Screening a game portfolio
+
+The [studio screening](public/studio/index.html) is a static alternative to the interactive catalogue. It works without an account. Each chapter opens the corresponding project, or jumps to the clip when the [player](public/studio/player.js) is available. The video loads on demand. The Slovak and English editions include a description of each scene and captions for the music-only film.
+
+The 48-second edit uses captured footage with scripted input. Copperwake, Harbor Shift and Snowline 47 use excerpts of the longer videos in this repository. Numerion, Solstice Drift, Tideglass and Bellwood show their browser builds. The Snowline sequence cuts from the first service to Ela and the observatory. It omits the journey between these stops. The other six clips each last six seconds. The film identifies the AI-assisted prototypes individually.
+
+- The film is H.264 at 1280 × 800 and 30 frames per second with a stereo AAC track. The 48 kHz score is synthesised without samples. To render a WAV with Python and NumPy, run `python scripts/studio-score.py score.wav` in the public repository. Choose a new output file.
+- Edit the chapter list and captions in [the page builder](scripts/studio.mjs) and run `node scripts/studio.mjs` to rebuild both pages and both caption tracks. Supply a directory as the first argument to preview the generated files separately. The shared [stylesheet](public/studio/studio.css) and player require no framework.
+- On mobile screens up to 700 CSS pixels and when the browser requests reduced data usage, the screening player selects a 5.6 MB, 832 × 520 copy. The download link always points to the 16.8 MB edition. The hosting service can answer byte-range requests with the complete video. Both the [catalogue](app/Film.jsx) and screening player load a seekable object URL after a play request to support native timeline controls.
+- To make a portable edition, run `python scripts/screening.py screening.zip` with Python 3 and a fresh output name. Extract the archive and open `index.html` for Slovak or `en.html` for English. The full film, captions, fonts, licences and four public PDF files are included. The playable games, GitHub links and 3D viewer require internet.
+- For a local web test, serve `public/` over HTTP. Open `/studio/` or `/studio/en/`. Run `node tests/studio.cjs` with Playwright, using `PORT` to choose a loopback port. To test the portable version set `STUDIO_OFFLINE_ROOT` to the extracted folder. Run `node --test tests/studio.test.mjs` to check both HTML editions, links, timings and asset sizes.
 
 ## Link previews
 

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { ExternalLink, Maximize, Download, QrCode } from 'lucide-react';
+import { Film } from './Film.jsx';
 
 export function Lab({ p, t, en }) {
   const frame = useRef(null);
@@ -109,14 +110,12 @@ export function Footage({ p, t }) {
           ))}
         </div>
       )}
-      <video
+      <Film
         key={filename}
+        t={t}
         src={allLights ? '/copperwake-all.mp4' : p.video}
         poster={'/' + filename + '.webp'}
-        controls
-        playsInline
-        preload={p.embed ? 'none' : 'metadata'}
-        aria-label={p.title + t(' · záznam z hry vo Windows', ' · Windows gameplay')}
+        label={p.title + t(' · záznam z hry vo Windows', ' · Windows gameplay')}
       >
         {p.captions && (
           <>
@@ -136,7 +135,7 @@ export function Footage({ p, t }) {
             />
           </>
         )}
-      </video>
+      </Film>
       <div>
         <p>
           {p.title} · {p.tech[0]} · Windows{hasRoutes && ' · ' + routes[Number(allLights)]}

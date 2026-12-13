@@ -31,6 +31,7 @@ import { decode } from '../lib/crates.ts';
 import Arcade from './Arcade.jsx';
 import { Lab, WindowsRelease, Footage, CoverFilm } from './Lab.jsx';
 import FrameLab from './FrameLab.jsx';
+import { Film } from './Film.jsx';
 import { ModelDetail, ModelShelf } from './Models.jsx';
 import { Crates, Editor, Flux } from './Boards.jsx';
 import { Pixels, Tune } from './Studio.jsx';
@@ -108,68 +109,19 @@ function CitySheet({ id, en, t }) {
   );
 }
 
-function Reel({ t, town = false, en = false, studio = false }) {
+function Reel({ t, town = false, en = false }) {
   const film = town ? '/Trnky.mp4' : '/showreel.mp4',
-    label = town ? 'town-heading' : studio ? 'studio-reel-heading' : 'reel-heading';
+    label = town ? 'town-heading' : 'reel-heading';
   const box = useRef(null),
-    video = useRef(null);
-  const localFile = useRef(''),
-    pending = useRef(null);
-  const [chapterStatus, setChapterStatus] = useState('');
-  function releaseFile() {
-    pending.current?.abort();
-    pending.current = null;
-    if (localFile.current) URL.revokeObjectURL(localFile.current);
-    localFile.current = '';
-  }
-  useEffect(() => releaseFile, []);
-  async function seek(time) {
-    const player = video.current;
-    pending.current?.abort();
-    const controller = new AbortController();
-    pending.current = controller;
-    setChapterStatus('');
-    try {
-      // Static hosts can return a complete 200 response even for a byte range.
-      // Keep native streaming until a requested chapter needs a seekable blob.
-      const last = player.seekable.length ? player.seekable.end(player.seekable.length - 1) : 0;
-      if (time > last && !localFile.current) {
-        setChapterStatus(t('Načítavam kapitolu…', 'Loading chapter…'));
-        const response = await fetch(film, { signal: controller.signal });
-        if (!response.ok) throw Error('unavailable');
-        const bytes = await response.blob();
-        if (controller.signal.aborted) return;
-        localFile.current = URL.createObjectURL(bytes);
-        player.src = localFile.current;
-      }
-      if (!player.readyState) {
-        await new Promise((resolve, reject) => {
-          const options = { once: true, signal: controller.signal };
-          player.addEventListener('loadedmetadata', resolve, options);
-          player.addEventListener('error', reject, options);
-          controller.signal.addEventListener('abort', reject, { once: true });
-        });
-      }
-      if (controller.signal.aborted) return;
-      player.currentTime = time;
-      player.play().catch(() => {});
-      player.focus({ preventScroll: true });
-      box.current.scrollTop = 0;
-      setChapterStatus('');
-    } catch {
-      if (!controller.signal.aborted)
-        setChapterStatus(
-          t(
-            'Kapitolu sa nepodarilo načítať. Skús to znova.',
-            'Could not load the chapter. Please retry.',
-          ),
-        );
-    }
+    controller = useRef(null);
+  function seek(time) {
+    box.current.scrollTop = 0;
+    controller.current.play(time);
   }
   function open() {
     window.dispatchEvent(new Event('play-reel'));
     box.current.showModal();
-    video.current.play().catch(() => {});
+    seek(0);
   }
   return (
     <>
@@ -184,13 +136,7 @@ function Reel({ t, town = false, en = false, studio = false }) {
         onClick={(e) => {
           if (e.target === box.current) box.current.close();
         }}
-        onClose={() => {
-          video.current.pause();
-          video.current.currentTime = 0;
-          if (localFile.current) video.current.src = film;
-          releaseFile();
-          setChapterStatus('');
-        }}
+        onClose={() => controller.current?.close()}
       >
         <div>
           <div className="toolbar">
@@ -208,14 +154,12 @@ function Reel({ t, town = false, en = false, studio = false }) {
               <X />
             </button>
           </div>
-          <video
-            playsInline
-            controls
-            preload="none"
-            ref={video}
+          <Film
+            controller={controller}
+            t={t}
             src={film}
             poster={town ? '/Trnky-poster.webp' : '/hero.webp'}
-            aria-label={
+            label={
               town
                 ? t('Ukážka hry Trnky', 'Trnky walkthrough')
                 : t('Ukážky hier a nástrojov', 'Games and tools showcase')
@@ -233,7 +177,7 @@ function Reel({ t, town = false, en = false, studio = false }) {
                 <track kind="subtitles" srcLang="sk" label="Slovenčina" src="/Trnky-sk.vtt" />
               </>
             )}
-          </video>
+          </Film>
           <details>
             <summary>{t('Kapitoly a obsah videa', 'Chapters and video description')}</summary>
             <p>
@@ -244,7 +188,6 @@ function Reel({ t, town = false, en = false, studio = false }) {
                     'Music only. A crane moves containers, water flows through a canal and a tour of the academy leads to a PC assembly demo. Performance charts, a race, a glider flight and a railway follow. The final scenes show an interactive story and two business apps.',
                   )}
             </p>
-            {chapterStatus && <p role="status">{chapterStatus}</p>}
             <div className="reelIndex">
               {(town
                 ? townChapters(t)
@@ -757,7 +700,10 @@ function ProjectsGallery({ projects, t, en, view, setView }) {
               )}
             </p>
             <div className="row">
-              <Reel studio en={en} t={t} />
+              <a className="secondary" href={en ? '/studio/en/' : '/studio/'}>
+                <CirclePlay aria-hidden="true" />
+                {t('7 hier · 48 s', '7 games · 48s')}
+              </a>
               <a className="secondary" href="#modely">
                 <Box aria-hidden="true" />
                 {t('3D modely', '3D models')}
@@ -1000,18 +946,7 @@ function Detail({ p, t, en, map, projects }) {
         </div>
       )}
       {p.video && p.embed && (
-        <details
-          className="nativeClip"
-          onToggle={(event) => {
-            const box = event.currentTarget;
-            const player = box.querySelector('video');
-            if (!box.open) player?.pause();
-            else if (player?.readyState === 0 && player.networkState !== 2) {
-              player.preload = 'metadata';
-              player.load();
-            }
-          }}
-        >
+        <details className="nativeClip">
           <summary>
             <CirclePlay aria-hidden="true" />
             {t('Záznam z hry pre Windows', 'Windows gameplay recording')} <span>{p.tech[0]}</span>

@@ -137,6 +137,13 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
     assert.ok(Math.abs((await show.evaluate((v) => v.duration)) - 60) < 0.15);
     await page.locator('dialog[open] summary').click();
     assert.equal(await page.locator('.reelIndex button').count(), 10);
+    await show.evaluate((video) => {
+      video.pause();
+      video.currentTime = 31;
+    });
+    await page.waitForFunction(
+      () => document.querySelector('dialog[open] video')?.currentTime >= 31,
+    );
     await page.locator('.reelIndex button').filter({ hasText: 'Ink Trail' }).click();
     await page.waitForFunction(
       () => document.querySelector('dialog[open] video').currentTime >= 46,
@@ -244,10 +251,12 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
     assert.equal(await page.locator('.studioLinks a[type="application/pdf"]').count(), 2);
     assert.equal(await page.locator('.modelShelf button').count(), 4);
     assert.equal(await page.locator('.modelStage iframe').count(), 0);
-    await page.locator('.studioLinks button').first().click();
-    await page.locator('dialog[open] video').waitFor();
-    await page.keyboard.press('Escape');
-    await page.locator('dialog[open]').waitFor({ state: 'detached' });
+    await page.locator('.studioLinks a[href="/studio/"]').click();
+    await page.locator('video[src*="ivan-beneda-games.mp4"]').waitFor();
+    await page.locator('.list button.chapter').first().waitFor();
+    assert.equal(await page.locator('.list button.chapter').count(), 7);
+    await page.goBack({ waitUntil: 'domcontentloaded' });
+    await page.locator('.studioLinks').waitFor();
     await page.locator('.findButton').click();
     await page.locator('.findRow input').fill('copperwake');
     assert.equal(await page.locator('.project').count(), 1);
@@ -257,6 +266,7 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
     assert.equal(await page.title(), 'Game development · Ivan Beneda');
     assert.deepEqual(await groupSize(), [3, 6, 6]);
     await expectText(page.locator('.studioLinks'), 'Inside four games');
+    assert.equal(await page.locator('.studioLinks a[href="/studio/en/"]').count(), 1);
     await go('?view=unknown');
     assert.equal(await page.locator('.project').count(), 8);
     console.log(
