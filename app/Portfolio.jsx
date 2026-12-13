@@ -1059,6 +1059,17 @@ function Detail({ p, t, en, map, projects }) {
           )}
           <div className="row">
             {cityProjects.includes(p.id) && <CitySheet id={p.id} t={t} en={en} />}
+            {p.id === 'atlas-forge' && (
+              <a
+                className="secondary"
+                target="_blank"
+                rel="noreferrer"
+                href={p.source + '/blob/main/docs/godot.md' + (en ? '' : '#slovensky')}
+              >
+                <FileText aria-hidden="true" />
+                {t('Návod pre Godot 4', 'Godot 4 guide')}
+              </a>
+            )}
             {related && (
               <a className="primary" href={route(related.id, en)}>
                 {related.title}
