@@ -103,6 +103,12 @@ npm run test:browser
 
 Use `CHANNEL=msedge` when testing with an installed Microsoft Edge browser. The browser test checks game interactions, keyboard controls, level sharing, the language switch, imports, audio, downloads and layout at four viewport widths. Set `PORT` to test a different loopback port.
 
+## Link previews
+
+The [Open Graph](https://ogp.me/) fields and large-image metadata are rendered on the server for every collection and project in Slovak and English. The share images are 1200 × 630 JPEGs. This fits [LinkedIn's image guidance](https://www.linkedin.com/help/linkedin/answer/a521928). The gallery continues to use smaller WebP files.
+
+After updating a title, technology list or screenshot, run `node scripts/previews.mjs` in the public repository with Playwright and a browser installed. The [builder](scripts/previews.mjs) renders existing portfolio graphics and bundled fonts with networking disabled. To preview one image outside the public directory use `node scripts/previews.mjs sample-previews view-gamedev-sk.jpg`. Run `npm test` afterwards. The [URL mapping](lib/previews.js) recognises only projects and collections from the catalogue. Unknown collection names use the home preview.
+
 ## Server and storage
 
 - [Copperwake](https://github.com/Ivan-Beneda/copperwake) is a native C++ platform adventure for Windows built with Unreal Engine 5.9. The web page includes a continuous daytime run and a shorter edit from a run that collects all the lights. Both use scripted input with the game's own audio, and have Slovak and English captions.

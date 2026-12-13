@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { statSync } from 'node:fs';
 import { collection, collectionMeta } from '../lib/projects.js';
 import { labs } from '../lib/labs.js';
+import { linkMetadata, previewViews } from '../lib/previews.js';
 import { handle } from '../lib/labs/meadow/api.ts';
 import { validate } from '../lib/labs/request.ts';
 import { create, snapshot, points, suggest, buy, tick } from '../lib/labs/meadow/valley.ts';
@@ -40,6 +41,53 @@ test('Collection links have matching titles, previews and field guides', () => {
   asset('copperwake-all.webp');
   asset('models/index.html');
   for (const name of ['pip', 'tram', 'tug', 'lark']) asset('model-' + name + '.webp');
+});
+
+test('Public links expose localized Open Graph and large image metadata without client scripts', () => {
+  const base = 'https://ivan-beneda.vezen.chatgpt.site/';
+  const used = new Set();
+  for (const t of [en, sk]) {
+    const english = t === en;
+    const cases = [...previewViews.map((key) => [null, key]), ...collection(t).map((p) => [p, ''])];
+    const urls = new Set();
+    for (const [project, key] of cases) {
+      const selection = collectionMeta(key, t);
+      const meta = linkMetadata(project, key, selection, english);
+      const graph = meta.openGraph;
+      const image = graph.images[0];
+      assert.equal(graph.type, 'website');
+      assert.equal(graph.locale, english ? 'en_GB' : 'sk_SK');
+      assert.equal(graph.description, project?.desc || selection.description);
+      assert.equal(graph.title, meta.title);
+      assert.equal(meta.twitter.card, 'summary_large_image');
+      assert.equal(image.type, 'image/jpeg');
+      assert.deepEqual([image.width, image.height], [1200, 630]);
+      assert.equal(image.url, meta.twitter.images[0].url);
+      const heading = project ? project.title + ' · ' + project.tech.join(' · ') : selection.title;
+      assert.ok(image.alt.startsWith(heading + '. '));
+      assert.ok(image.alt.length > heading.length + 15 && image.alt.length <= 230);
+      assert.equal(image.alt, meta.twitter.images[0].alt);
+      const other = linkMetadata(project, key, selection, !english);
+      assert.notEqual(image.alt, other.openGraph.images[0].alt);
+      assert.ok(image.url.startsWith(base + 'og/'));
+      const local = image.url.slice(base.length);
+      assert.match(local, /^og\/[a-z0-9-]+\.jpg$/);
+      asset(local);
+      used.add(local);
+      const url = new URL(graph.url);
+      assert.equal(url.origin + '/', base);
+      assert.equal(url.searchParams.get('lang'), english ? 'en' : null);
+      assert.equal(url.searchParams.get('p'), project?.id || null);
+      assert.equal(url.searchParams.get('view'), key || null);
+      assert.equal(urls.has(graph.url), false);
+      urls.add(graph.url);
+    }
+    const home = linkMetadata(null, '', collectionMeta('', t), english);
+    for (const invalid of ['__proto__', 'bad', 'constructor', '../data']) {
+      assert.deepEqual(linkMetadata(null, invalid, collectionMeta(invalid, t), english), home);
+    }
+  }
+  assert.equal(used.size, 61);
 });
 
 test('Catalogue uses stable identifiers, complete local assets and bilingual entries', () => {
