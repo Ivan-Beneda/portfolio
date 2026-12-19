@@ -81,15 +81,22 @@ export function Film({ src, label, poster, t, controller, children }) {
     enhance(true);
     const node = video.current;
     const container = node.closest('details.nativeClip');
-    const onFold = () => {
-      if (container.open) return;
+    const stage = node.closest('main');
+    // Suspend playback at its current position. Cancel a pending download so
+    // the player cannot start or take focus after the gallery has opened.
+    const suspend = () => {
       if (current.current?.loaded) {
         sequence.current++;
         node.pause();
       } else close();
     };
+    const onFold = () => {
+      if (!container.open) suspend();
+    };
+    stage?.addEventListener('gallery-open', suspend);
     container?.addEventListener('toggle', onFold);
     return () => {
+      stage?.removeEventListener('gallery-open', suspend);
       container?.removeEventListener('toggle', onFold);
       discard();
     };

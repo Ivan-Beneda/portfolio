@@ -149,18 +149,18 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
       () => document.querySelector('dialog[open] video').currentTime >= 46,
     );
     await click('Zavrieť');
-    await click('Zapnúť zvuk táboráka');
-    await click('Stlmiť táborák');
+    await click('Zapnúť zvuk električky');
+    await click('Stlmiť električku');
     for (const [name, n] of [
-      ['Hry', 17],
-      ['Aplikácie', 20],
+      ['Hry', 18],
+      ['Aplikácie', 21],
       ['Weby', 8],
-      ['Windows', 8],
+      ['Windows', 10],
       ['Trnava', 3],
       ['Slovensko', 8],
       ['UCM', 2],
-      ['Vývoj hier', 15],
-      ['Všetko', 40],
+      ['Vývoj hier', 17],
+      ['Všetko', 42],
       ['Výber', 8],
     ]) {
       if (['Windows', 'Trnava', 'Slovensko', 'UCM', 'Vývoj hier'].includes(name))
@@ -178,7 +178,7 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('.topicToggle').getAttribute('aria-expanded'), 'false');
     await page.locator('.more').click();
-    assert.equal(await page.locator('.project').count(), 40);
+    assert.equal(await page.locator('.project').count(), 42);
     await page.evaluate(async () =>
       Promise.all(
         [...document.images].map((el) => {
@@ -192,20 +192,21 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
     await page.locator('html[lang=en]').waitFor();
     assert.equal(await page.locator('html').getAttribute('lang'), 'en');
     await checkPortfolio('en');
-    assert.equal(await page.locator('.project').count(), 40);
+    assert.equal(await page.locator('.project').count(), 42);
     await page.locator('.topicToggle').click();
     await click('Windows');
     assert.equal(new URL(page.url()).searchParams.get('view'), 'windows');
     await page.reload();
     await page.locator('[data-ready=yes]').waitFor();
-    assert.equal(await page.locator('.project').count(), 8);
-    await expectText(page.locator('.project'), 'Ink Trail');
+    assert.equal(await page.locator('.project').count(), 10);
+    for (const title of ['Ink Trail', 'Meshledger', 'Priehrada'])
+      await expectText(page.locator('.project'), title);
     await go('?view=games#projekty');
-    assert.equal(await page.locator('.project').count(), 17);
+    assert.equal(await page.locator('.project').count(), 18);
     await expectText(page.locator('.project'), 'Snowline 47');
     await expectText(page.locator('.project'), 'Copperwake');
     await go('?view=apps#projekty');
-    assert.equal(await page.locator('.project').count(), 20);
+    assert.equal(await page.locator('.project').count(), 21);
     await go('?view=slovensko#projekty');
     assert.equal(await page.title(), 'Slovensko · Ivan Beneda');
     assert.equal(
@@ -245,8 +246,8 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
       page
         .locator('.studioGroup')
         .evaluateAll((groups) => groups.map((g) => g.querySelectorAll('.project').length));
-    assert.deepEqual(await groupSize(), [3, 6, 6]);
-    assert.equal(await page.locator('.studioGroup .project').count(), 15);
+    assert.deepEqual(await groupSize(), [3, 7, 7]);
+    assert.equal(await page.locator('.studioGroup .project').count(), 17);
     assert.equal(await page.locator('.studioGroup .project[href*="p=numerion"]').count(), 1);
     assert.equal(await page.locator('.studioLinks a[type="application/pdf"]').count(), 2);
     assert.equal(await page.locator('.modelShelf button').count(), 4);
@@ -261,10 +262,10 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
     await page.locator('.findRow input').fill('copperwake');
     assert.equal(await page.locator('.project').count(), 1);
     await page.locator('.findRow input').press('Escape');
-    assert.deepEqual(await groupSize(), [3, 6, 6]);
+    assert.deepEqual(await groupSize(), [3, 7, 7]);
     await go('?lang=en&view=gamedev#projekty');
     assert.equal(await page.title(), 'Game development · Ivan Beneda');
-    assert.deepEqual(await groupSize(), [3, 6, 6]);
+    assert.deepEqual(await groupSize(), [3, 7, 7]);
     await expectText(page.locator('.studioLinks'), 'Inside four games');
     assert.equal(await page.locator('.studioLinks a[href="/studio/en/"]').count(), 1);
     await go('?view=unknown');
@@ -398,6 +399,13 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
         'ember',
       ]) {
         await go('?p=' + p + '&lang=en');
+        if (!p) {
+          const targets = await page
+            .locator('.projectModes button')
+            .evaluateAll((buttons) => buttons.map((b) => [b.offsetWidth, b.offsetHeight]));
+          assert.equal(targets.length, 5);
+          assert.ok(targets.every(([w, h]) => w >= 44 && h >= 44));
+        }
       }
     }
     await go('?lang=en&view=trnava#projekty');

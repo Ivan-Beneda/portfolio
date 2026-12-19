@@ -51,12 +51,12 @@
 }
 :root {
   color-scheme: dark;
-  --bg: #0b0b14;
-  --ink: #faf9ff;
-  --muted: #c0bfd2;
-  --line: #2c2b41;
-  --signal: #c7b5ff;
-  --paper: #171627;
+  --bg: #0c101c;
+  --ink: #fffaf3;
+  --muted: #bdc5d8;
+  --line: #2b344b;
+  --signal: #ffbc76;
+  --paper: #161d30;
   --mono: Plex, ui-monospace, monospace;
   --pixel: Jersey, Impact, sans-serif;
   background: var(--bg);
@@ -197,7 +197,7 @@ h1 {
 }
 .download {
   padding: 1px 15px;
-  border: 1px solid #45435c;
+  border: 1px solid #475468;
   border-radius: 6px;
   flex-shrink: 0;
 }
@@ -221,7 +221,7 @@ h1 {
 }
 .stage {
   position: relative;
-  background: #05050c;
+  background: #050814;
   border-radius: 9px;
 }
 video {
@@ -231,7 +231,7 @@ video {
   display: block;
   object-fit: contain;
   max-height: 86svh;
-  background: #050511;
+  background: #050a16;
   border-radius: inherit;
 }
 .stage.waiting video {
@@ -243,7 +243,7 @@ video {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(24deg, #0c0b22b8 1%, transparent 42%);
+  background: linear-gradient(24deg, #0c101cb8 1%, transparent 42%);
   border-radius: inherit;
 }
 .launch {
@@ -255,11 +255,11 @@ video {
   padding: 0 24px 0 22px;
   gap: 13px;
   border-radius: 7px;
-  background: #fcfaff;
-  color: #111021;
+  background: #ffbc76;
+  color: #20170d;
   font-size: 18px;
   font-weight: 850;
-  box-shadow: 0 2px 14px #100f2640;
+  box-shadow: 0 2px 14px #080f2640;
 }
 .launch::after {
   content: '';
@@ -268,7 +268,7 @@ video {
   pointer-events: none;
 }
 .launch:hover {
-  background: #e8e1ff;
+  background: #ffcf95;
 }
 .launch:active {
   translate: 0 1px;
@@ -276,8 +276,8 @@ video {
 .launch span {
   font: 16px var(--mono);
   padding-left: 1em;
-  border-left: 1px solid #bfbac9;
-  color: #3b374d;
+  border-left: 1px solid #b7773f;
+  color: #3e2d18;
 }
 .launch svg {
   width: 24px;
@@ -344,7 +344,7 @@ video {
   position: relative;
 }
 .chapter[aria-current] {
-  background: #201c36;
+  background: #1c2a43;
 }
 .chapter[aria-current]::before {
   content: '';
@@ -354,7 +354,7 @@ video {
   background: var(--signal);
 }
 .chapter:hover {
-  background: #242237;
+  background: #1c2537;
 }
 .chapter:focus-visible {
   z-index: 2;

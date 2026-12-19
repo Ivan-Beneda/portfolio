@@ -10,7 +10,7 @@ WHERE studio_holds.expires <= ?`;
 export const LIST = `SELECT day, start, hours FROM studio_holds
 WHERE day > ? AND day <= ? AND expires > ? ORDER BY day, start`;
 export const CANCEL =
-  'UPDATE studio_holds SET expires = 0 WHERE day = ? AND start = ? AND claim = ? AND expires > ?';
+  'UPDATE studio_holds SET expires = 0 WHERE day = ? AND start = ? AND hours = ? AND claim = ? AND expires > ?';
 export const LOOKUP =
   'SELECT expires FROM studio_holds WHERE day = ? AND start = ? AND hours = ? AND claim = ? AND expires > ?';
 export const HOLD = 600;
@@ -39,7 +39,8 @@ export async function readBooking(source: string, now: number) {
     hours = Number(duration);
   const date = new Date(day);
   if (
-    day <= today ||
+    day < today ||
+    (day === today && action === 'book') ||
     day > last ||
     date.toISOString().slice(0, 10) !== day ||
     date.getUTCDay() === 1 ||

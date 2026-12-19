@@ -4,6 +4,9 @@ import {
   AppWindow,
   Box,
   ArrowUpRight,
+  ArrowDown,
+  ArrowRight,
+  ArrowLeft,
   Menu,
   FileText,
   X,
@@ -29,9 +32,15 @@ import { collection, collectionMeta, repo } from '../lib/projects.js';
 import { translation, route, Share } from './ui.jsx';
 import { decode } from '../lib/crates.ts';
 import Arcade from './Arcade.jsx';
+import { crossingSound } from '../lib/crossing.js';
+import Study from './Study.jsx';
+import { loanLink, loanSnapshot } from '../lib/examples.js';
+import { fold as foldText, parsePicks, pickPath } from '../lib/picks.js';
+import { PickButton, Folio } from './Picks.jsx';
 import { Lab, WindowsRelease, Footage, CoverFilm } from './Lab.jsx';
 import FrameLab from './FrameLab.jsx';
 import { Film } from './Film.jsx';
+import { GalleryButton, Screens } from './Screens.jsx';
 import { ModelDetail, ModelShelf } from './Models.jsx';
 import { Crates, Editor, Flux } from './Boards.jsx';
 import { Pixels, Tune } from './Studio.jsx';
@@ -66,11 +75,27 @@ const studioSections = [
   },
   {
     label: ['Hrateľné prototypy', 'Playable prototypes'],
-    list: ['copperwake', 'snowline-47', 'tideglass', 'harbor-shift', 'solstice-drift', 'bellwood'],
+    list: [
+      'copperwake',
+      'snowline-47',
+      'priehrada',
+      'tideglass',
+      'harbor-shift',
+      'solstice-drift',
+      'bellwood',
+    ],
   },
   {
     label: ['Nástroje na tvorbu hier', 'Tools for making games'],
-    list: ['kota-terrain', 'ink-trail', 'atlas-forge', 'pathsmith', 'editor', 'island-lab'],
+    list: [
+      'meshledger',
+      'kota-terrain',
+      'ink-trail',
+      'atlas-forge',
+      'pathsmith',
+      'editor',
+      'island-lab',
+    ],
   },
 ];
 const universityProjects = ['kompas-ucm', 'semester-fpv'];
@@ -227,8 +252,17 @@ function Ambience({ t }) {
       player.current = null;
       set(false);
     }
+    const visibility = () => {
+      if (document.hidden) stop();
+    };
     window.addEventListener('play-reel', stop);
-    return () => window.removeEventListener('play-reel', stop);
+    document.addEventListener('visibilitychange', visibility);
+    window.addEventListener('pagehide', stop);
+    return () => {
+      window.removeEventListener('play-reel', stop);
+      document.removeEventListener('visibilitychange', visibility);
+      window.removeEventListener('pagehide', stop);
+    };
   }, []);
   useEffect(
     () => () => {
@@ -244,54 +278,41 @@ function Ambience({ t }) {
       return;
     }
     try {
-      const ctx = new AudioContext(),
-        sr = ctx.sampleRate;
+      set(true);
+      const ctx = new AudioContext();
       player.current = ctx;
       await ctx.resume();
-      const buf = ctx.createBuffer(1, sr * 16, sr),
-        pcm = buf.getChannelData(0);
-      let noise = 0,
-        crackle = 0;
-      for (let i = 0; i < pcm.length; i++) {
-        const s = i / sr;
-        const random = Math.random() * 2 - 1;
-        noise = (noise + 0.023 * random) / 1.023;
-        crackle = Math.random() < 0.00013 ? 0.105 : crackle * 0.996;
-        const melody = [220, 329.625, 293.665, 246.94, 196, 329.625, 369.99, 293.665][
-          Math.floor(s / 2)
-        ];
-        const pad =
-          Math.sin(2 * Math.PI * 110 * s) * 0.017 + Math.sin(2 * Math.PI * 165 * s) * 0.009;
-        const note =
-          Math.sin(2 * Math.PI * melody * s) * 0.027 * Math.sin(((s % 2) * Math.PI) / 2) ** 2;
-        pcm[i] = (pad + note + noise * 0.32 + random * crackle) * Math.min(1, s * 4, (16 - s) * 4);
-      }
+      if (player.current !== ctx) return;
+      const buf = crossingSound(ctx);
       const node = ctx.createBufferSource();
       node.buffer = buf;
       node.loop = true;
       node.connect(ctx.destination);
       node.start();
-      set(true);
     } catch {
+      player.current?.close();
+      player.current = null;
+      set(false);
       tell(true);
     }
   }
   const label = on
-    ? t('Stlmiť táborák', 'Mute campfire')
-    : t('Zapnúť zvuk táboráka', 'Play campfire ambience');
+    ? t('Stlmiť električku', 'Mute tram')
+    : t('Zapnúť zvuk električky', 'Play tram sounds');
   return (
     <button
       aria-pressed={on}
-      aria-label={label}
-      title={label}
+      aria-label={error ? t('Zvuk nedostupný', 'Audio unavailable') : label}
+      title={error ? t('Zvuk nedostupný', 'Audio unavailable') : label}
+      disabled={error}
       className="ambience"
       onClick={toggle}
     >
-      {error ? t('Zvuk nedostupný', 'Audio unavailable') : on ? <Volume2 /> : <VolumeX />}
+      {on ? <Volume2 /> : <VolumeX />}
     </button>
   );
 }
-function Card({ p, t, en, eager, selected }) {
+function Card({ p, t, en, eager, selected, order = [] }) {
   const internal = !!(available[p.id] || p.embed);
   const title = internal
     ? p.type === 1
@@ -312,9 +333,14 @@ function Card({ p, t, en, eager, selected }) {
         ? ArrowUpRight
         : Images;
   const desc = selected && labels[p.id] ? t(...labels[p.id]) : p.desc;
-  const src = '/' + p.id + '.webp';
+  const src =
+    p.id === 'ember' || p.id === 'luna' ? '/screens/' + p.id + '/play.webp' : '/' + p.id + '.webp';
   return (
-    <a className="project" href={route(p.id, en)}>
+    <a
+      className="project"
+      data-slug={p.id}
+      href={route(p.id, en) + (order.length ? '&list=' + order.join(',') : '')}
+    >
       <div className={'cover thumb-' + p.id}>
         <img
           src={src}
@@ -353,10 +379,14 @@ function Card({ p, t, en, eager, selected }) {
 }
 
 const showcase = {
-  games: ['snowline-47', 'copperwake', 'harbor-shift', 'tideglass', 'numerion'],
+  games: ['priehrada', 'copperwake', 'numerion', 'tideglass', 'bellwood'],
   tools: ['montio-workflow', 'minitrnava-lab', 'atlas-obci'],
 };
 const labels = {
+  priehrada: [
+    'Prievoz po búrke stojí. Odraz strely hliadky, spusti čerpadlá a otvor cestu cez priehradu.',
+    'A storm has stopped the ferry. Deflect patrol fire, restart the pumps and open the crossing.',
+  ],
   copperwake: [
     'Pip nesie posledný lúč rána. Plachti medzi hvezdárňami a doruč obálku skôr, než sa údolie prebudí.',
     'Pip carries the last ray of dawn. Glide between observatories and deliver the letter before the valley wakes.',
@@ -374,8 +404,8 @@ const labels = {
     'Three promises and a missing morning. Your choices shape the village that wakes up.',
   ],
   'harbor-shift': [
-    'Presuň náklad na správne móla. Dvanásť hlavolamov používa rovnaké pravidlá v Unreal Engine aj v prehliadači.',
-    'Route cargo to the right piers. The same C++ rules run twelve puzzles in Unreal Engine and in your browser.',
+    'Presuň náklad na správne móla. Na 24 zmenách platia rovnaké pravidlá v Unreal Engine aj v prehliadači.',
+    'Route cargo to the right piers. The same C++ rules run 24 shifts in Unreal Engine and in your browser.',
   ],
   tideglass: [
     'Rozveď vodu medzi ostrovmi. Každé otočenie kanála zmení tok aj v ďalších častiach siete.',
@@ -430,12 +460,35 @@ const collect = (p, name) => {
       return true;
   }
 };
-const foldText = (s) =>
-  s
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .trim()
-    .toLowerCase();
+const topics = {
+  'snowline-47': '3D vlak tram železnica adventúra rpg príbeh adventure railway story',
+  copperwake: '3D lietanie plachtenie flight adventure adventúra',
+  'solstice-drift': '3D strieľačka shooter lietadlo',
+  'amber-circuit': '3D preteky autá racing cars',
+  bellwood: '2D rpg adventure príbeh dedina adventúra',
+  skyweave: '3D lietanie flight',
+  'harbor-shift': '3D logická hra puzzle prístav',
+  tideglass: '3D voda puzzle logická hra',
+  numerion: '3D matematika vzdelávanie škola education',
+  'atlas-obci': 'demografia mapy samospráva obyvateľstvo population map',
+  'kota-terrain': 'turistika mapy gpx 3D hory',
+  'minitrnava-lab': 'mesto trnava deti žetóny jedlo points lunch',
+  'mestsky-servis': 'samospráva mesto podnety trnava',
+  'rozpocet-trnavy': 'samospráva financie mesto výdavky trnava',
+  'prestup-bk': 'doprava autobus vlak cestovanie',
+  'island-lab': 'mapy terén 3D',
+  'atlas-forge': 'sprites textúry atlas',
+  priehrada: '3D FPS first person shooter strieľačka akcia Spillway Brezová prievoz Godot',
+  meshledger: 'glb gltf asset geometry triangles 3D modely optimalizácia siete CSV CLI',
+  'montio-workflow': 'partneri simulácia provízie výplata',
+  'ink-trail': 'dialógy príbeh vetvenie story',
+  dielna: 'cenová ponuka služby pdf zákazky',
+  dvorna: 'reservation booking kalendár prenájom ics',
+  kurzovna: 'bitcoin krypto crypto ceny kurz',
+  tune: 'hudba slučka zvuk music audio',
+  pixels: 'kreslenie animácia sprite art',
+  frame: 'profiling benchmark fps nanite gpu',
+};
 function ProjectsGallery({ projects, t, en, view, setView }) {
   const [query, search] = useState(''),
     [looking, look] = useState(false),
@@ -450,6 +503,7 @@ function ProjectsGallery({ projects, t, en, view, setView }) {
   const fields = (p) => [
     p.title,
     p.desc,
+    topics[p.id] || '',
     p.tech.join(' '),
     p.size ? 'windows' : '',
     ...(labels[p.id] || []),
@@ -460,7 +514,8 @@ function ProjectsGallery({ projects, t, en, view, setView }) {
   ];
   const matches = (p) =>
     !q || q.split(/\s+/).every((word) => foldText(fields(p).join(' ')).includes(word));
-  const list = projects.filter((p) => collect(p, view) && matches(p));
+  const found = projects.filter(matches);
+  const list = found.filter((p) => collect(p, view));
   const names = Object.fromEntries(views.map((v, i) => [v, kinds(t)[i]]));
   names[''] = t('Výber', 'Selected');
   const groups = views.slice(4);
@@ -506,6 +561,46 @@ function ProjectsGallery({ projects, t, en, view, setView }) {
       document.removeEventListener('keydown', close);
     };
   }, [open]);
+  const restored = useRef(false);
+  useEffect(() => {
+    const back = history.state?.galleryReturn;
+    if (restored.current || !back) return;
+    restored.current = true;
+    if (typeof back.term === 'string') {
+      search(back.term.slice(0, 70));
+      look(!!back.term);
+    }
+    const id = projects.find((p) => p.id === back.id)?.id;
+    const { galleryReturn, ...rest } = history.state;
+    history.replaceState(rest, '');
+    if (!id) return;
+    const timer = setTimeout(() => {
+      const card = head.current?.querySelector('[data-slug="' + id + '"]');
+      if (!card) return;
+      card.focus({ preventScroll: true });
+      card.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }, 100);
+    return () => clearTimeout(timer);
+  }, []);
+  useEffect(() => {
+    function shortcut(e) {
+      if (
+        e.key !== '/' ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey ||
+        e.target.closest?.('input,textarea,select,dialog,[contenteditable]') ||
+        document.querySelector('dialog[open]')
+      )
+        return;
+      e.preventDefault();
+      look(true);
+      head.current?.scrollIntoView({ block: 'start' });
+      searchBox.current?.focus({ preventScroll: true });
+    }
+    document.addEventListener('keydown', shortcut);
+    return () => document.removeEventListener('keydown', shortcut);
+  }, []);
   const cards = (items, priority = 0) =>
     items.map((p, i) => (
       <Card key={p.id} t={t} en={en} p={p} eager={i < priority} selected={featured} />
@@ -522,11 +617,20 @@ function ProjectsGallery({ projects, t, en, view, setView }) {
       className="section wrap selection"
       aria-labelledby="galleryTitle"
       ref={head}
+      onClickCapture={(e) => {
+        const link = e.target.closest('a.project');
+        if (!link || e.ctrlKey || e.shiftKey || e.metaKey || e.altKey) return;
+        history.replaceState(
+          { ...history.state, galleryReturn: { term: query, id: link.dataset.slug } },
+          '',
+        );
+      }}
       tabIndex={-1}
     >
       <div className="galleryHead">
         <h2 id="galleryTitle">{t('Projekty', 'Projects')}</h2>
         <div className="catalogueTools">
+          <PickButton projects={projects} en={en} t={t} />
           <div
             className="topic"
             ref={topicMenu}
@@ -572,6 +676,7 @@ function ProjectsGallery({ projects, t, en, view, setView }) {
             className="findButton"
             type="button"
             ref={findButton}
+            aria-keyshortcuts="/"
             aria-label={
               looking
                 ? t('Zavrieť hľadanie', 'Close search')
@@ -617,6 +722,10 @@ function ProjectsGallery({ projects, t, en, view, setView }) {
             value={query}
             onChange={(e) => search(e.target.value)}
             onKeyDown={(e) => {
+              if (e.key === 'Enter' && list.length === 1) {
+                e.preventDefault();
+                head.current?.querySelector('a.project')?.click();
+              }
               if (e.key === 'Escape') {
                 e.preventDefault();
                 toggleFind();
@@ -626,6 +735,24 @@ function ProjectsGallery({ projects, t, en, view, setView }) {
           <span role="status">
             {list.length} / {projects.length}
           </span>
+        </div>
+      )}
+      {looking && !q && (
+        <div className="suggestions">
+          {['Unity', 'Unreal', 'Godot', '3D', 'C++', 'Python', 'Trnava']
+            .filter((v) => list.some((p) => foldText(fields(p).join(' ')).includes(foldText(v))))
+            .map((v) => (
+              <button
+                type="button"
+                key={v}
+                onClick={() => {
+                  search(v);
+                  searchBox.current?.focus();
+                }}
+              >
+                {v}
+              </button>
+            ))}
         </div>
       )}
       {category && !q && (
@@ -641,6 +768,11 @@ function ProjectsGallery({ projects, t, en, view, setView }) {
           <p>
             {t('V tejto kategórii sa nenašiel žiadny projekt.', 'No matches in this category.')}
           </p>
+          {found.length > 0 && (
+            <button className="primary" onClick={() => select('all')}>
+              {t('Hľadať vo všetkých', 'Search all projects')} ({found.length})
+            </button>
+          )}
           <button className="secondary" onClick={reset}>
             {t('Zrušiť filtre', 'Clear filters')}
           </button>
@@ -893,20 +1025,69 @@ function About({ t, en }) {
     </section>
   );
 }
-function Detail({ p, t, en, map, projects }) {
+function ReturnLink({ order, t, en }) {
+  const [back, allowBack] = useState(null);
+  useEffect(() => {
+    if (!document.referrer) return;
+    const ref = new URL(document.referrer);
+    if (ref.origin !== location.origin || ref.pathname !== '/' || ref.searchParams.get('p')) return;
+    const previous = window.navigation?.entries?.()[window.navigation.currentEntry.index - 1]?.url;
+    const source = previous && new URL(previous);
+    allowBack({
+      path: cataloguePath(en, ref.searchParams.get('view') || ''),
+      same:
+        source &&
+        source.origin === ref.origin &&
+        source.pathname === ref.pathname &&
+        source.search === ref.search,
+    });
+  }, []);
+  const url = order.length ? pickPath(order, en) : back?.path || cataloguePath(en, 'all');
+  return (
+    <a
+      className="returnLink"
+      href={url.includes('#') || order.length ? url : url + '#projekty'}
+      onClick={(e) => {
+        if (!order.length && back?.same && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+          e.preventDefault();
+          history.back();
+        }
+      }}
+    >
+      <ArrowLeft aria-hidden="true" />
+      {order.length
+        ? t('Späť na výber', 'Back to selection')
+        : t('Späť na projekty', 'Back to projects')}
+    </a>
+  );
+}
+
+function Detail({ p, t, en, map, projects, order, demo, onStep }) {
+  const viewer = useRef(null);
   const Component = available[p.id],
     related = projects.find((x) => x.id === p.related);
   const link = p.source || (p.file ? repo + '/blob/main/' + p.file : null);
   return (
     <main id="detail-main" className="wrap detail">
+      <ReturnLink order={order} t={t} en={en} />
       <div className="detailHeading">
         <div>
           <div className="micro">{[typeName(p.type, t), ...p.tech].join(' · ')}</div>
           <h1>{p.title}</h1>
         </div>
         <div className="row">
+          <GalleryButton id={p.id} viewer={viewer} t={t} />
           {p.id === 'minitrnava-lab' && <Reel town en={en} t={t} />}
-          <Share t={t} />
+          <Share
+            t={t}
+            path={
+              p.id === 'loans'
+                ? loanLink(loanSnapshot(demo), en)
+                : order.length
+                  ? route(p.id, en, decode(map) ? map : null)
+                  : undefined
+            }
+          />
           {p.download && <WindowsRelease p={p} t={t} />}
           {link && (
             <a className="secondary" href={link} target="_blank" rel="noreferrer">
@@ -931,19 +1112,7 @@ function Detail({ p, t, en, map, projects }) {
       ) : Component ? (
         <Component game={p.id} t={t} en={en} map={decode(map) ? map : null} />
       ) : (
-        <div className={'galleryShots case-' + p.id}>
-          <img src={'/' + p.id + '.webp'} alt={p.title} />
-          {p.extra && (
-            <img
-              src={'/' + p.extra + '.webp'}
-              alt={
-                p.id === 'loans'
-                  ? t('Rozpracovaná ponuka', 'Unsaved listing')
-                  : t('Osadenie disku', 'Drive installation')
-              }
-            />
-          )}
-        </div>
+        <Study viewer={viewer} p={p} t={t} en={en} seed={demo} order={order} onStep={onStep} />
       )}
       {p.video && p.embed && (
         <details className="nativeClip">
@@ -964,6 +1133,7 @@ function Detail({ p, t, en, map, projects }) {
             {p.role ||
               t('Webový prototyp s podporou AI · 12/2026', 'AI-assisted web prototype · 12/2026')}
           </div>
+          <Screens key={p.id} p={p} t={t} viewer={viewer} />
         </div>
         <div>
           <p>{p.detail}</p>
@@ -994,6 +1164,28 @@ function Detail({ p, t, en, map, projects }) {
           )}
           <div className="row">
             {cityProjects.includes(p.id) && <CitySheet id={p.id} t={t} en={en} />}
+            {p.id === 'island-lab' && (
+              <a
+                className="secondary"
+                target="_blank"
+                rel="noreferrer"
+                href={p.source + '/tree/main/Unity'}
+              >
+                <FileText aria-hidden="true" />
+                {t('Importér pre Unity', 'Unity importer')}
+              </a>
+            )}
+            {p.id === 'meshledger' && (
+              <a
+                className="secondary"
+                target="_blank"
+                rel="noreferrer"
+                href={p.source + '/blob/main/docs/windows.md' + (en ? '#english' : '#slovensky')}
+              >
+                <FileText aria-hidden="true" />
+                {t('Príklady pre PowerShell', 'PowerShell examples')}
+              </a>
+            )}
             {p.id === 'atlas-forge' && (
               <a
                 className="secondary"
@@ -1020,18 +1212,20 @@ function Detail({ p, t, en, map, projects }) {
     </main>
   );
 }
-export default function Portfolio({ id, en, map, view }) {
+export default function Portfolio({ id, en, map, view, picks, seed }) {
+  const [demo, recordDemo] = useState(seed);
   const [section, setSection] = useState(views.includes(view) ? view : '');
   const [ready, setReady] = useState(false),
     [menu, toggle] = useState(false),
     [active, mark] = useState(id ? 'projekty' : 'uvod');
   const t = translation(en),
     projects = collection(t),
+    order = parsePicks(picks, projects),
     p = projects.find((x) => x.id === id);
   const home = en ? '/?lang=en' : '/';
   useEffect(() => {
-    if (!p) document.title = collectionMeta(section, translation(en)).title;
-  }, [section, en, id]);
+    if (!p && !order.length) document.title = collectionMeta(section, translation(en)).title;
+  }, [section, en, id, order.length]);
   useEffect(() => {
     document.documentElement.lang = en ? 'en' : 'sk';
     setReady(true);
@@ -1057,13 +1251,28 @@ export default function Portfolio({ id, en, map, view }) {
       <a className="skipMain" href={p ? '#detail-main' : '#projekty'}>
         {t('Preskočiť na projekt', 'Skip to projects')}
       </a>
-      <header id="uvod">
+      <header
+        id="uvod"
+        onKeyDown={(e) => {
+          if (menu && e.key === 'Escape') {
+            toggle(false);
+            e.currentTarget.querySelector('.menu')?.focus();
+          }
+        }}
+        onBlur={(e) => {
+          if (menu && !e.currentTarget.contains(e.relatedTarget)) toggle(false);
+        }}
+      >
         <div className="wrap headerRow">
           <a className="logo" href={home}>
             <img width="38" height="32" src="/favicon.svg" alt="" />
             Ivan Beneda
           </a>
-          <nav className={menu ? 'open' : ''}>
+          <nav
+            id="site-nav"
+            aria-label={t('Hlavná ponuka', 'Main menu')}
+            className={menu ? 'open' : ''}
+          >
             {[
               ['uvod', t('Úvod', 'Home')],
               ['projekty', t('Projekty', 'Projects')],
@@ -1080,7 +1289,11 @@ export default function Portfolio({ id, en, map, view }) {
                 href={
                   key === 'gamedev'
                     ? cataloguePath(en, 'gamedev')
-                    : (p || (key === 'projekty' && section === 'gamedev') ? home : '') + '#' + key
+                    : (p || order.length || (key === 'projekty' && section === 'gamedev')
+                        ? home
+                        : '') +
+                      '#' +
+                      key
                 }
                 onClick={() => toggle(false)}
               >
@@ -1091,7 +1304,16 @@ export default function Portfolio({ id, en, map, view }) {
           <div className="row topTools">
             <a
               className="lang"
-              href={p ? route(p.id, !en, decode(map) ? map : null) : cataloguePath(!en, section)}
+              href={
+                p
+                  ? (p.id === 'loans'
+                      ? loanLink(loanSnapshot(demo), !en)
+                      : route(p.id, !en, decode(map) ? map : null)) +
+                    (order.length ? '&list=' + order.join(',') : '')
+                  : order.length
+                    ? pickPath(order, !en)
+                    : cataloguePath(!en, section)
+              }
               title={en ? 'Slovenčina' : 'English'}
             >
               <Globe />
@@ -1109,6 +1331,7 @@ export default function Portfolio({ id, en, map, view }) {
               className="menu square"
               aria-expanded={menu}
               aria-label="Menu"
+              aria-controls="site-nav"
               onClick={() => toggle(!menu)}
             >
               {menu ? <X /> : <Menu />}
@@ -1117,27 +1340,51 @@ export default function Portfolio({ id, en, map, view }) {
         </div>
       </header>
       {p ? (
-        <Detail p={p} t={t} en={en} map={map} projects={projects} />
+        <Detail
+          p={p}
+          t={t}
+          en={en}
+          map={map}
+          projects={projects}
+          order={order}
+          demo={demo}
+          onStep={recordDemo}
+        />
+      ) : order.length ? (
+        <Folio order={order} projects={projects} en={en} t={t}>
+          {order.map((slug) => (
+            <Card
+              p={projects.find((p) => p.id === slug)}
+              key={slug}
+              t={t}
+              en={en}
+              eager
+              order={order}
+            />
+          ))}
+        </Folio>
       ) : (
         <main>
           <section className="hero">
             <img
               fetchPriority="high"
-              src="/hero.webp"
+              src="/viaduct.webp"
+              srcSet="/viaduct-small.webp 1344w, /viaduct.webp 2560w"
+              sizes="(max-width: 680px) 174vw, 100vw"
               alt=""
               className="scenery"
-              width="1941"
-              height="810"
+              width="2560"
+              height="1040"
             />
             <div className="heroShade" />
-            <div className="stars" aria-hidden="true">
-              {[47, 53, 60, 67, 81, 92].map((x, i) => (
+            <div className="flurry" aria-hidden="true">
+              {Array.from({ length: 42 }, (_, i) => (
                 <i
-                  key={x}
+                  key={i}
                   style={{
-                    left: x + '%',
-                    top: [18, 7, 23, 10, 26, 17][i] + '%',
-                    animationDelay: i * 0.6 + 's',
+                    '--x': ((i * 37.31) % 100) + '%',
+                    '--y': ((i * 67.32) % 86) + '%',
+                    '--delay': (i % 10) * 0.123 + 's',
                   }}
                 />
               ))}
@@ -1145,26 +1392,31 @@ export default function Portfolio({ id, en, map, view }) {
             <div className="wrap heroContent">
               <div className="intro">
                 <div className="role">
-                  <CodeXml /> {t('Vývoj hier a softvéru', 'Gameplay & software development')}
+                  {t('Vývoj hier a softvéru', 'Gameplay & software development')}
                 </div>
                 <h1>
                   Ivan Beneda<span>.</span>
                 </h1>
                 <p>
                   {t(
-                    'Študujem aplikovanú informatiku na UCM v Trnave. Zaujíma ma herná logika v Unity a Unreale aj vývoj nástrojov pre dizajnérov.',
-                    'I study applied computer science at UCM in Trnava, Slovakia. I’m interested in gameplay programming in Unity and Unreal, as well as building tools for designers.',
+                    'Študujem aplikovanú informatiku na UCM v Trnave. Baví ma programovať hernú logiku v Unity a Unreale a tvoriť nástroje pre dizajnérov.',
+                    'I study applied computer science at UCM in Trnava, Slovakia. I enjoy programming gameplay in Unity and Unreal and building tools for designers.',
                   )}
                 </p>
                 <div className="row">
                   <a className="primary" href="#projekty">
-                    <Gamepad2 />
                     {t('Pozrieť projekty', 'View projects')}
+                    <ArrowDown aria-hidden="true" />
                   </a>
                   <Reel t={t} />
                 </div>
               </div>
-              <Ambience t={t} />
+              <div className="crossingCredit">
+                <a href={route('snowline-47', en)}>
+                  Snowline 47 <ArrowRight aria-hidden="true" />
+                </a>
+                <Ambience t={t} />
+              </div>
             </div>
           </section>
           <ProjectsGallery projects={projects} en={en} t={t} view={section} setView={setSection} />

@@ -274,8 +274,14 @@
     font-size: 0.87rem;
   }
 }
-.detailHeading .windowsRelease {
-  order: 5;
+/* Keep the reading and tab order identical to the layout. */
+@media (min-width: 1001px) {
+  .detailHeading .row:has(.windowsRelease) {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0.3rem 0.85rem;
+    flex-shrink: 0;
+  }
 }
 @media (max-width: 1000px) {
   .galleryHead {
@@ -320,17 +326,67 @@
     padding: 0.65rem 0.77rem;
     font-size: 0.86rem;
   }
-  .detailHeading .row {
-    gap: 0.65rem;
-  }
   .detailHeading .micro {
     font-size: 0.78rem;
   }
   .detailHeading h1 {
     overflow-wrap: anywhere;
   }
-  .detailHeading .windowsRelease {
-    order: 0;
+  .detailHeading {
+    gap: 0.65rem;
+    padding-bottom: 1.15rem;
+    min-width: 0;
+  }
+  .detailHeading .row {
+    max-width: 100%;
+    gap: 0.4rem 0.65rem;
+  }
+  .detailHeading .row:has(.windowsRelease, button.secondary, a.primary) {
+    display: grid;
+    width: min(100%, 375px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.35rem 0.55rem;
+  }
+  .detailHeading .row > :is(.primary, .secondary, .subtle) {
+    gap: 0.45rem;
+    padding: 0.46rem 0.48rem;
+    white-space: normal;
+    text-align: center;
+    min-width: 0;
+    height: 100%;
+  }
+  .detailHeading .copyField {
+    width: 100%;
+    min-width: 0;
+    align-self: center;
+  }
+  .detailHeading .row .subtle {
+    padding-inline: 0.2rem;
+  }
+  .detailHeading .row .windowsRelease {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 445px) {
+  .detailHeading .releaseSize {
+    display: block;
+    font-weight: 680;
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .detailHeading .releaseSize > span {
+    display: none;
+  }
+}
+@media (max-width: 344px) {
+  .detailHeading .row > :is(.primary, .secondary, .subtle) {
+    font-size: 0.82rem;
+    gap: 0.35rem;
+    padding-inline: 0.25rem;
+  }
+  .detailHeading .row > .subtle:not(.proofJump) svg,
+  .detailHeading .windowsRelease svg {
+    display: none;
   }
 }
 
@@ -696,6 +752,7 @@
     margin-bottom: 1.34rem;
   }
   .projectModes button {
+    min-width: 44px;
     font-size: clamp(0.81rem, 3.8vw, 1rem);
     min-height: 46px;
     padding: 2px 0 8px;

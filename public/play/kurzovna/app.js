@@ -16,6 +16,7 @@ import {
   chartCsv,
 } from './model.js';
 import { mountChart } from './chart.js';
+import { matchEnds, pairedWindow, pairCsv } from './compare.js';
 const $ = (s) => document.querySelector(s),
   all = (s) => Array.from(document.querySelectorAll(s));
 const root = $('#app');
@@ -25,6 +26,7 @@ const t = (a, b) => (sk ? a : b);
 document.documentElement.lang = t('sk', 'en');
 const locale = sk ? 'sk-SK' : 'en-GB';
 const paths = {
+  compare: 'M3 19V5m0 14h18M6 14l5-8 4 3 6-5M6 8l5 8 4-4 6 2',
   star: 'M12 2l3 6 7 1-5 5 1.3 7-6.3-3.5L5.7 21 7 14 2 9l7-1z',
   refresh: 'M21 5v6h-6M3 19v-6h6M3 9a9.3 9.3 0 0 1 17.5 0M21 15a9.3 9.3 0 0 1-17.5 0',
   down: 'M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5',
@@ -48,8 +50,7 @@ const icon = (k) =>
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
   paths[k] +
   '"/></svg>';
-const logo =
-  '<svg class="logo" width="38" height="38" viewBox="0 0 44 44" aria-hidden="true"><path d="M4 8l8-5v31l-8 6zM17 15l8-6v15l-8 6zM30 7l9-5v15l-9 6z" fill="#73ebc9"/><circle cx="34" cy="33" r="6" fill="#f3bd6f"/></svg>';
+const logo = '<img class="logo" src="./kurzovna.svg" width="36" height="36" alt="">';
 const btn = (a, html, cls = '', attrs = '') =>
   '<button type="button" class="' +
   cls +
@@ -65,7 +66,7 @@ const square = (a, k, title, off = false) =>
     a,
     icon(k),
     'square',
-    'aria-label="' + title + '" title="' + title + '" ' + (off ? 'disabled' : '')
+    'aria-label="' + title + '" title="' + title + '" ' + (off ? 'disabled' : ''),
   );
 const pressed = (b) => 'aria-pressed="' + b + '"';
 const now = () => Math.floor(Date.now() / 1000);
@@ -117,6 +118,11 @@ const selection = (k, map, fallback) =>
 let asset = selection('asset', coins, 'BTC'),
   currency = selection('currency', { EUR: 1, USD: 1 }, 'EUR'),
   range = selection('range', ranges, '7D');
+let compare = selection('compare', coins, '');
+if (compare === asset) compare = '';
+let loss = compare && params.get('metric') === 'loss',
+  peer = null,
+  matched = null;
 let mode = 'line',
   average = false,
   starsOnly = false,
@@ -161,12 +167,13 @@ function download(name, data) {
   setTimeout(() => URL.revokeObjectURL(el.href), 3000);
 }
 function build() {
-  root.innerHTML = `<header><div class="brand">${logo}<b>Kurzovňa</b><span>Kraken · Spot</span></div>
+  root.innerHTML = `<header><div class="brand">${logo}<b>Kurzovňa</b><span>Kraken / Spot</span></div><div class="trade-clock"><span id="utc-date"></span><time id="utc-clock"></time></div>
  <div class="options"><label class="auto"><input type="checkbox" id="auto" checked><span></span>${t('Obnova', 'Auto')} 60 s</label>
  <div id="currencies" class="segment" aria-label="${t('Mena', 'Currency')}" role="group"></div>
  ${square('refresh', 'refresh', t('Obnoviť údaje', 'Refresh data'))}
  ${square('about', 'info', t('Metodika a údaje', 'Methods and data'))}</div></header>
  <div id="health" role="status"></div>
+ <div class="desk-summary" id="breadth" hidden></div>
  <div class="workbench"><aside>
   <div class="listTitle"><h2>${t('Trhy', 'Markets')}</h2>${btn('stars', icon('star') + t('Sledované', 'Watchlist'), 'watch', pressed(false))}</div>
   <div class="quoteTitles"><span>${t('Aktívum', 'Asset')}</span><span>${t('Cena', 'Last')} · <strong id="quoteUnit"></strong></span><span>${t('Dnes', 'Today')}</span></div>
@@ -176,13 +183,19 @@ function build() {
  <section class="plotBox" aria-label="${t('Cenový graf', 'Market chart')}">
  <div id="pair"></div>
  <div class="toolbar"><div class="segment" role="group" id="ranges" aria-label="${t('Obdobie', 'Period')}"></div><div class="modes">
+ ${btn('compare', icon('compare') + '<span>' + t('Porovnať', 'Compare') + '</span>', 'compare', pressed(false))}
  ${btn('average', 'SMA 20', 'sma', pressed(false))}
  <div class="segment" id="styles" role="group" aria-label="${t('Graf', 'Plot')}">${btn('mode:line', icon('line'), '', 'aria-label="' + t('Čiara', 'Line') + '" ' + pressed(true))}${btn('mode:candle', icon('candle'), '', 'aria-label="' + t('Sviečky', 'Candles') + '" ' + pressed(false))}</div>
  </div></div>
- <div class="inspector" id="inspect"></div>
+ <div id="pairTools" hidden>
+ <div class="refs"><span class="ref-1" id="assetA"></span><span class="ref-2"><select id="assetB" aria-label="${t('Druhý trh', 'Second market')}">${assetOptions()}</select></span></div>
+ <div class="segment" role="group" aria-label="${t('Metrika', 'Metric')}">${btn('metric:index', t('Index', 'Index'))}${btn('metric:loss', t('Pokles', 'Drawdown'))}</div>
+ <span id="axisTitle"></span>
+ </div>
+ <div class="inspector" id="inspect" aria-live="off"></div>
  <div class="plot"><canvas id="graph" tabindex="0" role="img" aria-label="${t('Graf v UTC. Šípky vyberú sviečku. Home a End prejdú na okraje. Dáta nájdeš aj v tabuľke.', 'UTC chart. Arrow keys select a candle. Home and End go to the edges. Data is also available as a table.')}"></canvas><div id="overlay"></div></div>
  <div class="chartFoot"><div class="chartMove"></div><div class="exports">${btn('table', icon('table') + t('Tabuľka', 'Table'))}${btn('csv', icon('down') + 'CSV')}</div></div>
- <div id="historyTime"></div><dl class="stats" id="stats"></dl></section>
+ <div id="historyTime"></div><dl class="stats" id="stats"></dl><p id="pairNote" hidden></p></section>
  </div>
  <section class="tools">
  <div class="toolHeader" role="group" aria-label="${t('Nástroje', 'Tools')}">${[
@@ -195,8 +208,8 @@ function build() {
        'tool:' + k,
        icon(i) + label + (k === 'alerts' ? '<span id="alertCount"></span>' : ''),
        '',
-       pressed(tool === k)
-     )
+       pressed(tool === k),
+     ),
    )
    .join('')}</div>
  <div id="tool"></div></section>
@@ -206,9 +219,14 @@ function build() {
 }
 function updateLink() {
   const q = new URLSearchParams({ lang: t('sk', 'en'), asset, currency, range });
+  if (compare) {
+    q.set('compare', compare);
+    if (loss) q.set('metric', 'loss');
+  }
   history.replaceState(null, '', '?' + q);
 }
 function tabs() {
+  paintModes();
   $('#currencies').innerHTML = currencies
     .map((s) => btn('currency:' + s, s, '', pressed(s === currency)))
     .join('');
@@ -216,12 +234,111 @@ function tabs() {
     .map((r) => btn('range:' + r, r === '1Y' ? t('1R', '1Y') : r, '', pressed(r === range)))
     .join('');
   all('#styles button').forEach((el) =>
-    el.setAttribute('aria-pressed', el.dataset.do === 'mode:' + mode)
+    el.setAttribute('aria-pressed', el.dataset.do === 'mode:' + mode),
   );
   $('[data-do=average]').setAttribute('aria-pressed', average);
   $('[data-do=stars]').setAttribute('aria-pressed', starsOnly);
 }
+function paintModes() {
+  const joined = !!compare;
+  root.classList.toggle('paired', joined);
+  $('#pairTools').hidden = !joined;
+  $('#styles').hidden = $('[data-do=average]').hidden = joined;
+  $('[data-do=compare]').setAttribute('aria-pressed', joined);
+  $('[data-do=compare] span').textContent = joined
+    ? t('Jeden trh', 'Single market')
+    : t('Porovnať', 'Compare');
+  $('[data-do="metric:index"]').setAttribute('aria-pressed', !loss);
+  $('[data-do="metric:loss"]').setAttribute('aria-pressed', loss);
+  $('#assetA').textContent = asset;
+  const selector = $('#assetB');
+  for (const opt of selector.options) opt.disabled = opt.value === asset;
+  selector.value = compare;
+  $('#axisTitle').textContent = loss
+    ? t('Od priebežného maxima', 'Below running peak')
+    : t('Prvá záverečná cena = 100', 'First shared close = 100');
+}
+function pairStats() {
+  if (!compare || !view || !peer) return;
+  const first = view.rows[0][0],
+    last = view.rows.at(-1)[0];
+  const elapsed = t('Zmena od začiatku výberu', 'Window change'),
+    dd = t('Najhlbší pokles od maxima', 'Largest decline from peak');
+  const field = (title, value) => '<div><dt>' + title + '</dt><dd>' + value + '</dd></div>';
+  $('#stats').innerHTML =
+    field(asset + ' · ' + t('zmena', 'change'), percent(view.gain[0])) +
+    field(compare + ' · ' + t('zmena', 'change'), percent(view.gain[1])) +
+    field(asset + ' · ' + dd, percent(view.worst[0])) +
+    field(compare + ' · ' + dd, percent(view.worst[1]));
+  $('#stats').setAttribute('aria-label', elapsed + ' / ' + dd);
+  const gap = view.missing ? ' · ' + t('chýbajúce', 'missing') + ' ' + view.missing : '';
+  $('#historyTime').innerHTML =
+    '<span>' +
+    historyData.interval +
+    ' min · ' +
+    view.rows.length +
+    ' ' +
+    t('spoločných intervalov', 'paired closes') +
+    gap +
+    '</span>' +
+    '<span>' +
+    stamp(first) +
+    ' – ' +
+    stamp(last) +
+    ' UTC</span>';
+  $('#pairNote').textContent =
+    t(
+      'Len dokončené intervaly. Čas udáva začiatok. Prevzaté',
+      'Completed intervals only. Times show starts. Fetched',
+    ) +
+    ' ' +
+    asset +
+    ' ' +
+    stamp(historyData.fetched, false) +
+    ' / ' +
+    compare +
+    ' ' +
+    stamp(peer.fetched, false) +
+    ' UTC.';
+}
+function inspectPair(i) {
+  const r = view.rows.at(i),
+    time = stamp(r[0]) + ' UTC';
+  const point = (key, side) =>
+    '<span class="ref-' +
+    side +
+    '"><b>' +
+    key +
+    '</b> ' +
+    price(r[side]) +
+    ' ' +
+    currency +
+    ' · ' +
+    (loss ? percent(r[side + 4]) : n(r[side + 2])) +
+    '</span>';
+  $('#inspect').innerHTML = '<time>' + time + '</time>' + point(asset, 1) + point(compare, 2);
+  $('#graph').setAttribute(
+    'aria-label',
+    $('#axisTitle').textContent +
+      '. ' +
+      $('#inspect').innerText.replaceAll('\n', ', ') +
+      '. ' +
+      t('Na presun použi šípky.', 'Use arrow keys to inspect.'),
+  );
+}
+function setReference(other) {
+  if (other === asset || other === compare || (other && !Object.hasOwn(coins, other))) return;
+  compare = other;
+  loss = false;
+  getHistory(true);
+  updateLink();
+  tabs();
+  quotes();
+  hero();
+  health();
+}
 function quotes() {
+  overview();
   const focused = $('#quotes')?.contains(document.activeElement)
     ? document.activeElement?.dataset.do
     : null;
@@ -232,7 +349,7 @@ function quotes() {
       .map((a) => {
         const q = market?.quotes.find((v) => v.asset === a),
           delta = q ? change(q.price, q.open) : null;
-        return `<div class="quote ${a === asset ? 'selected' : ''}">
+        return `<div class="quote ${a === asset ? 'selected' : a === compare ? 'benchmark' : ''}">
  ${btn('star:' + a, icon('star'), 'star', pressed(fav.has(a)) + ' aria-label="' + t('Sledovať', 'Watch') + ' ' + a + '"')}
  ${btn('asset:' + a, badge(a) + '<span class="coinName"><b>' + a + '</b><small>' + coins[a][0] + '</small></span><span class="last">' + (q ? price(q.price) : '—') + '</span><span class="percent ' + tone(delta) + '">' + percent(delta) + '</span>', 'row', pressed(a === asset))}</div>`;
       })
@@ -240,7 +357,7 @@ function quotes() {
     '<p class="empty">' +
       t(
         'Vyber hviezdičku pri aktíve a pridaj ho medzi sledované.',
-        'Select a star in All markets to follow an asset.'
+        'Select a star in All markets to follow an asset.',
       ) +
       '</p>' +
       btn('stars', t('Všetky trhy', 'All markets'), 'textlink');
@@ -265,6 +382,11 @@ function hero() {
     `<div class="pairTitle">${badge(asset)}<div><h1>${coins[asset][0]} <small>${asset} / ${currency}</small></h1>
  <p class="bigPrice">${q ? price(q.price) : '—'} <span>${currentSymbol()}</span></p></div></div>
  <div class="daily"><strong class="${tone(d)}">${d !== null ? icon(d >= 0 ? 'up' : 'fall') : ''}${percent(d)}</strong><small>${t('od 00:00 UTC', 'since 00:00 UTC')}</small></div>`;
+  if (compare) {
+    pairStats();
+    return;
+  }
+  $('#stats').removeAttribute('aria-label');
   const item = (k, v) => '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>';
   $('#stats').innerHTML =
     item(t('Minimum · 24 h', 'Low · 24h'), price(q?.low24)) +
@@ -275,6 +397,7 @@ function hero() {
 function inspect(index) {
   const row = view?.rows.at(index);
   if (!row) return;
+  if (compare) return inspectPair(index);
   const i = index === -1 ? view.rows.length - 1 : index;
   const isOpen = view.provisional && i === view.rows.length - 1;
   const value = (k, v) => '<span>' + k + ' <b>' + v + '</b></span>';
@@ -295,7 +418,7 @@ function inspect(index) {
     'aria-label',
     $('#inspect').innerText.replaceAll('\n', ', ') +
       '. ' +
-      t('Na presun použi šípky.', 'Use arrow keys to inspect.')
+      t('Na presun použi šípky.', 'Use arrow keys to inspect.'),
   );
 }
 build();
@@ -304,32 +427,41 @@ const chart = mountChart($('#graph'), inspect);
 function plot() {
   const canvas = $('#graph'),
     loading = $('#overlay');
-  view = historyData
-    ? chartWindow(historyData.candles, range, stop ?? undefined, count ?? undefined)
-    : null;
+  view = compare
+    ? matched
+      ? pairedWindow(matched, range, stop ?? undefined, count ?? undefined)
+      : null
+    : historyData
+      ? chartWindow(historyData.candles, range, stop ?? undefined, count ?? undefined)
+      : null;
   canvas.hidden = !view;
   loading.hidden = !!view;
+  $('#pairNote').hidden = !(compare && view);
+  $('#stats').hidden = !!(compare && !view);
   if (view) {
-    chart.update({ view, mode, average, price, time: tickTime });
-    const step = historyData.interval;
-    $('#historyTime').innerHTML =
-      '<span>' +
-      step +
-      ' min · ' +
-      view.rows.length +
-      ' ' +
-      t('intervalov', 'bars') +
-      '</span><span class="' +
-      tone(view.delta) +
-      '">' +
-      t('Výber', 'Window') +
-      ' ' +
-      percent(view.delta) +
-      '</span><span>' +
-      t('Graf načítaný', 'Chart fetched') +
-      ' ' +
-      stamp(historyData.fetched, false) +
-      ' UTC</span>';
+    chart.update({ view, mode, average, price, time: tickTime, paired: !!compare, loss, n });
+    if (compare) pairStats();
+    else {
+      const step = historyData.interval;
+      $('#historyTime').innerHTML =
+        '<span>' +
+        step +
+        ' min · ' +
+        view.rows.length +
+        ' ' +
+        t('intervalov', 'bars') +
+        '</span><span class="' +
+        tone(view.delta) +
+        '">' +
+        t('Výber', 'Window') +
+        ' ' +
+        percent(view.delta) +
+        '</span><span>' +
+        t('Graf načítaný', 'Chart fetched') +
+        ' ' +
+        stamp(historyData.fetched, false) +
+        ' UTC</span>';
+    }
   } else {
     $('#inspect').textContent = '';
     $('#historyTime').textContent = '';
@@ -340,15 +472,25 @@ function plot() {
   }
   $('.chartMove').innerHTML =
     square('past', 'left', t('Staršie obdobie', 'Earlier'), !view || view.start === 0) +
-    square('future', 'right', t('Novšie obdobie', 'Later'), !view || view.provisional) +
+    square(
+      'future',
+      'right',
+      t('Novšie obdobie', 'Later'),
+      !view || (compare ? view.caughtUp : view.provisional),
+    ) +
     square('in', 'plus', t('Priblížiť', 'Zoom in'), !view || view.rows.length <= 12) +
     square(
       'out',
       'minus',
       t('Oddialiť', 'Zoom out'),
-      !view || view.rows.length >= historyData?.candles.length
+      !view || view.rows.length >= (matched || historyData?.candles)?.length,
     ) +
-    btn('reset', t('Obnoviť rozsah', 'Reset'), '', '' + (!view ? 'disabled' : ''));
+    btn(
+      'reset',
+      t('Obnoviť rozsah', 'Reset'),
+      '',
+      'aria-label="' + t('Obnoviť rozsah', 'Reset') + '" ' + (!view ? 'disabled' : ''),
+    );
   all('.exports button').forEach((el) => (el.disabled = !view));
 }
 function health() {
@@ -358,13 +500,13 @@ function health() {
     issues.push(
       market
         ? t('Prehľad cien je neaktuálny.', 'Price list is out of date.')
-        : t('Ceny nie sú dostupné.', 'Prices unavailable.')
+        : t('Ceny nie sú dostupné.', 'Prices unavailable.'),
     );
-  if (chartError || (historyData && stale(historyData, now())))
+  if (chartError || (historyData && stale(historyData, now())) || (peer && stale(peer, now())))
     issues.push(
       historyData
         ? t('Graf zobrazuje staršie údaje.', 'The chart shows earlier data.')
-        : t('Graf nie je dostupný.', 'Chart unavailable.')
+        : t('Graf nie je dostupný.', 'Chart unavailable.'),
     );
   el.hidden = !issues.length;
   if (issues.length)
@@ -401,7 +543,7 @@ function runAlerts() {
           ' ' +
           price(item.hit.price) +
           ' ' +
-          item.currency
+          item.currency,
       );
   $('#alertCount').textContent = alerts.filter((a) => a.hit).length || '';
 }
@@ -437,38 +579,47 @@ async function getHistory(reset = false) {
   const seq = ++chartSeq,
     unit = currency,
     symbol = asset,
+    other = compare,
     interval = ranges[range][0];
   controllerB?.abort();
   controllerB = new AbortController();
   const controller = controllerB;
   const timer = setTimeout(() => controller.abort(), 15800);
   if (reset) {
-    historyData = null;
+    historyData = peer = matched = null;
     count = stop = null;
     chartError = false;
   }
   busyChart = true;
   health();
   if (!historyData) plot();
-  try {
-    const value = checked(
+  const get = async (a) =>
+    checked(
       await request(
-        'currency=' + unit + '&asset=' + symbol + '&interval=' + interval,
-        controller.signal
+        'currency=' + unit + '&asset=' + a + '&interval=' + interval,
+        controller.signal,
       ),
       unit,
-      symbol,
-      interval
+      a,
+      interval,
     );
+  try {
+    // Replace both snapshots atomically. Never mix a new feed with an old or switched one.
+    const [value, nextPeer] = await Promise.all([get(symbol), other ? get(other) : null]);
     if (seq !== chartSeq) return;
+    const matches = nextPeer ? matchEnds(value, nextPeer) : null;
+    if (matches && matches.length < 2) throw Error('overlap');
     if (stop !== null && historyData) {
-      const end = historyData.candles[stop - 1]?.[0];
-      const location = value.candles.findIndex((r) => r[0] === end);
+      const end = (matched || historyData.candles)[stop - 1]?.[0];
+      const location = (matches || value.candles).findIndex((r) => r[0] === end);
       stop = location < 0 ? null : location + 1;
     }
     historyData = value;
+    peer = nextPeer;
+    matched = matches;
     chartError = false;
   } catch {
+    controller.abort();
     if (seq === chartSeq) chartError = true;
   } finally {
     clearTimeout(timer);
@@ -495,7 +646,10 @@ function switchSelection(key, v) {
     lastUpdate = now();
     getQuotes();
   }
-  if (symbolChange) asset = v;
+  if (symbolChange) {
+    if (v === compare) compare = asset;
+    asset = v;
+  }
   if (key === 'range') range = v;
   count = null;
   stop = null;
@@ -511,12 +665,12 @@ function switchSelection(key, v) {
 function notice() {
   return t(
     'Modelové údaje zostávajú v pamäti otvorenej stránky. Obnovením stránky sa stratia.',
-    'Model data stays in this tab’s memory. Reloading clears it.'
+    'Model data stays in this tab’s memory. Reloading clears it.',
   );
 }
 function drawTool() {
   all('[data-do^="tool:"]').forEach((el) =>
-    el.setAttribute('aria-pressed', el.dataset.do === 'tool:' + tool)
+    el.setAttribute('aria-pressed', el.dataset.do === 'tool:' + tool),
   );
   const pane = $('#tool');
   if (tool === 'convert') {
@@ -553,7 +707,7 @@ function updateToolValues() {
         '<p class="empty">' +
         t(
           'Pridaj skúšobný nákup alebo načítaj svoj export. Každá mena má vlastný súčet.',
-          'Add a sample purchase or import an export. Each currency is tracked separately.'
+          'Add a sample purchase or import an export. Each currency is tracked separately.',
         ) +
         '</p>';
       return;
@@ -591,7 +745,7 @@ function updateToolValues() {
                 : t('Iná mena', 'Other currency')) +
             '</small>' +
             square('cancel:' + a.id, 'cross', t('Zrušiť hranicu', 'Cancel threshold')) +
-            '</div>'
+            '</div>',
         )
         .join('') ||
       '<p class="empty">' + t('Žiadne aktívne upozornenia.', 'No active alerts.') + '</p>';
@@ -628,7 +782,7 @@ function fitDialog(d) {
       parent.removeEventListener('scroll', sync);
       parent.removeEventListener('resize', sync);
     },
-    { once: true }
+    { once: true },
   );
 }
 function modal(title, body, wide = false) {
@@ -655,32 +809,33 @@ function explain() {
  <p>${t('Verejné spotové trhy burzy Kraken. Dnešná zmena porovnáva poslednú cenu s otváracou cenou od polnoci UTC. Minimum, maximum a objem pokrývajú posledných 24 hodín.', 'Public spot markets from Kraken. Today’s change compares the last price to the opening price since midnight UTC. Low, high and volume cover the last 24 hours.')}</p>
  <p>${t('Každá sviečka ukazuje otváraciu cenu, maximum, minimum a záverečnú cenu (O, H, L, C). Stĺpce pod grafom ukazujú zobchodované množstvo aktíva (V). Posledný interval sa ešte mení.', 'Each candle shows the open, high, low and close (O, H, L, C). The bars below the chart show volume in units of the asset (V). The last interval is still changing.')}</p>
  <p>${t('SMA 20 je jednoduchý priemer 20 po sebe idúcich záverečných cien vrátane vybranej sviečky. Zmena výberu porovnáva začiatok prvej a koniec poslednej zobrazenej sviečky.', 'SMA 20 averages 20 consecutive closes through the selected bar. Window change compares the first visible open with the last visible close.')}</p>
+ <p>${t('Porovnanie používa len spoločné uzavreté intervaly. Záverečná cena prvého z nich má index 100. Pokles je percentuálna vzdialenosť od najvyššej záverečnej ceny dosiahnutej od začiatku výberu. Zmena výrezu zmení aj základ. Medzery ostávajú prázdne.', 'A comparison uses shared completed intervals. The first matching close equals 100. Drawdown is the percentage below the highest close so far in the visible window. Zooming resets this base. Gaps stay empty.')}</p>
  <p>${t('Aktívna karta žiada nové údaje každú minútu. Vyrovnávacia pamäť drží ceny 45 sekúnd, grafy podľa intervalu 1, 3 alebo 10 minút. Pri výpadku môže byť označená záložná kópia stará najviac hodinu. Upozornenia preskočia zastarané ceny.', 'An active tab requests updates every minute. Prices are cached for 45 seconds. Charts are cached for 1, 3 or 10 minutes depending on the interval. A flagged fallback can be up to an hour old during an outage. Alerts skip stale prices.')}</p>
  <p>${t('Hviezdičky sa ukladajú v tomto prehliadači. Skúšobné operácie a upozornenia ostávajú do obnovenia stránky iba v tejto karte. Výpočty sú orientačné. Aplikácia neposkytuje investičné odporúčania.', 'Watchlist stars are stored in this browser. Model entries and alerts remain only in this tab until reload. Estimates are illustrative. This app provides no investment advice.')}</p>
- <p><a href="https://docs.kraken.com/api-reference/market-data/get-ticker-information" target="_blank" rel="noopener">Kraken · Ticker ↗</a> &nbsp; <a href="https://docs.kraken.com/api-reference/market-data/get-ohlc-data" target="_blank" rel="noopener">Kraken · OHLC ↗</a></p>`
+ <p><a href="https://docs.kraken.com/api-reference/market-data/get-ticker-information" target="_blank" rel="noopener">Kraken · Ticker ↗</a> &nbsp; <a href="https://docs.kraken.com/api-reference/market-data/get-ohlc-data" target="_blank" rel="noopener">Kraken · OHLC ↗</a></p>`,
   );
 }
 function problem(e) {
   const msgs = {
     amount: t(
       'Použi kladné číslo s najviac ôsmimi desatinnými miestami.',
-      'Use a positive number with up to eight decimal places.'
+      'Use a positive number with up to eight decimal places.',
     ),
     size: t(
       'Prekročený limit modelu. Najviac 200 operácií a miliarda jednotiek alebo nákladov na aktívum.',
-      'Model limit exceeded. Maximum 200 entries and one billion in units or cost per asset.'
+      'Model limit exceeded. Maximum 200 entries and one billion in units or cost per asset.',
     ),
     fee: t('Poplatok prevyšuje hodnotu predaja.', 'The fee exceeds the sale value.'),
     balance: t(
       'Na predaj chýba množstvo v tejto mene.',
-      'Insufficient units in this currency to sell.'
+      'Insufficient units in this currency to sell.',
     ),
   };
   return (
     msgs[e.message] ||
     t(
       'Nesprávny súbor. Použi export operácií z Kurzovne v CSV do 50 kB.',
-      'Invalid file. Use a model CSV exported by Kurzovňa, up to 50 kB.'
+      'Invalid file. Use a model CSV exported by Kurzovňa, up to 50 kB.',
     )
   );
 }
@@ -722,12 +877,12 @@ function editor(trade) {
     title,
     `<form><div class="formRow"><label>${t('Aktívum', 'Asset')}<select name="asset">${assetOptions()}</select></label><label>${trade ? t('Operácia', 'Side') : t('Podmienka', 'Condition')}<select name="type">${directions}</select></label></div>${f}
  <p>${trade ? notice() : t('Pri splnenej podmienke sa upozornenie zobrazí hneď. Zostáva v tejto karte do obnovenia stránky.', 'If the condition is already met, the alert appears immediately. It remains in this tab until reload.')}</p>
- <div role="alert"></div><button type="submit" class="accent">${submit}</button></form>`
+ <div role="alert"></div><button type="submit" class="accent">${submit}</button></form>`,
   );
   const form = d.querySelector('form');
   form.elements.asset.onchange = () => {
     form.elements.price.value = raw(
-      market?.quotes.find((q) => q.asset === form.elements.asset.value)?.price
+      market?.quotes.find((q) => q.asset === form.elements.asset.value)?.price,
     );
   };
   form.onsubmit = (e) => {
@@ -770,22 +925,38 @@ function table() {
   const shown = view,
     list = shown.rows.slice().reverse();
   selectedTable = 0;
-  const names = [
-    'UTC',
-    t('Otvorenie', 'Open'),
-    t('Max.', 'High'),
-    t('Min.', 'Low'),
-    t('Záver', 'Close'),
-    t('Objem', 'Volume'),
-    t('Obchody', 'Trades'),
-  ];
+  const names = compare
+    ? [
+        'UTC',
+        asset + ' ' + currency,
+        compare + ' ' + currency,
+        asset + ' · 100',
+        compare + ' · 100',
+        asset + ' · ' + t('pokles %', 'drop %'),
+        compare + ' · ' + t('pokles %', 'drop %'),
+      ]
+    : [
+        'UTC',
+        t('Otvorenie', 'Open'),
+        t('Max.', 'High'),
+        t('Min.', 'Low'),
+        t('Záver', 'Close'),
+        t('Objem', 'Volume'),
+        t('Obchody', 'Trades'),
+      ];
   const d = modal(
-    asset + ' / ' + currency + ' · ' + historyData.interval + ' min',
+    asset +
+      (compare ? ' + ' + compare : '') +
+      ' / ' +
+      currency +
+      ' · ' +
+      historyData.interval +
+      ' min',
     `
- <p>${t('Čas je začiatok intervalu. Objem je v jednotkách aktíva.', 'Times indicate interval starts. Volume is in asset units.')} ${shown.provisional ? t('Prvý riadok (*) sa ešte mení.', 'First row (*) is provisional.') : ''}</p><small class="scrollHint">${t('Všetky stĺpce zobrazíš posunutím tabuľky do strany.', 'Scroll the table sideways to see every column.')}</small>
+ <p>${compare ? t('Čas je začiatok intervalu. Porovnanie používa záverečné ceny, ich indexy a percentá pod priebežným maximom.', 'Interval starts, closing prices, indices and percentage below the running high.') : t('Čas je začiatok intervalu. Objem je v jednotkách aktíva.', 'Times indicate interval starts. Volume is in asset units.')} ${shown.provisional ? t('Prvý riadok (*) sa ešte mení.', 'First row (*) is provisional.') : ''}</p><small class="scrollHint">${t('Všetky stĺpce zobrazíš posunutím tabuľky do strany.', 'Scroll the table sideways to see every column.')}</small>
  <div class="scroll" tabindex="0"><table><thead><tr>${names.map((n) => '<th>' + n + '</th>').join('')}</tr></thead><tbody></tbody></table></div>
  <div class="pagination">${btn('newer', icon('left') + t('Novšie', 'Newer'))}<output></output>${btn('older', t('Staršie', 'Older') + icon('right'))}</div>`,
-    true
+    true,
   );
   const step = 12,
     newer = d.querySelector('[data-do=newer]'),
@@ -827,7 +998,7 @@ function table() {
 function adjust(op) {
   if (!view || !historyData) return;
   let rows = view.rows.length;
-  const max = historyData.candles.length,
+  const max = (matched || historyData.candles).length,
     step = Math.max(1, Math.floor(rows * 0.65));
   let end = view.last;
   if (op === 'reset') count = stop = null;
@@ -853,6 +1024,17 @@ document.addEventListener('click', (e) => {
         ?.focus({ preventScroll: true });
   };
   switch (op) {
+    case 'compare':
+      setReference(compare ? '' : asset === 'BTC' ? 'ETH' : 'BTC');
+      break;
+    case 'metric':
+      if (compare) {
+        loss = v === 'loss';
+        tabs();
+        plot();
+        updateLink();
+      }
+      break;
     case 'about':
       explain();
       break;
@@ -876,6 +1058,11 @@ document.addEventListener('click', (e) => {
       tabs();
       quotes();
       refocus();
+      break;
+    case 'leader':
+      switchSelection('asset', v);
+      $('#pair').setAttribute('tabindex', '-1');
+      $('#pair').focus();
       break;
     case 'currency':
     case 'range':
@@ -907,10 +1094,25 @@ document.addEventListener('click', (e) => {
       table();
       break;
     case 'csv':
+      if (view && compare) {
+        download(
+          'Kurzovna-' +
+            asset +
+            '-' +
+            compare +
+            '-' +
+            currency +
+            '-' +
+            historyData.interval +
+            'm.csv',
+          pairCsv(historyData, peer, view),
+        );
+        break;
+      }
       if (view)
         download(
           'Kraken-' + asset + '-' + currency + '-' + historyData.interval + 'm.csv',
-          chartCsv(historyData, view)
+          chartCsv(historyData, view),
         );
       break;
     case 'tool':
@@ -947,6 +1149,10 @@ document.addEventListener('input', (e) => {
 });
 document.addEventListener('change', async (e) => {
   const input = e.target;
+  if (input.id === 'assetB') {
+    setReference(input.value);
+    return;
+  }
   if (input.id === 'auto') {
     auto = input.checked;
     tick();
@@ -965,12 +1171,82 @@ document.addEventListener('change', async (e) => {
     input.value = '';
   }
 });
+const dateTag = new Intl.DateTimeFormat(locale, {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+function clock() {
+  if (document.hidden) return;
+  const d = new Date();
+  $('#utc-date').textContent = dateTag.format(d);
+  $('#utc-clock').textContent = d.toISOString().slice(11, 19) + ' UTC';
+}
+function overview() {
+  const el = $('#breadth');
+  if (!market) {
+    el.hidden = true;
+    return;
+  }
+  const values = market.quotes
+    .map((q) => ({ asset: q.asset, d: change(q.price, q.open) }))
+    .sort((a, b) => a.d - b.d);
+  const rise = values.filter((a) => a.d > 0).length,
+    fall = values.filter((a) => a.d < 0).length;
+  const link = (title, a) =>
+    btn(
+      'leader:' + a.asset,
+      '<span>' +
+        title +
+        '</span><b>' +
+        a.asset +
+        '</b><strong class="' +
+        tone(a.d) +
+        '">' +
+        percent(a.d) +
+        '</strong>',
+      'extreme',
+    );
+  const head = t('Od polnoci UTC', 'Since 00:00 UTC');
+  el.hidden = false;
+  el.innerHTML =
+    '<div class="breadth-title">' +
+    head +
+    '<span>' +
+    currency +
+    ' · ' +
+    values.length +
+    ' ' +
+    t('trhov', 'markets') +
+    '</span></div>' +
+    '<div class="breadth-count"><span>' +
+    t('Rast', 'Up') +
+    ' <b>' +
+    rise +
+    '</b></span><i aria-hidden="true">' +
+    values
+      .slice()
+      .reverse()
+      .map((v) => '<u class="' + tone(v.d) + '"></u>')
+      .join('') +
+    '</i><span>' +
+    t('Pokles', 'Down') +
+    ' <b>' +
+    fall +
+    '</b></span></div>' +
+    link(t('Najvyššia zmena', 'Highest change'), values.at(-1)) +
+    link(t('Najnižšia zmena', 'Lowest change'), values[0]);
+}
 function tick() {
   if (document.hidden) return;
   health();
   if (auto && now() - lastUpdate >= 60) refresh();
 }
 document.addEventListener('visibilitychange', tick);
+clock();
+setInterval(clock, 1000);
 tabs();
 quotes();
 hero();
@@ -979,7 +1255,7 @@ if (window.parent !== window) {
   const sendHeight = () =>
     parent.postMessage(
       { kind: 'lab-height', value: Math.ceil(root.getBoundingClientRect().height) },
-      location.origin
+      location.origin,
     );
   new ResizeObserver(sendHeight).observe(root);
   sendHeight();

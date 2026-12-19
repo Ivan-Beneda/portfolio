@@ -1,6 +1,6 @@
 'use client';
 import { useState, useRef } from 'react';
-import { Box, ChevronDown, CodeXml, ExternalLink, X } from 'lucide-react';
+import { Box, ChevronDown, CodeXml, ExternalLink, X, Scan } from 'lucide-react';
 
 const exhibits = [
   {
@@ -57,6 +57,14 @@ function ModelView({ item, en, t, onClose }) {
       <div className="modelBar">
         <p>{t(...item.note)}</p>
         <div className="modelActions">
+          <a
+            target="_blank"
+            rel="noopener noreferrer"
+            href={'/play/meshledger/?lang=' + (en ? 'en' : 'sk') + '&model=' + item.key}
+          >
+            <Scan aria-hidden="true" />
+            {t('Zmerať model', 'Inspect mesh')}
+          </a>
           <a
             target="_blank"
             rel="noopener noreferrer"

@@ -1,0 +1,542 @@
+/* Curate a compact, printable handout without uploading a name, email or file. */
+.pickLaunch,
+.returnLink,
+.pickBottom,
+.pickTop,
+.pickOrder li,
+.pickOrder button,
+.pickRows button,
+.pickField,
+.pickBottom > span[role] {
+  display: flex;
+  align-items: center;
+  gap: 0.62rem;
+}
+.pickLaunch,
+.returnLink {
+  color: #d3dbed;
+  min-height: 44px;
+  padding-inline: 0.82rem;
+  font-size: 0.94rem;
+  font-weight: 650;
+  border-radius: 7px;
+}
+.pickLaunch:hover,
+.pickLaunch:focus-visible {
+  background: var(--panel);
+  color: var(--accent);
+}
+.returnLink {
+  width: fit-content;
+  min-height: 40px;
+  margin-top: 0.85rem;
+  padding: 0;
+  color: var(--mute);
+  font-size: 0.88rem;
+}
+.returnLink:hover {
+  color: var(--accent);
+}
+.returnLink svg {
+  width: 16px;
+}
+.returnLink + .detailHeading {
+  padding-top: 0.48rem;
+}
+.picker {
+  width: min(580px, 95vw);
+  max-height: 96dvh;
+  background: var(--bg2);
+  color: var(--ink);
+  padding: 0;
+  border: 1px solid #424e65;
+  border-radius: 12px;
+  overscroll-behavior: contain;
+}
+body:has(.picker[open]) {
+  overflow: hidden;
+}
+.picker::backdrop {
+  background: #080c17d6;
+  backdrop-filter: blur(7px);
+}
+.pickBody {
+  padding: 1.15rem 1.6rem;
+  display: flex;
+  flex-direction: column;
+  max-height: 92dvh;
+  gap: 0.66rem;
+}
+.pickTop,
+.pickOrder li,
+.pickBottom {
+  justify-content: space-between;
+}
+.pickBody > * {
+  flex-shrink: 0;
+}
+.selection .pickBody .pickTop h2 {
+  font:
+    800 1.5rem/1.2 Manrope,
+    sans-serif;
+  letter-spacing: -0.03em;
+}
+.pickBody p {
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+.pickField {
+  background: var(--bg);
+  padding: 0.32rem 0.79rem;
+  min-height: 44px;
+  border: 1px solid #505d78;
+  border-radius: 6px;
+  margin: 0.2rem 0;
+}
+.pickField input {
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: white;
+  font-size: 1rem;
+}
+.pickField svg {
+  width: 18px;
+  color: var(--mute);
+}
+.pickField input::placeholder {
+  color: var(--mute);
+}
+.pickRows {
+  flex: 1 1 36vh;
+  min-height: 7rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.pickRows button {
+  text-align: left;
+  width: 100%;
+  padding: 0.46rem 0.58rem 0.46rem 0;
+  gap: 1rem;
+  line-height: 1.4;
+  border-bottom: 1px solid var(--stroke);
+}
+.pickRows button > svg {
+  margin-left: auto;
+  color: var(--accent);
+}
+.pickRows img {
+  object-fit: cover;
+  background: #243047;
+  border-radius: 4px;
+}
+.pickRows strong,
+.pickOrder strong {
+  font-size: 0.98rem;
+  line-height: 1.2;
+}
+.pickRows small {
+  display: block;
+  font: 400 0.72rem/1.5 var(--mono);
+  color: var(--mute);
+  margin-top: 0.1rem;
+  overflow-wrap: anywhere;
+}
+.pickRows button:hover,
+.pickOrder button:not(:disabled):hover {
+  background: #263251;
+}
+.pickRows button:focus-visible,
+.pickOrder button:focus-visible,
+.pickOrder li:focus-visible {
+  outline-offset: -3px;
+}
+.pickIndex {
+  color: var(--accent);
+  font-family: var(--mono);
+}
+.pickOrder {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.pickOrder li {
+  gap: 0.4rem;
+  border-top: 1px solid var(--stroke);
+  min-height: 45px;
+}
+.pickOrder img {
+  object-fit: cover;
+  border-radius: 3px;
+}
+.pickBody[data-full='true'] .pickRows {
+  flex: 0 0 auto;
+  min-height: 0;
+}
+.pickBody[data-full='true'] .pickField {
+  display: none;
+}
+.pickOrder li strong {
+  flex: 1;
+}
+.pickOrder button {
+  min-width: 35px;
+  min-height: 36px;
+  border-radius: 5px;
+  justify-content: center;
+  color: var(--mute);
+}
+.pickOrder svg {
+  width: 17px;
+}
+.pickBottom {
+  border-top: 1px solid var(--stroke);
+  padding-top: 0.86rem;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.pickBottom > span[role] {
+  font: 0.8rem var(--mono);
+  gap: 0.4rem;
+  color: var(--mute);
+  margin-right: auto;
+  white-space: nowrap;
+}
+.pickBottom > span svg {
+  width: 16px;
+  color: #8ce4c5;
+}
+.pickBottom .primary,
+.pickBottom .subtle {
+  font-size: 0.88rem;
+  min-height: 44px;
+}
+.pickBottom .copyField {
+  min-width: 64px;
+  flex: 1;
+}
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  margin: -0.84rem 0 1.6rem;
+}
+.suggestions button {
+  color: var(--violet);
+  font-size: 0.9rem;
+  min-height: 36px;
+}
+.suggestions button:hover {
+  text-decoration: underline;
+}
+.noResults .primary {
+  margin: 0 0.7rem 0.75rem 0;
+}
+.folio {
+  padding-top: 1.3rem;
+}
+.sheetTitle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  margin: 1.7rem 0;
+  padding-bottom: 1.85rem;
+  border-bottom: 1px solid var(--stroke);
+}
+.sheetTitle > div:first-child {
+  margin-right: auto;
+}
+.sheetTitle h1 {
+  font-size: clamp(2.95rem, 5vw, 5.3rem);
+  margin-bottom: 0.55rem;
+}
+.sheetTitle .row {
+  gap: 0.65rem;
+}
+.sheetTitle .row > * {
+  font-size: 0.9rem;
+}
+.sheetQr {
+  width: 95px;
+  height: 95px;
+  background: #fff;
+  border-radius: 5px;
+}
+.sheetTitle .sheetSource {
+  display: inline-flex;
+  font-size: 0.95rem;
+  color: var(--violet);
+  padding: 0.5rem 0;
+}
+.sheetSource:hover {
+  text-decoration: underline;
+}
+.sheetNote {
+  margin: 2.9rem 0 0;
+  padding: 1.6rem 0;
+  border-top: 1px solid var(--stroke);
+  font-size: 0.93rem;
+}
+.folio .project .tech {
+  margin-top: auto;
+}
+@media (max-width: 970px) {
+  .sheetTitle .row {
+    order: 4;
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 815px) {
+  .pickLaunch {
+    min-width: 42px;
+    width: 42px;
+    min-height: 44px;
+    gap: 0;
+    justify-content: center;
+    font-size: 0;
+    padding: 0;
+  }
+  .pickLaunch svg {
+    height: 19px;
+    width: 19px;
+  }
+}
+@media (max-width: 560px) {
+  .pickBody {
+    padding: 0.91rem;
+    gap: 0.58rem;
+    max-height: 94dvh;
+  }
+  .sheetTitle .sheetQr {
+    display: none;
+  }
+  .selection .pickBody .pickTop h2 {
+    font-size: 1.25rem;
+  }
+  .pickBody p {
+    font-size: 0.86rem;
+  }
+  .pickOrder li {
+    gap: 0.21rem;
+  }
+  .pickBottom {
+    gap: 0.4rem;
+  }
+  .pickBottom .primary,
+  .pickBottom .subtle {
+    font-size: 0.81rem;
+    padding: 0.54rem 0.63rem;
+  }
+  .pickBottom > span svg {
+    display: none;
+  }
+  .pickRows button {
+    gap: 0.67rem;
+  }
+  .pickOrder li strong {
+    font-size: 0.86rem;
+  }
+  .sheetTitle .row {
+    gap: 0.5rem;
+  }
+  .sheetTitle .row > * {
+    font-size: 0.84rem;
+    padding-inline: 0.62rem;
+  }
+}
+@media (max-width: 415px) {
+  .pickOrder img {
+    width: 42px;
+    height: 27px;
+  }
+  .pickOrder .pickIndex {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  .selection .catalogueTools {
+    gap: 0.18rem;
+  }
+  .catalogueTools .topicToggle {
+    min-width: 2.5rem;
+    max-width: 6.25rem;
+    padding-inline: 0.3rem;
+  }
+  .topicToggle span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .pickBottom .subtle svg {
+    display: none;
+  }
+  .pickBottom > span[role] {
+    font-size: 0.72rem;
+  }
+}
+@media (max-width: 343px) {
+  .selection .galleryHead {
+    flex-wrap: wrap;
+    row-gap: 0.4rem;
+  }
+  .selection .catalogueTools {
+    flex: 1 0 100%;
+    justify-content: space-between;
+  }
+  .selection .catalogueTools .topic {
+    flex: 1;
+    min-width: 0;
+  }
+  .selection .catalogueTools .topicToggle {
+    width: 100%;
+    max-width: 100%;
+    justify-content: center;
+  }
+}
+@media (max-height: 640px) {
+  .pickBody {
+    display: block;
+  }
+  .pickRows {
+    max-height: 44dvh;
+    margin: 1rem 0;
+  }
+  .pickBody > p,
+  .pickField {
+    margin: 0.8rem 0;
+  }
+  .pickBottom {
+    position: sticky;
+    bottom: 0;
+    background: var(--bg2);
+    padding-bottom: 0.5rem;
+  }
+}
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 13mm;
+  }
+  html:has(.folio) {
+    background: white;
+    color-scheme: light;
+  }
+  body:has(.folio) {
+    color-scheme: light;
+    --ink: #131c32;
+    --mute: #34415a;
+    --stroke: #b1bbcb;
+    --violet: #264377;
+    color: #141928;
+    background: white;
+  }
+  body:has(.folio)
+    :is(header, footer, .skipMain, .textAction, .row, .cardAction, video, .coverFilm) {
+    display: none !important;
+  }
+  .folio.wrap {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+  }
+  .folio .sheetTitle {
+    display: grid;
+    grid-template-columns: 1fr 27mm;
+    align-items: center;
+    margin: 0 0 2mm;
+    gap: 5mm;
+    padding: 0 0 2mm;
+    border-bottom: 2pt solid #152440;
+  }
+  .folio .sheetQr {
+    display: block;
+    width: 27mm;
+    height: 27mm;
+  }
+  .folio .sheetTitle h1 {
+    font:
+      800 20pt/1.1 Manrope,
+      Arial,
+      sans-serif;
+    letter-spacing: -0.04em;
+    margin: 0 0 2mm;
+  }
+  .folio .sheetTitle p {
+    font:
+      600 10pt/1.3 Manrope,
+      Arial,
+      sans-serif;
+  }
+  .folio .sheetSource {
+    padding: 0.7mm 0 0;
+    font: 500 9pt/1.4 var(--mono);
+  }
+  .folio .gallery {
+    display: block;
+  }
+  .folio .gallery .project {
+    display: grid;
+    grid-template-columns: 49mm 1fr;
+    gap: 5mm;
+    align-items: center;
+    min-height: 34mm;
+    padding: 2.7mm 0;
+    break-inside: avoid;
+    border-bottom: 1px solid var(--stroke);
+  }
+  .folio .gallery .cover {
+    width: 49mm;
+    height: 27mm;
+    border: 0;
+    border-radius: 1mm;
+    print-color-adjust: exact;
+  }
+  .folio .gallery .cover > img {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  .folio .gallery .cardCopy {
+    display: block;
+    padding: 0;
+  }
+  .folio .gallery .cardLabel {
+    margin: 0 0 1mm;
+  }
+  .folio .gallery .cardLabel h3 {
+    font:
+      800 13.5pt/1.1 Manrope,
+      Arial,
+      sans-serif;
+    letter-spacing: -0.02em;
+    color: #142140;
+  }
+  .folio .gallery .cardCopy p {
+    color: #212d3e;
+    max-width: none;
+    font:
+      500 9pt/1.36 Manrope,
+      Arial,
+      sans-serif;
+    margin: 0 0 1.3mm;
+  }
+  .folio .gallery .tech span {
+    color: #3f506b;
+    font: 400 7.7pt/1.2 var(--mono);
+    white-space: nowrap;
+  }
+  .folio .gallery .tech svg {
+    display: none;
+  }
+  .folio .sheetNote {
+    margin: 2mm 0 0;
+    padding: 0;
+    font:
+      500 8.4pt/1.45 Manrope,
+      Arial,
+      sans-serif;
+    border: 0;
+  }
+}

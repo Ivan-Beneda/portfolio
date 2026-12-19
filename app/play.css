@@ -1,0 +1,544 @@
+.machine.dispatch {
+  --metal: #422036;
+  --shell: #251626;
+  --edge: #714356;
+  --flame: #ffbd76;
+  --light: #ffedc4;
+  --dim: #e5c4c6;
+  border-radius: 12px;
+  background: var(--shell);
+  border-color: var(--edge);
+}
+.machine.orbital {
+  --metal: #142e40;
+  --shell: #0e1e2d;
+  --edge: #395871;
+  --flame: #83ebd4;
+  --light: #dffbf9;
+  --dim: #b7d3de;
+}
+.dispatch .toolbar {
+  padding: 0.75rem 1rem;
+  border-color: var(--edge);
+  gap: 0.68rem;
+}
+.dispatch .records {
+  color: var(--dim);
+  font-size: 0.875rem;
+  gap: 0.45rem;
+}
+.dispatch .records svg {
+  color: var(--flame);
+}
+.dispatch .secondary,
+.dispatch .square,
+.dispatch select,
+.dispatch .jet {
+  background-color: var(--metal);
+  border-color: var(--edge);
+  color: var(--light);
+  border-radius: 6px;
+}
+.dispatch .square:hover,
+.dispatch .secondary:hover,
+.dispatch .jet:active,
+.dispatch .jet[data-active='true'],
+.dispatch .secondary[aria-pressed='true'] {
+  border-color: var(--flame);
+  color: var(--flame);
+  background-color: var(--shell);
+}
+.dispatch select {
+  min-height: 40px;
+  padding-block: 0.5rem;
+}
+.runChoice {
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  border: 1px solid var(--edge);
+  background: #0d0f1b85;
+  border-radius: 7px;
+}
+.runChoice button {
+  font-size: 0.85rem;
+  line-height: 1;
+  padding: 0.42rem 0.7rem;
+  min-height: 32px;
+  color: var(--dim);
+  border-radius: 4px;
+}
+.runChoice [aria-pressed='true'] {
+  background: var(--metal);
+  color: var(--light);
+}
+.runChoice button:disabled {
+  opacity: 0.82;
+}
+.practiceTools {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.practiceTools .secondary {
+  padding-inline: 0.75rem;
+}
+.dispatch .screen canvas:focus-visible {
+  outline: 2px solid var(--flame);
+  outline-offset: -3px;
+}
+.dispatch .scrim {
+  background: linear-gradient(100deg, #180b26e0, #1b0e2926 58%, transparent);
+  box-shadow: none;
+  align-items: flex-start;
+  text-align: left;
+  gap: clamp(7px, 1vw, 1.05rem);
+  padding: 0 6% 6%;
+  text-shadow: 0 2px 6px #05030d;
+}
+.orbital .scrim {
+  background: linear-gradient(100deg, #070e23e6, #0513342e 59%, transparent);
+}
+.runLocation {
+  font: 500 clamp(0.74rem, 1.15vw, 0.98rem)/1.4 var(--mono);
+  letter-spacing: 0.065em;
+  color: var(--light);
+  text-transform: uppercase;
+}
+.dispatch .scrim strong {
+  font: 400 clamp(2.4rem, 9vw, 8.5rem)/0.87 var(--pixel);
+  letter-spacing: -0.02em;
+  color: #fff4d9;
+  text-shadow:
+    0 5px #ad3b29,
+    0 9px #241120,
+    1px 14px 15px #1a0e25;
+}
+.dispatch .scrim[data-end='true'] strong {
+  font-size: clamp(1.95rem, 7.2vw, 6.6rem);
+}
+.orbital .scrim strong {
+  color: #d8fff6;
+  text-shadow:
+    0 5px #177586,
+    0 9px #091c39,
+    1px 14px 15px #030919;
+}
+.dispatch .scrim .primary {
+  background: var(--flame);
+  border-color: var(--light);
+  color: #110f1c;
+  min-width: 9rem;
+  border-radius: 6px;
+  box-shadow: 0 3px 0 var(--edge);
+  margin-top: 0;
+}
+.dispatch .scrim .row {
+  justify-content: flex-start;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 0.85rem;
+}
+.dispatch .scrim .secondary {
+  background: var(--shell);
+  font-size: 0.86rem;
+}
+.instruments {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: #0a0911b5;
+  border-bottom: 1px solid var(--edge);
+  padding: 0.8rem 1.25rem;
+}
+.instruments.moonHUD {
+  grid-template-columns: repeat(5, 1fr);
+}
+.instruments span {
+  font: 500 0.84rem/1.5 var(--mono);
+  color: var(--dim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  border-left: 1px solid var(--edge);
+}
+.instruments span:first-child {
+  border: 0;
+}
+.instruments strong {
+  color: var(--light);
+  font-weight: 500;
+  font-size: 1.04rem;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+.instruments span[data-locked='true'] strong {
+  color: var(--flame);
+}
+.instruments span[data-warn='true'] strong {
+  color: #ffa478;
+}
+.dispatch .touch {
+  padding: 0.85rem 1.25rem 0;
+}
+.dispatch .jet {
+  min-height: 46px;
+  padding: 0.64rem;
+  line-height: 1.2;
+}
+.dispatch .instructions {
+  font-size: 0.91rem;
+  padding: 1rem 1.25rem;
+  color: var(--dim);
+  line-height: 1.65;
+}
+.dispatch .instructions span {
+  display: block;
+  color: var(--light);
+}
+.runReport,
+.tapeControl,
+.workshop {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  padding: 0.85rem 1.25rem;
+  flex-wrap: wrap;
+}
+.runReport {
+  padding-bottom: 0;
+}
+.runReport p {
+  flex: 1;
+  min-width: min(100%, 240px);
+  line-height: 1.5;
+  color: var(--light);
+}
+.workshop {
+  border-top: 1px solid var(--edge);
+  padding-block: 0.43rem;
+}
+.workshop a,
+.workshop button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.56rem;
+  min-height: 40px;
+  font-size: 0.9rem;
+  font-weight: 650;
+  color: var(--light);
+}
+.workshop a svg,
+.workshop button svg {
+  color: var(--flame);
+  width: 18px;
+}
+.workshop a:hover,
+.workshop button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3rem;
+}
+.workshop [aria-pressed='true'] {
+  color: var(--flame);
+}
+.workshop [aria-pressed='true']::after {
+  content: '';
+  width: 7px;
+  height: 13px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.tapeControl {
+  padding-bottom: 0;
+  font: 400 0.86rem var(--mono);
+  color: var(--dim);
+}
+.tapeControl span {
+  min-width: 7ch;
+}
+.tapeControl input {
+  accent-color: var(--flame);
+  min-width: min(160px, 100%);
+  height: 34px;
+  flex: 1;
+}
+.tapeControl button {
+  min-height: 40px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+@media (min-width: 981px) and (hover: hover) and (pointer: fine) {
+  .dispatch .touch:has(.jet:nth-child(2):last-child),
+  .dispatch .touch:has(.jet:nth-child(4)) {
+    display: flex;
+  }
+}
+@media (max-width: 980px) {
+  .dispatch .toolbar {
+    padding: 0.68rem 0.8rem;
+    gap: 0.48rem;
+  }
+  .instruments {
+    padding: 0.63rem 0.4rem;
+  }
+  .instruments span {
+    flex-direction: column;
+    gap: 2px;
+    line-height: 1.4;
+  }
+  .runChoice button {
+    padding: 0.55rem 0.66rem;
+    min-height: 32px;
+  }
+  .workshop,
+  .runReport,
+  .tapeControl {
+    padding-inline: 1rem;
+  }
+  .dispatch .scrim strong {
+    text-shadow:
+      0 3px #ad3b29,
+      0 6px #241120,
+      0 10px 12px #1a0e25;
+  }
+  .orbital .scrim strong {
+    text-shadow:
+      0 3px #177586,
+      0 6px #091c39,
+      0 10px 12px #030919;
+  }
+  .dispatch .records {
+    order: 10;
+    width: 100%;
+  }
+}
+@media (max-width: 620px) {
+  .dispatch .toolbar {
+    gap: 0.42rem;
+    padding: 0.62rem;
+  }
+  .runChoice button {
+    padding: 0.43rem 0.59rem;
+    font-size: 0.83rem;
+  }
+  .dispatch .toolbar button.square {
+    width: 37px;
+    min-height: 37px;
+  }
+  .dispatch .toolbar .right {
+    gap: 0.32rem;
+  }
+  .dispatch select {
+    order: 5;
+    flex: 1;
+    min-width: 45%;
+    font-size: 0.86rem;
+  }
+  .practiceTools {
+    order: 6;
+    gap: 0.3rem;
+  }
+  .practiceTools button.secondary {
+    padding-inline: 0.46rem;
+    gap: 0.3rem;
+  }
+  .dispatch .toolbar .records {
+    gap: 0.42rem;
+    font-size: 0.82rem;
+  }
+  .dispatch .toolbar .records span {
+    margin-left: 0;
+  }
+  .dispatch .scrim {
+    padding: 0 4.5% 2%;
+    gap: 6px;
+  }
+  .runLocation {
+    font-size: 0.67rem;
+  }
+  .dispatch .scrim .primary,
+  .dispatch .scrim .secondary {
+    font-size: 0.83rem;
+    min-width: auto;
+    min-height: 35px;
+    padding: 0.42rem 0.64rem;
+    gap: 0.37rem;
+  }
+  .dispatch .scrim .row {
+    margin-top: 0.45rem;
+    gap: 0.46rem;
+  }
+  .dispatch .scrim strong {
+    font-size: clamp(2rem, 10vw, 3.8rem);
+  }
+  .dispatch .scrim[data-end='true'] strong {
+    font-size: clamp(1.85rem, 8vw, 3.3rem);
+  }
+  .dispatch .instructions {
+    font-size: 0.84rem;
+    padding: 0.8rem 0.85rem;
+  }
+  .instruments {
+    padding: 0.5rem 0.3rem;
+  }
+  .instruments span {
+    font-size: 0.7rem;
+  }
+  .instruments strong {
+    font-size: 0.85rem;
+  }
+  .dispatch .touch {
+    padding: 0.65rem 0.62rem 0;
+    gap: 0.35rem;
+  }
+  .dispatch .jet {
+    font-size: 0.86rem;
+    gap: 0.29rem;
+    padding: 0.58rem 0.25rem;
+    min-height: 44px;
+  }
+  .dispatch .jet svg {
+    width: 17px;
+  }
+  .runReport,
+  .workshop,
+  .tapeControl {
+    padding-inline: 0.74rem;
+    gap: 0.34rem 0.68rem;
+  }
+  .runReport p {
+    font-size: 0.86rem;
+  }
+  .workshop a,
+  .workshop button {
+    font-size: 0.83rem;
+  }
+  .tapeControl input {
+    order: 5;
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 406px) {
+  .dispatch .toolbar {
+    gap: 0.31rem;
+  }
+  .runChoice button {
+    padding: 0.36rem 0.45rem;
+    font-size: 0.78rem;
+  }
+  .dispatch .toolbar .right {
+    gap: 0.2rem;
+  }
+  .dispatch .toolbar button.square {
+    width: 33px;
+    min-height: 36px;
+  }
+  .dispatch .toolbar select {
+    min-width: 80%;
+    order: 7;
+  }
+  .dispatch .toolbar .records {
+    font-size: 0.77rem;
+  }
+  .dispatch .instruments span {
+    font-size: 0.63rem;
+  }
+  .dispatch .instruments strong {
+    font-size: 0.75rem;
+  }
+  .orbital .jet {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .runLocation {
+    font-size: 0.6rem;
+  }
+  .dispatch .scrim .primary,
+  .dispatch .scrim .secondary {
+    padding: 0.32rem 0.53rem;
+    font-size: 0.78rem;
+  }
+  .dispatch .scrim .row {
+    margin-top: 0.32rem;
+  }
+}
+.dispatch:fullscreen {
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  align-items: center;
+}
+.dispatch:fullscreen > * {
+  width: min(1520px, 100%);
+  flex-shrink: 0;
+}
+.dispatch:fullscreen .screen {
+  width: min(1520px, 100%, max(280px, calc(200dvh - 410px)));
+}
+.dispatch:fullscreen .workshop,
+.dispatch:fullscreen .instructions {
+  display: none;
+}
+.dispatch:fullscreen .toolbar {
+  padding: 0.34rem 0.68rem;
+}
+.dispatch:fullscreen .instruments {
+  padding: 0.49rem 0.3rem;
+}
+.dispatch:fullscreen .touch {
+  padding-block: 0.42rem;
+}
+@media (min-width: 1040px) and (pointer: fine) {
+  .dispatch:fullscreen:not(:has(.practiceTools)) .screen {
+    width: min(1520px, 100%, max(280px, calc(200dvh - 320px)));
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .dispatch:fullscreen .screen {
+    width: min(100%, max(280px, calc(200dvh - 260px)));
+  }
+  .dispatch:fullscreen .toolbar {
+    min-height: 36px;
+    padding: 2px 0.5rem;
+  }
+  .dispatch:fullscreen .toolbar .records,
+  .dispatch:fullscreen .practiceTools,
+  .dispatch:fullscreen select {
+    display: none;
+  }
+  .dispatch:fullscreen .toolbar .right {
+    margin-left: auto;
+  }
+  .dispatch:fullscreen .instruments {
+    padding-block: 0.21rem;
+  }
+  .dispatch:fullscreen .instruments span {
+    font-size: 0.72rem;
+    flex-direction: row;
+    gap: 4px;
+  }
+  .dispatch:fullscreen .touch {
+    padding: 0.18rem 0.5rem;
+  }
+  .dispatch:fullscreen .jet {
+    min-height: 39px;
+    padding: 0.3rem;
+  }
+  .dispatch:fullscreen .scrim strong {
+    font-size: clamp(1.7rem, 9dvh, 3rem);
+  }
+  .dispatch:fullscreen .scrim .row {
+    margin-top: 0;
+  }
+  .dispatch:fullscreen .scrim .primary {
+    padding: 0.32rem 0.62rem;
+    font-size: 0.82rem;
+    min-height: 35px;
+  }
+}

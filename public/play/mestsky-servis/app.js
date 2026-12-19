@@ -12,11 +12,13 @@ import {
   MAX_HOUR,
   slot,
   distance,
+  alternatives,
   deadline,
   open,
   late,
   finishedInTime,
   nearby,
+  bookings,
   free,
   firstSlot,
   queue,
@@ -24,7 +26,7 @@ import {
   cityUrl,
   formUrl,
 } from './data.js';
-import { brand, icon, initialCamera, projected, frame, clusters, attachMap } from './art.js';
+import { brand, icon, initialCamera, projected, frame, clusters, rankedPins, attachMap } from './art.js';
 const root = one('#app');
 const tr = (arr) => t(...arr);
 const idTitle = (i) => points[i][0];
@@ -73,7 +75,6 @@ const tabs = [
   ['Dispečing', 'Dispatch', 'tools'],
 ];
 const topicIcons = ['bin', 'tools', 'bin', 'road', 'leaf', 'bulb'];
-const dot = (i) => '<i class="swatch" style="--c:' + materials[i][2] + '"></i>';
 const opt = (n, active, s, off = false) =>
   '<option value="' +
   n +
@@ -99,6 +100,7 @@ let camera = initialCamera(),
   lastFrame,
   watchMap = null,
   latest = null,
+  comparison = null,
   busy = false,
   wizard = null;
 
@@ -133,8 +135,8 @@ function findIds() {
     );
 }
 function locator() {
-  return `<div class="pageTitle"><div><h1>${t('Zberné miesta', 'Collection points')}</h1><p>${t('Vyhľadaj ulicu alebo vyber miesto na mape.', 'Search by street or choose a point on the map.')}</p></div>${timestamp()}</div>
- <div class="mapLayout">
+  return `<div class="pageTitle"><div><h1>${comparison ? t('Porovnanie nádob', 'Compare bins') : t('Zberné miesta', 'Collection points')}</h1><p>${comparison ? t('Čísla na mape zodpovedajú poradiu v zozname.', 'Numbers on the map match the shortlist.') : t('Vyhľadaj ulicu alebo vyber miesto na mape.', 'Search by street or choose a point on the map.')}</p></div>${timestamp()}</div>
+ <div class="mapLayout${comparison ? ' comparing' : ''}">
  <div class="searchArea"><label class="query">${icon('search')}<input id="locate" type="search" maxlength="60" autocomplete="off" aria-label="${t('Ulica', 'Street')}" placeholder="${t('Hľadať ulicu alebo číslo', 'Find a street or number')}"></label>
  <div class="mapFilters"><select id="material" aria-label="${t('Druh odpadu', 'Material')}">${[4, 0, 1, 2, 3].map((k) => opt(k, mat, tagName(k))).join('')}</select>
  <label title="${t('Pri všetkých druhoch musí byť každá známa hodnota pod 80 %.', 'For all materials, each known reading must be below 80%.')}"><input type="checkbox" id="space" ${threshold ? 'checked' : ''}>${t('Pod 80 %', 'Below 80%')}</label></div></div>
@@ -149,17 +151,116 @@ function locator() {
  <div class="source"><span>${t('Údaj vyjadruje naplnenosť pri poslednom dostupnom meraní. Čas stiahnutia sa môže líšiť od času merania.', 'Fill levels come from the latest available reading. Retrieval time may differ from measurement time.')}</span>
  ${ref(cityUrl, 'Mesto Trnava · CC BY 4.0')}</div>`;
 }
+const symbols = ['plastic', 'paper', 'glass', 'bin'];
+const materialIcon = k => '<i class="kind" style="--c:' + materials[k][2] + '">' + icon(symbols[k]) + '</i>';
+
+function nearbyBins() {
+  const { material, radius, order } = comparison;
+  return alternatives(point, material, values, radius, order);
+}
+function compareTools() {
+  const { material: k, radius, order } = comparison;
+  const setting = points[point][3].map((bin, i) =>
+    bin ? opt(i, k, tagName(i)) : '').join('');
+  return `<section class="spot compareSpot">
+    <div class="line"><span class="over">${t('Východiskové miesto', 'Starting point')}</span>
+    ${btn('leave', icon('back') + t('Späť', 'Back'), 'quiet')}</div>
+    <h2 tabindex="-1">${idTitle(point)}</h2>
+    <div class="origin">${materialIcon(k)}
+      <select id="binKind" aria-label="${t('Druh nádoby', 'Bin type')}">${setting}</select>
+      <strong>${reading(level(point, k))}</strong>
+    </div>
+    <div class="criteria">
+      <label>${t('Vzdialenosť', 'Distance')}
+        <select id="radius">${[250,500,1000,2000,0].map(n =>
+          opt(n, radius, n ? fmt(n) + ' m' : t('Celé mesto','Citywide'))).join('')}</select>
+      </label>
+      <label>${t('Poradie', 'Order by')}
+        <select id="order">${opt('distance', order, t('Najbližšie', 'Nearest'))}
+          ${opt('fill', order, t('Najmenej plné', 'Lowest fill'))}</select>
+      </label>
+    </div>
+    <p>${t('Len nádoby s údajom pod 80 %. Vzdialenosti sú vzdušnou čiarou.',
+      'Only bins with a reading below 80%. Distances are straight line.')}</p>
+  </section>`;
+}
+function compareResults(list) {
+  const shortlist = list.slice(0, 5);
+  const items = shortlist.map(({ id, metres, fill }, j) =>
+    '<li>' + btn('candidate:' + id,
+      '<b class="rank">' + (j + 1) + '</b><span>' + idTitle(id) +
+      '<small>' + fmt(metres) + ' m · ' + fmt(points[id][3][comparison.material][1]) +
+      ' l</small></span><strong>' + reading(fill) +
+      '<i class="gauge" style="--c:' + materials[comparison.material][2] +
+      ';--fill:' + fill + '%"></i></strong>' + icon('forward'), 'result') + '</li>'
+  ).join('');
+  const summary = t('Pod 80 %', 'Below 80%') + ' · ' + shortlist.length + t(' z ', ' of ') + list.length;
+  return '<div class="resultHead"><b role="status">' + summary + '</b>' +
+    btn('saveComparison', icon('file') + ' CSV', 'quiet', !list.length,
+      'aria-label="' + t('CSV · Všetky zhody', 'CSV · All matches') + '"') + '</div>' +
+    (items ? '<ol class="shortlist">' + items + '</ol>' :
+    '<div class="empty">' + t('Žiadna nádoba nespĺňa podmienky.', 'No bin meets these criteria.') +
+    (comparison.radius ? btn('expandRadius', t('Skúsiť celé mesto','Search citywide'), 'ghost') : '') + '</div>');
+}
+function startComparison(material) {
+  if (!points[point][3][material]) return;
+  comparison = { material, radius: 500, order: 'distance', camera: { ...camera } };
+  render();
+  refreshResults(true);
+  one('.compareSpot h2').focus({ preventScroll: true });
+  if (innerWidth <= 980) one('.canvas').scrollIntoView({ block: 'start' });
+}
+function stopComparison(restore = false) {
+  if (!comparison) return;
+  const { material, camera: previous } = comparison;
+  comparison = null;
+  camera = previous;
+  if (!restore) return;
+  render();
+  one('[data-do="compare:' + material + '"]')?.focus();
+}
+function chooseCandidate(i) {
+  const k = comparison.material;
+  stopComparison();
+  mat = k;
+  search = '';
+  threshold = false;
+  point = i;
+  camera = { x: projected[i][0], y: projected[i][1], z: 3.2 };
+  render();
+  one('.spot h2').focus();
+}
+function saveComparison() {
+  const k = comparison.material;
+  csv('trnava-' + t('porovnanie', 'comparison') + '.csv', [
+    [t('Od miesta', 'Origin'), t('Poradie', 'Rank'), t('Miesto', 'Point'),
+      t('Vzdušnou čiarou (m)', 'Straight line (m)'), t('Odpad','Material'),
+      t('Objem (l)','Volume (l)'), t('Naplnenosť (%)','Fill (%)'),
+      t('Stiahnuté UTC','Retrieved UTC'), t('Zdroj','Source')],
+    ...nearbyBins().map(({ id, metres, fill }, i) => [
+      idTitle(point), i + 1, idTitle(id), metres, tagName(k), points[id][3][k][1], fill,
+      new Date(latest?.at || retrieved).toISOString(), 'Mesto Trnava CC BY 4.0 · ' + cityUrl
+    ])
+  ]);
+}
+
 function pointCard() {
   const name = idTitle(point),
     item = points[point];
   return `<section class="spot"><div class="line"><div><span class="over">${t('Vybrané miesto', 'Selected point')}</span>
- <h2>${name}</h2></div>${square('share', 'link', t('Zdieľať miesto', 'Share location'))}</div>
+ <h2 tabindex="-1">${name}</h2></div>${square('share', 'link', t('Zdieľať miesto', 'Share location'))}</div>
+ <p class="compareHint">${t('Vyber nádobu a porovnaj naplnenosť v okolí.', 'Choose a bin to compare fill levels nearby.')}</p>
  <div class="levels">${item[3]
    .map((bin, k) => {
      if (!bin) return '';
      const n = level(point, k),
        fill = Number.isFinite(n) ? n : 0;
-     return `<div class="reading" style="--c:${materials[k][2]};--fill:${fill}%"><div>${dot(k)}<b>${tagName(k)}</b><small>${fmt(bin[1])} l</small><strong>${reading(n)}</strong></div><div class="gauge"></div></div>`;
+     const text = '<span class="binLabel">' + materialIcon(k) + '<b>' + tagName(k) +
+       '</b><small>' + fmt(bin[1]) + ' l</small><strong>' + reading(n) + '</strong>' +
+       icon('forward') + '</span><i class="gauge"></i>';
+     return btn('compare:' + k, text, 'reading', false,
+       'style="--c:' + materials[k][2] + ';--fill:' + fill + '%" title="' +
+       t('Porovnať v okolí', 'Compare nearby') + '"');
    })
    .join('')}</div>
  <div class="actions">${btn('file', icon('flag') + t('Skúsiť podnet', 'Try a report'), 'primary', !city)}
@@ -205,7 +306,8 @@ function results(ids) {
 }
 function mapPaint() {
   const box = one('#geo');
-  if (!box) return;
+  // A collapsed portfolio iframe has no projectable surface.
+  if (!box?.offsetWidth || !box.offsetHeight) return;
   const f = (lastFrame = frame(camera, box.offsetWidth, box.offsetHeight));
   camera = { x: f.x, y: f.y, z: f.z };
   const pic = box.querySelector('img');
@@ -219,21 +321,28 @@ function mapPaint() {
     'px;top:' +
     f.top +
     'px;';
-  const valid = findIds();
-  const marks = clusters(f, valid, point);
-  one('#markers').innerHTML = marks
+  const shortlist = comparison ? nearbyBins().slice(0, 5) : [];
+  const valid = comparison ? [point, ...shortlist.map(s => s.id)] : findIds();
+  const marks = comparison ? rankedPins(f, valid) : clusters(f, valid, point);
+  const leaders = comparison ? '<svg aria-hidden="true" class="leaders">' + marks.map(m =>
+    m.x === m.anchorX && m.y === m.anchorY ? '' :
+      '<path d="M' + m.anchorX + ' ' + m.anchorY + 'L' + m.x + ' ' + m.y + '"/>' +
+      '<circle cx="' + m.anchorX + '" cy="' + m.anchorY + '" r="3.5"/>'
+  ).join('') + '</svg>' : '';
+  one('#markers').innerHTML = leaders + marks
     .map((m) => {
       const active = m.id === point,
-        many = m.ids.length > 1;
+        many = m.ids.length > 1,
+        rank = comparison && !active ? valid.indexOf(m.id) : 0;
       const title = active
-        ? idTitle(m.id)
+        ? (comparison ? t('Späť na miesto', 'Return to point') + ' · ' : '') + idTitle(m.id)
         : many
           ? t('Miesta v skupine', 'Cluster size') + ' · ' + m.ids.length
-          : idTitle(m.id);
+          : (rank ? rank + ' · ' : '') + idTitle(m.id);
       return btn(
-        many ? 'cluster:' + m.id : 'point:' + m.id,
-        active ? icon('place') : many ? m.ids.length : '<i></i>',
-        'marker ' + (active ? 'active' : many ? 'group' : ''),
+        comparison ? (active ? 'leave' : 'candidate:' + m.id) : many ? 'cluster:' + m.id : 'point:' + m.id,
+        active ? icon('place') : rank || (many ? m.ids.length : '<i></i>'),
+        'marker ' + (active ? 'active' : many || rank ? 'group' : ''),
         false,
         'title="' +
           title +
@@ -247,7 +356,8 @@ function mapPaint() {
       );
     })
     .join('');
-  one('#found').textContent = t('Miesta', 'Points') + ' · ' + valid.length + '/' + points.length;
+  one('#found').textContent = comparison ? tagName(comparison.material) + ' · < 80 %' :
+    t('Miesta', 'Points') + ' · ' + valid.length + '/' + points.length;
   const dist = [25, 50, 100, 200, 500, 1000, 2000].find((v) => (v * f.scale) / 5.62 >= 39) ?? 2000;
   const scale = one('.scale');
   scale.textContent = dist >= 1000 ? dist / 1000 + ' km' : dist + ' m';
@@ -256,7 +366,8 @@ function mapPaint() {
   one('[data-do=out]').disabled = camera.z <= 1;
 }
 function refreshResults(fit = false) {
-  const ids = findIds();
+  const ranked = comparison && nearbyBins();
+  const ids = comparison ? [point, ...ranked.slice(0, 5).map(r => r.id)] : findIds();
   if (fit && ids.length && ids.length !== points.length) {
     const xx = ids.map((i) => projected[i][0]),
       yy = ids.map((i) => projected[i][1]);
@@ -267,9 +378,16 @@ function refreshResults(fit = false) {
     camera = {
       x: x + w / 2,
       y: y + h / 2,
-      z: Math.min(5, 790 / Math.max(1, w), 700 / Math.max(1, h)),
+      z: comparison ? Math.max(1, Math.min(12, 640 / Math.max(1, w), 540 / Math.max(1, h))) :
+        Math.min(5, 790 / Math.max(1, w), 700 / Math.max(1, h)),
     };
   } else if (fit) camera = initialCamera();
+  if (comparison) {
+    one('#placeCard').innerHTML = compareTools();
+    one('#results').innerHTML = compareResults(ranked);
+    mapPaint();
+    return;
+  }
   one('#results').innerHTML = results(ids);
   one('#placeCard').innerHTML = ids.length ? pointCard() : '';
   if (!ids.includes(point) && ids.length)
@@ -280,6 +398,10 @@ function refreshResults(fit = false) {
   mapPaint();
 }
 function adjustZoom(dir) {
+  if (!dir && comparison) {
+    refreshResults(true);
+    return;
+  }
   camera =
     dir === 0
       ? initialCamera()
@@ -298,7 +420,7 @@ function showPoint(i, center = true) {
     tab = 0;
     render();
   } else refreshResults();
-  if (innerWidth < 775) one('#placeCard').scrollIntoView({ block: 'nearest' });
+  if (innerWidth <= 980) one('#placeCard').scrollIntoView({ block: 'nearest' });
 }
 
 const status = (c) => '<span class="phase p' + c.status + '">' + tr(phases[c.status]) + '</span>';
@@ -321,6 +443,49 @@ const note = () =>
     'All cases and visits are fictional. Nothing is submitted to the city.'
   ) +
   '</span></div>';
+let rosterOpen = false;
+function roster() {
+  const hours = Array.from({ length: Math.min(8, MAX_HOUR - city.hour) }, (_, i) => city.hour + i);
+  if (!hours.length) return '';
+  const c = current();
+  const canStage = c?.status === 0;
+  let vacancies = 0;
+  const rows = teams.map((labels, crew) => {
+    const qualified = canStage && topics[c.topic].crews.includes(crew);
+    const cells = hours.map(h => {
+      const tasks = bookings(city, crew, h);
+      if (tasks.length) {
+        return '<td>' + tasks.map(job =>
+          btn('viewTask:' + job.id, badge(job.id), 'occupied', false,
+            'title="' + idTitle(job.point) + '"')).join('') + '</td>';
+      }
+      vacancies++;
+      const empty = t('Voľné','Free');
+      if (!qualified) return '<td class="idle" aria-label="' + empty +
+        '" title="' + empty + '"><span aria-hidden="true">·</span></td>';
+      const text = empty + ' · ' + tr(labels) + ' · ' + when(h) + ' · ' + badge(c.id);
+      return '<td>' + btn('stage:' + crew + ':' + h, empty, 'vacancy', false,
+        'aria-label="' + text + '"') + '</td>';
+    }).join('');
+    return '<tr><th scope="row">' + tr(labels) + '</th>' + cells + '</tr>';
+  }).join('');
+  const head = hours.map(h => {
+    const [day, time] = when(h).split(' · ');
+    return '<th scope="col"><small>' + day + '</small>' + time + '</th>';
+  }).join('');
+  const name = t('Rozpis posádok','Crew schedule');
+  const help = canStage
+    ? t('Zvýraznený voľný termín predvyplní výjazd pre ', 'Select a highlighted slot to prepare a visit for ') +
+      badge(c.id) + t('. Pridelenie potvrdíš v detaile.', '. Confirm it in the case details.')
+    : t('Vyber nepridelený podnet a zobrazia sa vhodné termíny.',
+        'Choose an unassigned case to see eligible visits.');
+  return '<details class="roster"' + (rosterOpen ? ' open' : '') + '><summary>' +
+    name + ' <span>' + t('Voľné termíny', 'Free slots') + ' ' + vacancies + ' / ' +
+    (hours.length * teams.length) + '</span></summary><p>' + help + '</p>' +
+    '<div class="slots" tabindex="0" role="region" aria-label="' + name + '">' +
+    '<table><thead><tr><th scope="col">' + t('Posádka', 'Crew') + '</th>' + head +
+    '</tr></thead><tbody>' + rows + '</tbody></table></div></details>';
+}
 function deskSummary() {
   const openCount = city.cases.filter(open).length;
   const tasks = queue(city),
@@ -343,7 +508,7 @@ function issues() {
   return `<div class="pageTitle"><div><h1>${manager ? t('Dispečing', 'Dispatch') : t('Podnety', 'Reports')}</h1>
  <p>${manager ? t('Plánovanie v pracovných hodinách od 08:00 do 16:00.', 'Model workdays run from 08:00 to 16:00.') : t('Sleduj stav od prijatia až po kontrolu opravy.', 'Track a case from the first report to review.')}</p></div>
  <div class="actions">${manager ? tickLabel() + btn('exportCases', icon('file') + ' CSV', 'ghost') : btn('file', icon('plus') + t('Nový podnet', 'New report'), 'primary')}</div></div>
- ${note()}${manager ? deskSummary() : ''}
+ ${note()}${manager ? deskSummary() + roster() : ''}
  <div class="caseLayout"><section><div class="caseFilters"><label class="query">${icon('search')}<input type="search" id="caseSearch" maxlength="60" aria-label="${t('Hľadať podnet', 'Find a report')}" placeholder="${t('Číslo, ulica alebo problém', 'ID, street or issue')}"></label>
  <select id="phase" aria-label="${t('Stav', 'Status')}">${opt(9, phase, t('Všetky stavy', 'All statuses'))}${opt(8, phase, t('Sledované', 'Following'))}${opt(7, phase, t('Po termíne', 'Overdue'))}${phases.map((p, i) => opt(i, phase, tr(p))).join('')}</select></div>
  <div id="caseList"></div></section><aside id="record">${record(current())}</aside></div>`;
@@ -459,7 +624,7 @@ function record(c) {
   const topic = topics[c.topic];
   return `<div class="dossier">
  <div class="line"><span class="over">${t('Modelový podnet', 'Sample case')} · ${badge(c.id)}</span>${status(c)}</div>
- <h2>${issue(c)}</h2><p>${tr(topic.detail)} · ${tr(impacts[c.impact])}</p>
+ <h2 tabindex="-1">${issue(c)}</h2><p>${tr(topic.detail)} · ${tr(impacts[c.impact])}</p>
  ${btn('locate:' + c.point, icon('place') + idTitle(c.point), 'quiet')}
  <dl class="facts">
  <div><dt>${t('Cieľový termín', 'Target')}</dt><dd>${when(deadline(c))}</dd></div>
@@ -531,6 +696,9 @@ function info() {
  <p>${t('Mapa používa 123 verejných zberných miest a údaje o 490 nádobách. Snímka pochádza z 12. decembra 2026. Údaje z mesta sú skrátené, zoradené a preložené. Vek merania jednotlivých senzorov zdroj neuvádza.', 'The map uses 123 public points and 490 bins, retrieved on 12 December 2026. We shortened, grouped and translated the records. The feed does not date each sensor reading.')}</p>
  <p>${ref(cityUrl, 'Mesto Trnava')} · ${ref('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0')}<br>${ref('https://www.openstreetmap.org/copyright', '© OpenStreetMap contributors · ODbL')}</p>
  <p>${t('Pri obnovení načíta server celý verejný súbor. Výber ani vyhľadávanie neposiela. Výsledok si uchová najviac päť minút pred ďalším pokusom o obnovu. Nové hodnoty sa spárujú podľa názvu, polohy, druhu a objemu. Pomlčka znamená chýbajúce meranie.', 'On refresh the server fetches the complete public dataset. Your searches and selection stay local. Data is cached for five minutes and matched by label, position, type and volume. A dash means no matching reading.')}</p>
+ <h3>${t('Ktorý druh odpadu?', 'Which type of waste?')}</h3>
+ <p>${ref('https://www.trnava.sk/zivotne-situacie/712/kam-s-odpadom', t('Pokyny mesta k triedeniu', 'Municipal sorting guide'))}<br>
+ ${ref('https://www.trnava.sk/zivotne-situacie/763/zberne-dvory-a-zberne-miesta-na-odpad', t('Zberné dvory a zberné miesta', 'Recycling centres and collection points'))}</p>
  <h3>${t('Čo je ukážka', 'Simulation')}</h3><p>${t('Podnety, posádky a termíny sú vymyslené. Vyššia naliehavosť skráti modelový termín na polovicu. Za včasné sa počíta dokončenie práce pred cieľovou hodinou. Kontrolu možno potvrdiť aj neskôr. Sledovanie je záložka v tejto ukážke. Prehliadač uchová náhodný kľúč, stav na serveri vyprší 24 hodín po zmene.', 'Cases, crews and targets are fictional. Restricted access halves the target time. Work must finish before the target hour to count as on time. Review can happen later. Following is a local demo bookmark. Your browser stores a random key. The server state expires 24 hours after the last write.')}</p>
  <p>${ref(formUrl, t('Oficiálne informácie mesta o podnetoch', 'Official municipal information'))}</p>`);
 }
@@ -575,6 +743,7 @@ function wizardStep() {
  ${step === 1 && match ? action('existing:' + match.id, t('Zobraziť podnet', 'View case')) : step === 2 ? action('submit', t('Vytvoriť v ukážke', 'Create sample case')) : action('next', t('Pokračovať', 'Continue'))}</div>`;
 }
 function render() {
+  if (one('.roster')) rosterOpen = one('.roster').open;
   watchMap?.disconnect();
   const focus = document.activeElement,
     key = focus?.getAttribute('data-do');
@@ -631,6 +800,7 @@ function choose(id, role = tab || 1) {
   if (innerWidth < 775) one('#record')?.scrollIntoView({ block: 'start' });
 }
 function locatePoint(i) {
+  stopComparison();
   search = '';
   threshold = false;
   mat = 4;
@@ -785,6 +955,18 @@ document.addEventListener('input', (e) => {
 document.addEventListener('change', (e) => {
   const n = Number(e.target.value);
   switch (e.target.id) {
+    case 'binKind':
+    case 'order':
+    case 'radius': {
+      if (!comparison) return;
+      const key = e.target.id;
+      if (key === 'binKind') comparison.material = n;
+      if (key === 'order') comparison.order = e.target.value;
+      if (key === 'radius') comparison.radius = n;
+      refreshResults(true);
+      one('#' + key).focus({ preventScroll: true });
+      break;
+    }
     case 'material':
       mat = n;
       refreshResults(true);
@@ -816,6 +998,10 @@ document.addEventListener('change', (e) => {
   }
 });
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && tab === 0 && comparison && !one('dialog[open]')) {
+    stopComparison(true);
+    return;
+  }
   if (e.key === 'Enter' && e.target.id === 'locate') {
     const hits = findIds();
     if (hits.length) showPoint(hits[0]);
@@ -850,8 +1036,11 @@ document.addEventListener('click', async (e) => {
       adjustZoom(-1);
       return;
     case 'center':
-      camera = initialCamera();
-      mapPaint();
+      if (comparison) refreshResults(true);
+      else {
+        camera = initialCamera();
+        mapPaint();
+      }
       return;
     case 'point':
       showPoint(k);
@@ -865,6 +1054,23 @@ document.addEventListener('click', async (e) => {
       mapPaint();
       return;
     }
+    case 'compare':
+      startComparison(k);
+      return;
+    case 'leave':
+      stopComparison(true);
+      return;
+    case 'candidate':
+      chooseCandidate(k);
+      return;
+    case 'saveComparison':
+      saveComparison();
+      return;
+    case 'expandRadius':
+      comparison.radius = 0;
+      refreshResults(true);
+      one('#radius').focus();
+      return;
     case 'nearest':
       search = '';
       threshold = false;
@@ -934,11 +1140,32 @@ document.addEventListener('click', async (e) => {
       }
       return;
     }
+    case 'stage': {
+      const hour = Number(target.dataset.do.split(':')[2]);
+      const ticket = current();
+      if (tab !== 2 || ticket?.status !== 0 ||
+          !topics[ticket.topic].crews.includes(k) || !free(city, k, hour)) return;
+      team = k;
+      one('#next').innerHTML = nextAction(ticket);
+      one('#visit').value = String(hour);
+      one('#visit').focus();
+      one('#next').scrollIntoView({ block: 'nearest' });
+      return;
+    }
+    case 'viewTask':
+      choose(k, 2);
+      one('#record h2').focus();
+      return;
     case 'select':
       selected = k;
       team = null;
       one('#record').innerHTML = record(current());
+      if (one('.roster')) {
+        rosterOpen = one('.roster').open;
+        one('.roster').outerHTML = roster();
+      }
       drawCases();
+      one('[data-do="select:' + k + '"]')?.focus({ preventScroll: true });
       if (innerWidth < 775) one('#record').scrollIntoView({ block: 'start' });
       return;
     case 'dispatch':

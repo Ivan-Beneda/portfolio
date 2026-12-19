@@ -75,3 +75,58 @@ export function opponent(grid: Grid, depth = 3) {
   }
   return pick;
 }
+// Keep the first two depths stable so existing published replays remain valid.
+export const depths = [1, 2, 4];
+export type Goal = 'win' | 'block' | 'fork';
+export const drills: { moves: string; goal: Goal }[] = [
+  { moves: '363236', goal: 'win' },
+  { moves: '315166', goal: 'win' },
+  { moves: '632323', goal: 'block' },
+  { moves: '621503', goal: 'block' },
+  { moves: '036113213432', goal: 'win' },
+  { moves: '214011142322', goal: 'win' },
+  { moves: '541256036566', goal: 'block' },
+  { moves: '034505110120', goal: 'block' },
+  { moves: '466434', goal: 'fork' },
+  { moves: '51411440', goal: 'fork' },
+  { moves: '450536214550', goal: 'fork' },
+  { moves: '41132510026035212236', goal: 'fork' },
+];
+export function position(moves: string) {
+  let grid = empty(),
+    last = -1;
+  for (let i = 0; i < moves.length; i++) {
+    const x = Number(moves[i]);
+    const next = drop(grid, x, 1 + (i % 2));
+    if (!next || winning(grid)) throw Error('invalid sequence');
+    last = next.findIndex((v, j) => v !== grid[j]);
+    grid = next;
+  }
+  return { grid, last };
+}
+export function threats(g: Grid, player: number) {
+  if (winning(g)) return [];
+  return order.filter((c) => {
+    const next = drop(g, c, player);
+    return next && winning(next);
+  });
+}
+export function evaluateMove(g: Grid, x: number) {
+  const next = drop(g, x, 1);
+  if (!next || winning(g)) return null;
+  const line = winning(next);
+  const danger = threats(next, 2),
+    chances = threats(next, 1);
+  const fork = !line && !danger.length && chances.length >= 2;
+  return {
+    next,
+    win: !!line,
+    block: !danger.length && !!threats(g, 2).length,
+    fork,
+    danger,
+    chances,
+  };
+}
+export function answers(g: Grid, goal: Goal) {
+  return order.filter((x) => evaluateMove(g, x)?.[goal]);
+}

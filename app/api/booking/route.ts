@@ -70,7 +70,7 @@ export async function POST(req: Request) {
   const { action, day, start, hours, claim } = request;
   try {
     if (action === 'cancel') {
-      const res = await env.DB.prepare(CANCEL).bind(day, start, claim, now).run();
+      const res = await env.DB.prepare(CANCEL).bind(day, start, hours, claim, now).run();
       return res.meta.changes === 1 ? json({ until: 0 }) : error(404, 'not_found');
     }
     if (action === 'book') {

@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 320 32" width="640" height="64" shape-rendering="crispEdges">
+  <title>Crate Trail • forest depot • 32 px tiles</title>
+  <defs>
+    <g id="plank">
+      <path fill="#292139" d="M0 0H32V32H0Z"/>
+      <path fill="#996048" d="M0 0H31V9H0ZM0 10H31V19H0ZM0 20H31V30H0Z"/>
+      <path fill="#ae7354" d="M0 0H31V6H0ZM0 10H31V17H0ZM0 20H31V27H0Z"/>
+      <path fill="#ce8860" d="M0 0H31V1H0ZM0 10H30V11H0ZM0 20H31V21H0ZM9 13H18V14H9ZM13 23H22V24H13ZM4 5H8V6H4Z"/>
+      <path fill="#875842" d="M0 2H10V3H0ZM24 16H31V17H24ZM0 25H8V26H0ZM15 6H21V7H15ZM10 24H13V25H10Z"/>
+      <path fill="#663d37" d="M2 3H4V5H2ZM26 12H28V14H26ZM18 26H20V28H18Z"/>
+    </g>
+    <g id="stone">
+      <path fill="#07202a" d="M0 0H32V32H0Z"/>
+      <path fill="#153742" d="M1 1H31V30H1Z"/>
+      <path fill="#38636b" d="M1 1H31V22H1Z"/>
+      <path fill="#5a8990" d="M1 1H31V4H1ZM1 4H4V13H1ZM19 16H29V18H19ZM13 12H16V14H13Z"/>
+      <path fill="#244853" d="M1 19H31V23H1ZM23 11H28V13H23ZM8 14H12V17H8ZM14 2H17V6H14Z"/>
+      <path fill="#639c75" d="M0 0H9V7H0ZM6 1H13V4H6ZM2 6H6V10H2ZM25 0H32V4H25Z"/>
+      <path fill="#90be78" d="M2 0H10V2H2ZM0 3H4V5H0Z"/>
+      <path fill="#1e4a4b" d="M11 25H21V27H11ZM24 27H30V29H24Z"/>
+    </g>
+    <g id="tree">
+      <path fill="#152935" d="M0 0H32V32H0Z"/>
+      <path fill="#0c202a" d="M0 18H32V30H0Z"/>
+      <path fill="#7e5740" d="M13 21H19V31H13Z"/>
+      <path fill="#12363a" d="M14 0H18V4H21V8H24V12H22V15H26V18H29V21H25V23H31V27H26V29H6V27H1V23H6V21H3V18H6V15H10V12H8V8H11V4H14Z"/>
+      <path fill="#205348" d="M14 0H17V4H20V8H23V11H19V14H22V16H25V18H27V20H21V21H24V23H28V26H4V23H9V21H13V19H5V16H9V14H13V11H9V8H12V4H14Z"/>
+      <path fill="#327957" d="M14 0H17V7H15V9H10V8H12V4H14ZM12 10H16V13H14V15H11V17H6V16H9V13H12ZM12 19H18V22H14V24H6V23H10V21H12Z"/>
+      <path fill="#86aa5f" d="M14 2H16V4H14ZM11 14H13V16H11ZM7 23H10V24H7Z"/>
+    </g>
+    <g id="target">
+      <path fill="#653338" d="M12 3H20V6H25V10H28V21H24V25H20V28H12V25H8V21H4V10H8V6H12Z"/>
+      <path fill="#ffbf3e" d="M12 4H20V7H24V11H27V20H23V24H19V26H13V24H9V20H6V11H9V7H12Z"/>
+      <path fill="#92502f" d="M12 8H20V11H23V20H20V22H12V20H10V11H12Z"/>
+      <path fill="#fff1a7" d="M14 11H18V14H21V17H18V20H14V17H11V14H14Z"/>
+    </g>
+    <g id="cargo">
+      <path fill="#402039" d="M3 2H29V29H3ZM1 4H31V27H1Z"/>
+      <path fill="#b9572b" d="M3 4H29V27H3Z"/>
+      <path fill="#f3a342" d="M3 4H29V7H3ZM3 20H29V23H3ZM3 7H6V20H3ZM26 7H29V20H26Z"/>
+      <path fill="#ffda74" d="M3 4H29V6H3ZM3 6H5V22H3ZM6 20H26V21H6Z"/>
+      <path stroke="#753727" stroke-width="2" d="M12 7V20M20 7V20"/>
+      <path stroke="#e58339" stroke-width="4" d="m6 7 19 13M25 7 6 20"/>
+      <path stroke="#ffd277" stroke-width="2" d="m6 7 19 13M25 7 6 20"/>
+      <path fill="#4a3840" d="M4 5H6V7H4ZM26 5H28V7H26ZM4 20H6V22H4ZM26 20H28V22H26ZM4 24H11V26H4ZM20 24H28V26H20Z"/>
+    </g>
+    <g id="tick">
+      <path fill="#114536" d="M9 5H23V8H26V21H23V24H9V21H6V8H9Z"/>
+      <path fill="#8affbf" d="M9 13H12V16H15V13H18V10H21V7H24V13H21V16H18V19H15V21H12V19H9Z"/>
+    </g>
+    <g id="keeper">
+      <path fill="#492942" d="M7 25H25V30H7Z"/>
+      <path fill="#122638" d="M9 4H23V7H26V18H24V21H26V25H22V29H17V26H15V29H10V25H6V21H8V18H6V7H9Z"/>
+      <path fill="#218ca7" d="M10 19H22V24H10ZM8 20H10V23H8ZM22 20H24V23H22Z"/>
+      <path fill="#73e8e4" d="M13 21H19V24H13ZM7 20H10V22H7Z"/>
+      <path fill="#e24f42" d="M9 17H23V20H9ZM7 18H10V21H7ZM4 19H7V23H4Z"/>
+      <path fill="#efb279" d="M10 10H23V16H10ZM12 16H21V17H12Z"/>
+      <path fill="#291b33" d="M13 12H15V15H13ZM20 12H22V15H20ZM8 10H11V14H8Z"/>
+      <path fill="#d97838" d="M6 6H26V11H6ZM9 3H23V7H9ZM13 1H19V4H13Z"/>
+      <path fill="#ffbf44" d="M7 5H24V8H7ZM10 3H21V6H10ZM12 1H19V4H12ZM5 8H27V10H5Z"/>
+      <path fill="#fff2a1" d="M12 2H16V4H12ZM9 5H12V7H9ZM15 8H23V9H15Z"/>
+    </g>
+    <g id="lantern">
+      <use xlink:href="#stone"/><path fill="#39253b" d="M11 3H21V5H24V9H26V20H23V24H9V20H6V9H8V5H11Z"/>
+      <path fill="#b95529" d="M10 7H22V20H10Z"/><path fill="#f8a436" d="M12 7H20V19H12Z"/>
+      <path fill="#fff09d" d="M14 9H18V17H14Z"/>
+      <path fill="#ffe591" d="M12 3H20V6H12ZM8 20H24V22H8Z"/>
+    </g>
+  </defs>
+  <use xlink:href="#plank"/>
+  <use x="32" xlink:href="#stone"/>
+  <g transform="translate(64 0)"><use xlink:href="#plank"/><use xlink:href="#target"/></g>
+  <g transform="translate(96 0)"><use xlink:href="#plank"/><use xlink:href="#cargo"/></g>
+  <g transform="translate(128 0)"><use xlink:href="#plank"/><use xlink:href="#cargo"/><use xlink:href="#tick"/></g>
+  <g transform="translate(160 0)"><use xlink:href="#plank"/><use xlink:href="#keeper"/></g>
+  <g transform="translate(192 0)"><use xlink:href="#plank"/><use xlink:href="#target"/><use xlink:href="#keeper"/><path stroke="#ffdb7c" fill="none" stroke-width="2" d="M1 1H31V31H1Z"/></g>
+  <use x="224" xlink:href="#tree"/>
+  <use x="256" xlink:href="#lantern"/>
+  <g transform="translate(288 0)"><use xlink:href="#plank"/><path fill="#653338" d="M14 12H18V18H14Z"/></g>
+</svg>

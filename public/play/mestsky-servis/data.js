@@ -103,6 +103,26 @@ export function distance(a, b) {
     Math.cos(p * radians) * Math.cos(q * radians) * Math.sin(((l - m) * radians) / 2) ** 2;
   return Math.round(12742000 * Math.asin(Math.sqrt(h)));
 }
+// Compare the same physical bin type. A missing reading never implies an empty bin.
+// The radius and the display use the same rounded, straight-line distance.
+export function alternatives(anchor, material, readings, radius = 500, order = 'distance') {
+  if (!Number.isInteger(anchor) || !points[anchor] ||
+      !Number.isInteger(material) || !materials[material] ||
+      !Number.isFinite(radius) || radius < 0) return [];
+  const found = [];
+  for (const [id, point] of points.entries()) {
+    if (id === anchor || !point[3][material]) continue;
+    const metres = distance(anchor, id);
+    if (radius && metres > radius) continue;
+    const fill = readings(id)?.[material];
+    if (!Number.isFinite(fill) || fill < 0 || fill >= 80) continue;
+    found.push({ id, metres, fill });
+  }
+  return found.sort((a, b) =>
+    (order === 'fill' ? a.fill - b.fill : 0) ||
+    a.metres - b.metres || a.fill - b.fill || a.id - b.id
+  );
+}
 export const deadline = (ticket) =>
   ticket.created + topics[ticket.topic].hours / (1 + ticket.impact);
 export const open = (ticket) => ticket.status < 4;
@@ -119,17 +139,15 @@ export function nearby(s, point, topic, material) {
       distance(ticket.point, point) <= 125
   );
 }
-export function free(s, team, hour) {
-  return (
-    hour >= s.hour &&
-    hour < s.hour + 16 &&
-    hour < MAX_HOUR &&
-    !s.cases.some(
-      (x) =>
-        x.log.some((e) => e[1] === 1 && e[2] === team && e[3] === hour) ||
-        (x.team === team && x.status === 2 && hour === s.hour)
-    )
+export function bookings(s, team, hour) {
+  return s.cases.filter(
+    x => x.log.some(e => e[1] === 1 && e[2] === team && e[3] === hour) ||
+         (x.team === team && x.status === 2 && hour === s.hour)
   );
+}
+export function free(s, team, hour) {
+  return hour >= s.hour && hour < s.hour + 16 && hour < MAX_HOUR &&
+    bookings(s, team, hour).length === 0;
 }
 export function firstSlot(s, team) {
   for (let n = s.hour; n < s.hour + 16; n++) if (free(s, team, n)) return n;

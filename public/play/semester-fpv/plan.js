@@ -216,6 +216,54 @@ export function collisions(blocks) {
     }
   return pairs;
 }
+// A recurring pattern, not attendance data. Endpoints are half-open in the
+// same way as collisions(). Parallel classes consume a minute only once.
+const compatible = (a, b) => a === b || a === 'all' || b === 'all';
+export function dayTimeline(blocks, day, week, skip = null) {
+  const edges = new Map([[360, 0], [1320, 0]]);
+  for (const b of blocks) {
+    if (b.id === skip || b.day !== day || !compatible(week, b.week)) continue;
+    edges.set(b.start, (edges.get(b.start) || 0) + 1);
+    edges.set(b.end, (edges.get(b.end) || 0) - 1);
+  }
+  const spans = [];
+  let previous = 360, depth = 0, busy = 0, overlap = 0;
+  for (const [at, delta] of [...edges].sort(([a], [b]) => a - b)) {
+    if (at > previous) {
+      if (depth > 0) busy += at - previous;
+      // 'all' is the union used for placing a recurring class, not an actual week.
+      if (depth > 1 && week !== 'all') overlap += at - previous;
+      const last = spans.at(-1);
+      const n = week === 'all' ? Math.min(1, depth) : depth;
+      if (last && last.depth === n) last.end = at;
+      else spans.push({ start: previous, end: at, depth: n });
+    }
+    depth += delta;
+    previous = at;
+  }
+  return { busy, overlap, spans };
+}
+
+export function alternatives(blocks, draft) {
+  const { day, start, end, week, id } = draft;
+  if (!Number.isInteger(start) || !Number.isInteger(end) ||
+      start < 360 || end > 1320 || start >= end) return null;
+  const clashes = blocks.filter(b => b.id !== id && b.day === day && compatible(week, b.week)
+    && start < b.end && b.start < end);
+  const duration = end - start;
+  const choices = [];
+  if (clashes.length) {
+    const { spans } = dayTimeline(blocks, day, week, id);
+    for (const slot of spans) {
+      if (slot.depth || slot.end - slot.start < duration) continue;
+      const at = Math.max(slot.start, Math.min(start, slot.end - duration));
+      choices.push({ start: at, end: at + duration });
+    }
+    choices.sort((a, b) => Math.abs(a.start - start) - Math.abs(b.start - start) || b.start - a.start);
+  }
+  return { clashes, choices: choices.slice(0, 3) };
+}
+
 export const clock = (n) =>
   String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
 export const time = (s) =>

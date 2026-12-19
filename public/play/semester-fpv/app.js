@@ -12,6 +12,8 @@ import {
   clock,
   time,
   collisions,
+  dayTimeline,
+  alternatives,
   exportCSV,
 } from './plan.js';
 import { calendar, milestones, occurrences, formatDay, links } from './calendar.js';
@@ -85,6 +87,7 @@ let plans,
   page = validPage(qs.get('view')),
   mode = 'regular',
   focus = 'general',
+  parity = 'odd',
   filter = '',
   search = '',
   preview,
@@ -165,6 +168,7 @@ function reconcileEditor(form, previous) {
   }
   selector.replaceChildren(...options);
   selector.value = code;
+  checkTime();
   const message = form.dataset.copy
     ? t(
         'Pôvodná hodina sa zmenila v inej karte. Rozpísané údaje môžeš uložiť ako novú hodinu.',
@@ -410,6 +414,10 @@ function subjects() {
     ['', t('Všetky', 'All')],
     ['selected', t('Zaradené', 'Selected')],
     ['done', t('Splnené', 'Completed')],
+    ...(term === 7 ? [] : [
+      ['missing', t('Chýbajúce povinné', 'Missing core')],
+      ['noTime', t('Bez rozvrhu', 'Unscheduled')],
+    ]),
     ...Object.entries(groups).filter(([g]) => list.some((c) => g === c.group)),
     ['free', t('Dostupné', 'Available')],
   ];
@@ -433,6 +441,9 @@ function entries() {
     if (!c.terms.includes(term) || !c.search.includes(normalize(search))) return false;
     if (filter === 'selected') return pick?.term === term;
     if (filter === 'done') return pick?.term === term && pick.done;
+    if (filter === 'missing') return c.group === 'core' && !pick;
+    if (filter === 'noTime') return pick?.term === term && !pick.done && !c.flag &&
+      !state.blocks.some(b => b.code === c.code);
     if (filter === 'free') return !pick && !c.flag;
     return !filter || c.group === filter;
   });
@@ -445,11 +456,11 @@ function entries() {
         ? '<span>' + t('minimálne', 'at least') + ' ' + count(plan.quota[term - 1]) + '</span>'
         : '';
     html +=
-      '<div class="sectionTitle"><h3>' +
+      '<div class="sectionTitle"><h2>' +
       label +
       ' <b>' +
       rows.length +
-      '</b></h3>' +
+      '</b></h2>' +
       min +
       '</div>';
     for (const c of rows) {
@@ -508,26 +519,48 @@ const meter = (label, n, d, done) =>
   '%"></i><b style="width:' +
   Math.min(100, (done * 100) / d) +
   '%"></b></div></div>';
+function termChecklist(score) {
+  const title = t('Povinné a minimum povinne voliteľných', 'Core courses and minimum electives');
+  const rows = plan.quota.map((_, i) => {
+    const n = i + 1;
+    const r = score.terms[n];
+    const total = r.coreAvailable + r.needed;
+    const picked = r.core + Math.min(r.options, r.needed);
+    const earned = r.coreDone + Math.min(r.optionsDone, r.needed);
+    const name = termName(n) + ' · ' + title + ' · ' +
+      t('vybrané ', 'selected ') + picked + ' / ' + total + ' · ' +
+      t('splnené ', 'completed ') + earned;
+    return `<button type="button" data-action="checkTerm" data-id="${n}" ${active(term === n)}
+      aria-label="${shortTerm(n)} · ${picked}/${total} · ${name}" title="${name}">
+      <span>${shortTerm(n)}</span>
+      <b>${picked}/${total}</b>
+      <i aria-hidden="true">${Array.from({ length: total }, (_, k) =>
+        '<em class="' + (k < earned ? 'passed' : k < picked ? 'picked' : '') + '"></em>'
+      ).join('')}</i></button>`;
+  }).join('');
+  return '<h3 class="panelLabel">' + title + '</h3><div class="termChecklist">' + rows + '</div>';
+}
+
+function checkpoint(title, planned, earned, min) {
+  const settled = earned >= min;
+  const enough = planned >= min;
+  const detail = settled ? t('Získané', 'Earned') + ' · ' + earned :
+    enough ? t('Získať ešte ', 'Still to earn ') + (min - earned) :
+    t('Do plánu pridať ', 'Add to plan ') + (min - planned);
+  return `<li class="${settled ? 'ok' : enough ? 'ready' : ''}">
+    ${icon(settled ? 'check' : enough ? 'plan' : 'clock')}
+    <span>${title}<small>${detail} ECTS</small></span><b>${min} ECTS</b></li>`;
+}
+
 function overview(score, sem) {
   const pct = Math.min(100, (score.selected * 100) / plan.total),
     green = Math.min(100, (score.complete * 100) / plan.total);
   const need =
     term === 7 ? plan.courses.filter((c) => c.group === 'exam').length : sem.coreAvailable;
   const selected = term === 7 ? Object.values(state.picks).filter((p) => p.term === 7) : [];
-  const checks = score.checkpoints
-    .map(
-      ({ semester, min, earned, planned }) =>
-        '<li class="' +
-        (earned >= min ? 'ok' : planned >= min ? 'ready' : '') +
-        '">' +
-        icon(earned >= min ? 'check' : planned >= min ? 'plan' : 'clock') +
-        '<span>' +
-        t('Po ' + semester + '. semestri', 'After term ' + semester) +
-        '</span><b>' +
-        min +
-        ' ECTS</b></li>'
-    )
-    .join('');
+  const checks = score.checkpoints.map(({ semester, min, earned, planned }) =>
+    checkpoint(t('Po ' + semester + '. semestri', 'After term ' + semester), planned, earned, min)
+  ).join('');
   return (
     '<div class="panel"><div class="panelHead"><h2>' +
     t('Môj plán', 'My plan') +
@@ -553,9 +586,10 @@ function overview(score, sem) {
     ' <b>' +
     score.complete +
     '</b></div></div></div>' +
-    '<h4>' +
+    termChecklist(score) +
+    '<h3 class="panelLabel">' +
     termName(term) +
-    '</h4>' +
+    '</h3>' +
     meter(
       term === 7 ? groups.exam : groups.core,
       term === 7 ? selected.length : sem.core,
@@ -563,19 +597,12 @@ function overview(score, sem) {
       term === 7 ? selected.filter((p) => p.done).length : sem.coreDone
     ) +
     (sem.needed ? meter(groups.option, sem.options, sem.needed, sem.optionsDone) : '') +
-    '<h4>' +
+    '<h3 class="panelLabel">' +
     t('Podmienky postupu', 'Progress thresholds') +
-    '</h4><ul class="checks">' +
+    '</h3><ul class="checks">' +
     checks +
-    '<li class="' +
-    (score.earnedBefore >= plan.minimum ? 'ok' : score.before >= plan.minimum ? 'ready' : '') +
-    '">' +
-    icon('plan') +
-    '<span>' +
-    t('Pred štátnicami', 'Before finals') +
-    '</span><b>' +
-    plan.minimum +
-    ' ECTS</b></li></ul>' +
+    checkpoint(t('Pred štátnicami', 'Before finals'), score.before, score.earnedBefore, plan.minimum) +
+    '</ul>' +
     btn('summary', t('Skontrolovať celý plán', 'Check all terms'), 'courses', 'secondary full') +
     '</div>' +
     '<div class="exports">' +
@@ -645,6 +672,48 @@ function roomLink(room) {
     '</a>'
   );
 }
+function hourLabel(mins) {
+  const hours = Math.floor(mins / 60), part = mins % 60;
+  return (hours ? hours + ' h' : '') + (hours && part ? ' ' : '') +
+    (part || !hours ? part + ' min' : '');
+}
+
+function weekChart(blocks) {
+  const days = blocks.some(b => b.day > 5) ? 7 : 5;
+  let total = 0, overlap = 0;
+  const grid = Array.from({ length: days }, (_, i) => {
+    const day = i + 1;
+    const info = dayTimeline(blocks, day, parity);
+    total += info.busy;
+    overlap += info.overlap;
+    const ranges = predicate => info.spans.filter(predicate)
+      .map(s => clock(s.start) + '–' + clock(s.end)).join(', ') || '—';
+    const shapes = info.spans.filter(s => s.depth > 0).map(s =>
+      `<rect x="${s.start - 360}" width="${s.end - s.start}" height="12"
+      fill="${s.depth > 1 ? '#a64819' : '#15674d'}"><title>${clock(s.start)}–${clock(s.end)}</title></rect>`
+    ).join('');
+    return `<details data-weekday="${day}"><summary>
+      <span>${weekdays[i]}</span>
+      <svg viewBox="0 0 960 12" preserveAspectRatio="none" aria-hidden="true">
+        <rect width="960" height="12" fill="#e1ebe4"/>
+        <path d="M120 0v12 M240 0v12 M360 0v12 M480 0v12 M600 0v12 M720 0v12 M840 0v12"
+          stroke="#adc4b7" vector-effect="non-scaling-stroke"/>${shapes}
+      </svg><b>${hourLabel(info.busy)}</b>${icon('next')}</summary>
+      <p>${t('Výučba', 'In class')} · ${ranges(s => s.depth > 0)}<br>
+      ${t('Voľno', 'Free')} · ${ranges(s => s.depth === 0)}
+      ${info.overlap ? '<br><strong>' + t('Kolízie', 'Overlaps') + ' · ' + ranges(s => s.depth > 1) + '</strong>' : ''}</p>
+    </details>`;
+  }).join('');
+  return `<div class="weekTop"><div>
+    <h2>${t('Čas vo výučbe', 'Class time')} · ${hourLabel(total)}</h2>
+    <p>${t('Otvor deň a pozri si voľné časy.', 'Open a day to see free intervals.')}
+    ${overlap ? '<strong>' + t('Prekrytie', 'Overlap') + ' · ' + hourLabel(overlap) + '</strong>' : ''}</p>
+    </div><div class="parities" role="group" aria-label="${t('Týždeň pre výpočet', 'Week to measure')}">
+    ${['odd', 'even'].map(key => btn('parity', weeks[key], '', 'weekPick', key, active(key === parity))).join('')}
+    </div></div><div class="scale" aria-hidden="true"><span>06</span><span>10</span><span>14</span><span>18</span><span>22</span></div>
+    ${grid}`;
+}
+
 function timetable() {
   const blocks = inTerm(state, term),
     pairs = collisions(blocks),
@@ -730,7 +799,9 @@ function timetable() {
         : btn('courses', t('Vybrať predmety', 'Choose courses'), 'courses', 'primary')) +
       '</div>';
   } else {
-    html += '<div class="week">';
+    html += '<section id="weekChart" class="weekChart">' + weekChart(blocks) +
+      '</section><div class="week"><h2 class="weekListTitle">' +
+      t('Všetky hodiny', 'All classes') + '</h2>';
     for (let i = 1; i <= 7; i++) {
       const list = blocks.filter((b) => b.day === i);
       if (!list.length) continue;
@@ -767,11 +838,11 @@ function timetable() {
   }
   const count = occurrences(plan, state, term, mode).length;
   html +=
-    '<div class="footnote"><div><h3>' +
+    '<div class="footnote"><div><h2>' +
     t('Kalendár hodín', 'Class calendar') +
     ' · ' +
     count +
-    '</h3><p>' +
+    '</h2><p>' +
     t(
       'Párnosť sa počíta podľa ISO týždňov. Export vynechá veľkonočné prázdniny. Voľné dni, sviatky a zmeny výučby skontroluj v AIS2.',
       'Parity uses ISO weeks. The export excludes the spring break. Check holidays, days off and schedule changes in AIS2.'
@@ -833,9 +904,9 @@ function dates() {
       .join('') +
     '</div>';
   html +=
-    '<div class="footnote"><div><h3>' +
+    '<div class="footnote"><div><h2>' +
     t('Pred podaním prihlášky', 'Before applying') +
-    '</h3><p>' +
+    '</h2><p>' +
     t(
       'Riaď sa aktuálnymi pokynmi fakulty a termínom prideleným v AIS2. Skontroluj aj doklady k štátnej skúške a lehotu ich doručenia.',
       'Use current faculty instructions and your assigned exam slot in AIS2. Check any required documents and their submission deadlines.'
@@ -1192,6 +1263,7 @@ function slotEditor(slot, code) {
       'text',
       'maxlength="26" autocomplete="off" placeholder="SMS35"'
     ) +
+    '<div id="availability" class="availability" aria-live="polite"></div>' +
     '<div class="feedback" aria-live="polite"></div><div class="dialogActions"><button type="submit" class="primary">' +
     icon('check') +
     t('Uložiť hodinu', 'Save class') +
@@ -1199,8 +1271,44 @@ function slotEditor(slot, code) {
     (slot ? btn('askDelete', t('Odstrániť', 'Remove'), 'clear', 'danger', slot.id) : '') +
     '</div></form>';
   dialog(slot ? t('Upraviť hodinu', 'Edit class') : t('Nová hodina', 'New class'), content);
+  checkTime();
+  positionDialog();
 }
-function saveSlot(form) {
+function checkTime() {
+  const form = $('#slotForm');
+  if (!form) return;
+  const draft = {
+    id: form.dataset.id,
+    day: Number($('#day').value), week: $('#week').value,
+    start: time($('#start').value), end: time($('#end').value),
+  };
+  const result = alternatives(inTerm(state, term), draft);
+  const target = $('#availability');
+  target.classList.toggle('taken', !!result?.clashes.length);
+  if (!result) {
+    target.textContent = t('Zvoľ platný začiatok a koniec od 6.00 do 22.00.', 'Choose valid times from 06:00 to 22:00.');
+  } else if (!result.clashes.length) {
+    target.innerHTML = icon('check') + '<span>' +
+      t('V tvojom rozvrhu je voľno', 'Free in your timetable') + ' · ' +
+      hourLabel(draft.end - draft.start) + '</span>';
+  } else {
+    const { clashes, choices } = result;
+    const rows = clashes.slice(0, 3).map(b =>
+      `<li>${clock(b.start)}–${clock(b.end)} · ${h(b.code)} · ${weeks[b.week]}</li>`
+    ).join('');
+    const actions = choices.map(({ start, end }) =>
+      btn('freeTime', clock(start) + '–' + clock(end), '', 'freeTime', start)
+    ).join('');
+    target.innerHTML = '<strong>' + t('Prekrývanie hodín', 'Scheduling conflicts') + ' · ' +
+      clashes.length + '</strong><ul>' + rows + '</ul>' +
+      (actions ? t('Voľný čas v ten istý deň', 'Free intervals on this day') +
+        '<div>' + actions + '</div>' +
+        t('Iný čas použi len po overení v AIS2.', 'Confirm a change in AIS2 before using it.')
+        : t('Na rovnako dlhú hodinu skús iný deň.', 'Try a different day for a class of this length.'));
+  }
+}
+
+async function saveSlot(form) {
   const id = form.dataset.id || crypto.randomUUID();
   const b = {
     id,
@@ -1229,7 +1337,11 @@ function saveSlot(form) {
     return;
   }
   page = 'timetable';
-  storeSelection(next);
+  if (await storeSelection(next)) {
+    const target = [...root.querySelectorAll('[data-action="editSlot"]')].find(e => e.dataset.id === id);
+    target?.focus({ preventScroll: true });
+    target?.closest('article')?.scrollIntoView({ block: 'nearest' });
+  }
 }
 async function exportDates() {
   const options = { mode, en },
@@ -1301,10 +1413,34 @@ async function action(key, id) {
       filter = '';
       render();
       break;
+    case 'checkTerm':
     case 'jump':
-      modal.close();
+      if (modal.open) modal.close();
       page = 'courses';
-    // falls through
+      term = Number(id);
+      search = filter = '';
+      render();
+      $('#headline h1').tabIndex = -1;
+      $('#headline h1').focus({ preventScroll: true });
+      $('#terms').scrollIntoView({ block: 'nearest' });
+      break;
+    case 'parity': {
+      const current = $('#weekChart');
+      const opened = [...current.querySelectorAll('details[open]')].map(d => d.dataset.weekday);
+      parity = id;
+      current.innerHTML = weekChart(inTerm(state, term));
+      for (const n of opened) current.querySelector('[data-weekday="' + n + '"]').open = true;
+      resize();
+      break;
+    }
+    case 'freeTime': {
+      const length = time($('#end').value) - time($('#start').value);
+      $('#start').value = clock(Number(id));
+      $('#end').value = clock(Number(id) + length);
+      checkTime();
+      $('#slotForm [type="submit"]').focus();
+      break;
+    }
     case 'period':
       term = Number(id);
       search = '';
@@ -1414,7 +1550,7 @@ root.addEventListener('click', (e) => {
   const focusBack = document.activeElement === b;
   action(b.dataset.action, b.dataset.id)
     .then(() => {
-      if (!modal.open && focusBack && !b.isConnected) {
+      if (!modal.open && focusBack && !b.isConnected && !['checkTerm', 'jump'].includes(b.dataset.action)) {
         const code = b.dataset.id;
         const dest = [...root.querySelectorAll('button[data-action]')].find(
           (o) =>
@@ -1438,6 +1574,7 @@ root.addEventListener('click', (e) => {
     );
 });
 root.addEventListener('input', (e) => {
+  if (['start', 'end', 'week', 'day'].includes(e.target.id)) checkTime();
   if (e.target.id === 'query') {
     search = e.target.value;
     entries();
@@ -1448,10 +1585,12 @@ root.addEventListener('change', (e) => {
   if (id === 'degree') {
     choose(value, term, mode);
     render();
+    $('#degree').focus({ preventScroll: true });
   }
   if (id === 'mode') {
     mode = value;
     render();
+    $('#mode').focus({ preventScroll: true });
   }
   if (id === 'group') {
     filter = value;
@@ -1465,7 +1604,7 @@ root.addEventListener('change', (e) => {
 root.addEventListener('submit', (e) => {
   if (e.target.id === 'slotForm') {
     e.preventDefault();
-    saveSlot(e.target);
+    saveSlot(e.target).catch(() => notice(t('Hodinu sa nepodarilo uložiť.', 'Could not save this class.')));
   }
 });
 async function init() {

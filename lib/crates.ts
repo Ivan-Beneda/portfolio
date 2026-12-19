@@ -9,6 +9,15 @@ export const levels = [
   'XXXXXXX/X___o_X/X_b__XX/X_X___X/Xp_b__X/XX__o_X/XXXXXXX',
   'XXXXXXX/Xo__X_X/X__b__X/X_X_b_X/X_pX__X/X____oX/XXXXXXX',
   'XXXXXXX/XX__o_X/X_p___X/X_Xbb_X/X___X_X/Xo____X/XXXXXXX',
+  // Upper yard, stages 9–16. Both crates must move several times.
+  'XXXXXXX/X_X___X/X____XX/X__bb_X/X___p_X/Xo___oX/XXXXXXX',
+  'XXXXXXX/X__X_pX/X__Xb_X/X____oX/XobX__X/X_____X/XXXXXXX',
+  'XXXXXXX/XX___oX/XXbbX_X/X_____X/X_____X/Xp_Xo_X/XXXXXXX',
+  'XXXXXXX/Xo_pX_X/X___oXX/X__bb_X/X_X___X/XX___XX/XXXXXXX',
+  'XXXXXXX/X_____X/X_o_o_X/X_Xb__X/X__b__X/XXp_X_X/XXXXXXX',
+  'XXXXXXX/Xo___XX/XX_bb_X/X__X__X/X__o_XX/X__p__X/XXXXXXX',
+  'XXXXXXX/X_____X/XXbX__X/Xp__b_X/X____XX/Xo_o_XX/XXXXXXX',
+  'XXXXXXX/XXX__oX/X____oX/X__b_XX/XpXbX_X/X_____X/XXXXXXX',
 ].map((x) => x.replaceAll('/', ''));
 export type Board = { map: string; player: number; boxes: number[]; targets: number[] };
 export const offsets = [-7, 1, 7, -1];
@@ -27,7 +36,8 @@ export function decode(code: string): Board | null {
     if (c === 'o' || c === 'B' || c === 'P') targets.push(i);
     if (c === 'b' || c === 'B') boxes.push(i);
   }
-  if (player < 0 || !boxes.length || boxes.length !== targets.length || boxes.length > 2) return null;
+  if (player < 0 || !boxes.length || boxes.length !== targets.length || boxes.length > 2)
+    return null;
   return { map: code, player, boxes, targets };
 }
 export function solved(b: Board) {

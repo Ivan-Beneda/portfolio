@@ -4,7 +4,7 @@
 
 [Seven games in 48 seconds](https://ivan-beneda.vezen.chatgpt.site/studio/en/) · [Sedem hier za 48 sekúnd](https://ivan-beneda.vezen.chatgpt.site/studio/)
 
-![A pixel-art campsite in the mountains](public/hero.webp)
+![The last tram on the viaduct below the observatory](public/viaduct.webp)
 
 I study Applied Computer Science at UCM in Trnava, Slovakia. My interests are gameplay programming, tools for designers and real-time graphics.
 
@@ -16,7 +16,7 @@ A two-page field guide to open data and UCM links to the Nitra district comparis
 
 The city brief is available in [Slovak](https://ivan-beneda.vezen.chatgpt.site/Ivan-Beneda-Trnava-sk.pdf) and [English](https://ivan-beneda.vezen.chatgpt.site/Ivan-Beneda-Trnava-en.pdf). Open [Trnky](https://ivan-beneda.vezen.chatgpt.site/?p=minitrnava-lab&lang=en) for a 52-second walkthrough with captions, a single-use QR demo and six printable cards. The film uses captures of the simulation, a pointer overlay, a synthesised score and a permanent link to a fresh application in place of the temporary pass.
 
-Browse [games](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=games#projekty), [apps and tools](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=apps#projekty), [web projects](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=web#projekty), [Windows downloads](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=windows#projekty), [projects for Trnava](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=trnava#projekty), [Slovakia](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=slovensko#projekty), [UCM](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=ucm#projekty) or [all 40 projects](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=all#projekty).
+Browse [games](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=games#projekty), [apps and tools](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=apps#projekty), [web projects](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=web#projekty), [Windows downloads](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=windows#projekty), [projects for Trnava](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=trnava#projekty), [Slovakia](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=slovensko#projekty), [UCM](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=ucm#projekty) or [all 42 projects](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=all#projekty).
 
 ## Where to start
 
@@ -24,38 +24,44 @@ Browse [games](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=games#projek
 - [Level Kit](https://ivan-beneda.vezen.chatgpt.site/?p=editor&lang=en) can check and share a custom [Crate Trail](https://ivan-beneda.vezen.chatgpt.site/?p=crates&lang=en) map. [Open this blocked puzzle](https://ivan-beneda.vezen.chatgpt.site/?p=editor&lang=en&map=XXXXXXXX___XoXX____XXX___b_XXp____XX_____XXXXXXXX). Select **Validate map**, replace the wall just below the target with **Floor**, then validate again. The shortest solution takes eight moves.
 - [Frame Lab](https://ivan-beneda.vezen.chatgpt.site/?p=frame&lang=en) compares 120 Unreal Engine runs. With S1 at 1080p selected, switch from frame time to GPU time. The order of Nanite and traditional LODs reverses.
 
+## Project galleries
+
+Open **Gallery** on any project for a closer look. The 42 galleries contain 136 captures with Slovak and English descriptions. Use the arrow buttons or swipe between images. Select a detail to enlarge it, then drag to pan. Escape returns focus to the control that opened the gallery. [Keyboard shortcuts and publishing checks](docs/galleries.md) cover the full viewer.
+
 ## Standalone projects
 
 | Project | Try it | Source | Windows |
 | --- | --- | --- | --- |
-| [Harbor Shift](https://ivan-beneda.vezen.chatgpt.site/?p=harbor-shift&lang=en) | Move containers to matching bays and leave the last bay empty. | [Unreal Engine 5.8, C++, WebAssembly, Blender](https://github.com/Ivan-Beneda/harbor-shift) | [Release](https://github.com/Ivan-Beneda/harbor-shift/releases/latest) |
-| [Tideglass](https://ivan-beneda.vezen.chatgpt.site/?p=tideglass&lang=en) | Turn the canals to carry water to every island. The first of twelve puzzles takes two moves. | [Unity 6, C#, URP](https://github.com/Ivan-Beneda/tideglass) | [Release](https://github.com/Ivan-Beneda/tideglass/releases/latest) |
-| [Skyweave](https://ivan-beneda.vezen.chatgpt.site/?p=skyweave&lang=en) | Fly a glider through a mountain pass. Aim for the centre and chain gates across three courses. | [Three.js, WebGL, TypeScript](https://github.com/Ivan-Beneda/skyweave) | — |
-| [Montio](https://ivan-beneda.vezen.chatgpt.site/?p=montio-workflow&lang=en) | Submit a reward claim, switch to review and prepare a batch payout. | [JavaScript, TypeScript, HTTP API](https://github.com/Ivan-Beneda/montio-workflow) | — |
-| [Dielňa](https://ivan-beneda.vezen.chatgpt.site/?p=dielna&lang=en) | A small workshop’s job book, from materials and labour through delivery and payment. | [Python, SQLite, PDF](https://github.com/Ivan-Beneda/dielna) | [Release](https://github.com/Ivan-Beneda/dielna/releases/latest) |
-| [Echo Crossing](https://ivan-beneda.vezen.chatgpt.site/?p=echo-crossing&lang=en) | Record a jump. Your echo repeats it and holds the switch on your next run. | [Canvas 2D, TypeScript](https://github.com/Ivan-Beneda/echo-crossing) | — |
-| [Amber Circuit](https://ivan-beneda.vezen.chatgpt.site/?p=amber-circuit&lang=en) | Two laps, three circuits and a ghost of your fastest run. | [Three.js, WebGL, TypeScript](https://github.com/Ivan-Beneda/amber-circuit) | — |
-| [Atlas Forge](https://ivan-beneda.vezen.chatgpt.site/?p=atlas-forge&lang=en) | Pack a game texture and recover its individual sprites from the PNG and frame data. | [C#, .NET 11, WinForms, Canvas 2D](https://github.com/Ivan-Beneda/atlas-forge) | [Release](https://github.com/Ivan-Beneda/atlas-forge/releases/latest) |
-| [Dvorná](https://ivan-beneda.vezen.chatgpt.site/?p=dvorna&lang=en) | Book a photography studio from a shared calendar and export a time slot. | [Java 21, SQLite, D1, JavaScript](https://github.com/Ivan-Beneda/dvorna) | — |
-| [Island Lab](https://ivan-beneda.vezen.chatgpt.site/?p=island-lab&lang=en) | Shape an island, adjust the sea level and export a 3D mesh or a heightmap. | [Three.js, WebGL, TypeScript, OBJ](https://github.com/Ivan-Beneda/island-lab) | — |
-| [Meadowline](https://ivan-beneda.vezen.chatgpt.site/?p=meadowline&lang=en) | Build a railway and manage transfers before the platforms fill up. | [Canvas 2D, TypeScript, HTTP API](https://github.com/Ivan-Beneda/meadowline) | — |
-| [Pathsmith](https://ivan-beneda.vezen.chatgpt.site/?p=pathsmith&lang=en) | Draw obstacles and compare three pathfinding algorithms on the same terrain. | [C++17, WebAssembly, A*, Dijkstra, BFS](https://github.com/Ivan-Beneda/pathsmith) | — |
-| [Ink Trail](https://ivan-beneda.vezen.chatgpt.site/?p=ink-trail&lang=en) | Write an interactive story and play it in Godot. The Last Ferry has three endings. | [Godot 4, GDScript, TypeScript, HTML](https://github.com/Ivan-Beneda/ink-trail) | [Release](https://github.com/Ivan-Beneda/ink-trail/releases/latest) |
-| [Orbit Workshop](https://ivan-beneda.vezen.chatgpt.site/?p=orbit-workshop&lang=en) | Launch a body between two stars and follow its predicted path and energy drift. | [TypeScript, Canvas 2D, Leapfrog](https://github.com/Ivan-Beneda/orbit-workshop) | — |
-| [Economy Lab](https://ivan-beneda.vezen.chatgpt.site/?p=economy-lab&lang=en) | When is an upgrade worth buying? Compare two strategies with identical random draws. | [Python, TypeScript, SVG, CSV](https://github.com/Ivan-Beneda/economy-lab) | — |
-| [Trnky · miniTrnava](https://ivan-beneda.vezen.chatgpt.site/?p=minitrnava-lab&lang=en) | A parent issues a QR pass. A child finds a job in town and spends the first pay cheque on lunch. | [Node.js, SQLite, QR, SVG](https://github.com/Ivan-Beneda/minitrnava-lab) | — |
-| [Mestský servis](https://ivan-beneda.vezen.chatgpt.site/?p=mestsky-servis&lang=en) | Find a collection point in Trnava and dispatch a crew to a fictional case. | [Node.js, SQLite, OpenStreetMap](https://github.com/Ivan-Beneda/mestsky-servis) | — |
-| [Rozpočet Trnavy](https://ivan-beneda.vezen.chatgpt.site/?p=rozpocet-trnavy&lang=en) | Compare Trnava’s revenue and spending since 2009, drill into a category and export the results. | [Python, Open Data, CSV](https://github.com/Ivan-Beneda/rozpocet-trnavy) | — |
-| [Kurzovňa](https://ivan-beneda.vezen.chatgpt.site/?p=kurzovna&lang=en) | Eight crypto markets in euros and dollars. Explore a candlestick chart, set a threshold or export a price series to CSV. | [Go, Canvas, REST API](https://github.com/Ivan-Beneda/kurzovna) | [Release](https://github.com/Ivan-Beneda/kurzovna/releases/latest) |
-| [Atlas obcí](https://ivan-beneda.vezen.chatgpt.site/?p=atlas-obci&lang=en) | Explore population trends and compare age groups across Slovakia. | [Python, GIS, Node.js, Open Data](https://github.com/Ivan-Beneda/atlas-obci) | — |
-| [Semester FPV](https://ivan-beneda.vezen.chatgpt.site/?p=semester-fpv&lang=en) | Plan an Applied Computer Science degree at FPV UCM, check credits and export class times to your calendar. | [JavaScript, Python, iCalendar, Node.js](https://github.com/Ivan-Beneda/semester-fpv) | — |
-| [Kompas UCM](https://ivan-beneda.vezen.chatgpt.site/?p=kompas-ucm&lang=en) | Enter a classroom code and find your way from the station. Add a stop at another building for your next class. | [JavaScript, Python, OpenStreetMap, A*, SVG](https://github.com/Ivan-Beneda/kompas-ucm) | — |
-| [Solstice Drift](https://ivan-beneda.vezen.chatgpt.site/?p=solstice-drift&lang=en) | Cross a coral canyon, scatter drone swarms and expose the heart of the eclipse in a final showdown. | [WebGL, Three.js, TypeScript, Blender](https://github.com/Ivan-Beneda/solstice-drift) | — |
-| [Bellwood](https://ivan-beneda.vezen.chatgpt.site/?p=bellwood&lang=en) | Morning has gone missing in Stillford. Find three voices for the belfry and decide what to promise their keepers. | [TypeScript, Canvas 2D, Web Audio](https://github.com/Ivan-Beneda/bellwood) | — |
-| [Prestup BK](https://ivan-beneda.vezen.chatgpt.site/?p=prestup-bk&lang=en) | Compare regional buses and Bratislava public transport. Check platforms, transfer margins and late-night services. | [JavaScript, GTFS, Web Workers, Python](https://github.com/Ivan-Beneda/prestup-bk) | — |
-| [Kóta](https://ivan-beneda.vezen.chatgpt.site/?p=kota-terrain&lang=en) | Cut through the Tatras from Kriváň to Gerlachovský štít. Trace the height profile on the map and export the terrain as a 3D model. | [JavaScript, Python, NumPy, PROJ, glTF](https://github.com/Ivan-Beneda/kota-terrain) | — |
-| [Snowline 47](https://ivan-beneda.vezen.chatgpt.site/?p=snowline-47&lang=en) | The beacon has gone dark. Drive the last tram across four viaducts and keep the promises you made to the passengers. | [Godot 4.7, GDScript, Blender, Python](https://github.com/Ivan-Beneda/snowline-47) | [Release](https://github.com/Ivan-Beneda/snowline-47/releases/latest) |
-| [Copperwake](https://ivan-beneda.vezen.chatgpt.site/?p=copperwake&lang=en) | Pip carries the last ray of dawn in a letter. Glide over the clouds, play the garden chimes and repair the clock. | [Unreal Engine 5.9, C++, Blender](https://github.com/Ivan-Beneda/copperwake) | [Release](https://github.com/Ivan-Beneda/copperwake/releases/latest) |
+| [Priehrada](https://ivan-beneda.vezen.chatgpt.site/?p=priehrada&lang=en) | Restart eight switchboards and deflect patrol fire in a four-area first-person campaign. | [Godot 4.7, GDScript, Blender](https://github.com/Ivan-Beneda/priehrada) | [Release](https://github.com/Ivan-Beneda/priehrada/releases/latest) |
+| [Harbor Shift](https://ivan-beneda.vezen.chatgpt.site/?p=harbor-shift&lang=en) | Plan around a closed bay in twelve night watches, then try the twelve day shifts. | [Unreal Engine 5.8, C++, WebAssembly, Blender](https://github.com/Ivan-Beneda/harbor-shift) | [Release](https://github.com/Ivan-Beneda/harbor-shift/releases/latest) |
+| [Tideglass](https://ivan-beneda.vezen.chatgpt.site/?p=tideglass&lang=en) | Take two voyages through 24 islands. Matching letters on High Tide canals rotate together. | [Unity 6, C#, URP](https://github.com/Ivan-Beneda/tideglass) | [Release](https://github.com/Ivan-Beneda/tideglass/releases/latest) |
+| [Skyweave](https://ivan-beneda.vezen.chatgpt.site/?p=skyweave&lang=en) | Practise the approach to a gate and read the wind across three glider courses. | [Three.js, WebGL, TypeScript](https://github.com/Ivan-Beneda/skyweave) | — |
+| [Montio](https://ivan-beneda.vezen.chatgpt.site/?p=montio-workflow&lang=en) | Track a simulated reward from the serial number through review and a printable payout batch. | [JavaScript, TypeScript, HTTP API](https://github.com/Ivan-Beneda/montio-workflow) | — |
+| [Dielňa](https://ivan-beneda.vezen.chatgpt.site/?p=dielna&lang=en) | Prepare a quote and combine several orders into a workshop packing list. | [Python, SQLite, PDF](https://github.com/Ivan-Beneda/dielna) | [Release](https://github.com/Ivan-Beneda/dielna/releases/latest) |
+| [Echo Crossing](https://ivan-beneda.vezen.chatgpt.site/?p=echo-crossing&lang=en) | Rewind a run and race alongside your recorded jumps across twelve rooms. | [Canvas 2D, TypeScript](https://github.com/Ivan-Beneda/echo-crossing) | — |
+| [Amber Circuit](https://ivan-beneda.vezen.chatgpt.site/?p=amber-circuit&lang=en) | Practise a corner, compare split times and switch to the overhead camera. | [Three.js, WebGL, TypeScript](https://github.com/Ivan-Beneda/amber-circuit) | — |
+| [Atlas Forge](https://ivan-beneda.vezen.chatgpt.site/?p=atlas-forge&lang=en) | Pack sprites, edit the animation timing and export a Godot resource. | [C#, .NET 11, WinForms, Canvas 2D](https://github.com/Ivan-Beneda/atlas-forge) | [Release](https://github.com/Ivan-Beneda/atlas-forge/releases/latest) |
+| [Meshledger](https://ivan-beneda.vezen.chatgpt.site/?p=meshledger&lang=en) | Select a wheel on two GLB exports and see which triangles were removed. Repeat the check in the Windows CLI. | [Go, WebAssembly, Three.js, glTF](https://github.com/Ivan-Beneda/meshledger) | [Release](https://github.com/Ivan-Beneda/meshledger/releases/latest) |
+| [Dvorná](https://ivan-beneda.vezen.chatgpt.site/?p=dvorna&lang=en) | Find an available studio, check the floor plan and add a session to your calendar. | [Java 21, SQLite, D1, JavaScript](https://github.com/Ivan-Beneda/dvorna) | — |
+| [Island Lab](https://ivan-beneda.vezen.chatgpt.site/?p=island-lab&lang=en) | Cut a profile through an island, flood it and export its heightfield for Unity. | [Three.js, WebGL, TypeScript, OBJ](https://github.com/Ivan-Beneda/island-lab) | — |
+| [Meadowline](https://ivan-beneda.vezen.chatgpt.site/?p=meadowline&lang=en) | Compare train capacity and platform queues before extending a line. | [Canvas 2D, TypeScript, HTTP API](https://github.com/Ivan-Beneda/meadowline) | — |
+| [Pathsmith](https://ivan-beneda.vezen.chatgpt.site/?p=pathsmith&lang=en) | Draw a weighted map and step through two candidate routes together. | [C++17, WebAssembly, A*, Dijkstra, BFS](https://github.com/Ivan-Beneda/pathsmith) | — |
+| [Ink Trail](https://ivan-beneda.vezen.chatgpt.site/?p=ink-trail&lang=en) | Write a branching story. Open the choice journal in the Godot reader. | [Godot 4, GDScript, TypeScript, HTML](https://github.com/Ivan-Beneda/ink-trail) | [Release](https://github.com/Ivan-Beneda/ink-trail/releases/latest) |
+| [Orbit Workshop](https://ivan-beneda.vezen.chatgpt.site/?p=orbit-workshop&lang=en) | Compare a planned velocity change with the unmodified orbit. | [TypeScript, Canvas 2D, Leapfrog](https://github.com/Ivan-Beneda/orbit-workshop) | — |
+| [Economy Lab](https://ivan-beneda.vezen.chatgpt.site/?p=economy-lab&lang=en) | Replay two strategies on identical rolls and inspect the cost of each upgrade. | [Python, TypeScript, SVG, CSV](https://github.com/Ivan-Beneda/economy-lab) | — |
+| [Trnky · miniTrnava](https://ivan-beneda.vezen.chatgpt.site/?p=minitrnava-lab&lang=en) | Use a sample QR pass to enter the town, work a shift and buy lunch. Reconcile the day as organiser. | [Node.js, SQLite, QR, SVG](https://github.com/Ivan-Beneda/minitrnava-lab) | — |
+| [Mestský servis](https://ivan-beneda.vezen.chatgpt.site/?p=mestsky-servis&lang=en) | Compare nearby collection points and dispatch a crew to a fictional case. | [Node.js, SQLite, OpenStreetMap](https://github.com/Ivan-Beneda/mestsky-servis) | — |
+| [Rozpočet Trnavy](https://ivan-beneda.vezen.chatgpt.site/?p=rozpocet-trnavy&lang=en) | Trace a budget programme across years and compare plans with actual spending. | [Python, Open Data, CSV](https://github.com/Ivan-Beneda/rozpocet-trnavy) | — |
+| [Kurzovňa](https://ivan-beneda.vezen.chatgpt.site/?p=kurzovna&lang=en) | Compare two spot markets over matching UTC hours and export the aligned data. | [Go, Canvas, REST API](https://github.com/Ivan-Beneda/kurzovna) | [Release](https://github.com/Ivan-Beneda/kurzovna/releases/latest) |
+| [Atlas obcí](https://ivan-beneda.vezen.chatgpt.site/?p=atlas-obci&lang=en) | Compare municipal, district, regional and national population trends. | [Python, GIS, Node.js, Open Data](https://github.com/Ivan-Beneda/atlas-obci) | — |
+| [Semester FPV](https://ivan-beneda.vezen.chatgpt.site/?p=semester-fpv&lang=en) | Compare study plans, resolve a timetable clash and export the week. | [JavaScript, Python, iCalendar, Node.js](https://github.com/Ivan-Beneda/semester-fpv) | — |
+| [Kompas UCM](https://ivan-beneda.vezen.chatgpt.site/?p=kompas-ucm&lang=en) | Use a classroom code to find a building and estimate when to leave the station. | [JavaScript, Python, OpenStreetMap, A*, SVG](https://github.com/Ivan-Beneda/kompas-ucm) | — |
+| [Solstice Drift](https://ivan-beneda.vezen.chatgpt.site/?p=solstice-drift&lang=en) | Dodge the drones and race your own recorded canyon flight. | [WebGL, Three.js, TypeScript, Blender](https://github.com/Ivan-Beneda/solstice-drift) | — |
+| [Bellwood](https://ivan-beneda.vezen.chatgpt.site/?p=bellwood&lang=en) | Follow the promises to three keepers and see how they change the ending. | [TypeScript, Canvas 2D, Web Audio](https://github.com/Ivan-Beneda/bellwood) | — |
+| [Prestup BK](https://ivan-beneda.vezen.chatgpt.site/?p=prestup-bk&lang=en) | Test a connection at Patrónka. If you miss it, compare the next departures. | [JavaScript, GTFS, Web Workers, Python](https://github.com/Ivan-Beneda/prestup-bk) | — |
+| [Kóta](https://ivan-beneda.vezen.chatgpt.site/?p=kota-terrain&lang=en) | Locate the steepest section of a cross-profile through the Tatras on the map. | [JavaScript, Python, NumPy, PROJ, glTF](https://github.com/Ivan-Beneda/kota-terrain) | — |
+| [Snowline 47](https://ivan-beneda.vezen.chatgpt.site/?p=snowline-47&lang=en) | Drive to the observatory by night, then take the first service back down at dawn. | [Godot 4.7, GDScript, Blender, Python](https://github.com/Ivan-Beneda/snowline-47) | [Release](https://github.com/Ivan-Beneda/snowline-47/releases/latest) |
+| [Copperwake](https://ivan-beneda.vezen.chatgpt.site/?p=copperwake&lang=en) | Help Pip repair the clock. Collect stamps across four courses and race a paper plane. | [Unreal Engine 5.9, C++, Blender](https://github.com/Ivan-Beneda/copperwake) | [Release](https://github.com/Ivan-Beneda/copperwake/releases/latest) |
 
 The web player builds in `public/play/` come from their linked repositories. Harbor Shift compiles the Unreal project’s shared C++ rules to WebAssembly, with a web renderer and a separate recording of the Windows edition. Dielňa uses session-local examples on the public web. The desktop edition runs Python and SQLite. Montio’s sample workspace has fictional data and no payout connection. The Windows builds are unsigned. The GitHub releases include SHA-256 checksums.
 
@@ -65,14 +71,14 @@ The new browser prototypes, portfolio implementation and illustrations were buil
 
 | Browser demo | What to try | Source |
 | --- | --- | --- |
-| [Ember Run](https://ivan-beneda.vezen.chatgpt.site/?p=ember&lang=en) | Double-jump through a deterministic 55-second course | [Fixed-step simulation](lib/arcade.ts) |
-| [Luna Drift](https://ivan-beneda.vezen.chatgpt.site/?p=luna&lang=en) | Manage fuel, lateral and vertical speed over five missions | [Landing physics](lib/arcade.ts) |
-| [Crate Trail](https://ivan-beneda.vezen.chatgpt.site/?p=crates&lang=en) | Solve eight levels, undo moves and request hints | [Board rules and shortest paths](lib/crates.ts) |
-| [Flux Four](https://ivan-beneda.vezen.chatgpt.site/?p=flux&lang=en) | Play locally with a friend or against a computer | [Minimax and line evaluation](lib/flux.ts) |
-| [Level Kit](https://ivan-beneda.vezen.chatgpt.site/?p=editor&lang=en) | Create a level, check it and share a playable URL | [Editor](app/Boards.jsx) |
-| [Pixel Forge](https://ivan-beneda.vezen.chatgpt.site/?p=pixels&lang=en) | Draw and preview up to eight 16 × 16 frames, export a PNG strip | [Sprite editor](app/Studio.jsx) |
-| [Loop Deck](https://ivan-beneda.vezen.chatgpt.site/?p=tune&lang=en) | Sequence notes and percussion, export one bar as WAV | [PCM synthesis and encoding](lib/music.ts) |
-| [Frame Lab](https://ivan-beneda.vezen.chatgpt.site/?p=frame&lang=en) | Compare runs, export CSV, analyse a local trace | [Analysis](app/FrameLab.jsx) · [Data notes](BENCHMARK.md) |
+| [Ember Run](https://ivan-beneda.vezen.chatgpt.site/?p=ember&lang=en) | Practise four sections, rewind a jump and replay the run | [Fixed-step simulation](lib/arcade.ts) |
+| [Luna Drift](https://ivan-beneda.vezen.chatgpt.site/?p=luna&lang=en) | Land on five missions, practise the descent and review your velocity | [Landing physics](lib/arcade.ts) |
+| [Crate Trail](https://ivan-beneda.vezen.chatgpt.site/?p=crates&lang=en) | Solve sixteen stages, walk to a tile and review a solution | [Board rules and shortest paths](lib/crates.ts) |
+| [Flux Four](https://ivan-beneda.vezen.chatgpt.site/?p=flux&lang=en) | Practise twelve tactical positions, play a friend or challenge the computer | [Minimax and line evaluation](lib/flux.ts) |
+| [Level Kit](https://ivan-beneda.vezen.chatgpt.site/?p=editor&lang=en) | Import XSB, check a solution and share a playable URL | [Editor](app/Boards.jsx) |
+| [Pixel Forge](https://ivan-beneda.vezen.chatgpt.site/?p=pixels&lang=en) | Draw up to eight 16 × 16 frames and export a PNG strip or animated PNG | [Sprite editor](app/Studio.jsx) |
+| [Loop Deck](https://ivan-beneda.vezen.chatgpt.site/?p=tune&lang=en) | Arrange up to four bars and export the same loop as WAV and MIDI | [PCM synthesis and encoding](lib/music.ts) |
+| [Frame Lab](https://ivan-beneda.vezen.chatgpt.site/?p=frame&lang=en) | Compare engine runs and open two local traces against a frame budget | [Analysis](app/FrameLab.jsx) · [Data notes](BENCHMARK.md) |
 
 The catalogue also contains [CLOCKWORK](https://ivan-beneda.vezen.chatgpt.site/?p=clockwork&lang=en) (Unity Windows screenshots, builds 0.16 and 0.24), [PožičajMi](https://ivan-beneda.vezen.chatgpt.site/?p=loans&lang=en) (Flutter and SQLite prototype screenshots), [Mountain Cottage](https://horska-chalupa-zlaty-vecer.nimblerook.chatgpt.site) (WebGL) and [Numerion](https://lumen-kroniky-poznania.vezen.chatgpt.site). Their original source trees are separate from this repository.
 
@@ -101,9 +107,11 @@ With the local development server running, open a second terminal and run the in
 npm run test:api
 npx playwright install chromium
 npm run test:browser
+npm run test:projects
+npm run test:studio
 ```
 
-Use `CHANNEL=msedge` when testing with an installed Microsoft Edge browser. The browser test checks game interactions, keyboard controls, level sharing, the language switch, imports, audio, downloads and layout at four viewport widths. Set `PORT` to test a different loopback port.
+Use `CHANNEL=msedge` when testing with an installed Microsoft Edge browser. The browser test checks game interactions, keyboard controls, level sharing, the language switch, imports, audio, downloads and layout at four viewport widths. Set `PORT` to test a different loopback port. For the project and screening suites, set `QA_BASE` to the local URL with a trailing slash. The integrated browser and API suites write only to the loopback database. The [embed suite](tests/embeds.cjs) opens the 29 independent web builds inside their project pages on desktop and a phone-sized viewport. It checks language, geometry and initial loading in both languages. These checks need WebGL 2 for the 3D games and a connection for the original cottage scene.
 
 ## Screening a game portfolio
 
@@ -119,7 +127,7 @@ The 48-second edit uses captured footage with scripted input. Copperwake, Harbor
 
 ## Link previews
 
-The [Open Graph](https://ogp.me/) fields and large-image metadata are rendered on the server for every collection and project in Slovak and English. The share images are 1200 × 630 JPEGs. This fits [LinkedIn's image guidance](https://www.linkedin.com/help/linkedin/answer/a521928). The gallery continues to use smaller WebP files.
+The [Open Graph](https://ogp.me/) fields and large-image metadata are rendered on the server for every collection and project in Slovak and English. There are 63 distinct 1200 × 630 share images across 104 localized pages. This fits [LinkedIn's image guidance](https://www.linkedin.com/help/linkedin/answer/a521928). The gallery continues to use smaller WebP files.
 
 After updating a title, technology list or screenshot, run `node scripts/previews.mjs` in the public repository with Playwright and a browser installed. The [builder](scripts/previews.mjs) renders existing portfolio graphics and bundled fonts with networking disabled. To preview one image outside the public directory use `node scripts/previews.mjs sample-previews view-gamedev-sk.jpg`. Run `npm test` afterwards. The [URL mapping](lib/previews.js) recognises only projects and collections from the catalogue. Unknown collection names use the home preview.
 
@@ -161,5 +169,7 @@ After updating a title, technology list or screenshot, run `node scripts/preview
 - Personal bests, saved maps, loops and sprites stay in browser storage. Frame traces selected on the CSV import screen are processed locally. The deployed service may apply its own access logs.
 
 ## Assets
+
+[The viaduct cover](scripts/snowline-cover.py) uses the [Snowline 47 railcar](https://github.com/Ivan-Beneda/snowline-47/tree/main/art/railcar) in a separate Blender scene. The cover is a render. The project gallery shows frames from the game.
 
 Gameplay images and project screenshots illustrate the cited projects. The campsite, the Ember Run and Luna Drift environments and Dvorná’s illustrative studio photograph were generated for this portfolio. The showreel uses recorded gameplay, engine replays, interface captures and original synthesized music. Font files include their licenses in [public/fonts](public/fonts). The GitHub mark is from [Octicons](public/octicons-license.txt). No reuse license is granted for third-party projects or their branding.

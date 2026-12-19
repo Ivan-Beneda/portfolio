@@ -1,0 +1,575 @@
+/* Project-specific inspections. The original screenshots always open uncropped. */
+.fieldStudy,
+.workStudy,
+.loanStudy {
+  display: grid;
+  grid-template-columns: minmax(0, 1.56fr) minmax(365px, 1fr);
+  align-items: start;
+  gap: clamp(1.45rem, 3vw, 2.4rem);
+}
+.studyScreen {
+  margin: 0;
+  min-width: 0;
+}
+.studyFrame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #070a10;
+}
+.openStudy {
+  width: 100%;
+  display: block;
+  cursor: zoom-in;
+}
+.openStudy:focus-visible {
+  outline-offset: -4px;
+}
+.openStudy > img {
+  width: 100%;
+  object-fit: contain;
+  max-height: 72vh;
+  display: block;
+}
+.openStudy > span,
+.shotNav button {
+  display: inline-grid;
+  place-items: center;
+  min-height: 42px;
+  min-width: 42px;
+  border-radius: 7px;
+}
+.openStudy > span {
+  position: absolute;
+  bottom: 0.9rem;
+  right: 0.9rem;
+  background: #0a1422dd;
+  border: 1px solid #fff4;
+  color: white;
+}
+.studyScreen figcaption,
+.cottageTools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.7rem;
+  font-size: 0.89rem;
+  line-height: 1.55;
+  color: var(--mute);
+}
+.shotNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.47rem;
+}
+.shotNav {
+  white-space: nowrap;
+  font: 0.82rem var(--mono);
+}
+.shotNav button {
+  border: 1px solid #ffffff3d;
+}
+.shotNav button:hover,
+.openStudy:hover > span {
+  background: #37405b;
+}
+.launchStudy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  position: absolute;
+  left: 1.15rem;
+  bottom: 0.9rem;
+  min-height: 44px;
+  background: #fff9ed;
+  font-weight: 800;
+  font-size: 0.93rem;
+  color: #101827;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  box-shadow: 0 3px 14px #0005;
+}
+.launchStudy svg {
+  width: 15px;
+  fill: currentColor;
+}
+.launchStudy:hover {
+  background: #ffe5c7;
+}
+.studyNotes {
+  padding: 1.5rem 1.65rem;
+  border-radius: 10px;
+}
+.studyNotes h2 {
+  font:
+    800 clamp(1.53rem, 2.25vw, 1.91rem)/1.16 Manrope,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.043em;
+  margin: 0.72rem 0;
+}
+.studyNotes p {
+  font-size: 0.93rem;
+  line-height: 1.53;
+  color: inherit;
+}
+.studyKicker,
+.bookFoot,
+.journalSteps button,
+.bookFoot button,
+.driveTasks button,
+.loanFooter,
+.loanFooter button {
+  display: flex;
+  align-items: center;
+  gap: 0.57rem;
+}
+.studyKicker {
+  font: 500 0.78rem/1.36 var(--mono);
+}
+.studyKicker svg {
+  width: 20px;
+  height: 20px;
+}
+.fieldStudy .studyNotes {
+  color: #143332;
+  background: #fff3dc;
+  box-shadow: inset 4px 0 #d9b677;
+}
+.fieldStudy .studyNotes h2 {
+  font:
+    700 clamp(1.8rem, 2.7vw, 2.4rem)/1.07 Georgia,
+    serif;
+  letter-spacing: -0.045em;
+}
+.fieldControls,
+.loanFields {
+  display: flex;
+  gap: 0.8rem;
+  margin: 1.04rem 0;
+}
+.fieldControls label,
+.loanFields label {
+  display: grid;
+  gap: 0.28rem;
+  font-size: 0.79rem;
+  line-height: 1.35;
+  font-weight: 800;
+}
+.fieldControls label:last-child,
+.loanFields label:first-child {
+  flex: 1;
+}
+.journalLog {
+  margin-top: 1.55rem;
+  padding-top: 1.12rem;
+  border-top: 1px solid var(--stroke);
+}
+.journalLog > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+  gap: 0.45rem;
+}
+.journalLog h3 {
+  font-size: 1.03rem;
+}
+.journalLog > div:first-child span {
+  font: 400 0.84rem var(--mono);
+  color: var(--mute);
+}
+.scoreTabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.76rem;
+}
+.scoreTabs button {
+  background: #121c2c;
+  color: #c5d3eb;
+  text-align: left;
+  border: 1px solid #303e55;
+  border-radius: 5px;
+  line-height: 1.5;
+  font-size: 0.81rem;
+  padding: 0.54rem 0.72rem;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0.5rem;
+}
+.scoreTabs button:hover,
+.scoreTabs button[aria-pressed='true'] {
+  color: #ffe8b5;
+  border-color: #ffc777;
+}
+.scoreTabs b {
+  display: flex;
+  gap: 0.25rem;
+  justify-content: flex-end;
+  align-items: center;
+  font: 400 0.76rem var(--mono);
+}
+.scoreTabs svg {
+  width: 13px;
+  height: 13px;
+  color: #93e5cc;
+}
+.flagLine {
+  display: flex;
+  gap: 0.18rem;
+  grid-column: 1/-1;
+}
+.flagLine i {
+  height: 3px;
+  flex: 1;
+  background: #475772;
+}
+.flagLine i[data-filled='true'] {
+  background: #71d9b8;
+}
+@media (max-width: 1150px) {
+  .scoreTabs {
+    gap: 0.42rem;
+  }
+  .scoreTabs button {
+    grid-template-columns: 1fr;
+    font-size: 0.79rem;
+    min-width: 0;
+    padding: 0.48rem;
+  }
+  .scoreTabs b {
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 375px) {
+  .scoreTabs button {
+    font-size: 0.68rem;
+    padding: 0.38rem;
+  }
+}
+.studyNotes select {
+  appearance: auto;
+  display: block;
+  width: 100%;
+  min-height: 41px;
+  border-radius: 5px;
+  border: 1px solid #7f8e83;
+  background: #fffcf3;
+  color: inherit;
+  padding: 0.45rem 0.48rem;
+  font-size: 0.91rem;
+  color-scheme: light;
+}
+.fieldStudy .studyNotes :focus-visible,
+.loanStudy .studyNotes :focus-visible,
+.studyNotes label:focus-within {
+  outline-color: #a34421;
+}
+.journalSteps button {
+  width: 100%;
+  min-height: 43px;
+  border-top: 1px solid #c3bda5;
+  text-align: left;
+  font-size: 0.92rem;
+}
+.journalSteps button:hover {
+  color: #9e3a15;
+}
+.journalSteps button > span {
+  display: grid;
+  place-items: center;
+  background: #f2dfbe;
+  border: 1px solid #a68e67;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  font: 500 0.82rem var(--mono);
+}
+.journalSteps button[data-done='true'] > span {
+  background: #106048;
+  color: #fff;
+  border-color: #106048;
+}
+.journalSteps button svg {
+  width: 16px;
+}
+.journalSteps button > svg {
+  margin-left: auto;
+}
+.bookFoot {
+  border-top: 1px solid #c3bda5;
+  justify-content: space-between;
+  min-height: 48px;
+  font-size: 0.89rem;
+}
+.bookFoot button {
+  min-height: 40px;
+  font-size: 0.84rem;
+}
+.bookFoot button:hover {
+  text-decoration: underline;
+}
+.bookFoot svg {
+  width: 16px;
+}
+.studyNotes .feedback {
+  min-height: 3em;
+  font-size: 0.843rem;
+  line-height: 1.48;
+}
+.workStudy .studyNotes {
+  background: #1b222a;
+  color: #ededeb;
+  border: 1px solid #394451;
+  border-top: 3px solid #f4b149;
+  border-radius: 3px;
+}
+.workStudy .studyNotes p {
+  color: #c6d1de;
+}
+.workStudy .studyKicker {
+  color: #fcbc5c;
+}
+.driveToggle {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem;
+  background: #10151a;
+  border-radius: 4px;
+  padding: 0.2rem;
+  margin: 1.3rem 0;
+}
+.driveToggle button {
+  min-height: 41px;
+  border-radius: 2px;
+  font:
+    700 0.88rem Manrope,
+    sans-serif;
+}
+.driveToggle button[aria-pressed='true'] {
+  background: #f0b255;
+  color: #20190b;
+}
+.diskProgress {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.26rem;
+}
+.diskProgress i {
+  height: 4px;
+  background: #4d5867;
+}
+.diskProgress i[data-lit='true'] {
+  background: #72dbb7;
+}
+.driveTasks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin: 1.12rem 0;
+}
+.driveTasks button {
+  min-height: 53px;
+  padding: 0.42rem 0.6rem;
+  border: 1px solid #57616a;
+  background: #28313b;
+  justify-content: center;
+  line-height: 1.4;
+  border-radius: 4px;
+  font-size: 0.84rem;
+}
+.driveTasks button:hover:not(:disabled) {
+  border-color: #f0b255;
+}
+.driveTasks button:disabled {
+  opacity: 1;
+  color: #87eac8;
+  border-color: #296553;
+  background: #192f31;
+}
+.driveTasks svg {
+  width: 16px;
+}
+.workStudy .bookFoot {
+  border-color: #454d58;
+  margin-top: 0.75rem;
+}
+.loanStudy .studyNotes {
+  background: #f6f5ff;
+  color: #282544;
+}
+.loanStudy .studyKicker {
+  color: #494087;
+}
+.loanStudy ol {
+  display: flex;
+  gap: 0.45rem;
+  list-style: none;
+  padding: 0;
+  margin: 1.16rem 0;
+}
+.loanStudy li {
+  flex: 1;
+  border-top: 3px solid #c7c4d6;
+  font-size: 0.72rem;
+  font-weight: 720;
+  color: #514e5a;
+  padding: 0.31rem 0;
+}
+.loanStudy li[aria-current] {
+  color: #4b34ad;
+  border-color: currentColor;
+}
+.loanStudy li[data-past='true'] {
+  color: #166553;
+  border-color: currentColor;
+}
+.loanStudy select {
+  background: #fff;
+  border-color: #8c86ab;
+}
+.loanFooter {
+  margin-top: 0.7rem;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.loanFooter button {
+  min-height: 44px;
+  justify-content: center;
+  padding: 0.5rem 0.76rem;
+  font-size: 0.85rem;
+}
+.loanFooter .progressLoan {
+  color: white;
+  background: #4936a0;
+  border-radius: 7px;
+}
+.loanFooter .progressLoan:hover {
+  background: #34257a;
+}
+.loanSlip {
+  display: flex;
+  align-items: center;
+  gap: 1.08rem;
+  margin: 1rem 0;
+  padding: 1rem 0;
+  border-block: 1px solid #cfccde;
+}
+.loanSlip .sheetQr {
+  display: block;
+  width: 98px;
+  height: 98px;
+  max-width: 44%;
+}
+.loanSlip .subtle {
+  color: #4936a0;
+  padding: 0;
+  font-size: 0.86rem;
+}
+.loanSlip .copyField {
+  color: #241b48;
+  background: white;
+  max-width: 100%;
+  width: 100%;
+  font-size: 0.9rem;
+}
+.loanSlip p {
+  margin: 0.3rem 0;
+}
+.loanSlip > div {
+  min-width: 0;
+}
+.cottageLive {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #070913;
+}
+.cottageLive iframe {
+  display: block;
+  width: 100%;
+  height: min(68dvh, 670px);
+  min-height: 340px;
+  border: 0;
+}
+.cottageLive p {
+  position: absolute;
+  top: 50%;
+  left: 10%;
+  width: 80%;
+  background: #0007;
+  text-align: center;
+  padding: 1rem;
+}
+.cottageTools {
+  flex-wrap: wrap;
+}
+.cottageTools p {
+  flex: 1 1 270px;
+}
+@media (min-width: 881px) {
+  .studyScreen:is(.numerion, .clockwork, .loans) {
+    position: sticky;
+    top: 1.5rem;
+  }
+}
+@media (max-width: 880px) {
+  .fieldStudy,
+  .workStudy,
+  .loanStudy {
+    grid-template-columns: 1fr;
+    gap: 1.2rem;
+  }
+  .studyNotes {
+    padding: 1.5rem;
+  }
+}
+@media (max-width: 540px) {
+  .studyNotes {
+    padding: 1.19rem 1.05rem;
+  }
+  .studyScreen figcaption {
+    flex-wrap: wrap;
+    gap: 0.45rem 0.9rem;
+  }
+  .studyScreen figcaption > span {
+    flex: 1 1 150px;
+    font-size: 0.829rem;
+  }
+  .launchStudy {
+    left: 0.55rem;
+    bottom: 0.55rem;
+    padding: 0.4rem 0.8rem;
+    min-height: 40px;
+  }
+  .openStudy > span {
+    bottom: 0.55rem;
+    right: 0.55rem;
+  }
+  .shotNav {
+    gap: 0.26rem;
+  }
+  .shotNav button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .loanFields {
+    flex-wrap: wrap;
+  }
+  .loanStudy ol {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .loanStudy li {
+    font-size: 0.8rem;
+  }
+  .driveTasks {
+    gap: 0.45rem;
+  }
+  .driveTasks button {
+    padding: 0.37rem;
+  }
+}

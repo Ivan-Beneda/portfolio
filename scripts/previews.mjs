@@ -48,6 +48,7 @@ const details = {
   ucm: ['Rozvrh a mapa učební', 'Study planner and room finder'],
 };
 const scenes = new Set([
+  'priehrada',
   'harbor-shift',
   'tideglass',
   'skyweave',
@@ -65,6 +66,7 @@ const scenes = new Set([
 ]);
 const squares = new Set(['pixels', 'crates', 'flux']);
 const bright = new Set([
+  'meshledger',
   'montio-workflow',
   'dielna',
   'dvorna',
@@ -100,7 +102,7 @@ for (const en of [false, true]) {
     jobs.set(filename, {
       title: typography[p.id] || p.title,
       caption: p.tech.slice(0, scene ? 4 : 3).join(' · '),
-      art: [p.id],
+      art: [['ember', 'luna'].includes(p.id) ? `screens/${p.id}/play` : p.id],
       mode: scene ? 'scene' : squares.has(p.id) ? 'square' : 'panel',
       theme: bright.has(p.id) ? 'light' : 'dark',
       en,
@@ -125,38 +127,43 @@ for (const en of [false, true]) {
 }
 const css = `
 *{box-sizing:border-box}
-body{margin:0;width:1200px;height:630px;position:relative;overflow:hidden;background:#11102a;color:#fff;font-family:Manrope,sans-serif}
+body{margin:0;width:1200px;height:630px;position:relative;overflow:hidden;background:#0c101c;color:#fffaf3;font-family:Manrope,sans-serif}
 .content{position:absolute;inset:0;display:grid;align-content:center;padding:88px 0 0 58px;width:468px;z-index:3}
 .brand{font-family:Jersey,monospace;font-size:44px;line-height:1;display:flex;align-items:center;gap:14px;position:absolute;left:58px;top:52px;z-index:4}
 .brand img{width:50px;height:42px}
 h1{font-family:Jersey,sans-serif;line-height:.9;white-space:pre-line;font-size:106px;letter-spacing:-.014em;margin:0;text-wrap:balance;font-weight:400}
-p{font-size:28px;line-height:1.4;margin:25px 0 0;color:#d4cbff;font-weight:680;max-width:370px;text-wrap:balance}
+p{font-size:28px;line-height:1.4;margin:25px 0 0;color:#cfdaee;font-weight:680;max-width:370px;text-wrap:balance}
 .scene .art,.home .art{position:absolute;width:100%;height:100%;inset:0;object-fit:cover}
 .scene .art{transform:scale(1.055)}
-.scene .art:is([data-img="harbor-shift"],[data-img="numerion"],[data-img="tideglass"],[data-img="skyweave"],[data-img="amber-circuit"],[data-img="meadowline"]){transform:scale(1.22)}
+.scene .art[data-img="amber-circuit"]{transform:scale(1.56) translate(15%,-10%)}
+.scene .art[data-img="copperwake"]{transform:scale(1.43) translate(11%,-4%)}
+.scene .art[data-img="harbor-shift"]{transform:scale(1.27)}
+.scene .art[data-img="priehrada"]{transform:scale(1.31);object-position:55% 40%}
+.scene .art[data-img^="screens/"]{transform:scale(1.14)}
+.scene .art:is([data-img="numerion"],[data-img="tideglass"],[data-img="skyweave"],[data-img="meadowline"]){transform:scale(1.22)}
 .panel .content p,.square .content p,.collection .content p{white-space:pre-line}
-.scene:after,.home:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,7,26,.76),transparent 30%,transparent 40%,rgba(8,7,26,.7) 68%,#080817 101%),linear-gradient(90deg,rgba(9,8,27,.56),transparent 70%)}
+.scene:after,.home:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,14,30,.83),transparent 30%,transparent 40%,rgba(7,14,28,.72) 68%,#070d1d 101%),linear-gradient(90deg,rgba(9,16,30,.56),transparent 70%)}
 .scene .content{width:1140px;align-content:end;padding-bottom:58px}
 .scene h1{font-size:126px;text-shadow:0 3px 16px #0e0a1e99}
-.scene p{max-width:1050px;margin-top:16px;font-size:29px;color:#e4e0ff}
-.home .art{object-position:77% center}
-.home:after{background:linear-gradient(90deg,#090820fa,#0a0823df 29%,#100e2961 58%,transparent 84%)}
+.scene p{max-width:1050px;margin-top:16px;font-size:29px;color:#ffe0bd}
+.home .art{object-position:43% center}
+.home:after{background:linear-gradient(90deg,#080e1df5,#0b1224d9 26%,#0e182740 56%,transparent 75%)}
 .home .brand{top:128px}
 .home .brand span{display:none}
 .home .brand img{width:78px;height:65px}
 .home .content{padding-top:100px;width:830px}
 .home h1{font-size:144px}
-.home p{font-size:40px;margin-top:18px;max-width:670px;color:#e1d9ff}
-.panel,.square{background:radial-gradient(ellipse at 86% 60%,#312951 0,#151332 43%,#0c0c1d 88%)}
-.panel.light{background:#e8eaf0;color:#161738}
-.panel.light p{color:#424463}
-.light .brand img{filter:brightness(.54) saturate(1.7)}
-.panel .art,.square .art{position:absolute;top:50%;right:36px;width:657px;height:auto;max-height:522px;transform:translateY(-50%);border-radius:8px;box-shadow:0 13px 40px #03072433,0 0 0 1px #65608450}
+.home p{font-size:40px;margin-top:18px;max-width:670px;color:#ffcb90}
+.panel,.square{background:linear-gradient(109deg,#0b1221 37%,#172439)}
+.panel.light{background:#f1f3f5;color:#14243a}
+.panel.light p{color:#3f5065}
+.light .brand img{filter:brightness(.54) saturate(2)}
+.panel .art,.square .art{position:absolute;top:50%;right:36px;width:657px;height:auto;max-height:522px;transform:translateY(-50%);border-radius:4px;box-shadow:0 13px 40px #03072426,0 0 0 1px #364d612e}
 .square .content{width:566px}
 .square h1{font-size:118px}
 .square .art{width:492px;right:84px;image-rendering:pixelated}
 .square p{max-width:513px}
-.collection{background:#0d0c20}
+.collection{background:#0d1523}
 .collection .content{width:516px}
 .collection .images{position:absolute;left:559px;top:0;bottom:0;right:0;display:grid;grid-template-columns:repeat(3, 1fr);gap:8px;transform:skewX(-9deg)}
 .collection .cell{overflow:hidden;position:relative;}
@@ -164,11 +171,11 @@ p{font-size:28px;line-height:1.4;margin:25px 0 0;color:#d4cbff;font-weight:680;m
 .collection .cell:last-child{margin-right:-60px}
 .collection .art[data-img="snowline-47"]{object-position:32% center}
 .collection .art[data-img="numerion"]{object-position:51% center;transform:skewX(9deg) scale(1.42)}
-.collection .art[data-img="copperwake"]{object-position:41% center}
-.collection .art[data-img="tideglass"]{object-position:43% center;transform:skewX(9deg) scale(1.4)}
+.collection .art[data-img="copperwake"]{object-position:50% center;transform:skewX(9deg) scale(1.53) translateY(-4%)}
+.collection .art[data-img="tideglass"]{object-position:49% center;transform:skewX(9deg) scale(1.56)}
 .collection .art[data-img="bellwood"]{object-position:50% center;transform:skewX(9deg) scale(1.56) translateY(4.5%)}
 .collection .art[data-img="minitrnava-lab"]{object-position:38% center}
-.collection .art[data-img="harbor-shift"]{object-position:35% center}
+.collection .art[data-img="harbor-shift"]{object-position:36% center;transform:skewX(9deg) scale(1.66)}
 .collection p{max-width:414px}
 `;
 

@@ -1,9 +1,41 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { ExternalLink, Maximize, Download, QrCode } from 'lucide-react';
+import {
+  ExternalLink,
+  Maximize,
+  Download,
+  QrCode,
+  Waves,
+  Moon,
+  Film as Frames,
+  ChartNoAxesCombined,
+  MapPin,
+  Building2,
+  Banknote,
+  Box,
+} from 'lucide-react';
 import { Film } from './Film.jsx';
 
+// Shortcuts open an independent tab so trying a scenario keeps the current
+// session (for example an unfinished game) in the embedded player.
+const shortcuts = {
+  meshledger: [Box, '&model=tram', 'Električka 47', 'Tram 47'],
+  'harbor-shift': [Moon, '&night=1&shift=9', 'Nočná zmena', 'Night watch'],
+  tideglass: [Waves, '&mode=tide', 'Príliv', 'High tide'],
+  'atlas-forge': [Frames, '&mode=animation', 'Animácia', 'Animation'],
+  kurzovna: [
+    ChartNoAxesCombined,
+    '&asset=BTC&compare=ETH&range=7D&metric=loss',
+    'BTC a ETH',
+    'BTC vs ETH',
+  ],
+  'atlas-obci': [MapPin, '&id=SK031B518042&metric=senior', 'Terchová', 'Terchová'],
+  'kompas-ucm': [Building2, '#room=SMS35', 'Učebňa SMS35', 'Room SMS35'],
+  'rozpocet-trnavy': [Banknote, '&year=2025&basis=plan', 'Plán a skutočnosť', '2025 variance'],
+};
+
 export function Lab({ p, t, en }) {
+  const [Icon, query, sk, english] = shortcuts[p.id] || [];
   const frame = useRef(null);
   const src = '/play/' + p.id + '/?lang=' + (en ? 'en' : 'sk');
   const [height, resize] = useState(680),
@@ -42,8 +74,19 @@ export function Lab({ p, t, en }) {
       <div className="labBand">
         <p>{p.guide}</p>
         <div>
+          {Icon && (
+            <a className="labShortcut" target="_blank" rel="noopener noreferrer" href={src + query}>
+              <Icon aria-hidden="true" />
+              {t(sk, english)}
+            </a>
+          )}
           {p.id === 'minitrnava-lab' && (
-            <a target="_blank" rel="noopener noreferrer" href={src + '&tab=home'}>
+            <a
+              className="labShortcut"
+              target="_blank"
+              rel="noopener noreferrer"
+              href={src + '&tab=home'}
+            >
               <QrCode />
               {t('Vstup cez QR', 'QR registration')}
             </a>
@@ -83,13 +126,14 @@ export function Lab({ p, t, en }) {
 }
 
 export function Footage({ p, t }) {
-  const hasRoutes = p.id === 'copperwake';
-  const [allLights, selectRoute] = useState(hasRoutes && t(false, true));
-  const filename = allLights ? 'copperwake-all' : p.id;
-  const routes = [
-    t('Priama trasa · SK', 'Direct route · SK'),
-    t('Všetky svetlá · EN', 'All lights · EN'),
-  ];
+  const mountain = p.id === 'snowline-47';
+  const courier = p.id === 'copperwake';
+  const hasRoutes = courier || mountain;
+  const [alternate, selectRoute] = useState(courier && t(false, true));
+  const filename = !alternate ? p.id : courier ? 'copperwake-all' : 'snowline-dawn';
+  const routes = mountain
+    ? [t('Na hvezdáreň', 'To the observatory'), t('Návrat za svitania', 'Return at dawn')]
+    : [t('Priama trasa · SK', 'Direct route · SK'), t('Všetky svetlá · EN', 'All lights · EN')];
   return (
     <section className="playback" aria-label={t('Záznam z hry', 'Gameplay recording')}>
       {hasRoutes && (
@@ -101,7 +145,7 @@ export function Footage({ p, t }) {
           {routes.map((label, i) => (
             <button
               type="button"
-              aria-pressed={i === Number(allLights)}
+              aria-pressed={i === Number(alternate)}
               key={label}
               onClick={() => selectRoute(i === 1)}
             >
@@ -113,7 +157,7 @@ export function Footage({ p, t }) {
       <Film
         key={filename}
         t={t}
-        src={allLights ? '/copperwake-all.mp4' : p.video}
+        src={alternate ? '/' + filename + '.mp4' : p.video}
         poster={'/' + filename + '.webp'}
         label={p.title + t(' · záznam z hry vo Windows', ' · Windows gameplay')}
       >
@@ -124,7 +168,7 @@ export function Footage({ p, t }) {
               src={'/' + filename + '.sk.vtt'}
               srcLang="sk"
               label="Slovenčina"
-              default={allLights && t(true, false)}
+              default={alternate && t(true, false)}
             />
             <track
               kind="captions"
@@ -138,7 +182,7 @@ export function Footage({ p, t }) {
       </Film>
       <div>
         <p>
-          {p.title} · {p.tech[0]} · Windows{hasRoutes && ' · ' + routes[Number(allLights)]}
+          {p.title} · {p.tech[0]} · Windows{hasRoutes && ' · ' + routes[Number(alternate)]}
         </p>
         <small>{p.note}</small>
       </div>
@@ -150,7 +194,13 @@ export function WindowsRelease({ p, t }) {
   return (
     <a className="primary windowsRelease" href={p.download} target="_blank" rel="noreferrer">
       <Download />
-      Windows · {p.size}
+      <span>
+        {p.id === 'meshledger' ? 'Windows CLI' : 'Windows'}
+        <span className="releaseSize">
+          <span aria-hidden="true"> · </span>
+          {p.size}
+        </span>
+      </span>
     </a>
   );
 }

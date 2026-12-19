@@ -24,7 +24,8 @@ await request(run, 415, 'text/plain');
 const all = await Promise.all([request(run), request({ ...run, inputs: '0211' }), request(run)]);
 assert.equal(Math.max(...all.map((x) => x.best)), 998);
 assert.deepEqual(await (await fetch(endpoint + '?game=crates&stage=0')).json(), { best: 998 });
-assert.equal((await fetch(endpoint + '?game=crates&stage=11')).status, 400);
+assert.equal((await fetch(endpoint + '?game=crates&stage=' + (levels.length - 1))).status, 200);
+assert.equal((await fetch(endpoint + '?game=crates&stage=' + levels.length)).status, 400);
 const s = lander(0);
 let inputs = '';
 while (!s.done) {

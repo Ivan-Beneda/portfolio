@@ -1,0 +1,408 @@
+.detailText > div {
+  min-width: 0;
+}
+.proofFrames {
+  margin-top: 1.75rem;
+  width: min(100%, 395px);
+}
+.proofSample {
+  display: flex;
+  gap: 0.45rem;
+  min-width: 0;
+}
+.proofSample button {
+  flex: 1 1 0;
+  min-width: 0;
+  aspect-ratio: 1.36;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #182339;
+  border: 1px solid #ffffff25;
+}
+.proofSample button:first-child:nth-last-child(2),
+.proofSample button:first-child:nth-last-child(2) + button {
+  aspect-ratio: 1.8;
+}
+.proofSample img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 25%;
+}
+.proofSample button:is(:hover, :focus-visible) {
+  border-color: var(--accent);
+}
+.proofLaunch {
+  display: flex;
+  width: max-content;
+  max-width: 100%;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.62rem;
+  font-weight: 650;
+  font-size: 0.95rem;
+  margin-top: 0.15rem;
+}
+.proofLaunch:is(:hover, :focus-visible),
+.proofLaunch svg,
+.detailHeading .proofJump svg {
+  color: var(--accent);
+}
+.proofLaunch svg,
+.proofJump svg {
+  width: 18px;
+  height: 18px;
+}
+.proofCount {
+  font: 400 0.84rem var(--mono);
+  color: var(--mute);
+}
+.proofViewer {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  border: 1px solid #424e65;
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: 10px;
+  width: min(95vw, 1520px);
+  max-width: none;
+  max-height: 96dvh;
+  overscroll-behavior: contain;
+}
+html:has(.proofViewer[open]),
+body:has(.proofViewer[open]) {
+  overflow: hidden;
+}
+.proofViewer::backdrop {
+  background: #02040eea;
+  backdrop-filter: blur(7px);
+}
+.proofShell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: min(92dvh, 1130px);
+}
+.proofTop,
+.proofFoot,
+.proofButtons,
+.proofZoom {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.proofTop,
+.proofFoot {
+  padding: 0.65rem 1rem 0.65rem 1.4rem;
+}
+.proofTop h3 {
+  margin: 0 auto 0 0;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font:
+    650 clamp(1rem, 2.4vw, 1.3rem)/1.4 Manrope,
+    sans-serif;
+  letter-spacing: -0.025em;
+}
+.proofHint {
+  font-size: 0.875rem;
+  color: var(--mute);
+  margin-right: 0.75rem;
+}
+.proofViewer button:not(.proofImage) {
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 1px solid #4d586f;
+  border-radius: 7px;
+}
+.proofZoom {
+  gap: 0;
+  border: 1px solid #4d586f;
+  border-radius: 7px;
+}
+.proofViewer .proofZoom button:not(.proofImage) {
+  border-color: transparent;
+}
+.proofZoom .proofScale {
+  font: 500 1rem var(--mono);
+  color: var(--accent);
+}
+.proofViewer button:not(.proofImage):not([aria-disabled='true']):is(:hover, :focus-visible) {
+  background: var(--panel);
+  border-color: var(--accent);
+}
+.proofViewer button[aria-disabled='true'] {
+  color: #8995ac;
+  cursor: default;
+  transform: none;
+}
+.proofViewer button:focus-visible {
+  outline-offset: 0;
+  position: relative;
+  z-index: 1;
+}
+.proofViewer svg {
+  width: 21px;
+  height: 21px;
+}
+.proofSurface {
+  position: relative;
+  container-type: size;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: #040811;
+  overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.proofSurface.actual {
+  overflow: auto;
+  touch-action: auto;
+  scrollbar-color: #77839d #111826;
+}
+.proofSurface .proofImage,
+.proofSurface .proofImage:active {
+  margin: auto;
+  flex: none;
+  min-width: 0;
+  min-height: 0;
+  width: calc(min(100cqw, 100cqh * var(--ratio)) * var(--scale));
+  aspect-ratio: var(--ratio);
+  height: auto;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  display: block;
+  background: none;
+  transform: none;
+  cursor: zoom-in;
+  touch-action: inherit;
+  transition: none;
+}
+.proofSurface .proofImage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.proofSurface.actual .proofImage {
+  cursor: zoom-out;
+}
+.proofSurface.actual .proofImage:active {
+  cursor: grabbing;
+}
+.proofSurface .proofImage:focus-visible {
+  outline-offset: -4px;
+}
+.proofSurface:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.proofLoading,
+.proofError {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  justify-content: center;
+  text-align: center;
+  color: var(--mute);
+  padding: 0.75rem;
+}
+.proofViewer .proofError button {
+  padding-inline: 1rem;
+}
+.proofFoot {
+  gap: 2rem;
+  padding-block: 0.85rem;
+}
+.detailText .proofFoot p {
+  margin: 0;
+  color: var(--ink);
+  font:
+    500 1rem/1.5 Manrope,
+    sans-serif;
+  max-width: 68ch;
+}
+.proofButtons {
+  font: 400 0.92rem var(--mono);
+  color: var(--accent);
+  white-space: nowrap;
+  gap: 0.86rem;
+}
+.proofRail {
+  display: none;
+}
+@media (min-width: 1060px) and (min-height: 560px) {
+  .proofRail {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-left: auto;
+  }
+  .proofViewer .proofRail button:not(.proofImage) {
+    width: clamp(54px, 5.3vw, 75px);
+    height: 46px;
+    overflow: hidden;
+    border-radius: 4px;
+    border-color: transparent;
+    background: #040811;
+  }
+  .proofViewer .proofRail button[aria-current='true']:not(.proofImage) {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .proofRail img {
+    display: block;
+    width: 100%;
+    height: 44px;
+    object-fit: cover;
+    object-position: 50% 25%;
+  }
+  .proofRail button:not([aria-current]):not(:hover):not(:focus-visible) img {
+    opacity: 0.68;
+  }
+}
+.proofFoot .visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.labBand a,
+.labBand button {
+  min-height: 44px;
+}
+.labBand .labShortcut {
+  color: var(--accent);
+}
+.labBand a:hover,
+.labBand button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+.labBand p,
+.playback p {
+  color: #dae2f3;
+}
+.detail .routeFilms button {
+  background: #121c30;
+  border-color: #404c67;
+  color: var(--ink);
+}
+.detail .routeFilms button[aria-pressed='true'] {
+  background: #35261f;
+  border-color: #ffb469;
+  color: #ffd9ad;
+}
+.detail .routeFilms button:hover {
+  border-color: var(--accent);
+}
+.nativeClip {
+  border-color: var(--stroke);
+}
+.nativeClip summary:hover {
+  color: var(--accent);
+}
+.modelBar {
+  flex-wrap: wrap;
+}
+.modelActions {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.gallery .project:hover .cardCopy h3,
+.gallery .project:focus-visible .cardCopy h3 {
+  color: var(--accent);
+}
+
+@media (max-width: 995px), (pointer: coarse) {
+  .proofHint {
+    display: none;
+  }
+}
+@media (max-width: 770px), (max-height: 520px) {
+  .proofFrames {
+    margin-top: 1rem;
+  }
+  .proofViewer {
+    width: 100%;
+    height: 100dvh;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+  }
+  .proofShell {
+    height: 100dvh;
+  }
+  .proofTop,
+  .proofFoot {
+    padding: 0.52rem max(0.7rem, env(safe-area-inset-right)) 0.52rem
+      max(0.7rem, env(safe-area-inset-left));
+    gap: 0.52rem;
+  }
+  .proofTop {
+    padding-top: max(0.52rem, env(safe-area-inset-top));
+  }
+  .proofFoot {
+    padding-bottom: max(0.52rem, env(safe-area-inset-bottom));
+    flex-direction: column-reverse;
+  }
+  .detailText .proofFoot p {
+    font-size: 0.92rem;
+    min-height: 3em;
+    text-align: center;
+    text-wrap: balance;
+  }
+}
+@media (max-width: 350px) {
+  .proofTop {
+    gap: 0.32rem;
+    padding-inline: 0.4rem;
+  }
+  .proofTop h3 {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.1;
+    font-size: 0.92rem;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .proofTop,
+  .proofFoot {
+    padding-block: 0.25rem;
+    gap: 1rem;
+  }
+  .proofFoot {
+    flex-direction: row;
+    padding-bottom: max(0.25rem, env(safe-area-inset-bottom));
+  }
+  .detailText .proofFoot p {
+    min-height: 0;
+    font-size: 0.84rem;
+    text-align: left;
+  }
+  .proofButtons {
+    gap: 0.4rem;
+  }
+}
+@media (forced-colors: active) {
+  .proofViewer button[aria-disabled='true'] {
+    color: GrayText;
+  }
+}

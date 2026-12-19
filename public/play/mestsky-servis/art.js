@@ -19,6 +19,9 @@ const paths = {
   plus: 'M4 12h16m-8-8v16',
   minus: 'M4 12h16',
   file: 'M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5',
+  plastic: 'M10 2h4v4l3 4v3l-1 1 1 1v5l-1 2H8l-1-2v-5l1-1-1-1v-3l3-4zM10 5h4M8 11h8m-8 6h8',
+  paper: 'M5 5H3v16h14v-2M7 2h10l4 4v11H7zM17 2v5h4M10 10h8m-8 3h6',
+  glass: 'M9 2h6v3h-1v4l3 4v9H7v-9l3-4V5H9zM10 5h4M9.8 14v4.5',
   bin: 'M3 6h18M9 6V3h6v3m-10 0 2 15h10l2-15m-9 4v7m4-7v7',
   road: 'M7 3 2 21M17 3l5 18m-10-2v2m0-10v3m0-10v3',
   leaf: 'M21 3C4 3 3 12 7 17s15 3 14-14zM3 21l12-12',
@@ -68,6 +71,34 @@ export function clusters(camera, ids, selected) {
       continue;
     }
     marks.push({ id, x, y, ids: [id] });
+  }
+  return marks;
+}
+// Keep numbered targets independently selectable. A displaced number is joined
+// to the actual position by a leader. The underlying coordinates never move.
+export function rankedPins(camera, ids) {
+  const { width, height, left, top, scale } = camera;
+  const marks = [];
+  for (const [rank, id] of ids.entries()) {
+    const anchorX = left + projected[id][0] * scale;
+    const anchorY = top + projected[id][1] * scale;
+    if (anchorX < 0 || anchorX > width || anchorY < 0 || anchorY > height) continue;
+    const inset = rank ? 18 : 25;
+    const free = (x, y) =>
+      x >= inset && x <= width - inset && y >= inset && y <= height - 33 &&
+      !(x < 185 && y < 71) && !(x > width - 80 && y < 174) &&
+      !marks.some(m => Math.hypot(m.x - x, m.y - y) < (m.id === ids[0] ? 44 : 34));
+    let placed = false;
+    for (let r = 0; r <= 132 && !placed; r += 6) {
+      for (let i = 0; i < (r ? 24 : 1); i++) {
+        const angle = Math.PI * i / 12;
+        const x = anchorX + r * Math.cos(angle), y = anchorY + r * Math.sin(angle);
+        if (!free(x, y)) continue;
+        marks.push({ id, ids: [id], x, y, anchorX, anchorY });
+        placed = true;
+        break;
+      }
+    }
   }
   return marks;
 }

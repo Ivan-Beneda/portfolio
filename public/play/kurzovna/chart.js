@@ -1,3 +1,4 @@
+import { paintPair } from './compare.js';
 /** A high-DPI candle/line plot with volume and an inspectable time cursor. */
 const positive = '#54dabc',
   negative = '#ff8d8a',
@@ -28,6 +29,10 @@ export function mountChart(canvas, inspect) {
     }
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, w, h);
+    if (config.paired) {
+      geometry = paintPair(ctx, w, h, config, index);
+      return;
+    }
     const { view, mode, average, price, time } = config;
     const { rows, sma } = view;
     const ma = average ? sma.filter(Number.isFinite) : [];
@@ -98,7 +103,7 @@ export function mountChart(canvas, inspect) {
       path(
         rows.map((r) => r[4]),
         accent,
-        false
+        false,
       );
     for (const [i, r] of rows.entries()) {
       const color = r[4] >= r[1] ? positive : negative;
@@ -111,7 +116,7 @@ export function mountChart(canvas, inspect) {
           c - width / 2,
           Math.min(y(r[1]), y(r[4])),
           width,
-          Math.max(1, Math.abs(y(r[4]) - y(r[1])))
+          Math.max(1, Math.abs(y(r[4]) - y(r[1]))),
         );
       }
       const v = (r[5] / largest) * 38;
@@ -155,11 +160,15 @@ export function mountChart(canvas, inspect) {
   }
   function point(e) {
     if (!geometry) return;
+    if (geometry.nearest) {
+      change(geometry.nearest(e.clientX - canvas.getBoundingClientRect().left));
+      return;
+    }
     change(
       Math.max(
         0,
-        Math.floor((e.clientX - canvas.getBoundingClientRect().left - geometry.left) / geometry.dx)
-      )
+        Math.floor((e.clientX - canvas.getBoundingClientRect().left - geometry.left) / geometry.dx),
+      ),
     );
   }
   canvas.addEventListener('pointermove', point);

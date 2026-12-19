@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useMemo } from 'react';
 import {
   Undo2,
   RotateCcw,
@@ -12,12 +12,48 @@ import {
   SquarePen,
   Save,
   FolderOpen,
+  Redo2,
+  Download,
+  Upload,
+  Pause,
+  FlipHorizontal,
+  RotateCw,
+  Footprints,
+  Scan,
+  Check,
+  ChevronLast,
+  ChevronFirst,
 } from 'lucide-react';
 import { levels, decode, move, solved, encode, shortest, offsets } from '../lib/crates.ts';
-import { drop, opponent, winning, empty } from '../lib/flux.ts';
-import { post, Record, Share, route, save, get, useKeys } from './ui.jsx';
+import {
+  trace,
+  walk,
+  deadCells,
+  paintCells,
+  rotateMap,
+  reflect,
+  toXSB,
+  fromXSB,
+} from '../lib/trails.ts';
+import {
+  drop,
+  opponent,
+  winning,
+  position,
+  drills,
+  threats,
+  evaluateMove,
+  answers,
+  depths,
+} from '../lib/flux.ts';
+import { post, download, Record, Share, route, save, get, useKeys } from './ui.jsx';
 
-const dirNames = (t) => [t('Hore', 'Up'), t('Vpravo', 'Right'), t('Dole', 'Down'), t('Vľavo', 'Left')];
+const dirNames = (t) => [
+  t('Hore', 'Up'),
+  t('Vpravo', 'Right'),
+  t('Dole', 'Down'),
+  t('Vľavo', 'Left'),
+];
 const symbols = (t) => ({
   X: t('Stena', 'Wall'),
   _: t('Podlaha', 'Floor'),
@@ -29,25 +65,109 @@ const symbols = (t) => ({
 });
 const icons = [ChevronUp, ChevronRight, ChevronDown, ChevronLeft];
 
-function Tiles({ t, code, tap, edit = false }) {
+const border = (i) => i % 7 === 0 || i % 7 === 6 || i < 7 || i > 41;
+function Tiles({ t, code, tap, edit = false, ghost = false, shade, blocked }) {
+  const [focus, place] = useState(24);
+  const ref = useRef(null),
+    brush = useRef(null);
+  const [stencil, see] = useState([]);
+  const arrow = (e) => {
+    if (!edit || ghost) return;
+    const d = ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'].indexOf(e.code);
+    if (d < 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const n = focus + offsets[d];
+    if (!border(n)) ref.current.children[n].focus();
+  };
+  function press(e, i) {
+    if (!edit || ghost || !e.isPrimary || e.button !== 0 || border(i)) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    brush.current = { cells: [i], key: e.pointerId };
+    see([i]);
+  }
+  function drag(e) {
+    const b = brush.current;
+    if (!b || e.pointerId !== b.key) return;
+    const r = ref.current.getBoundingClientRect();
+    const x = Math.floor((7 * (e.clientX - r.left)) / r.width),
+      y = Math.floor((7 * (e.clientY - r.top)) / r.height);
+    const k = y * 7 + x;
+    if (x < 1 || x > 5 || y < 1 || y > 5 || k === b.cells.at(-1)) return;
+    const from = b.cells.at(-1),
+      sx = from % 7,
+      sy = Math.floor(from / 7),
+      n = Math.max(Math.abs(sx - x), Math.abs(sy - y));
+    for (let j = 1; j <= n; j++)
+      b.cells.push(Math.round(sx + ((x - sx) * j) / n) + 7 * Math.round(sy + ((y - sy) * j) / n));
+    see(b.cells.slice());
+  }
+  function lift(e, cancel = false) {
+    const b = brush.current;
+    if (!b || e.pointerId !== b.key) return;
+    brush.current = null;
+    see([]);
+    if (!cancel) tap(b.cells);
+  }
   return (
-    <div className="tiles">
-      {Array.from(code, (tile, i) => (
-        <button
-          type="button"
-          className={'tile tile-' + tile}
-          key={i}
-          disabled={edit && (i % 7 === 0 || i % 7 === 6 || i < 7 || i > 41)}
-          aria-label={symbols(t)[tile] + ' ' + ((i % 7) + 1) + ', ' + (Math.floor(i / 7) + 1)}
-          onClick={() => tap(i)}
-        >
-          <i />
-        </button>
-      ))}
+    <div
+      ref={ref}
+      className={'tiles' + (edit ? ' drafting' : '')}
+      aria-label={edit ? t('Pôdorys', 'Floor plan') : t('Sklad', 'Depot')}
+      role="group"
+      onKeyDown={arrow}
+      onPointerMove={drag}
+      onPointerUp={lift}
+      onLostPointerCapture={(e) => lift(e, true)}
+      onPointerCancel={(e) => lift(e, true)}
+    >
+      {[...code].map((tile, i) => {
+        const marked = shade?.has(i),
+          hot = blocked?.has(i);
+        const decoration =
+          edit || tile !== 'X'
+            ? ''
+            : [0, 2, 6, 7, 13, 28, 34, 42, 46, 48].includes(i)
+              ? ' tree'
+              : [14, 20].includes(i)
+                ? ' lamp'
+                : '';
+        return (
+          <button
+            type="button"
+            className={'tile tile-' + tile + decoration}
+            key={i}
+            disabled={ghost || (edit && border(i))}
+            tabIndex={edit ? (i === focus ? 0 : -1) : 'pP'.includes(tile) ? 0 : -1}
+            data-stencil={stencil.includes(i)}
+            data-dead={marked ? 'yes' : undefined}
+            data-trap={hot ? 'yes' : undefined}
+            aria-label={
+              symbols(t)[tile] +
+              ' ' +
+              ((i % 7) + 1) +
+              ', ' +
+              (Math.floor(i / 7) + 1) +
+              (hot
+                ? t(' · zablokovaná', ' · stuck')
+                : marked
+                  ? t(' · slepé pole', ' · dead square')
+                  : '')
+            }
+            onFocus={() => place(i)}
+            onPointerDown={(e) => press(e, i)}
+            onClick={(e) => {
+              if (!edit) tap(i);
+              else if (!e.detail) tap([i]);
+            }}
+          >
+            <i />
+          </button>
+        );
+      })}
     </div>
   );
 }
-
 async function solve(code) {
   try {
     return (await post({ action: 'solve', level: code })).path;
@@ -55,27 +175,77 @@ async function solve(code) {
     return shortest(decode(code));
   }
 }
+const levelName = (t, i) =>
+  t(i < 8 ? 'Dolný sklad' : 'Horný sklad', i < 8 ? 'Lower yard' : 'Upper yard') +
+  ' / ' +
+  String(1 + (i % 8)).padStart(2, '0');
+function Corridors({ t, stage, change, win }) {
+  const [medals, earn] = useState([]);
+  useEffect(() => {
+    earn(levels.map((_, i) => Boolean(get('score.crates.' + i, 0)) || (win && i === stage)));
+  }, [stage, win]);
+  return (
+    <div className="corridors">
+      {[0, 8].map((n) => (
+        <div key={n}>
+          <b>{t(n ? 'Horný sklad' : 'Dolný sklad', n ? 'Upper yard' : 'Lower yard')}</b>
+          <div>
+            {Array.from({ length: 8 }, (_, j) => {
+              const i = n + j;
+              return (
+                <button
+                  key={i}
+                  aria-pressed={i === stage}
+                  aria-label={levelName(t, i) + (medals[i] ? t(' · Hotovo', ' · Solved') : '')}
+                  onClick={() => change(i)}
+                >
+                  {i + 1}
+                  {medals[i] && <Check />}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 export function Crates({ t, en, map }) {
   const [stage, setStage] = useState(0),
     [custom, setCustom] = useState(map && decode(map) ? map : null);
   const code = custom || levels[stage];
   const [path, setPath] = useState(''),
+    [future, restore] = useState(''),
     [hint, suggest] = useState(''),
     [attempt, record] = useState(null);
+  const [marks, highlight] = useState(false);
   const rev = useRef(0);
-  let board = decode(code);
-  for (const d of path) board = move(board, Number(d));
-  const win = solved(board);
-  function put(next) {
+  const stuck = useMemo(() => deadCells(code), [code]);
+  const minimum = useMemo(() => shortest(decode(code))?.length, [code]);
+  const routeData = useMemo(() => {
+    let b = decode(code),
+      pushes = 0;
+    for (const c of path) {
+      const next = move(b, +c);
+      if (next.boxes !== b.boxes) pushes++;
+      b = next;
+    }
+    return { b, pushes };
+  }, [path, code]);
+  const { b: board, pushes } = routeData,
+    win = solved(board);
+  const trapped = new Set(board.boxes.filter((k) => stuck.has(k)));
+  function put(next, back = '') {
     rev.current++;
     suggest('');
     setPath(next);
+    restore(back);
     record(null);
   }
-  function reset() {
-    put('');
+  function undo() {
+    if (path) put(path.slice(0, -1), path.slice(-1) + future);
   }
-  function step(d) {
+  function step(d, redo = false) {
     if (win) return;
     const next = move(board, d);
     if (!next) {
@@ -83,9 +253,27 @@ export function Crates({ t, en, map }) {
       return;
     }
     const input = path + d;
-    put(input);
-    if (!custom && solved(next) && input.length <= 999)
-      record({ inputs: input, score: 1000 - input.length });
+    put(input, redo ? future.slice(1) : '');
+    if (solved(next)) {
+      if (!custom && input.length <= 999) record({ inputs: input, score: 1000 - input.length });
+    } else if (next.boxes !== board.boxes && shortest(next) === null)
+      suggest(
+        t(
+          'Z tejto pozície sa už nedá vyhrať. Vráť posledný posun debny.',
+          'There is no way out from here. Undo the last push.',
+        ),
+      );
+  }
+  function tap(i) {
+    if (win) return;
+    const d = offsets.indexOf(i - board.player);
+    if (d >= 0) return step(d);
+    const way = walk(board, i);
+    if (way) put(path + way);
+    else if (way === null)
+      suggest(
+        t('Vyber voľné pole alebo susednú debnu.', 'Pick a reachable square or an adjacent crate.'),
+      );
   }
   useKeys((e) => {
     const d = ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'].indexOf(e.code);
@@ -93,8 +281,9 @@ export function Crates({ t, en, map }) {
       e.preventDefault();
       step(d);
     }
-    if (e.code === 'KeyR') reset();
-    if (e.code === 'KeyZ') put(path.slice(0, -1));
+    if (e.code === 'KeyR') put('');
+    if (e.code === 'KeyZ') undo();
+    if (e.code === 'KeyY' && future) step(+future[0], true);
   });
   async function ask() {
     const n = ++rev.current;
@@ -108,12 +297,12 @@ export function Crates({ t, en, map }) {
     );
   }
   function change(i) {
-    reset();
+    put('');
     setCustom(null);
     setStage(i);
   }
   return (
-    <div className="machine">
+    <div className="machine depot">
       <div className="toolbar">
         <select
           aria-label={t('Úroveň', 'Level')}
@@ -137,23 +326,40 @@ export function Crates({ t, en, map }) {
         <Tiles
           t={t}
           code={encode(board)}
-          tap={(i) => {
-            const d = offsets.indexOf(i - board.player);
-            if (d >= 0) step(d);
-          }}
+          tap={tap}
+          shade={marks ? stuck : null}
+          blocked={trapped}
         />
         <div className="panel">
+          <div className="yardName">
+            {custom ? t('Vlastná mapa', 'Custom map') : levelName(t, stage)}
+          </div>
           <h3 aria-live="polite">
-            {win ? t('Hotovo!', 'Solved!') : t('Presuň debny', 'Move the boxes')}
+            {win ? t('Hotovo!', 'Solved!') : t('Presuň debny', 'Move the crates')}
           </h3>
           <p>
-            {t(
-              'Dotlač všetky debny na zlaté body. Použi šípky alebo ťukni na susedné políčko.',
-              'Push every crate onto a golden spot. Use the arrow keys or tap an adjacent cell.',
-            )}
+            {win
+              ? path.length === minimum
+                ? t('Vyšlo to najkratšou cestou.', 'You matched the shortest path.')
+                : t('Počet krokov navyše', 'Extra steps') + ' · ' + (path.length - minimum)
+              : t(
+                  'Dotlač debny na zlaté body. Použi šípky alebo ťukni na voľné pole. Posunieš len susednú debnu.',
+                  'Push crates onto the golden spots. Use the arrow keys or tap an open tile to walk. Stand beside a crate to push it.',
+                )}
           </p>
-          <div className="count">
-            {t('Ťahy', 'Moves')} <b>{path.length}</b>
+          <div className="yardCounts">
+            <span>
+              {t('Ťahy', 'Moves')}
+              <b>{path.length}</b>
+            </span>
+            <span>
+              {t('Posuny', 'Pushes')}
+              <b>{pushes}</b>
+            </span>
+            <span>
+              {t('Minimum', 'Best route')}
+              <b>{minimum ?? '—'}</b>
+            </span>
           </div>
           {win && !custom && stage < levels.length - 1 ? (
             <button className="primary" onClick={() => change(stage + 1)}>
@@ -174,100 +380,200 @@ export function Crates({ t, en, map }) {
               ))}
             </div>
           )}
-          <div className="row">
-            <button className="secondary" disabled={!path} onClick={() => put(path.slice(0, -1))}>
+          <div className="row yardButtons">
+            <button className="secondary" disabled={!path} onClick={undo}>
               <Undo2 />
               {t('Späť', 'Undo')}
             </button>
-            <button className="secondary" onClick={reset}>
+            <button
+              className="square"
+              disabled={!future}
+              aria-label={t('Obnoviť ťah', 'Redo')}
+              onClick={() => step(+future[0], true)}
+            >
+              <Redo2 />
+            </button>
+            <button className="secondary" onClick={() => put('')}>
               <RotateCcw />
               {t('Znova', 'Reset')}
             </button>
           </div>
           {!win && (
-            <button className="subtle" onClick={ask}>
-              <Lightbulb />
-              {t('Nápoveda', 'Hint')}
-            </button>
+            <div className="row guideRow">
+              <button className="subtle" onClick={ask}>
+                <Lightbulb />
+                {t('Nápoveda', 'Hint')}
+              </button>
+              <button className="subtle" onClick={() => highlight(!marks)} aria-pressed={marks}>
+                <Scan />
+                {t('Slepé polia', 'Dead squares')}
+              </button>
+            </div>
           )}
           <div className="notice" role="status">
-            {hint}
+            {hint ||
+              (marks && !win
+                ? t(
+                    'Zo šrafovaného poľa nedostaneš debnu na žiadny cieľ.',
+                    'A crate on a hatched tile cannot reach any target.',
+                  )
+                : '')}
           </div>
         </div>
       </div>
+      {!custom && <Corridors t={t} stage={stage} change={change} win={win} />}
     </div>
   );
 }
 export function Editor({ t, en, map }) {
   const [code, set] = useState(decode(map) ? map : levels[1]);
   const [tool, choose] = useState('X'),
-    [history, past] = useState([]),
-    [report, tell] = useState(''),
-    [valid, allow] = useState(false);
+    [past, history] = useState([]),
+    [future, restore] = useState([]),
+    [report, tell] = useState('');
+  const [result, allow] = useState(null),
+    [playing, animate] = useState(false),
+    [cursor, seek] = useState(0),
+    [marks, shade] = useState(false);
   const rev = useRef(0);
-  function replace(next, undo = false) {
-    if (!undo) past((h) => [...h.slice(-63), code]);
+  const stuck = useMemo(() => deadCells(code), [code]);
+  const counts = [/[pP]/g, /[bB]/g, /[oBP]/g].map((r) => code.match(r)?.length ?? 0);
+  const parsed = decode(code);
+  const transient = cursor > 0 || playing;
+  function stop() {
+    animate(false);
+    seek(0);
+  }
+  function replace(next, switching = false) {
+    stop();
+    if (next === code) return;
+    if (!switching) {
+      history((h) => [...h.slice(-63), code]);
+      restore([]);
+    }
     rev.current++;
-    allow(false);
+    allow(null);
     tell('');
     set(next);
   }
-  function mark(i) {
-    const tiles = [...code];
-    if (tool === 'p' || tool === 'P') {
-      const player = tiles.findIndex((c) => c === 'p' || c === 'P');
-      if (player !== -1) tiles[player] = tiles[player] === 'P' ? 'o' : '_';
+  function undo() {
+    if (past.length) {
+      replace(past.at(-1), true);
+      restore([code, ...future]);
+      history(past.slice(0, -1));
     }
-    tiles[i] = tool;
-    replace(tiles.join(''));
+  }
+  function redo() {
+    if (future.length) {
+      replace(future[0], true);
+      history([...past, code]);
+      restore(future.slice(1));
+    }
+  }
+  function mark(cells) {
+    replace(paintCells(code, cells, tool));
   }
   async function check() {
     const n = ++rev.current;
-    const parsed = decode(code);
-    if (!parsed) {
-      tell(
+    stop();
+    allow(null);
+    if (!parsed)
+      return tell(
         t(
           'Pridaj jedného hráča, jednu alebo dve debny a rovnaký počet cieľov.',
           'Place one player, one or two crates and the same number of targets.',
         ),
       );
-      return;
-    }
-    if (solved(parsed)) {
-      tell(t('Všetky debny sú už v cieli.', 'All crates are already on targets.'));
-      return;
-    }
+    if (solved(parsed))
+      return tell(t('Všetky debny sú už v cieli.', 'All crates are already on targets.'));
     tell(t('Hľadám cestu…', 'Solving…'));
     const p = await solve(code);
     if (n !== rev.current) return;
-    allow(!!p);
+    if (!p) {
+      const trap = parsed.boxes.find((v) => stuck.has(v));
+      if (trap !== undefined) shade(true);
+      tell(
+        t('Mapa nemá riešenie. ', 'No solution. ') +
+          (trap === undefined
+            ? t(
+                'Debny sa navzájom blokujú alebo chýba prístup.',
+                'The crates block one another or a push cannot be reached.',
+              )
+            : t('Slepé pole', 'Dead square') +
+              ' · ' +
+              ((trap % 7) + 1) +
+              ', ' +
+              (Math.floor(trap / 7) + 1)),
+      );
+      return;
+    }
+    const route = trace(parsed, p);
+    allow(route);
     tell(
-      p
-        ? t(
-            'Najkratšie riešenie má ' + p.length + ' ťahov.',
-            'Shortest solution in ' + p.length + ' moves.',
-          )
-        : t('Mapa nemá riešenie. Skontroluj rohy.', 'No solution. Check the corners.'),
+      t(
+        'Najkratšie riešenie má ' + p.length + ' ťahov.',
+        'Shortest solution in ' + p.length + ' moves.',
+      ) +
+        ' ' +
+        t('Posuny', 'Pushes') +
+        ' · ' +
+        route.pushes,
     );
   }
   function open() {
     const stored = get('map', null);
-    if (decode(stored)) replace(stored);
-    else tell(t('Zatiaľ nemáš uloženú mapu.', 'No saved map yet.'));
+    if (decode(stored)) {
+      replace(stored);
+      tell(t('Mapa načítaná.', 'Map loaded.'));
+    } else tell(t('Zatiaľ nemáš uloženú mapu.', 'No saved map yet.'));
+  }
+  async function file(e) {
+    const [f] = e.target.files;
+    e.target.value = '';
+    if (!f) return;
+    const n = ++rev.current;
+    let next = null;
+    try {
+      if (f.size <= 2048) next = fromXSB(await f.text());
+    } catch {}
+    if (n !== rev.current) return;
+    if (!next)
+      return tell(
+        t(
+          'Vyber jednu platnú mapu XSB so siedmimi riadkami po sedem polí.',
+          'Choose a single valid XSB map made of seven rows of seven tiles.',
+        ),
+      );
+    replace(next);
+    tell(t('Mapa XSB načítaná.', 'XSB map loaded.'));
+  }
+  useEffect(() => {
+    if (!playing || !result) return;
+    if (cursor >= result.solution.length) {
+      animate(false);
+      return;
+    }
+    const timer = setTimeout(() => seek(cursor + 1), 365);
+    return () => clearTimeout(timer);
+  }, [cursor, playing, result]);
+  function play() {
+    if (cursor === result.solution.length) seek(0);
+    animate(!playing);
   }
   return (
-    <div className="machine">
+    <div className="machine drafts">
       <div className="toolbar">
-        <button
-          className="secondary"
-          disabled={!history.length}
-          onClick={() => {
-            replace(history.at(-1), true);
-            past(history.slice(0, -1));
-          }}
-        >
+        <button className="secondary" disabled={!past.length} onClick={undo}>
           <Undo2 />
           {t('Späť', 'Undo')}
+        </button>
+        <button
+          className="square"
+          disabled={!future.length}
+          onClick={redo}
+          aria-label={t('Obnoviť', 'Redo')}
+        >
+          <Redo2 />
         </button>
         <button className="subtle" onClick={() => replace(levels[0].replace(/[opb]/g, '_'))}>
           {t('Prázdna mapa', 'Blank map')}
@@ -280,7 +586,7 @@ export function Editor({ t, en, map }) {
           className="secondary"
           onClick={() =>
             tell(
-              decode(code) && save('map', code)
+              parsed && save('map', code)
                 ? t('Mapa uložená v prehliadači.', 'Saved in this browser.')
                 : t('Skontroluj hráča, debny a ciele.', 'Check player, crates and targets.'),
             )
@@ -289,21 +595,95 @@ export function Editor({ t, en, map }) {
           <Save />
           {t('Uložiť', 'Save')}
         </button>
+        <label className="secondary">
+          <Upload /> XSB
+          <input
+            type="file"
+            className="sr"
+            accept=".xsb,.txt"
+            aria-label={t('Import mapy XSB', 'Import XSB map')}
+            onChange={file}
+          />
+        </label>
+        <button
+          className="secondary"
+          disabled={!parsed}
+          aria-label={t('Export mapy XSB', 'Export XSB map')}
+          onClick={() => download(toXSB(code), 'crate-trail.xsb')}
+        >
+          <Download /> XSB
+        </button>
       </div>
       <div className="twoPane">
-        <Tiles t={t} code={code} tap={mark} edit />
+        <div className="planPaper">
+          <div className="planHeader">
+            <b>7 × 7</b>
+            <button
+              className="square"
+              title={t('Otočiť mapu', 'Rotate map')}
+              aria-label={t('Otočiť mapu', 'Rotate map')}
+              onClick={() => replace(rotateMap(code))}
+            >
+              <RotateCw />
+            </button>
+            <button
+              className="square"
+              title={t('Preklopiť mapu', 'Mirror map')}
+              aria-label={t('Preklopiť mapu', 'Mirror map')}
+              onClick={() => replace(reflect(code))}
+            >
+              <FlipHorizontal />
+            </button>
+            <button className="secondary" aria-pressed={marks} onClick={() => shade(!marks)}>
+              <Scan />
+              {t('Slepé polia', 'Dead squares')}
+            </button>
+          </div>
+          <Tiles
+            t={t}
+            code={result?.frames[cursor] || code}
+            edit
+            tap={mark}
+            ghost={transient}
+            shade={marks && counts[2] ? stuck : null}
+          />
+          <div className="yardCounts">
+            {[t('Hráč', 'Player'), t('Debny', 'Crates'), t('Ciele', 'Targets')].map((label, i) => (
+              <span key={label}>
+                {label}
+                <b
+                  data-invalid={
+                    i === 0
+                      ? counts[0] !== 1
+                      : counts[1] !== counts[2] || counts[i] < 1 || counts[i] > 2
+                  }
+                >
+                  {counts[i]}
+                </b>
+              </span>
+            ))}
+          </div>
+        </div>
         <div className="panel">
+          <div className="yardName">Crate Trail / {t('Editor', 'Editor')}</div>
           <h3>{t('Navrhni úroveň', 'Build a level')}</h3>
           <p>
             {t(
-              'Vyber prvok a klikni do mapy. Potrebuješ hráča a najviac dve dvojice debien a cieľov.',
-              'Pick a tile and click the board. Place one player and up to two crate and target pairs.',
+              'Kresli ťahaním alebo použi šípky a medzerník. Pridaj hráča, jednu až dve debny a rovnaký počet cieľov.',
+              'Drag to paint, or use arrows and Space. Place one player, one or two crates and matching targets.',
             )}
           </p>
           <div className="brushes">
             {Object.entries(symbols(t)).map(([k, name]) => (
-              <button key={k} aria-pressed={tool === k} onClick={() => choose(k)}>
-                <i className={'tile tile-' + k}>
+              <button
+                key={k}
+                aria-pressed={tool === k}
+                onClick={() => {
+                  stop();
+                  choose(k);
+                }}
+              >
+                <i className={'tile tile-' + k} aria-hidden="true">
                   <i />
                 </i>
                 {name}
@@ -311,65 +691,302 @@ export function Editor({ t, en, map }) {
             ))}
           </div>
           <button className="primary" onClick={check}>
+            <Footprints />
             {t('Overiť riešenie', 'Validate map')}
           </button>
           <div className="notice" role="status">
             {report}
           </div>
-          {valid && (
-            <div className="row">
-              <a className="secondary" href={route('crates', en, code)}>
-                <Play />
-                {t('Hrať', 'Play')}
-              </a>
-              <Share t={t} path={route('crates', en, code)} />
+          {result && (
+            <div className="rehearsal">
+              <div className="planHeader">
+                <button className="square" aria-label={t('Na začiatok', 'Rewind')} onClick={stop}>
+                  <ChevronFirst />
+                </button>
+                <button
+                  className="square"
+                  aria-label={
+                    playing ? t('Pauza', 'Pause') : t('Prehrať riešenie', 'Play solution')
+                  }
+                  onClick={play}
+                >
+                  {playing ? <Pause /> : <Play />}
+                </button>
+                <input
+                  type="range"
+                  min="0"
+                  max={result.solution.length}
+                  value={cursor}
+                  aria-label={t('Krok riešenia', 'Solution step')}
+                  onChange={(e) => {
+                    animate(false);
+                    seek(+e.target.value);
+                  }}
+                />
+                <span>
+                  {cursor}/{result.solution.length}
+                </span>
+              </div>
+              <code>
+                <b>{result.solution.slice(0, cursor)}</b>
+                {result.solution.slice(cursor)}
+              </code>
+              {transient && (
+                <button className="subtle" onClick={stop}>
+                  {t('Späť ku kresleniu', 'Back to drawing')}
+                </button>
+              )}
+              <div className="row">
+                <a className="secondary" href={route('crates', en, code)}>
+                  <Play />
+                  {t('Hrať', 'Play')}
+                </a>
+                <Share t={t} path={route('crates', en, code)} />
+                <button
+                  className="subtle"
+                  onClick={() => download(result.solution + '\n', 'solution.lurd')}
+                >
+                  <Download /> LURD
+                </button>
+              </div>
             </div>
           )}
         </div>
       </div>
+      <div className="studioFoot">
+        <details>
+          <summary>{t('Ako čítať mapu a riešenie', 'Reading maps and solutions')}</summary>
+          <p>
+            {t(
+              'Šrafované polia sú pre debnu slepou uličkou aj v prázdnom sklade. Kontrola riešenia preverí aj to, či sa debny vzájomne nezablokujú. Horný ľavý roh je 1, 1.',
+              'A crate on a hatched square will get stuck even in an empty yard. Validation also checks whether the crates block one another. The top left corner is 1, 1.',
+            )}
+          </p>
+          <p>
+            {t(
+              'XSB obsahuje jednu uzavretú mapu 7 × 7. V zázname LURD sú malé písmená kroky a veľké posuny debny. L je vľavo, U hore, R vpravo a D dole.',
+              'XSB contains one enclosed 7 × 7 map. In LURD notation lowercase letters mark steps and capitals mark crate pushes. L is left, U up, R right and D down.',
+            )}
+          </p>
+        </details>
+      </div>
     </div>
+  );
+}
+
+function Drills({ t, index, pick, goal, reply, hint, reveal }) {
+  const task = {
+    win: t('Vyhraj jedným ťahom', 'Win in one'),
+    block: t('Zastav súpera', 'Block the threat'),
+    fork: t('Priprav dvojitú hrozbu', 'Set a fork'),
+  }[goal];
+  const text = {
+    win: t(
+      'Nájdi stĺpec, ktorým fialová ihneď vytvorí štvoricu.',
+      'Find the column that makes four purple pieces in a row immediately.',
+    ),
+    block: t(
+      'Oranžová môže vyhrať v nasledujúcom ťahu. Polož žetón tak, aby jej nezostal žiadny víťazný stĺpec.',
+      'Orange can win on the next turn. Place a counter to remove every immediate win.',
+    ),
+    fork: t(
+      'Vytvor naraz dve rôzne víťazné možnosti. Oranžová pritom nesmie mať okamžitú výhru.',
+      'Create two separate winning moves without giving Orange an immediate win.',
+    ),
+  }[goal];
+  let response = '';
+  if (reply) {
+    if (reply.correct)
+      response =
+        goal === 'fork'
+          ? t('Dve hrozby v stĺpcoch ', 'Two threats in columns ') +
+            reply.chances.map((x) => 1 + x).join(', ') +
+            '.'
+          : t('Správny ťah.', 'Right move.');
+    else if (reply.danger.length)
+      response =
+        t('Oranžová by vyhrala v stĺpci ', 'Orange could win in column ') +
+        (reply.danger[0] + 1) +
+        '.';
+    else
+      response =
+        t('Skús iný stĺpec. ', 'Try a different column. ') +
+        (goal === 'fork' ? t('Počet hrozieb', 'Threats') + ' · ' + reply.chances.length : '');
+  }
+  return (
+    <>
+      <div className="yardName">
+        {t('Taktika', 'Tactics')} / {index + 1} {t('z', 'of')} {drills.length}
+      </div>
+      <h3>{task}</h3>
+      <p>{text}</p>
+      <div className="problemResult" data-win={!!reply?.correct} role="status">
+        {response ||
+          (hint
+            ? t('Zvýraznený stĺpec úlohu vyrieši.', 'The marked column solves this puzzle.')
+            : '')}
+      </div>
+      <div className="row drillChoice">
+        {reply?.correct ? (
+          <button className="primary" onClick={() => pick((index + 1) % drills.length)}>
+            {index === drills.length - 1
+              ? t('Od začiatku', 'Start over')
+              : t('Ďalšia úloha', 'Next puzzle')}
+            <ChevronRight />
+          </button>
+        ) : (
+          <button className="secondary" onClick={reveal} aria-pressed={hint}>
+            <Lightbulb />
+            {t('Nápoveda', 'Hint')}
+          </button>
+        )}
+        {reply && (
+          <button className="subtle" onClick={() => pick(index)}>
+            {t('Zopakovať', 'Retry')}
+          </button>
+        )}
+      </div>
+      <div className="drillList">
+        {drills.map((d, i) => (
+          <button
+            aria-pressed={index === i}
+            aria-label={t('Úloha ', 'Puzzle ') + (i + 1)}
+            key={d.moves}
+            onClick={() => pick(i)}
+          >
+            {i + 1}
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+function Column({ x, grid, line, last, play, blocked, t, open, side, highlight }) {
+  const fall = Array.from({ length: 6 }, (_, r) => (5 - r) * 7 + x).find((i) => !grid[i]);
+  const describe = Array.from({ length: 6 }, (_, r) => grid[r * 7 + x])
+    .reverse()
+    .filter(Boolean)
+    .map((s) => (s === 1 ? t('fialová', 'purple') : t('oranžová', 'orange')))
+    .join(', ');
+  return (
+    <button
+      disabled={blocked || !!grid[x]}
+      data-tip={highlight}
+      onClick={() => play(x)}
+      aria-label={t('Stĺpec ', 'Column ') + (x + 1)}
+      aria-describedby={'stack' + x}
+    >
+      <span>{x + 1}</span>
+      {Array.from({ length: 6 }, (_, y) => {
+        const i = y * 7 + x;
+        return (
+          <i
+            key={y}
+            className={'disc d' + grid[i] + (line?.includes(i) ? ' glowing' : '')}
+            data-landing={i === fall ? side : undefined}
+            data-mark={i === fall ? open : undefined}
+            data-last={i === last}
+            style={i === last ? { '--fall': -110 * (y + 1) + '%' } : undefined}
+          />
+        );
+      })}
+      <span id={'stack' + x} className="sr">
+        {describe ? t('Odspodu ', 'Bottom to top ') + describe : t('Prázdny', 'Empty')}
+      </span>
+    </button>
   );
 }
 export function Flux({ t }) {
   const [stage, setStage] = useState(0),
-    [inputs, set] = useState(''),
-    [grid, paint] = useState(empty),
-    [turn, change] = useState(1),
+    [moves, write] = useState(''),
     [attempt, record] = useState(null);
+  const [cursor, seek] = useState(null),
+    [insight, show] = useState(false);
+  const [index, focus] = useState(0),
+    [reply, report] = useState(null),
+    [hint, signal] = useState(false);
+  const duo = stage === 2,
+    training = stage === 4,
+    rank = stage === 3 ? 2 : stage,
+    study = cursor !== null;
+  const scene = drills[index],
+    start = training ? scene.moves : moves;
+  const history = study ? moves.slice(0, cursor) : start;
+  const { grid: base, last: recent } = position(history);
+  const grid = training && reply?.correct ? reply.next : base;
+  const last = grid === base ? recent : grid.findIndex((v, i) => v !== base[i]);
   const line = winning(grid),
-    winner = line ? grid[line[0]] : 0,
-    done = !!winner || !grid.includes(0),
-    duo = stage === 2;
+    winner = line ? grid[line[0]] : 0;
+  const turn = history.length % 2 === 0 ? 1 : 2;
+  const done = !!winner || !grid.includes(0);
+  const wait = !training && !duo && !done && !study && turn === 2;
+  const blocked = study || wait || done || (training && reply?.correct);
+  const purple = threats(grid, 1),
+    orange = threats(grid, 2);
+  const answersNow = training && hint && !reply?.correct ? answers(base, scene.goal) : [];
   useEffect(() => {
-    if (duo || done || turn !== 2) return;
+    if (!wait) return;
     const timer = setTimeout(() => {
-      paint(drop(grid, opponent(grid, stage + 1), 2));
-      change(1);
-    }, 320);
+      const reply = opponent(position(moves).grid, depths[rank]);
+      if (reply !== -1) write(moves + reply);
+    }, 300);
     return () => clearTimeout(timer);
-  }, [turn, grid, stage, duo, done]);
+  }, [wait, moves, rank]);
+  function pick(n) {
+    focus(n);
+    report(null);
+    signal(false);
+  }
   function reset() {
-    paint(empty());
-    set('');
-    change(1);
+    write('');
+    record(null);
+    seek(null);
+    pick(index);
+    show(false);
+  }
+  function undo() {
+    if (!moves || study || training) return;
+    const n = duo || moves.length % 2 ? 1 : 2;
+    write(moves.slice(0, -n));
     record(null);
   }
   function play(x) {
-    if (done || (turn === 2 && !duo)) return;
+    if (blocked) return;
+    if (training) {
+      const info = evaluateMove(base, x);
+      if (info) report({ ...info, correct: info[scene.goal] });
+      return;
+    }
     const next = drop(grid, x, turn);
     if (!next) return;
-    set(inputs + x);
-    paint(next);
-    change(3 - turn);
-    if (!duo && winning(next)) record({ inputs: inputs + x, score: 99 - inputs.length });
+    const text = moves + x;
+    write(text);
+    if (!duo && winning(next)) {
+      const inputs = [...text].filter((_, i) => !(i % 2)).join('');
+      record({ inputs, score: 100 - inputs.length });
+    }
   }
   useKeys((e) => {
     if (/^[1-7]$/.test(e.key) && !e.repeat) play(+e.key - 1);
     if (e.code === 'KeyR') reset();
+    if (e.code === 'KeyZ') undo();
   });
   const player = (p) => (p === 1 ? t('Fialová', 'Purple') : t('Oranžová', 'Orange'));
+  const list = (arr) =>
+    arr
+      .map((x) => 1 + x)
+      .sort()
+      .join(', ') || '—';
+  const mark = (x) =>
+    purple.includes(x) && orange.includes(x)
+      ? 'both'
+      : purple.includes(x)
+        ? 'one'
+        : orange.includes(x)
+          ? 'two'
+          : undefined;
   return (
-    <div className="machine">
+    <div className="machine connect">
       <div className="toolbar">
         <select
           value={stage}
@@ -381,54 +998,182 @@ export function Flux({ t }) {
         >
           <option value="0">{t('Počítač · ľahká', 'CPU · easy')}</option>
           <option value="1">{t('Počítač · stredná', 'CPU · medium')}</option>
+          <option value="3">{t('Počítač · ťažká', 'CPU · hard')}</option>
           <option value="2">{t('Dvaja hráči', 'Two players')}</option>
+          <option value="4">{t('Taktické úlohy', 'Tactics')}</option>
         </select>
-        {!duo && <Record game="flux" t={t} stage={stage} attempt={attempt} />}
-        <button className="secondary right" onClick={reset}>
-          <RotateCcw />
-          {t('Nová hra', 'New game')}
-        </button>
+        {!duo && !training && <Record game="flux" t={t} stage={rank} attempt={attempt} />}
+        {!training && (
+          <button className="secondary right" onClick={reset}>
+            <RotateCcw />
+            {t('Nová hra', 'New game')}
+          </button>
+        )}
+        {training && (
+          <span className="tacticTitle">{t('Fialová je na ťahu', 'Purple to play')}</span>
+        )}
       </div>
       <div className="twoPane">
-        <div className={'flux turn' + turn}>
-          {Array.from({ length: 7 }, (_, x) => (
-            <button
-              disabled={done || !!grid[x] || (!duo && turn === 2)}
-              key={x}
-              onClick={() => play(x)}
-              aria-label={t('Stĺpec ', 'Column ') + (x + 1)}
-            >
-              <span>{x + 1}</span>
-              {Array.from({ length: 6 }, (_, y) => {
-                let i = y * 7 + x;
-                return (
-                  <i className={'disc d' + grid[i] + (line?.includes(i) ? ' glowing' : '')} key={y} />
-                );
-              })}
-            </button>
-          ))}
+        <div className="gameRack">
+          <div className={'flux turn' + turn + (study ? ' studyMove' : '')}>
+            {Array.from({ length: 7 }, (_, x) => (
+              <Column
+                key={x}
+                {...{ x, grid, line, last, play, blocked, t }}
+                side={turn}
+                highlight={answersNow.includes(x)}
+                open={(insight && !training) || (training && reply?.correct) ? mark(x) : undefined}
+              />
+            ))}
+          </div>
+          <div className="gameSeats">
+            <span data-current={turn === 1 && !done && !reply?.correct}>
+              <i className="disc d1" />
+              {duo ? t('Hráč 1', 'Player 1') : t('Ty', 'You')}
+            </span>
+            <span data-current={!training && turn === 2 && !done}>
+              <i className="disc d2" />
+              {duo ? t('Hráč 2', 'Player 2') : t('Počítač', 'CPU')}
+            </span>
+          </div>
         </div>
         <div className="panel">
-          <h3 role="status">
-            {winner
-              ? player(winner) + t(' vyhrala', ' wins')
-              : done
-                ? t('Remíza', 'Draw')
-                : !duo && turn === 2
-                  ? t('Počítač premýšľa…', 'Thinking…')
-                  : t('Na ťahu je ', 'To play · ') + player(turn)}
-          </h3>
-          <p>
-            {t(
-              'Klikni na stĺpec alebo stlač kláves 1 až 7. Spoj štyri žetóny svojej farby v riadku, stĺpci alebo po uhlopriečke.',
-              'Click a column or press 1 through 7. Line up four of your pieces horizontally, vertically or diagonally.',
-            )}
-          </p>
-          <div className="row">
-            <i className="disc d1" />
-            {duo ? t('Hráč 1', 'Player 1') : t('Ty', 'You')} <i className="disc d2" />
-            {duo ? t('Hráč 2', 'Player 2') : t('Počítač', 'CPU')}
-          </div>
+          {training ? (
+            <Drills
+              {...{ t, index, pick, reply, hint }}
+              goal={scene.goal}
+              reveal={() => signal(!hint)}
+            />
+          ) : (
+            <>
+              <div className="yardName">
+                {study ? t('Rozbor', 'Analysis') : duo ? t('Dvojhra', 'Versus') : 'Flux Four'} /{' '}
+                {t('Ťah', 'Ply')} {history.length}
+              </div>
+              <h3 role="status">
+                {winner
+                  ? player(winner) + t(' vyhrala', ' wins')
+                  : done
+                    ? t('Remíza', 'Draw')
+                    : wait
+                      ? t('Počítač premýšľa…', 'Thinking…')
+                      : t('Na ťahu je ', 'To play · ') + player(turn)}
+              </h3>
+              {!study && (
+                <p>
+                  {t(
+                    'Klikni na stĺpec alebo stlač 1 až 7. Spoj štyri rovnaké symboly v riadku, stĺpci alebo po uhlopriečke.',
+                    'Click a column or press 1 through 7. Line up four matching symbols across, down or diagonally.',
+                  )}
+                </p>
+              )}
+              <div className="moveStrip" aria-label={t('Záznam ťahov', 'Move history')}>
+                {moves ? (
+                  [...moves].map((x, i) => (
+                    <button
+                      key={i}
+                      data-player={1 + (i % 2)}
+                      data-future={i >= history.length}
+                      aria-label={
+                        t('Ťah ', 'Ply ') +
+                        (1 + i) +
+                        ', ' +
+                        t('stĺpec ', 'column ') +
+                        (1 + Number(x))
+                      }
+                      onClick={() => seek(i + 1)}
+                    >
+                      {1 + Number(x)}
+                    </button>
+                  ))
+                ) : (
+                  <span>{t('Tu sa zobrazí priebeh hry.', 'Your game will appear here.')}</span>
+                )}
+              </div>
+              <div className="row">
+                {study ? (
+                  <>
+                    <button
+                      className="square"
+                      onClick={() => seek(0)}
+                      aria-label={t('Začiatok', 'Start position')}
+                      disabled={!cursor}
+                    >
+                      <ChevronFirst />
+                    </button>
+                    <button
+                      className="square"
+                      aria-label={t('Predošlý ťah', 'Previous move')}
+                      disabled={!cursor}
+                      onClick={() => seek(cursor - 1)}
+                    >
+                      <ChevronLeft />
+                    </button>
+                    <button
+                      className="square"
+                      aria-label={t('Ďalší ťah', 'Next move')}
+                      disabled={cursor === moves.length}
+                      onClick={() => seek(cursor + 1)}
+                    >
+                      <ChevronRight />
+                    </button>
+                    <button className="secondary" onClick={() => seek(null)}>
+                      {t('Späť do hry', 'Back to game')}
+                      <ChevronLast />
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button className="secondary" onClick={undo} disabled={!moves}>
+                      <Undo2 />
+                      {t('Späť', 'Undo')}
+                    </button>
+                    <button
+                      className="secondary"
+                      disabled={!moves}
+                      onClick={() => seek(moves.length)}
+                    >
+                      <Scan />
+                      {t('Rozobrať', 'Review')}
+                    </button>
+                  </>
+                )}
+              </div>
+              <button className="subtle" aria-pressed={insight} onClick={() => show(!insight)}>
+                <Lightbulb />
+                {t('Víťazné stĺpce', 'Winning columns')}
+              </button>
+              {insight && (
+                <div className="threats">
+                  <p>
+                    {t(
+                      'Kde sa dá v aktuálnej pozícii vyhrať jediným ťahom?',
+                      'Which columns win in one move from this position?',
+                    )}
+                  </p>
+                  <span>
+                    <i className="disc d1" />
+                    {player(1)} · {list(purple)}
+                  </span>
+                  <span>
+                    <i className="disc d2" />
+                    {player(2)} · {list(orange)}
+                  </span>
+                </div>
+              )}
+              {!moves && (
+                <button
+                  className="subtle"
+                  onClick={() => {
+                    reset();
+                    setStage(4);
+                  }}
+                >
+                  {t('Vyskúšaj 12 taktických úloh', 'Try 12 tactical puzzles')} →
+                </button>
+              )}
+            </>
+          )}
         </div>
       </div>
     </div>

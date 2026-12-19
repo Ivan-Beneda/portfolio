@@ -53,13 +53,44 @@ test('the studio allows neighbouring slots, rejects all overlaps and protects ca
     assert.equal(availability(now).length, 3);
     assert.ok(!JSON.stringify(availability(now)).includes(claim));
     assert.equal(db.prepare(LOOKUP).get(day, 10, 4, claim, now).expires, now + 600);
-    assert.equal(db.prepare(CANCEL).run(day, 10, other, now).changes, 0);
-    assert.equal(db.prepare(CANCEL).run(day, 10, claim, now).changes, 1);
+    assert.equal(db.prepare(CANCEL).run(day, 10, 4, other, now).changes, 0);
+    assert.equal(db.prepare(CANCEL).run(day, 10, 4, claim, now).changes, 1);
     assert.equal(reserve(10, 4, other), 1);
     assert.equal(availability(now + 600).length, 0);
     assert.equal(reserve(10, 8, claim, now + 600), 1);
     assert.equal(availability(now + 600).length, 1);
   } finally {
     db.close();
+  }
+});
+test('the owner can release a live hold over local midnight, including DST weekends', async () => {
+  for (const [iso, day] of [
+    ['2026-03-28T22:58:00Z', '2026-03-29'],
+    ['2026-10-24T21:58:00Z', '2026-10-25'],
+  ]) {
+    const before = Date.parse(iso) / 1000,
+      after = before + 180;
+    const db = new DatabaseSync(':memory:');
+    try {
+      db.exec(readFileSync(new URL('../drizzle/0001_studio.sql', import.meta.url), 'utf8'));
+      const slot = form(day, 10, 4);
+      const { claim } = await readBooking(slot, before);
+      db.prepare(RESERVE).run(day, 10, 4, claim, before + HOLD, day, before, 14, 10, before);
+      assert.equal(calendar(after).today, day);
+      await assert.rejects(readBooking(slot, after));
+      for (const action of ['check', 'cancel']) {
+        const r = await readBooking(slot.replace('book', action), after);
+        assert.equal(r.claim, claim);
+        await assert.rejects(readBooking(slot.replace('book', action), after + 86400 + 3600));
+      }
+      assert.equal(db.prepare(LIST).all(day, calendar(after).last, after).length, 0);
+      assert.equal(db.prepare(LOOKUP).get(day, 10, 4, claim, after).expires, before + HOLD);
+      assert.equal(db.prepare(CANCEL).run(day, 10, 2, claim, after).changes, 0);
+      assert.equal(db.prepare(CANCEL).run(day, 10, 4, claim, before + HOLD).changes, 0);
+      assert.equal(db.prepare(CANCEL).run(day, 10, 4, claim, after).changes, 1);
+      assert.equal(db.prepare(LOOKUP).get(day, 10, 4, claim, after), undefined);
+    } finally {
+      db.close();
+    }
   }
 });

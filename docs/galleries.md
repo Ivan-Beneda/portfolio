@@ -1,0 +1,47 @@
+# Project galleries
+
+On [Priehrada](https://ivan-beneda.vezen.chatgpt.site/?p=priehrada&lang=en), open **Gallery**, jump to the fourth image and zoom in on the return shot. On [Meshledger](https://ivan-beneda.vezen.chatgpt.site/?p=meshledger&lang=en), compare the geometry under a wheel in the wireframe view. The captions are available in English and Slovak.
+
+## Controls
+
+| Intent | Pointer or touch | Keyboard |
+| --- | --- | --- |
+| Open a particular capture | Select its thumbnail under **About the project** | Tab to the thumbnail and press Enter |
+| Go to a neighbouring image | Use the previous or next button, or swipe sideways at 1× | Left or Right |
+| Jump to one end | Use the thumbnail strip on a wide display | Home or End |
+| Examine a detail | Click or tap the detail | Z |
+| Adjust magnification | Use the two magnifiers | + or − |
+| Move around an enlarged image | Drag the image or scroll | Shift with any arrow key |
+| Fit the whole image | Tap the enlarged image or the scale readout | 0 or Z |
+| Close and return to the opener | Use the close button | Escape |
+
+The starting scale fits the image to the viewing area. Each step from 1× to 8× is relative to that size. The next image starts at 1×. Browser shortcuts with Ctrl or Command pass through. The images never advance on a timer.
+
+## What loads
+
+[The manifest](../lib/screens.js) records a key and a pair of captions for each screenshot. The original catalogue covers and a few older screenshots have shared paths. An independent WebP thumbnail under `public/thumbs/` lets the detail page show up to three previews. The [viewer](../app/Screens.jsx) requests the selected full-size image when it opens. The [film player](../app/Film.jsx) pauses a playing clip and cancels a pending film load when the viewer takes over. A failed transfer can be retried without leaving the dialog.
+
+A desktop thumbnail strip gives direct access to every image. Smaller screens reserve that space for the picture and retain the directional buttons. The image counter and current caption share one polite live region. Closing the dialog returns focus to the button that opened it.
+
+## Adding a capture
+
+1. Reproduce the screen with a clean profile and fictional data. Keep the original framing and check every readable field. Inspect QR destinations and hidden metadata. Leave out personal contact details, local paths, private files, notifications and account or session credentials. Keep original credit lines and record the source.
+2. Choose a real program state that explains something the cover cannot. Save a clean WebP under `public/screens/<project>/<key>.webp` and add a concrete caption in each language to [the manifest](../lib/screens.js). Use `cover` to reference the catalogue image. Route names and shared exceptions are defined in the same file.
+3. Run `node scripts/thumbnails.mjs` from the repository root. Inspect the strip at narrow and wide sizes. The first three thumbnails have a combined budget of 150,000 bytes. A single thumbnail must be under 65,000 bytes.
+4. Update the expected capture count in [the asset tests](../tests/screens.test.mjs) when the set changes. They check catalogue coverage, file structure, captions and the thumbnail budget. The asset checks complement a visual review of every screenshot.
+5. If the share card changes, update [its description](../lib/previews.js) and run `node scripts/previews.mjs`. Inspect the result at messaging-app size. Titles and descriptions should make sense when viewed separately from the interactive page.
+
+## Reproducing the checks
+
+After [local setup](../README.md#running-locally), leave the local server running. In a separate shell with Playwright and a browser installed, run the following from the repository root.
+
+```sh
+node --test tests/screens.test.mjs tests/catalogue.test.mjs
+node --test tests/gallery.cjs tests/studies.cjs
+```
+
+Set `CHANNEL=msedge` to use Microsoft Edge. Use `QA_BASE` for a different local port. The [browser checks](../tests/gallery.cjs) cycle every image in both languages across nine viewport sizes. They check fitted and enlarged geometry, caption text, keyboard navigation, focus restoration, simulated touch, landscape rotation, load failure and media interruption. The cottage study loads its original public WebGL scene on request and requires a connection. Touch emulation cannot establish behaviour on physical phones.
+
+## Design references
+
+The short path from a project to its demo, screenshots and source follows [ScreenSkills guidance on presenting games work](https://www.screenskills.com/starting-your-career/building-your-portfolio/build-your-games-portfolio/). The [W3C modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) informed focus handling. The [W3C carousel pattern](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/) and [pointer gesture guidance](https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures.html) informed the named buttons and swipe alternatives. [Browser image loading guidance](https://web.dev/articles/browser-level-image-lazy-loading) informed the split between small previews and the active image. Reviewed in December 2026.

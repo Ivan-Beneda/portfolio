@@ -6,3 +6,9 @@
 *.pdf binary
 *.ttf binary
 *.unityweb binary
+*.glb binary
+*.wasm binary
+*.bin binary
+# Keep the emitted Three.js shader strings and the upstream licence text intact.
+public/play/meshledger/app.js -text !eol linguist-generated=true whitespace=-blank-at-eol,-space-before-tab
+public/play/priehrada/THIRD-PARTY.txt -text !eol linguist-vendored=true whitespace=-blank-at-eof

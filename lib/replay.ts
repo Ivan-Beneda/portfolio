@@ -1,12 +1,12 @@
 import { runner, runTick, flyTick, lander, sites, finish } from './arcade.ts';
 import { move, solved, levels, decode } from './crates.ts';
-import { opponent, drop, empty, winning } from './flux.ts';
+import { opponent, drop, empty, winning, depths } from './flux.ts';
 
 const count = new Map([
   ['ember', 1],
   ['luna', sites.length],
   ['crates', levels.length],
-  ['flux', 2],
+  ['flux', depths.length],
 ]);
 export function validStage(game: string, stage: number) {
   return Number.isInteger(stage) && stage >= 0 && stage < (count.get(game) ?? 0);
@@ -51,7 +51,7 @@ export function replay(game: string, stage: number, inputs: string): number | nu
         const human = drop(grid, Number(inputs[i]), 1);
         if (!human) return null;
         if (winning(human)) return i === inputs.length - 1 ? 100 - i - 1 : null;
-        const ai = drop(human, opponent(human, stage + 1), 2);
+        const ai = drop(human, opponent(human, depths[stage]), 2);
         if (!ai || winning(ai)) return null;
         grid = ai;
       }
