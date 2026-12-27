@@ -91,6 +91,114 @@ for (const [i, id] of Object.keys(masters).entries()) {
     }
   });
 }
+for (const [id, english] of [
+  ['tideglass', false],
+  ['sachta', true],
+]) {
+  test(id + ' · smaller copy, rejected original, live switch preserving position', async () => {
+    const page = await browser.newPage({
+      viewport: english ? { width: 320, height: 680 } : { width: 1280, height: 840 },
+      reducedMotion: 'reduce',
+      isMobile: english,
+      hasTouch: english,
+    });
+    const errors = [],
+      calls = [];
+    page.setDefaultTimeout(48000);
+    try {
+      const { archiveUrl, originals } = require('../lib/films.js');
+      const [sha, bytes] = originals[id];
+      const url = archiveUrl(id, sha);
+      page.on('pageerror', (e) => errors.push(e.message));
+      page.on('request', (req) => {
+        if (req.url() === url) calls.push(req);
+      });
+      await page.goto(base + '/?p=' + id + (english ? '&lang=en' : ''), {
+        waitUntil: 'domcontentloaded',
+      });
+      await page.locator('[data-ready=yes]').waitFor();
+      const fold = page.locator('details.nativeClip:has(.playback) > summary');
+      if (await fold.count()) await fold.click();
+      const frame = page.locator('.playback'),
+        video = frame.locator('video'),
+        quality = frame.locator('.filmQuality');
+      const isPlaying = () =>
+        page.waitForFunction(() => {
+          const v = document.querySelector('.playback video');
+          return (
+            v &&
+            !v.paused &&
+            !v.seeking &&
+            v.currentTime > 0.04 &&
+            v.videoWidth > 0 &&
+            v.readyState >= 2 &&
+            v.controls
+          );
+        });
+      const half = () =>
+        video.evaluate((v) => {
+          v.pause();
+          v.currentTime = 5;
+          return v.videoWidth;
+        });
+      const click = async (target) => {
+        if (english) await target.tap();
+        else {
+          await target.focus();
+          await page.keyboard.press('Enter');
+        }
+      };
+      await video.evaluate((v) => (v.muted = true));
+      await click(frame.locator('.filmStart'));
+      await isPlaying();
+      const w = await half();
+      assert.equal(calls.length, 0);
+      await page.route(url, (r) => r.abort('failed'), { times: 1 });
+      await click(quality);
+      await frame
+        .getByRole('status')
+        .getByText(english ? /unavailable/ : /nedostupný/)
+        .waitFor();
+      await isPlaying();
+      assert.ok(await video.evaluate((v) => v.currentTime >= 4.94));
+      assert.equal(await half(), w);
+      await click(quality);
+      await page.waitForFunction(
+        () =>
+          document.querySelector('.playback .filmQuality')?.textContent?.indexOf('GitHub') === -1,
+      );
+      await isPlaying();
+      assert.equal(calls.length, 2);
+      const req = calls.at(-1),
+        headers = await req.allHeaders();
+      assert.equal(headers.cookie, undefined);
+      assert.equal(headers.referer, undefined);
+      assert.equal((await req.response()).status(), 200);
+      // The inspector can evict responses over 20 MB. Inspect the active
+      // object URL instead, and never retry the external transfer for a test.
+      assert.equal(
+        await video.evaluate(async (v) =>
+          v.currentSrc.startsWith('blob:') ? (await (await fetch(v.currentSrc)).blob()).size : -1,
+        ),
+        bytes,
+      );
+      assert.ok(await video.evaluate((v) => v.currentTime >= 4.94));
+      const full = await half();
+      // A GitHub checkout deliberately includes the full MP4 at both paths.
+      assert.ok(full >= w);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      await click(quality);
+      await quality.getByText(/GitHub/).waitFor();
+      await isPlaying();
+      assert.equal(await half(), w);
+      assert.equal(calls.length, 2);
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
+    }
+  });
+}
+
 test('An open gallery owns the keyboard and suspends the local game', async () => {
   for (const id of ['ember', 'luna']) {
     const page = await browser.newPage({ viewport: { width: 1220, height: 920 } });

@@ -1,5 +1,6 @@
 'use client';
 import { useState, useRef, useEffect, useImperativeHandle } from 'react';
+import { archiveUrl, originals } from '../lib/films.js';
 import { CirclePlay, RotateCcw } from 'lucide-react';
 
 // Static hosting here returns HTTP 200 even for a byte-range request. A native
@@ -60,13 +61,15 @@ async function prepare(source, node, task, progress, master) {
   });
 }
 
-export function Film({ src, label, poster, t, controller, children, master }) {
+export function Film({ src, label, poster, t, controller, children, master, original }) {
   const video = useRef(null);
   const current = useRef(null);
   const sequence = useRef(0);
   const [enhanced, enhance] = useState(false);
   const [state, update] = useState('idle');
   const [percent, progress] = useState(0);
+  const [isFull, selectFull] = useState(false);
+  const [failed, fallback] = useState(false);
   const ready = state === 'ready';
 
   function discard() {
@@ -86,6 +89,8 @@ export function Film({ src, label, poster, t, controller, children, master }) {
   function close() {
     discard();
     update('idle');
+    selectFull(false);
+    fallback(false);
     progress(0);
   }
 
@@ -114,15 +119,56 @@ export function Film({ src, label, poster, t, controller, children, master }) {
     };
   }, [src]);
 
-  async function play(time = 0) {
+  // Share one timeline across editions. A blocked or slow CDN must never
+  // prevent playback of the local copy. Explicit cancellation wins over retries.
+  async function loadEdition(node, task, full) {
+    if (full && original) {
+      const abort = new AbortController();
+      const relay = () => abort.abort();
+      task.controller.signal.addEventListener('abort', relay, { once: true });
+      const deadline = setTimeout(relay, 25000);
+      const remote = { controller: abort };
+      try {
+        await prepare(archiveUrl(original, full[0]), node, remote, progress, full);
+        if (abort.signal.aborted) throw Error('interrupted');
+        task.url = remote.url;
+        return;
+      } catch {
+        if (remote.url) URL.revokeObjectURL(remote.url);
+        if (task.controller.signal.aborted) return;
+        selectFull(false);
+        progress(0);
+        fallback(true);
+      } finally {
+        clearTimeout(deadline);
+        task.controller.signal.removeEventListener('abort', relay);
+      }
+    }
+    await prepare(src, node, task, progress, master);
+  }
+
+  function switchEdition() {
+    const node = video.current;
+    const time = node.ended
+      ? 0
+      : current.current?.loaded
+        ? node.currentTime
+        : current.current?.start || 0;
+    discard();
+    selectFull(!isFull);
+    fallback(false);
+    play(time, !isFull);
+  }
+
+  async function play(time = 0, full = isFull) {
     const node = video.current;
     const token = ++sequence.current;
     if (!current.current) {
       update('loading');
       progress(0);
-      const task = { controller: new AbortController(), node };
+      const task = { controller: new AbortController(), node, start: time };
       current.current = task;
-      task.promise = prepare(src, node, task, progress, master);
+      task.promise = loadEdition(node, task, full && originals[original]);
     }
     try {
       const task = current.current;
@@ -148,57 +194,85 @@ export function Film({ src, label, poster, t, controller, children, master }) {
   useImperativeHandle(controller, () => ({ play, close }));
 
   return (
-    <div className="filmFrame">
-      <video
-        ref={video}
-        controls={!enhanced || ready}
-        playsInline
-        preload="none"
-        src={master ? undefined : src}
-        poster={poster}
-        aria-label={label}
-      >
-        {children}
-      </video>
-      {enhanced && !ready && (
-        <button
-          type="button"
-          className="filmStart"
-          aria-busy={state === 'loading'}
-          aria-disabled={state === 'loading'}
-          onClick={() => {
-            if (state !== 'loading') play();
-          }}
+    <>
+      <div className="filmFrame">
+        <video
+          ref={video}
+          controls={!enhanced || ready}
+          playsInline
+          preload="none"
+          src={master ? undefined : src}
+          poster={poster}
+          aria-label={label}
         >
-          <span>
-            {state === 'loading' ? (
-              <>
-                {t('Načítavam', 'Loading')} <b>{percent}%</b>
-              </>
-            ) : state === 'error' ? (
-              <>
-                <RotateCcw aria-hidden="true" />
-                {t('Skúsiť znova', 'Try again')}
-              </>
-            ) : (
-              <>
-                <CirclePlay aria-hidden="true" />
-                {t('Prehrať záznam', 'Play recording')}
-                {master && (
-                  <small>
-                    GitHub ·{' '}
-                    {t(
-                      (master[1] / 1e6).toFixed(1).replace('.', ','),
-                      (master[1] / 1e6).toFixed(1),
-                    )}{' '}
-                    MB
-                  </small>
-                )}
-              </>
-            )}
+          {children}
+        </video>
+        {enhanced && !ready && (
+          <button
+            type="button"
+            className="filmStart"
+            aria-busy={state === 'loading'}
+            aria-disabled={state === 'loading'}
+            onClick={() => {
+              if (state !== 'loading') play();
+            }}
+          >
+            <span>
+              {state === 'loading' ? (
+                <>
+                  {t('Načítavam', 'Loading')} <b>{percent}%</b>
+                </>
+              ) : state === 'error' ? (
+                <>
+                  <RotateCcw aria-hidden="true" />
+                  {t('Skúsiť znova', 'Try again')}
+                </>
+              ) : (
+                <>
+                  <CirclePlay aria-hidden="true" />
+                  {t('Prehrať záznam', 'Play recording')}
+                  {master && (
+                    <small>
+                      GitHub ·{' '}
+                      {t(
+                        (master[1] / 1e6).toFixed(1).replace('.', ','),
+                        (master[1] / 1e6).toFixed(1),
+                      )}{' '}
+                      MB
+                    </small>
+                  )}
+                </>
+              )}
+            </span>
+          </button>
+        )}
+      </div>
+      {original && (
+        <div className="filmEditions">
+          <span role="status">
+            {failed
+              ? t(
+                  'Originál je nedostupný. Používam miestnu kópiu.',
+                  'Original unavailable. Using the local copy.',
+                )
+              : isFull
+                ? t('Pôvodné rozlíšenie', 'Original resolution')
+                : t('Úsporná verzia', 'Data saver')}
           </span>
-        </button>
+          <button type="button" className="filmQuality" onClick={switchEdition}>
+            <CirclePlay aria-hidden="true" />
+            {isFull
+              ? t('Prehrať úspornú verziu', 'Play smaller version')
+              : t('Prehrať originál', 'Play original') +
+                ' · GitHub · ' +
+                t(
+                  (originals[original][1] / 1e6).toFixed(1).replace('.', ','),
+                  (originals[original][1] / 1e6).toFixed(1),
+                ) +
+                ' MB'}
+          </button>
+        </div>
       )}
-    </div>
+    </>
   );
 }

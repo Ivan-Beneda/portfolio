@@ -19,7 +19,7 @@ import {
   BookOpen,
 } from 'lucide-react';
 import { Film } from './Film.jsx';
-import { footage } from '../lib/films.js';
+import { footage, originals } from '../lib/films.js';
 
 // Shortcuts open an independent tab so trying a scenario keeps the current
 // session (for example an unfinished game) in the embedded player.
@@ -199,6 +199,7 @@ export function Footage({ p, t }) {
         t={t}
         src={index ? '/' + filename + '.mp4' : p.video}
         master={!index ? p.master : null}
+        original={Object.hasOwn(originals, filename) ? filename : null}
         poster={'/' + filename + '.webp'}
         label={
           p.title +

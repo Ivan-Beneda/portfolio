@@ -949,6 +949,40 @@ footer a {
   font-family: var(--mono);
 }
 
+.playback > .filmEditions {
+  flex-flow: row wrap;
+  gap: 0.25rem 0.75rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid #3d3b4e;
+  color: #bdbacc;
+  font-size: 0.91rem;
+}
+.playback .filmQuality {
+  display: inline-flex;
+  align-items: center;
+  text-align: left;
+  min-height: 44px;
+  padding: 0;
+  gap: 0.48rem;
+  color: #d5c6fe;
+  font-size: 0.92rem;
+  font-weight: 650;
+  line-height: 1.45;
+}
+.playback .filmQuality svg {
+  flex: none;
+  width: 19px;
+  height: 19px;
+}
+.playback .filmQuality:hover {
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+.playback .filmQuality:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
 .playback .routeFilms {
   display: flex;
   flex-flow: row wrap;
