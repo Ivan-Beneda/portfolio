@@ -36,16 +36,16 @@
     document.documentElement.lang = en ? 'en' : 'sk';
     document.title = t('Priehrada · Brezová', 'Spillway · Brezová');
     document.querySelector('meta[name=description]').content = t(
-      'Priehrada. Oprav čerpadlá v Brezovej a otvor plavebnú dráhu. Strieľačka z vlastného pohľadu s kampaňou pre jedného hráča.',
-      'Spillway. Restart the pumps at Brezová and open the ferry channel. A first-person single-player campaign.'
+      'Priehrada. Dve kampane pre jedného hráča. Obnov prievoz cez deň a v Nočnej smene nájdi posádku pod hrádzou.',
+      'Spillway. Two single-player campaigns. Restore the ferry by day, then find the missing crew on Night Watch.'
     );
     show(by('name'), t('Priehrada','Spillway'));
     show(by('site'), t('Vodné dielo  /  Brezová','Brezová  /  Hydro station'));
     show(reader, t('Textové menu · F2', 'Text menu · F2'));
     show(by('close'),t('Späť do hry','Back to game'));
     show(by('terms'), t('Licencie','Licences'));
-    show(hint, t('Šípky menia výber. Enter ho potvrdí. P je pauza, F2 otvorí textové menu. Tab presunie zameranie mimo hry.',
-      'Arrow keys select. Enter confirms. P pauses and F2 opens the text menu. Tab leaves the game.'));
+    show(hint, t('Výber zmeň šípkami alebo číslami 1 až 8. Enter ho potvrdí. P je pauza, F2 otvorí textové menu. Tab presunie zameranie mimo hry.',
+      'Select with arrows or numbers 1 to 8. Enter confirms. P pauses and F2 opens the text menu. Tab leaves the game.'));
     canvas.setAttribute('aria-label', t('Priehrada. Enter spustí hru.', 'Spillway. Press Enter to play.'));
     if (!active && !failed) show(status, t('Pripájam rozvádzače…', 'Connecting switchgear…'));
   }
@@ -195,7 +195,7 @@
     const changed = mode !== state.screen;
     mode = state.screen;
     for (const id of ['screen','lang','armour','part','bots','switches','buoys','shots','returns',
-      'down','muted','touch','saved','focus','guard','motion','services','state']) {
+      'down','muted','touch','saved','focus','guard','motion','services','state','session','nightBest','night','kit','route','relay']) {
       const value = String(state[id]);
       if (document.body.dataset[id] !== value) document.body.dataset[id] = value;
     }
@@ -234,7 +234,7 @@
     clearTimeout(timer);
     release();
     cover.hidden = false;
-    reader.hidden = panel.hidden = digits.hidden = progress.hidden = true;
+    reader.hidden = panel.hidden = by('meter').hidden = progress.hidden = true;
     document.body.dataset.ready = 'error';
     show(status,t('Spustenie zlyhalo. Skontroluj pripojenie a podporu WebGL 2.',
       'Could not start. Check your connection and WebGL 2 support.'));
@@ -300,11 +300,12 @@
       ensureCrossOriginIsolationHeaders:false,
       gdextensionLibs:[],
       persistentPaths:['/userfs'],
-      fileSizes: {"priehrada.wasm": 39514754, "priehrada.pck": 1616804},
+      fileSizes: {"priehrada.wasm": 39514754, "priehrada.pck": 2165916},
       onProgress(loaded,total) {
         if (total <= 0 || !loaded || failed || active) return;
         progress.value = Math.max(progress.value,Math.min(.99,loaded/total));
         show(digits,Math.floor(progress.value*100) + ' %');
+        by('meter').style.setProperty('--needle', String(progress.value*232-116)+'deg');
         if (progress.value > .97) show(status,t('Spúšťam hliadku…','Starting patrol…'));
       },
       onExit(code) { fail('Engine exited with ' + code); }

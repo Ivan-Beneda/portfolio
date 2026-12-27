@@ -16,7 +16,7 @@
     "db:local": "node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 migrations apply DB --local --config wrangler.local.json --persist-to .wrangler/state",
     "test:api": "node tests/api.mjs",
     "test:browser": "node tests/browser.cjs",
-    "test:projects": "node --test --test-concurrency=1 tests/picks.cjs tests/studies.cjs tests/creation.cjs tests/boards.cjs tests/arcade.cjs tests/gallery.cjs tests/embeds.cjs",
+    "test:projects": "node --test --test-concurrency=1 tests/picks.cjs tests/studies.cjs tests/creation.cjs tests/boards.cjs tests/arcade.cjs tests/gallery.cjs tests/film-routes.cjs tests/embeds.cjs",
     "test:studio": "node tests/studio.cjs",
     "previews": "node scripts/thumbnails.mjs && node scripts/previews.mjs"
   },

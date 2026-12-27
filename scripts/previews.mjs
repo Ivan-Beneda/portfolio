@@ -48,6 +48,7 @@ const details = {
   ucm: ['Rozvrh a mapa učební', 'Study planner and room finder'],
 };
 const scenes = new Set([
+  'vetrisko',
   'priehrada',
   'harbor-shift',
   'tideglass',
@@ -135,6 +136,7 @@ h1{font-family:Jersey,sans-serif;line-height:.9;white-space:pre-line;font-size:1
 p{font-size:28px;line-height:1.4;margin:25px 0 0;color:#cfdaee;font-weight:680;max-width:370px;text-wrap:balance}
 .scene .art,.home .art{position:absolute;width:100%;height:100%;inset:0;object-fit:cover}
 .scene .art{transform:scale(1.055)}
+.scene .art[data-img="vetrisko"]{transform:scale(1.175) translate(5%, -2%)}
 .scene .art[data-img="amber-circuit"]{transform:scale(1.56) translate(15%,-10%)}
 .scene .art[data-img="copperwake"]{transform:scale(1.43) translate(11%,-4%)}
 .scene .art[data-img="harbor-shift"]{transform:scale(1.27)}

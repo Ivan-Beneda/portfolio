@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#102329">
+  <title>Vetrisko · Ivan Beneda</title>
+  <link rel="icon" type="image/png" href="Waypoint.png">
+  <style>
+    * { box-sizing: border-box }
+    :root { background: #102329; color: #ffedc5; font: 16px/1.45 system-ui, sans-serif }
+    body { margin: 0; overflow: hidden }
+    #app { position: relative; height: 100vh; height: 100dvh; isolation: isolate }
+    .embedded #app { width: 100%; min-width: 0; height: auto; aspect-ratio: 16 / 9; min-height: 372px; max-height: 1000px }
+    @media (max-width: 720px) and (orientation: portrait) {
+      .embedded #app { aspect-ratio: 2 / 3; min-height: 530px }
+    }
+    @media (display-mode: fullscreen) { .embedded #app { height: 100dvh; min-height: 0; max-height: none } }
+    #valley { display: block; position: absolute; inset: 0; width: 100%; height: 100%;
+      touch-action: none; user-select: none; -webkit-user-select: none; outline: 0 }
+    #valley:focus-visible { outline: 2px solid #ffe5a0; outline-offset: -2px }
+    #curtain { position: absolute; inset: 0; display: grid; justify-items: center; align-content: center;
+      padding: 14px; text-align: center; overflow-y: auto;
+      background: radial-gradient(ellipse at 50% 25%, #285653, #102329 78%) }
+    [hidden] { display: none !important }
+    .engraving { width: clamp(200px, 67vh, 515px); max-width: 90%; margin-bottom: 8px; overflow: visible }
+    .wheel { transform-origin: 161px 55px; animation: turn 6.4s linear infinite }
+    .clouds { animation: wind 6s ease-in-out infinite alternate }
+    @keyframes turn { to { transform: rotate(360deg) } }
+    @keyframes wind { to { transform: translateX(14px) } }
+    h1 { font: bold clamp(29px, 7vmin, 68px)/1.2 Georgia, serif; margin: 0; text-transform: uppercase; letter-spacing: .13em; text-indent: .13em }
+    p { margin: .25em auto .6em; max-width: 29em }
+    #line { color: #ffe3a7; min-height: 1.5em }
+    .indicator { display: flex; align-items: center; gap: .75rem; width: clamp(175px, 59vw, 345px) }
+    progress { height: 4px; appearance: none; border: 0; flex: 1; width: 0; background-color: #42706a; accent-color: #ffcc70 }
+    progress::-webkit-progress-bar { background-color: #42706a }
+    progress::-webkit-progress-value { background: #ffcc70 }
+    progress::-moz-progress-bar { background: #ffcc70 }
+    output { font-variant-numeric: tabular-nums; min-width: 4ch }
+    button { font: 600 1rem/1.2 system-ui; color: #102329; background: #ffda8b; padding: 12px 25px; border: 2px solid #ffedc5 }
+    button:focus-visible { outline: 3px solid white; outline-offset: 3px }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+    .error .engraving { display: none }
+    @media (prefers-reduced-motion: reduce) { .wheel, .clouds { animation: none } }
+    @media (max-height: 300px) { .engraving { display: none } #curtain { align-content: start } }
+  </style>
+</head>
+<body>
+  <main id="app">
+    <p id="controls" class="sr"></p>
+    <p id="valley-news" class="sr" role="status" aria-atomic="true"></p>
+    <canvas id="valley" width="1280" height="720" tabindex="0" aria-label="Vetrisko" aria-describedby="controls"></canvas>
+    <div id="curtain">
+      <svg class="engraving" viewBox="0 0 322 116" aria-hidden="true">
+        <defs>
+          <linearGradient id="sun" x2="0" y2="1">
+            <stop stop-color="#ffedc5"/><stop offset="1" stop-color="#dc743c"/>
+          </linearGradient>
+          <path id="wing" d="M-1 -4 V-41 L9 -38 6 -14 1 -13 V-3Z" fill="#102329" stroke="#ffedc5"/>
+          <path id="fir" d="M-1 0 V-5 L-9 -4 -5 -11 -7 -10 -3 -20 -6 -17 0 -33 5 -19 3 -20 9 -10 5 -11 9 -4 1 -5 V0Z"/>
+        </defs>
+        <circle cx="161" cy="58" r="52" fill="url(#sun)"/>
+        <g class="clouds" stroke="#f8d48e" stroke-linecap="round">
+          <path d="M24 50h58m-35-6h44m-27-5h53m97 2h45m-26 5h54m-97-23h40"/>
+          <path d="M85 19q8-2 12 6 3-10 14-10M73 26q6-1 10 5 2-8 9-9" fill="none" stroke-width="2"/>
+        </g>
+        <path d="M22 97L70 68l10 5 26-21 27 19 39-2 31-15 13 10 11-2 24 18 10-5 25 22Z" fill="#ce6c36"/>
+        <path d="M83 74l23-22-9 13 7-2-9 10 2-6zm106-9 14-11 13 10-12-5-7 9 2-6z" fill="#ffedc5"/>
+        <path d="M11 96l38-11 30 3 19-9 30-2 15 9 32-1 38-10 27 10 19-3 45 14Z" fill="#518774"/>
+        <g fill="#0e1e26">
+          <use href="#fir" x="48" y="98"/><use href="#fir" x="69" y="106"/>
+          <use href="#fir" x="91" y="91"/><use href="#fir" x="101" y="96"/>
+          <use href="#fir" x="117" y="88"/><use href="#fir" x="128" y="96"/>
+          <use href="#fir" x="201" y="95"/><use href="#fir" x="210" y="89"/>
+          <use href="#fir" x="228" y="98"/><use href="#fir" x="251" y="95"/>
+          <use href="#fir" x="268" y="96"/>
+        </g>
+        <path d="M139 99L148 55H175L182 99Z" fill="#ffedc5" stroke="#102329" stroke-width="2"/>
+        <path d="M163 99L165 55H173L180 99Z" fill="#cb6f38"/>
+        <path d="M143 55L158 39H164L180 55ZM155 99V82Q160 74 165 82V99ZM169 65H173V72H169Z" fill="#102329"/>
+        <g class="wheel">
+          <g transform="translate(161 55)">
+            <use href="#wing"/><use href="#wing" transform="rotate(90)"/><use href="#wing" transform="rotate(180)"/><use href="#wing" transform="rotate(270)"/>
+            <circle r="5" fill="#102329" stroke="#ffedc5"/><circle r="2" fill="#ffedc5"/>
+          </g>
+        </g>
+        <path d="M1 97Q82 96 118 91T179 91Q205 86 320 97L220 100 180 109H111L47 100Z" fill="#0e1e26"/>
+        <path d="M18 97Q82 96 118 91T179 91Q205 86 304 97m-262 5h34m170 0h14m-169 4h26m95-1h11" fill="none" stroke="#f0bd73"/>
+        <path d="M169 93Q138 100 163 102Q181 103 144 114Q194 106 172 101Q155 98 169 93Z" fill="#f3bd72"/>
+      </svg>
+      <h1>Vetrisko</h1>
+      <p role="status" id="line"></p>
+      <div class="indicator">
+        <progress value="0" max="1" aria-labelledby="line"></progress>
+        <output aria-hidden="true">0%</output>
+      </div>
+      <button id="retry" hidden></button>
+      <noscript>Na spustenie hry potrebuješ JavaScript. Enable JavaScript to play.</noscript>
+    </div>
+  </main>
+  <script>
+    // The Unity 6000.7.1f1 touch callback enters Wasm outside a JSPI boundary.
+    // On touch devices let the generated player choose its synchronous path.
+    // Shadow the two feature tests only in this game document. Leave native
+    // WebAssembly and the host page untouched. Recheck on an engine upgrade.
+    const WebAssembly = (() => {
+      const native = globalThis.WebAssembly;
+      if (!native?.promising || !navigator.maxTouchPoints) return native;
+      return Object.create(native, {
+        promising: { value: undefined, writable: true },
+        Suspending: { value: undefined, writable: true },
+      });
+    })();
+    (() => {
+      const $ = sel => document.querySelector(sel);
+      const canvas = $('#valley');
+      const curtain = $('#curtain');
+      const params = new URLSearchParams(location.search);
+      const sk = params.get("lang") !== 'en';
+      document.documentElement.lang = sk ? 'sk' : 'en';
+      const embedded = window !== window.parent;
+      document.body.classList.toggle('embedded', embedded);
+      const describe = (local, translated) => sk ? local : translated;
+      const help = $('#controls');
+      help.dataset.sk = 'Enter potvrdí výber. WASD ovláda Adu, šípky otáčajú kameru, F znamená rozhovor a Z útok. I otvorí výbavu, J denník, M mapu, P pauzu a F1 nápovedu. Na dotykovej obrazovke potiahni vľavo pre pohyb a vpravo pre rozhľad.';
+      help.dataset.en = 'Enter confirms. Move Ada with WASD, turn the camera with the arrows, press F to talk or Z to attack. I opens equipment, J the journal, M the map, P pauses, F1 opens help. On touchscreens drag left to move or right to look.';
+      help.textContent = describe(help.dataset.sk, help.dataset.en);
+      const line = $('#line');
+      line.textContent = describe('Cesta do Hája', 'The road to the Grove');
+      function resize() {
+        if (embedded) parent.postMessage({kind: 'lab-height', value: $('#app').getBoundingClientRect().height}, location.origin);
+      }
+      new ResizeObserver(resize).observe($('#app'));
+      resize();
+      function fail(error) {
+        if (document.body.dataset.ready === 'error') return;
+        console.warn(String(error).slice(0,200));
+        document.body.dataset.ready = 'error';
+        curtain.hidden = false;
+        curtain.classList.add('error');
+        line.textContent = describe('Údolie sa nepodarilo načítať. Skontroluj pripojenie a podporu WebGL 2 v prehliadači.', 'The valley could not load. Check your connection and WebGL 2 support.');
+        $('.indicator').hidden = true;
+        const retry = $('#retry');
+        retry.textContent = describe('Skúsiť znova', 'Try again');
+        retry.hidden = false;
+        retry.onclick = () => location.reload();
+      }
+      const load = document.createElement('script');
+      load.src = './Browser.loader.js';
+      load.onerror = () => fail('Loader unavailable');
+      load.onload = async () => {
+        try {
+          const dpr = Math.min(window.devicePixelRatio || 1, matchMedia('(pointer:coarse)').matches ? 1.75 : 1.5);
+          await createUnityInstance(canvas, {
+            dataUrl: './Browser.data.unityweb',
+            codeUrl: './Browser.wasm.unityweb',
+            frameworkUrl: './Browser.framework.js.unityweb',
+            streamingAssetsUrl: 'StreamingAssets',
+            companyName: 'Ivan Beneda', productName: 'Vetrisko', productVersion: '1.0.0',
+            devicePixelRatio: dpr, matchWebGLToCanvasSize: true, autoSyncPersistentDataPath: true,
+            showBanner: (message, type) => type === 'error' ? fail(message) : console.warn(message)
+          }, value => {
+            $('progress').value = value;
+            $('output').textContent = Math.floor(100 * value) + '%';
+          });
+          if (document.body.dataset.ready !== 'error') {
+            curtain.hidden = true;
+            document.body.dataset.ready = 'true';
+            if (!embedded && document.activeElement === document.body) canvas.focus({preventScroll: true});
+          }
+          resize();
+        } catch (error) { fail(error); }
+      };
+      canvas.addEventListener('pointerdown', () => canvas.focus({preventScroll: true}));
+      document.body.append(load);
+    })();
+  </script>
+</body>
+</html>

@@ -74,8 +74,9 @@ const studioSections = [
     list: ['numerion', 'frame', 'clockwork'],
   },
   {
-    label: ['Hrateľné prototypy', 'Playable prototypes'],
+    label: ['Hry na vyskúšanie', 'Playable games'],
     list: [
+      'vetrisko',
       'copperwake',
       'snowline-47',
       'priehrada',
@@ -168,7 +169,7 @@ function Reel({ t, town = false, en = false }) {
             <h3 id={label}>
               {town
                 ? t('Trnky · Deň v detskom meste', 'Trnky · A day in the city')
-                : 'Ivan Beneda · Showreel'}
+                : t('Ivan Beneda · Archívny zostrih', 'Ivan Beneda · Archive reel')}
             </h3>
             <button
               type="button"
@@ -209,8 +210,8 @@ function Reel({ t, town = false, en = false }) {
               {town
                 ? townNarrative(t)
                 : t(
-                    'Hudba bez hovoreného slova. Žeriav premiestňuje kontajnery, voda pretečie posledným kanálom a po návšteve akadémie nasleduje montáž počítača. Po meraniach výkonu uvidíš preteky, let, železnicu, príbeh s voľbami a dve aplikácie pre malé prevádzky.',
-                    'Music only. A crane moves containers, water flows through a canal and a tour of the academy leads to a PC assembly demo. Performance charts, a race, a glider flight and a railway follow. The final scenes show an interactive story and two business apps.',
+                    'Zábery zo starších verzií s hudbou bez komentára. Žeriav premiestňuje kontajnery, voda pretečie posledným kanálom a po návšteve akadémie nasleduje montáž počítača. Po meraniach výkonu uvidíš preteky, let, železnicu, príbeh s voľbami a dve aplikácie pre malé prevádzky.',
+                    'Earlier builds with music and no narration. A crane moves containers, water flows through a canal and a tour of the academy leads to a PC assembly demo. Performance charts, a race, a glider flight and a railway follow. The final scenes show an interactive story and two business apps.',
                   )}
             </p>
             <div className="reelIndex">
@@ -379,10 +380,14 @@ function Card({ p, t, en, eager, selected, order = [] }) {
 }
 
 const showcase = {
-  games: ['priehrada', 'copperwake', 'numerion', 'tideglass', 'bellwood'],
+  games: ['vetrisko', 'priehrada', 'numerion', 'copperwake', 'tideglass'],
   tools: ['montio-workflow', 'minitrnava-lab', 'atlas-obci'],
 };
 const labels = {
+  vetrisko: [
+    'V horách zastali mlyny. Adine rozhodnutia ovplyvnia osud dvoch osád v 3D RPG s tromi koncami.',
+    'The mountain mills have stopped. Ada’s choices shape the fate of two settlements in a 3D RPG with three endings.',
+  ],
   priehrada: [
     'Prievoz po búrke stojí. Odraz strely hliadky, spusti čerpadlá a otvor cestu cez priehradu.',
     'A storm has stopped the ferry. Deflect patrol fire, restart the pumps and open the crossing.',
@@ -404,8 +409,8 @@ const labels = {
     'Three promises and a missing morning. Your choices shape the village that wakes up.',
   ],
   'harbor-shift': [
-    'Presuň náklad na správne móla. Na 24 zmenách platia rovnaké pravidlá v Unreal Engine aj v prehliadači.',
-    'Route cargo to the right piers. The same C++ rules run 24 shifts in Unreal Engine and in your browser.',
+    'Pri západe slnka zaváži aj smer zdvihu. Hraj 36 zmien v Unreal Engine alebo v prehliadači.',
+    'At sunset, even the direction of a lift matters. Play 36 shifts in Unreal Engine or in your browser.',
   ],
   tideglass: [
     'Rozveď vodu medzi ostrovmi. Každé otočenie kanála zmení tok aj v ďalších častiach siete.',
@@ -469,6 +474,7 @@ const topics = {
   skyweave: '3D lietanie flight',
   'harbor-shift': '3D logická hra puzzle prístav',
   tideglass: '3D voda puzzle logická hra',
+  vetrisko: '3D RPG úlohy dobrodružstvo príbeh inventár crafting adventure combat role playing action quests',
   numerion: '3D matematika vzdelávanie škola education',
   'atlas-obci': 'demografia mapy samospráva obyvateľstvo population map',
   'kota-terrain': 'turistika mapy gpx 3D hory',

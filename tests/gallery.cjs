@@ -144,7 +144,9 @@ for (const en of [false, true])
       );
       // A game frame may still be navigating while this local button opens a dialog.
       // Wait for the actual viewer and image instead of the iframe navigation.
-      await head.click({ noWaitAfter: true });
+      await head.click({ noWaitAfter: true, timeout: 60000 }).catch(error => {
+        throw new Error(id + ' at ' + width + '×' + height + ' – ' + error.message);
+      });
       await page.locator('dialog.proofViewer[open]').waitFor();
       for (let i = 0; i < frames.length; i++) {
         await check(page, id, i, en);
@@ -158,9 +160,25 @@ for (const en of [false, true])
     }
     t.diagnostic(n + ' projects · ' + count + ' captures');
   });
+test('The longest filmstrip keeps its caption and all thumbnails inside the viewer', async (t) => {
+  const page = await pageFor(t, 1060, 560);
+  const [id, frames] = Object.entries(screenshots).sort((a, b) => b[1].length - a[1].length)[0];
+  const open = await ready(page, id);
+  await open.click({ noWaitAfter: true });
+  for (const [width, height] of [[1060, 560], [1280, 720], [1920, 1080], [2560, 1440]]) {
+    await page.setViewportSize({ width, height });
+    await page.locator('.proofRail button').last().click();
+    await check(page, id, frames.length - 1);
+    await page.keyboard.press('ArrowRight');
+    await check(page, id, 0);
+  }
+  await close(page, open);
+});
+
 test('Tab, arrow wraparound, pointer zoom and panning without a keyboard trap', async (t) => {
   const p = await pageFor(t, 1440, 900);
   const id = 'tideglass';
+  const last = screenshots[id].length - 1;
   const head = await ready(p, id);
   await head.focus();
   await p.keyboard.press('Enter');
@@ -196,23 +214,30 @@ test('Tab, arrow wraparound, pointer zoom and panning without a keyboard trap', 
   await p.keyboard.press('0');
   await check(p, id, 0);
   await p.keyboard.press('ArrowLeft');
-  await check(p, id, 3);
+  await check(p, id, last);
   await p.keyboard.press('Home');
   await check(p, id, 0);
   await p.keyboard.press('End');
-  await check(p, id, 3);
+  await check(p, id, last);
   const shot = p.locator('.proofImage'),
     box = await shot.boundingBox();
   await p.mouse.click(box.x + box.width * 0.68, box.y + box.height * 0.65);
-  await check(p, id, 3, false, 2);
+  await check(p, id, last, false, 2);
   const scroll = await pos();
   const after = await shot.boundingBox();
-  assert.ok(Math.abs(after.x + after.width * 0.68 - 720) < 3);
+  // A second row of thumbnails changes fitted height. The selected pixel
+  // centres when possible and stops at the image edge if the pan runs out.
+  const [left, view, limit] = await p.locator('.proofSurface').evaluate((area) => [
+    area.getBoundingClientRect().left, area.clientWidth, area.scrollWidth - area.clientWidth,
+  ]);
+  const expected = Math.min(limit, Math.max(0, after.width * 0.68 - view / 2));
+  assert.ok(Math.abs(scroll[0] - expected) < 3, JSON.stringify({ scroll, expected }));
+  assert.ok(Math.abs(after.x - (left - expected)) < 3);
   await p.mouse.move(720, 440);
   await p.mouse.down();
   await p.mouse.move(875, 570, { steps: 8 });
   await p.mouse.up();
-  await check(p, id, 3, false, 2);
+  await check(p, id, last, false, 2);
   const pan = await pos();
   assert.ok(pan[0] < scroll[0] - 100 && pan[1] < scroll[1] - 100);
   await p.keyboard.press('ArrowRight');
@@ -226,7 +251,7 @@ test('Tab, arrow wraparound, pointer zoom and panning without a keyboard trap', 
   await all.click();
   await check(p, id, 0);
   const strip = p.locator('.proofRail button');
-  assert.equal(await strip.count(), 4);
+  assert.equal(await strip.count(), screenshots[id].length);
   await strip.locator('img').evaluateAll((imgs) => Promise.all(imgs.map((i) => i.decode())));
   assert.equal(await p.locator('.proofRail button[aria-current="true"]').count(), 1);
   await strip.nth(1).click();
@@ -300,7 +325,7 @@ test('A damaged transfer can be retried and does not block navigation', async (t
   await check(p, id, 0, true);
   assert.equal(requests, 2);
   await p.keyboard.press('ArrowLeft');
-  await check(p, id, 3, true);
+  await check(p, id, screenshots[id].length - 1, true);
   await close(p, open);
 });
 

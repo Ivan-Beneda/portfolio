@@ -57,7 +57,7 @@ test('The screening can be read from HTML and each chapter points to a catalogue
 
 test('Caption timing agrees in both languages and the compact copy transfers less than half', () => {
   const read = (lang) => {
-    const data = text('film.' + lang + '.vtt');
+    const data = text('film.' + lang + '.vtt').replace(/\r\n?/g, '\n');
     assert.ok(data.startsWith('WEBVTT\n\n'));
     return data
       .trim()

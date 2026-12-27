@@ -87,7 +87,7 @@ test('Public links expose localized Open Graph and large image metadata without 
       assert.deepEqual(linkMetadata(null, invalid, collectionMeta(invalid, t), english), home);
     }
   }
-  assert.equal(used.size, 63);
+  assert.equal(used.size, 64);
 });
 
 test('Catalogue uses stable identifiers, complete local assets and bilingual entries', () => {
@@ -116,8 +116,8 @@ test('Catalogue uses stable identifiers, complete local assets and bilingual ent
 });
 test('Every independent project has its own source link and any download has a known size', () => {
   const entries = labs(en);
-  assert.equal(entries.length, 30);
-  assert.equal(entries.filter((p) => p.download).length, 10);
+  assert.equal(entries.length, 31);
+  assert.equal(entries.filter((p) => p.download).length, 11);
   for (const p of entries) {
     assert.equal(p.source, 'https://github.com/Ivan-Beneda/' + p.id);
     assert.ok(p.embed || p.video);

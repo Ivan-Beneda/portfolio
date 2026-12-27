@@ -6,6 +6,7 @@ import {
   Download,
   QrCode,
   Waves,
+  Mail,
   Moon,
   Film as Frames,
   ChartNoAxesCombined,
@@ -13,12 +14,16 @@ import {
   Building2,
   Banknote,
   Box,
+  Scale,
+  BookOpen,
 } from 'lucide-react';
 import { Film } from './Film.jsx';
+import { footage } from '../lib/films.js';
 
 // Shortcuts open an independent tab so trying a scenario keeps the current
 // session (for example an unfinished game) in the embedded player.
 const shortcuts = {
+  vetrisko: [BookOpen, '&story=1', 'Režim príbehu pre novú cestu', 'Story mode for a new journey'],
   meshledger: [Box, '&model=tram', 'Električka 47', 'Tram 47'],
   'harbor-shift': [Moon, '&night=1&shift=9', 'Nočná zmena', 'Night watch'],
   tideglass: [Waves, '&mode=tide', 'Príliv', 'High tide'],
@@ -80,6 +85,12 @@ export function Lab({ p, t, en }) {
               {t(sk, english)}
             </a>
           )}
+          {p.id === 'tideglass' && (
+            <a className="labShortcut" target="_blank" rel="noopener noreferrer" href={src + '&mode=keepers&bay=4'}>
+              <Mail aria-hidden="true" />
+              {t('Strážcovia', 'Keepers')}
+            </a>
+          )}
           {p.id === 'minitrnava-lab' && (
             <a
               className="labShortcut"
@@ -89,6 +100,11 @@ export function Lab({ p, t, en }) {
             >
               <QrCode />
               {t('Vstup cez QR', 'QR registration')}
+            </a>
+          )}
+          {p.id === 'harbor-shift' && (
+            <a className="labShortcut" target="_blank" rel="noopener noreferrer" href={src + '&balance=1&shift=1'}>
+              <Scale /> {t('Protiváha', 'Counterweight')}
             </a>
           )}
           {p.id === 'harbor-shift' && (
@@ -126,14 +142,12 @@ export function Lab({ p, t, en }) {
 }
 
 export function Footage({ p, t }) {
-  const mountain = p.id === 'snowline-47';
-  const courier = p.id === 'copperwake';
-  const hasRoutes = courier || mountain;
-  const [alternate, selectRoute] = useState(courier && t(false, true));
-  const filename = !alternate ? p.id : courier ? 'copperwake-all' : 'snowline-dawn';
-  const routes = mountain
-    ? [t('Na hvezdáreň', 'To the observatory'), t('Návrat za svitania', 'Return at dawn')]
-    : [t('Priama trasa · SK', 'Direct route · SK'), t('Všetky svetlá · EN', 'All lights · EN')];
+  const recordings = footage[p.id] || [[p.id, p.title, p.title]];
+  const routes = recordings.map(([, sk, en]) => t(sk, en));
+  const hasRoutes = recordings.length > 1;
+  const [picked, selectRoute] = useState(p.id === 'copperwake' && t(false, true) ? 1 : 0);
+  const index = picked < recordings.length ? picked : 0;
+  const filename = recordings[index][0];
   return (
     <section className="playback" aria-label={t('Záznam z hry', 'Gameplay recording')}>
       {hasRoutes && (
@@ -145,9 +159,9 @@ export function Footage({ p, t }) {
           {routes.map((label, i) => (
             <button
               type="button"
-              aria-pressed={i === Number(alternate)}
+              aria-pressed={i === index}
               key={label}
-              onClick={() => selectRoute(i === 1)}
+              onClick={() => selectRoute(i)}
             >
               {label}
             </button>
@@ -157,7 +171,7 @@ export function Footage({ p, t }) {
       <Film
         key={filename}
         t={t}
-        src={alternate ? '/' + filename + '.mp4' : p.video}
+        src={index ? '/' + filename + '.mp4' : p.video}
         poster={'/' + filename + '.webp'}
         label={p.title + t(' · záznam z hry vo Windows', ' · Windows gameplay')}
       >
@@ -168,7 +182,7 @@ export function Footage({ p, t }) {
               src={'/' + filename + '.sk.vtt'}
               srcLang="sk"
               label="Slovenčina"
-              default={alternate && t(true, false)}
+              default={index > 0 && t(true, false)}
             />
             <track
               kind="captions"
@@ -182,9 +196,18 @@ export function Footage({ p, t }) {
       </Film>
       <div>
         <p>
-          {p.title} · {p.tech[0]} · Windows{hasRoutes && ' · ' + routes[Number(alternate)]}
+          {p.title} · {p.tech[0]} · Windows{hasRoutes && ' · ' + routes[index]}
         </p>
         <small>{p.note}</small>
+        <a
+          className="sourceFilm"
+          href={'https://github.com/Ivan-Beneda/portfolio/raw/refs/heads/main/public/' + filename + '.mp4'}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <Download aria-hidden="true" />
+          {t('Video v pôvodnom rozlíšení', 'Original resolution video')} · GitHub
+        </a>
       </div>
     </section>
   );
