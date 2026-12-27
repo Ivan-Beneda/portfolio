@@ -477,8 +477,8 @@ const topics = {
   copperwake: '3D lietanie plachtenie flight adventure adventúra',
   'solstice-drift': '3D strieľačka shooter lietadlo',
   'amber-circuit': '3D preteky autá racing cars',
-  bellwood: '2D rpg adventure príbeh dedina adventúra',
-  skyweave: '3D lietanie flight',
+  bellwood: '2D rpg adventure príbeh dedina adventúra Dvanásť okien divadlo Twelve Windows',
+  skyweave: '3D lietanie flight Horská pošta Mountain post padák',
   'harbor-shift': '3D logická hra puzzle prístav',
   tideglass: '3D voda puzzle logická hra',
   vetrisko:

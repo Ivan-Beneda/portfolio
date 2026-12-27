@@ -67,7 +67,12 @@ for (const [i, id] of Object.keys(masters).entries()) {
       assert.equal(headers.cookie, undefined);
       const result = await request.response();
       assert.equal(result.status(), 200);
-      assert.equal((await result.body()).byteLength, bytes);
+      assert.equal(
+        await video.evaluate(async (v) =>
+          v.currentSrc.startsWith('blob:') ? (await (await fetch(v.currentSrc)).blob()).size : -1,
+        ),
+        bytes,
+      );
       await video.evaluate((v) => {
         v.currentTime = v.duration * 0.5;
         v.textTracks[0].mode = 'showing';
