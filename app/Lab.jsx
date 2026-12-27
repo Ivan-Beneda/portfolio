@@ -7,6 +7,7 @@ import {
   QrCode,
   Waves,
   Mail,
+  Flower2,
   Moon,
   Film as Frames,
   ChartNoAxesCombined,
@@ -86,7 +87,23 @@ export function Lab({ p, t, en }) {
             </a>
           )}
           {p.id === 'tideglass' && (
-            <a className="labShortcut" target="_blank" rel="noopener noreferrer" href={src + '&mode=keepers&bay=4'}>
+            <a
+              className="labShortcut"
+              target="_blank"
+              rel="noopener noreferrer"
+              href={src + '&mode=gardens&bay=1'}
+            >
+              <Flower2 aria-hidden="true" />
+              {t('Záhrady', 'Gardens')}
+            </a>
+          )}
+          {p.id === 'tideglass' && (
+            <a
+              className="labShortcut"
+              target="_blank"
+              rel="noopener noreferrer"
+              href={src + '&mode=keepers&bay=4'}
+            >
               <Mail aria-hidden="true" />
               {t('Strážcovia', 'Keepers')}
             </a>
@@ -103,7 +120,12 @@ export function Lab({ p, t, en }) {
             </a>
           )}
           {p.id === 'harbor-shift' && (
-            <a className="labShortcut" target="_blank" rel="noopener noreferrer" href={src + '&balance=1&shift=1'}>
+            <a
+              className="labShortcut"
+              target="_blank"
+              rel="noopener noreferrer"
+              href={src + '&balance=1&shift=1'}
+            >
               <Scale /> {t('Protiváha', 'Counterweight')}
             </a>
           )}
@@ -149,7 +171,11 @@ export function Footage({ p, t }) {
   const index = picked < recordings.length ? picked : 0;
   const filename = recordings[index][0];
   return (
-    <section className="playback" aria-label={t('Záznam z hry', 'Gameplay recording')}>
+    <section
+      className="playback"
+      data-project={p.id}
+      aria-label={t('Záznam z hry', 'Gameplay recording')}
+    >
       {hasRoutes && (
         <div
           className="routeFilms"
@@ -172,8 +198,14 @@ export function Footage({ p, t }) {
         key={filename}
         t={t}
         src={index ? '/' + filename + '.mp4' : p.video}
+        master={!index ? p.master : null}
         poster={'/' + filename + '.webp'}
-        label={p.title + t(' · záznam z hry vo Windows', ' · Windows gameplay')}
+        label={
+          p.title +
+          (p.webFilm
+            ? t(' · záznam hry v prehliadači', ' · browser gameplay')
+            : t(' · záznam z hry vo Windows', ' · Windows gameplay'))
+        }
       >
         {p.captions && (
           <>
@@ -196,12 +228,25 @@ export function Footage({ p, t }) {
       </Film>
       <div>
         <p>
-          {p.title} · {p.tech[0]} · Windows{hasRoutes && ' · ' + routes[index]}
+          {p.title} · {p.tech[0]} · {p.webFilm ? t('Web', 'Browser') : 'Windows'}
+          {hasRoutes && ' · ' + routes[index]}
         </p>
         <small>{p.note}</small>
+        {p.master && (
+          <small>
+            {t(
+              'Po spustení sa video načíta z GitHubu.',
+              'The video loads from GitHub when you press play.',
+            )}
+          </small>
+        )}
         <a
           className="sourceFilm"
-          href={'https://github.com/Ivan-Beneda/portfolio/raw/refs/heads/main/public/' + filename + '.mp4'}
+          href={
+            'https://github.com/Ivan-Beneda/portfolio/raw/refs/heads/main/public/' +
+            filename +
+            '.mp4'
+          }
           target="_blank"
           rel="noreferrer"
         >

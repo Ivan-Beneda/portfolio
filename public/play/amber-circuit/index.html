@@ -7,12 +7,20 @@
     <title>Amber Circuit</title>
     <meta
       name="description"
-      content="A time trial with 3D and top-down views, sector practice and replay ghosts"
+      content="Six touring cup rounds, time trials, sector practice and replay ghosts in 3D and top-down views"
     />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' rx='8' fill='%23121216'/%3E%3Cpath fill='%23f95328' d='M4 33L15 9H22L11 33ZM15 33L26 9H33L22 33Z'/%3E%3Cpath fill='%23ffc141' d='M27 33L32 21H39L34 33Z'/%3E%3C/svg%3E" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' rx='8' fill='%23121216'/%3E%3Cpath fill='%23f95328' d='M4 33L15 9H22L11 33ZM15 33L26 9H33L22 33Z'/%3E%3Cpath fill='%23ffc141' d='M27 33L32 21H39L34 33Z'/%3E%3C/svg%3E"
+    />
     <link rel="stylesheet" href="./app.css" />
   </head>
   <body>
+    <section id="revs" role="status" hidden>
+      <b>AMBER <i>CIRCUIT</i></b
+      ><span id="warming"></span>
+      <progress id="warm" max="8" value="0"></progress>
+    </section>
     <main id="app"></main>
     <noscript>Enable JavaScript to run this project.</noscript>
     <script type="module" src="./app.js"></script>

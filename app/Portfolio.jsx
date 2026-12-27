@@ -77,6 +77,7 @@ const studioSections = [
     label: ['Hry na vyskúšanie', 'Playable games'],
     list: [
       'vetrisko',
+      'sachta',
       'copperwake',
       'snowline-47',
       'priehrada',
@@ -380,10 +381,14 @@ function Card({ p, t, en, eager, selected, order = [] }) {
 }
 
 const showcase = {
-  games: ['vetrisko', 'priehrada', 'numerion', 'copperwake', 'tideglass'],
+  games: ['vetrisko', 'sachta', 'numerion', 'copperwake', 'priehrada'],
   tools: ['montio-workflow', 'minitrnava-lab', 'atlas-obci'],
 };
 const labels = {
+  sachta: [
+    'V bani zostali traja ľudia. Prečo sa vo vysielačke ozýva štvrtý hlas?',
+    'Three people are trapped underground. Why is there a fourth voice on the radio?',
+  ],
   vetrisko: [
     'V horách zastali mlyny. Adine rozhodnutia ovplyvnia osud dvoch osád v 3D RPG s tromi koncami.',
     'The mountain mills have stopped. Ada’s choices shape the fate of two settlements in a 3D RPG with three endings.',
@@ -421,8 +426,8 @@ const labels = {
     'A maths adventure for young learners. Explore the islands and fill in the field journal.',
   ],
   'amber-circuit': [
-    'Tri okruhy a dve merané kolá. Na trati uvidíš aj záznam svojej najrýchlejšej jazdy.',
-    'Three circuits and two timed laps. Race alongside a replay of your fastest run.',
+    'V pohári rozhoduje aj výber pneumatík pred dažďom. V časovke si porovnáš brzdenie v dvoch kolách.',
+    'Choose tyres before rain hits the cup. Compare your braking points across two laps in time trials.',
   ],
   'echo-crossing': [
     'Tvoja predošlá cesta sa prehrá znova. Načasuj si skok, kým ozvena drží spínač.',
@@ -466,6 +471,8 @@ const collect = (p, name) => {
   }
 };
 const topics = {
+  sachta:
+    '3D príbehová adventúra baňa vozík Unreal Engine C++ puzzle exploration mine adventure first person fox líška štvrtý hlas fourth voice',
   'snowline-47': '3D vlak tram železnica adventúra rpg príbeh adventure railway story',
   copperwake: '3D lietanie plachtenie flight adventure adventúra',
   'solstice-drift': '3D strieľačka shooter lietadlo',
@@ -474,7 +481,8 @@ const topics = {
   skyweave: '3D lietanie flight',
   'harbor-shift': '3D logická hra puzzle prístav',
   tideglass: '3D voda puzzle logická hra',
-  vetrisko: '3D RPG úlohy dobrodružstvo príbeh inventár crafting adventure combat role playing action quests',
+  vetrisko:
+    '3D RPG úlohy dobrodružstvo príbeh inventár crafting adventure combat role playing action quests',
   numerion: '3D matematika vzdelávanie škola education',
   'atlas-obci': 'demografia mapy samospráva obyvateľstvo population map',
   'kota-terrain': 'turistika mapy gpx 3D hory',
@@ -1113,18 +1121,21 @@ function Detail({ p, t, en, map, projects, order, demo, onStep }) {
       </div>
       {p.embed ? (
         <Lab key={p.id + en} p={p} t={t} en={en} />
-      ) : p.video ? (
+      ) : p.video && !Component ? (
         <Footage p={p} t={t} />
       ) : Component ? (
         <Component game={p.id} t={t} en={en} map={decode(map) ? map : null} />
       ) : (
         <Study viewer={viewer} p={p} t={t} en={en} seed={demo} order={order} onStep={onStep} />
       )}
-      {p.video && p.embed && (
+      {p.video && (p.embed || Component) && (
         <details className="nativeClip">
           <summary>
             <CirclePlay aria-hidden="true" />
-            {t('Záznam z hry pre Windows', 'Windows gameplay recording')} <span>{p.tech[0]}</span>
+            {p.webFilm
+              ? t('Záznam hry v prehliadači', 'Browser gameplay recording')
+              : t('Záznam z hry pre Windows', 'Windows gameplay recording')}{' '}
+            <span>{p.tech[0]}</span>
             <ChevronDown aria-hidden="true" />
           </summary>
           <Footage p={p} t={t} />
@@ -1143,6 +1154,7 @@ function Detail({ p, t, en, map, projects, order, demo, onStep }) {
         </div>
         <div>
           <p>{p.detail}</p>
+          {!p.embed && p.guide && <p>{p.guide}</p>}
           {p.id === 'snowline-47' && (
             <p className="disclosure">
               {t(

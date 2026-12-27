@@ -5,9 +5,19 @@ import { CirclePlay, RotateCcw } from 'lucide-react';
 // Static hosting here returns HTTP 200 even for a byte-range request. A native
 // player can play that stream but has a zero-length seekable range in Edge.
 // Load on explicit play, share the request between jumps and release on close.
-async function prepare(source, node, task, progress) {
+async function prepare(source, node, task, progress, master) {
   const signal = task.controller.signal;
-  const response = await fetch(source, { signal });
+  const response = await fetch(
+    source,
+    master
+      ? {
+          signal,
+          credentials: 'omit',
+          referrerPolicy: 'no-referrer',
+          integrity: master[2],
+        }
+      : { signal },
+  );
   if (!response.ok) throw Error('film');
   const bytes = Number(response.headers.get('content-length'));
   let blob;
@@ -29,7 +39,8 @@ async function prepare(source, node, task, progress) {
     blob = await response.blob();
   }
   if (signal.aborted) return;
-  if (!blob.size) throw Error('empty film');
+  if (!blob.size || (master && blob.size !== master[1])) throw Error('invalid film');
+  if (master && blob.type !== 'video/mp4') blob = blob.slice(0, blob.size, 'video/mp4');
   task.url = URL.createObjectURL(blob);
   await new Promise((resolve, reject) => {
     const finish = (event) => {
@@ -49,7 +60,7 @@ async function prepare(source, node, task, progress) {
   });
 }
 
-export function Film({ src, label, poster, t, controller, children }) {
+export function Film({ src, label, poster, t, controller, children, master }) {
   const video = useRef(null);
   const current = useRef(null);
   const sequence = useRef(0);
@@ -66,7 +77,8 @@ export function Film({ src, label, poster, t, controller, children }) {
     task.controller.abort();
     task.node.pause();
     if (task.url) {
-      task.node.src = src;
+      if (master) task.node.removeAttribute('src');
+      else task.node.src = src;
       URL.revokeObjectURL(task.url);
     }
   }
@@ -110,7 +122,7 @@ export function Film({ src, label, poster, t, controller, children }) {
       progress(0);
       const task = { controller: new AbortController(), node };
       current.current = task;
-      task.promise = prepare(src, node, task, progress);
+      task.promise = prepare(src, node, task, progress, master);
     }
     try {
       const task = current.current;
@@ -142,7 +154,7 @@ export function Film({ src, label, poster, t, controller, children }) {
         controls={!enhanced || ready}
         playsInline
         preload="none"
-        src={src}
+        src={master ? undefined : src}
         poster={poster}
         aria-label={label}
       >
@@ -172,6 +184,16 @@ export function Film({ src, label, poster, t, controller, children }) {
               <>
                 <CirclePlay aria-hidden="true" />
                 {t('Prehrať záznam', 'Play recording')}
+                {master && (
+                  <small>
+                    GitHub ·{' '}
+                    {t(
+                      (master[1] / 1e6).toFixed(1).replace('.', ','),
+                      (master[1] / 1e6).toFixed(1),
+                    )}{' '}
+                    MB
+                  </small>
+                )}
               </>
             )}
           </span>

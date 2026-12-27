@@ -27,23 +27,24 @@ Browse [games](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=games#projek
 
 ## Project galleries
 
-Open **Gallery** on any project for a closer look. The 43 galleries contain 175 captures with Slovak and English descriptions. Use the arrow buttons or swipe between images. Select a detail to enlarge it, then drag to pan. Escape returns focus to the control that opened the gallery. [Keyboard shortcuts and publishing checks](docs/galleries.md) cover the full viewer.
+Open **Gallery** on any project for a closer look. The 44 galleries contain 207 captures with Slovak and English descriptions. Use the arrow buttons or swipe between images. Select a detail to enlarge it, then drag to pan. Escape returns focus to the control that opened the gallery. [Keyboard shortcuts and publishing checks](docs/galleries.md) cover the full viewer.
 
-[Game interface design](docs/GAME-INTERFACES.md) covers the different ways the games show objectives, feedback and controls. The [recording menu](lib/films.js) lets visitors choose a campaign or skip a story ending. This repository keeps the full-resolution MP4s. The site streams smaller H.264 copies and links to the originals here. Both editions use the same timings and captions.
+[Game interface design](docs/GAME-INTERFACES.md) covers the different ways the games show objectives, feedback and controls. The [recording menu](lib/films.js) lets visitors choose a campaign or skip a story ending. This repository keeps the full-resolution MP4s. The site includes compact H.264 editions for longer films. For selected recordings the player fetches a pinned copy from this repository only on play. Subtitles, the game and stills remain on the site. [How the patrol and survey films were made](docs/PATROL-AND-SURVEY.md).
 
 ## Standalone projects
 
 | Project | Try it | Source | Windows |
 | --- | --- | --- | --- |
 | [Vetrisko](https://ivan-beneda.vezen.chatgpt.site/?p=vetrisko&lang=en) | Explore the mills, trade with villagers and try seven side quests. | [Unity 6.7, C#, Blender, UI Toolkit](https://github.com/Ivan-Beneda/vetrisko) | [Release](https://github.com/Ivan-Beneda/vetrisko/releases/latest) |
+| [Šachta](https://ivan-beneda.vezen.chatgpt.site/?p=sachta&lang=en) | Rescue three people underground and find the source of a fourth voice. | [Unreal Engine 5.9, C++, Blender](https://github.com/Ivan-Beneda/sachta) | [Release](https://github.com/Ivan-Beneda/sachta/releases/latest) |
 | [Priehrada](https://ivan-beneda.vezen.chatgpt.site/?p=priehrada&lang=en) | Deflect patrol fire and restore power. In Night Watch choose a tool kit and one of two routes. | [Godot 4.7, GDScript, Blender](https://github.com/Ivan-Beneda/priehrada) | [Release](https://github.com/Ivan-Beneda/priehrada/releases/latest) |
 | [Harbor Shift](https://ivan-beneda.vezen.chatgpt.site/?p=harbor-shift&lang=en) | Balance two loads in Counterweight. Each of the three campaigns has twelve puzzles. | [Unreal Engine 5.9, C++, WebAssembly, Blender](https://github.com/Ivan-Beneda/harbor-shift) | [Release](https://github.com/Ivan-Beneda/harbor-shift/releases/latest) |
-| [Tideglass](https://ivan-beneda.vezen.chatgpt.site/?p=tideglass&lang=en) | Guide water through 36 islands. Two springs feed one-way gates on the Keepers voyage. | [Unity 6, C#, URP](https://github.com/Ivan-Beneda/tideglass) | [Release](https://github.com/Ivan-Beneda/tideglass/releases/latest) |
+| [Tideglass](https://ivan-beneda.vezen.chatgpt.site/?p=tideglass&lang=en) | Guide water through 48 islands. Try the counter-rotating flower wheels in Gardens. | [Unity 6, C#, URP](https://github.com/Ivan-Beneda/tideglass) | [Release](https://github.com/Ivan-Beneda/tideglass/releases/latest) |
 | [Skyweave](https://ivan-beneda.vezen.chatgpt.site/?p=skyweave&lang=en) | Practise the approach to a gate and read the wind across three glider courses. | [Three.js, WebGL, TypeScript](https://github.com/Ivan-Beneda/skyweave) | — |
 | [Montio](https://ivan-beneda.vezen.chatgpt.site/?p=montio-workflow&lang=en) | Track a simulated reward from the serial number through review and a printable payout batch. | [JavaScript, TypeScript, HTTP API](https://github.com/Ivan-Beneda/montio-workflow) | — |
 | [Dielňa](https://ivan-beneda.vezen.chatgpt.site/?p=dielna&lang=en) | Prepare a quote and combine several orders into a workshop packing list. | [Python, SQLite, PDF](https://github.com/Ivan-Beneda/dielna) | [Release](https://github.com/Ivan-Beneda/dielna/releases/latest) |
 | [Echo Crossing](https://ivan-beneda.vezen.chatgpt.site/?p=echo-crossing&lang=en) | Rewind a run and race alongside your recorded jumps across twelve rooms. | [Canvas 2D, TypeScript](https://github.com/Ivan-Beneda/echo-crossing) | — |
-| [Amber Circuit](https://ivan-beneda.vezen.chatgpt.site/?p=amber-circuit&lang=en) | Practise a corner, compare split times and switch to the overhead camera. | [Three.js, WebGL, TypeScript](https://github.com/Ivan-Beneda/amber-circuit) | — |
+| [Amber Circuit](https://ivan-beneda.vezen.chatgpt.site/?p=amber-circuit&lang=en) | Choose tyres, recover energy and compete across six championship rounds. | [Three.js, WebGL, TypeScript](https://github.com/Ivan-Beneda/amber-circuit) | — |
 | [Atlas Forge](https://ivan-beneda.vezen.chatgpt.site/?p=atlas-forge&lang=en) | Pack sprites, edit the animation timing and export a Godot resource. | [C#, .NET 11, WinForms, Canvas 2D](https://github.com/Ivan-Beneda/atlas-forge) | [Release](https://github.com/Ivan-Beneda/atlas-forge/releases/latest) |
 | [Meshledger](https://ivan-beneda.vezen.chatgpt.site/?p=meshledger&lang=en) | Select a wheel on two GLB exports and see which triangles were removed. Repeat the check in the Windows CLI. | [Go, WebAssembly, Three.js, glTF](https://github.com/Ivan-Beneda/meshledger) | [Release](https://github.com/Ivan-Beneda/meshledger/releases/latest) |
 | [Dvorná](https://ivan-beneda.vezen.chatgpt.site/?p=dvorna&lang=en) | Find an available studio, check the floor plan and add a session to your calendar. | [Java 21, SQLite, D1, JavaScript](https://github.com/Ivan-Beneda/dvorna) | — |
@@ -75,8 +76,8 @@ The new browser prototypes, portfolio implementation and illustrations were buil
 
 | Browser demo | What to try | Source |
 | --- | --- | --- |
-| [Ember Run](https://ivan-beneda.vezen.chatgpt.site/?p=ember&lang=en) | Practise four sections, rewind a jump and replay the run | [Fixed-step simulation](lib/arcade.ts) |
-| [Luna Drift](https://ivan-beneda.vezen.chatgpt.site/?p=luna&lang=en) | Land on five missions, practise the descent and review your velocity | [Landing physics](lib/arcade.ts) |
+| [Ember Run](https://ivan-beneda.vezen.chatgpt.site/?p=ember&lang=en) | Find the lamps on seven branching patrols, slide under gates and resume at a flag | [Patrol simulation](lib/campaigns.ts) |
+| [Luna Drift](https://ivan-beneda.vezen.chatgpt.site/?p=luna&lang=en) | Fly six surveys, land at five ranked sites and review your velocity | [Landing physics](lib/arcade.ts) · [Blender](scripts/luna.py) |
 | [Crate Trail](https://ivan-beneda.vezen.chatgpt.site/?p=crates&lang=en) | Solve sixteen stages, walk to a tile and review a solution | [Board rules and shortest paths](lib/crates.ts) |
 | [Flux Four](https://ivan-beneda.vezen.chatgpt.site/?p=flux&lang=en) | Practise twelve tactical positions, play a friend or challenge the computer | [Minimax and line evaluation](lib/flux.ts) |
 | [Level Kit](https://ivan-beneda.vezen.chatgpt.site/?p=editor&lang=en) | Import XSB, check a solution and share a playable URL | [Editor](app/Boards.jsx) |
@@ -113,7 +114,10 @@ npx playwright install chromium
 npm run test:browser
 npm run test:projects
 npm run test:studio
+npm run test:campaigns
 ```
+
+The optional `npm run test:recordings` opens the pinned public videos after a play action. That suite requires an internet connection.
 
 Use `CHANNEL=msedge` when testing with an installed Microsoft Edge browser. The browser test checks game interactions, keyboard controls, level sharing, the language switch, imports, audio, downloads and layout at four viewport widths. Set `PORT` to test a different loopback port. For the project and screening suites, set `QA_BASE` and `BASE_URL` to the local URL with a trailing slash. The integrated browser and API suites write only to the loopback database. The [embed suite](tests/embeds.cjs) opens the 30 independent web builds inside their project pages on desktop and a phone-sized viewport. It checks language, geometry and initial loading in both languages. These checks need WebGL 2 for the 3D games and a connection for the original cottage scene.
 
@@ -131,7 +135,7 @@ The 48-second edit uses captured footage of earlier builds with scripted input. 
 
 ## Link previews
 
-The [Open Graph](https://ogp.me/) fields and large-image metadata are rendered on the server for every collection and project in Slovak and English. There are 64 distinct 1200 × 630 share images across 106 localized pages. This fits [LinkedIn's image guidance](https://www.linkedin.com/help/linkedin/answer/a521928). The gallery continues to use smaller WebP files.
+The [Open Graph](https://ogp.me/) fields and large-image metadata are rendered on the server for every collection and project in Slovak and English. There are 65 distinct 1200 × 630 share images across 108 localized pages. This fits [LinkedIn's image guidance](https://www.linkedin.com/help/linkedin/answer/a521928). The gallery continues to use smaller WebP files.
 
 After updating a title, technology list or screenshot, run `node scripts/previews.mjs` in the public repository with Playwright and a browser installed. The [builder](scripts/previews.mjs) renders existing portfolio graphics and bundled fonts with networking disabled. To preview one image outside the public directory use `node scripts/previews.mjs sample-previews view-gamedev-sk.jpg`. Run `npm test` afterwards. The [URL mapping](lib/previews.js) recognises only projects and collections from the catalogue. Unknown collection names use the home preview.
 
@@ -177,4 +181,4 @@ After updating a title, technology list or screenshot, run `node scripts/preview
 
 [The viaduct cover](scripts/snowline-cover.py) uses the [Snowline 47 railcar](https://github.com/Ivan-Beneda/snowline-47/tree/main/art/railcar) in a separate Blender scene. The cover is a render. The project gallery shows frames from the game.
 
-Gameplay images and project screenshots illustrate the cited projects. The campsite, the Ember Run and Luna Drift environments and Dvorná’s illustrative studio photograph were generated for this portfolio. The showreel uses recorded gameplay, engine replays, interface captures and original synthesized music. Font files include their licenses in [public/fonts](public/fonts). The GitHub mark is from [Octicons](public/octicons-license.txt). No reuse license is granted for third-party projects or their branding.
+Gameplay images and project screenshots illustrate the cited projects. The campsite, the original Ember Run backdrop and Dvorná’s illustrative studio photograph were generated for this portfolio. Luna Drift uses original Blender renders and live canvas effects. See [production notes](docs/PATROL-AND-SURVEY.md). The showreel uses recorded gameplay, engine replays, interface captures and original synthesized music. Font files include their licenses in [public/fonts](public/fonts). The GitHub mark is from [Octicons](public/octicons-license.txt). No reuse license is granted for third-party projects or their branding.

@@ -149,7 +149,13 @@ function tower(c, x, kind, t) {
 export function dusk(c, s, reduced) {
   const t = reduced ? 0 : s.tick,
     distance = reduced ? 0 : s.scroll;
-  const darkness = 0.08 + (0.6 * s.tick) / finish;
+  const marks = s.path?.marks ?? markers;
+  const progress = s.tick / (s.path?.end ?? finish);
+  const darkness = s.path
+    ? s.chapter === 6
+      ? 0.73 - 0.67 * progress
+      : s.path.night + 0.1 * progress
+    : 0.08 + 0.6 * progress;
   c.fillStyle = 'rgba(25,17,75,' + darkness + ')';
   c.fillRect(0, 0, 960, 388);
   for (let n = 0; n < 95; n++) {
@@ -173,8 +179,8 @@ export function dusk(c, s, reduced) {
     }
   }
   forest(c, distance * 0.25, false);
-  for (let k = 0; k < 4; k++) {
-    const x = (k ? 425 : 1160) + (markers[k] - 134 - distance) * 0.34;
+  for (let k = 0; k < Math.min(4, marks.length); k++) {
+    const x = (k ? 425 : 1160) + (marks[k] - 134 - distance) * 0.34;
     if (x >= -225 && x < 1100) tower(c, x, k, t);
   }
   forest(c, distance * 0.53, true);
@@ -202,10 +208,10 @@ export function dusk(c, s, reduced) {
     }
   });
   for (let x = -Math.round(s.scroll % 256); x < 960; x += 256) c.drawImage(pulse, x, floorY);
-  for (const [k, mark] of markers.entries()) {
+  for (const [k, mark] of marks.entries()) {
     const x = mark - s.scroll;
     if (x < -40 || x > 980) continue;
-    const last = k === markers.length - 1;
+    const last = k === marks.length - 1;
     rect(c, x - 13, 269, 7, 119, '#23122f');
     rect(c, x - 13, 269, 2, 119, '#ad6545');
     for (let i = 0; i < 14; i++) {

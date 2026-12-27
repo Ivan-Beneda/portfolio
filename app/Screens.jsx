@@ -131,8 +131,10 @@ function Viewer({ p, frames, viewer, t }) {
     return () => observer.disconnect();
   }, [index, scale, ratio]);
   function resize(value, point) {
-    if (ratio <= 0) return;
-    anchor.current = point ?? centre();
+    // A thumbnail can load after the next key press. Keep the requested
+    // magnification and centre on the new image once its ratio is known.
+    if (ratio < 0) return;
+    anchor.current = ratio ? point ?? centre() : middle;
     zoom(Math.max(1, Math.min(MAX, value)));
   }
   function toggle(e) {
@@ -229,7 +231,7 @@ function Viewer({ p, frames, viewer, t }) {
               aria-label={scale + '× · ' + (scale === 1 ? enlarge : fit)}
               title={(scale === 1 ? enlarge : fit) + ' (Z)'}
               aria-keyshortcuts="Z 0"
-              aria-disabled={ratio <= 0}
+              aria-disabled={ratio < 0}
               onClick={() => toggle()}
             >
               {scale}×
@@ -239,7 +241,7 @@ function Viewer({ p, frames, viewer, t }) {
               aria-label={enlarge}
               title={enlarge + ' (+)'}
               aria-keyshortcuts="Plus"
-              aria-disabled={ratio <= 0 || scale === MAX}
+              aria-disabled={ratio < 0 || scale === MAX}
               onClick={() => resize(scale + 1)}
             >
               <ZoomIn />
@@ -259,12 +261,12 @@ function Viewer({ p, frames, viewer, t }) {
         </div>
         <div
           ref={surface}
-          className={'proofSurface' + (scale > 1 ? ' actual' : '')}
+          className={'proofSurface' + (scale > 1 && ratio > 0 ? ' actual' : '')}
           role="region"
           aria-label={t('Snímka', 'Screenshot')}
           aria-busy={!!frame && ratio === 0}
           onScroll={() => {
-            if (scale > 1) anchor.current = centre();
+            if (scale > 1 && ratio > 0) anchor.current = centre();
           }}
           onTouchStart={(e) => {
             const a = e.touches[0];
@@ -303,7 +305,7 @@ function Viewer({ p, frames, viewer, t }) {
               title={scale === 1 ? enlarge : fit}
               style={{
                 '--ratio': ratio || 1,
-                '--scale': scale,
+                '--scale': ratio ? scale : 1,
                 opacity: ratio ? 1 : 0,
               }}
               onPointerDown={startDrag}
@@ -312,7 +314,7 @@ function Viewer({ p, frames, viewer, t }) {
                 drag.current = null;
               }}
               onClick={(e) => {
-                if (!e.detail || !moved.current) toggle(e);
+                if (ratio && (!e.detail || !moved.current)) toggle(e);
               }}
             >
               <img
@@ -326,6 +328,7 @@ function Viewer({ p, frames, viewer, t }) {
                 onError={() => {
                   if (picture.current === document.activeElement)
                     close.current.focus({ preventScroll: true });
+                  zoom(1);
                   measure(-1);
                 }}
               />

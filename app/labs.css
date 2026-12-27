@@ -977,7 +977,25 @@ footer a {
   border-color: var(--violet);
 }
 .playback video {
-  aspect-ratio: 16 / 9;
+  aspect-ratio: auto 16 / 9;
+}
+.playback[data-project='tideglass'] video {
+  aspect-ratio: auto 16 / 10;
+}
+.playback[data-project='ember'] video,
+.playback[data-project='luna'] video {
+  aspect-ratio: auto 2 / 1;
+}
+.playback .filmStart small {
+  display: block;
+  line-height: 1.15;
+  color: inherit;
+  font-size: 0.8rem;
+}
+.playback .filmStart span:has(small) {
+  flex-wrap: wrap;
+  max-width: 100%;
+  row-gap: 0.23rem;
 }
 .playback small {
   line-height: 1.5;

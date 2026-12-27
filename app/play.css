@@ -1,544 +1,1722 @@
-.machine.dispatch {
-  --metal: #422036;
-  --shell: #251626;
-  --edge: #714356;
-  --flame: #ffbd76;
-  --light: #ffedc4;
-  --dim: #e5c4c6;
-  border-radius: 12px;
-  background: var(--shell);
-  border-color: var(--edge);
+/* Playback and local preferences. The two games have different stage layouts. */
+.dispatch {
+  color: var(--txt);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  --mono-game: Plex, 'Courier New', monospace;
 }
-.machine.orbital {
-  --metal: #142e40;
-  --shell: #0e1e2d;
-  --edge: #395871;
-  --flame: #83ebd4;
-  --light: #dffbf9;
-  --dim: #b7d3de;
-}
-.dispatch .toolbar {
-  padding: 0.75rem 1rem;
-  border-color: var(--edge);
-  gap: 0.68rem;
-}
-.dispatch .records {
-  color: var(--dim);
-  font-size: 0.875rem;
-  gap: 0.45rem;
-}
-.dispatch .records svg {
-  color: var(--flame);
-}
-.dispatch .secondary,
-.dispatch .square,
-.dispatch select,
-.dispatch .jet {
-  background-color: var(--metal);
-  border-color: var(--edge);
-  color: var(--light);
-  border-radius: 6px;
-}
-.dispatch .square:hover,
-.dispatch .secondary:hover,
-.dispatch .jet:active,
-.dispatch .jet[data-active='true'],
-.dispatch .secondary[aria-pressed='true'] {
-  border-color: var(--flame);
-  color: var(--flame);
-  background-color: var(--shell);
-}
-.dispatch select {
-  min-height: 40px;
-  padding-block: 0.5rem;
-}
-.runChoice {
-  display: flex;
-  align-items: center;
-  padding: 3px;
-  border: 1px solid var(--edge);
-  background: #0d0f1b85;
-  border-radius: 7px;
-}
-.runChoice button {
-  font-size: 0.85rem;
-  line-height: 1;
-  padding: 0.42rem 0.7rem;
-  min-height: 32px;
-  color: var(--dim);
-  border-radius: 4px;
-}
-.runChoice [aria-pressed='true'] {
-  background: var(--metal);
-  color: var(--light);
-}
-.runChoice button:disabled {
-  opacity: 0.82;
-}
-.practiceTools {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-.practiceTools .secondary {
-  padding-inline: 0.75rem;
+.dispatch :is(button, a, select, input):focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: -3px;
+  position: relative;
+  z-index: 4;
 }
 .dispatch .screen canvas:focus-visible {
-  outline: 2px solid var(--flame);
-  outline-offset: -3px;
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
 }
-.dispatch .scrim {
-  background: linear-gradient(100deg, #180b26e0, #1b0e2926 58%, transparent);
-  box-shadow: none;
-  align-items: flex-start;
-  text-align: left;
-  gap: clamp(7px, 1vw, 1.05rem);
-  padding: 0 6% 6%;
-  text-shadow: 0 2px 6px #05030d;
+.dispatch button {
+  letter-spacing: normal;
+  touch-action: manipulation;
 }
-.orbital .scrim {
-  background: linear-gradient(100deg, #070e23e6, #0513342e 59%, transparent);
-}
-.runLocation {
-  font: 500 clamp(0.74rem, 1.15vw, 0.98rem)/1.4 var(--mono);
-  letter-spacing: 0.065em;
-  color: var(--light);
-  text-transform: uppercase;
-}
-.dispatch .scrim strong {
-  font: 400 clamp(2.4rem, 9vw, 8.5rem)/0.87 var(--pixel);
-  letter-spacing: -0.02em;
-  color: #fff4d9;
-  text-shadow:
-    0 5px #ad3b29,
-    0 9px #241120,
-    1px 14px 15px #1a0e25;
-}
-.dispatch .scrim[data-end='true'] strong {
-  font-size: clamp(1.95rem, 7.2vw, 6.6rem);
-}
-.orbital .scrim strong {
-  color: #d8fff6;
-  text-shadow:
-    0 5px #177586,
-    0 9px #091c39,
-    1px 14px 15px #030919;
-}
-.dispatch .scrim .primary {
-  background: var(--flame);
-  border-color: var(--light);
-  color: #110f1c;
-  min-width: 9rem;
-  border-radius: 6px;
-  box-shadow: 0 3px 0 var(--edge);
-  margin-top: 0;
-}
-.dispatch .scrim .row {
-  justify-content: flex-start;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  margin-top: 0.85rem;
-}
-.dispatch .scrim .secondary {
-  background: var(--shell);
-  font-size: 0.86rem;
-}
-.instruments {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  background: #0a0911b5;
-  border-bottom: 1px solid var(--edge);
-  padding: 0.8rem 1.25rem;
-}
-.instruments.moonHUD {
-  grid-template-columns: repeat(5, 1fr);
-}
-.instruments span {
-  font: 500 0.84rem/1.5 var(--mono);
-  color: var(--dim);
+.dispatch .fieldTools,
+.dispatch .runChoice,
+.dispatch .workshop,
+.dispatch .practiceTools,
+.dispatch .pilotSwitches,
+.dispatch .runReport,
+.dispatch .tapeControl,
+.dispatch .workshop :is(a, button) {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.7rem;
-  border-left: 1px solid var(--edge);
+  gap: 0.52rem;
+  flex-wrap: wrap;
 }
-.instruments span:first-child {
-  border: 0;
+.dispatch .fieldTools .square {
+  padding: 0;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  width: 44px;
 }
-.instruments strong {
-  color: var(--light);
-  font-weight: 500;
-  font-size: 1.04rem;
-  white-space: nowrap;
-  line-height: 1.3;
-}
-.instruments span[data-locked='true'] strong {
-  color: var(--flame);
-}
-.instruments span[data-warn='true'] strong {
-  color: #ffa478;
-}
-.dispatch .touch {
-  padding: 0.85rem 1.25rem 0;
+.dispatch .fieldTools .square svg {
+  width: 20px;
+  height: 20px;
 }
 .dispatch .jet {
   min-height: 46px;
-  padding: 0.64rem;
-  line-height: 1.2;
+  min-width: 48px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  justify-content: center;
+  flex-wrap: nowrap;
+}
+.dispatch .jet:disabled,
+.dispatch .runChoice button:disabled:not([aria-pressed='true']) {
+  opacity: 0.65;
+  cursor: default;
+}
+.dispatch .runChoice button,
+.practiceTools button {
+  min-height: 44px;
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+.dispatch .records {
+  font-size: 0.92rem;
+  color: inherit;
+  gap: 0.45rem;
+}
+.dispatch .records b,
+.dispatch .records svg,
+.dispatch .records small {
+  color: var(--primary-ink);
+}
+.dispatch .records small {
+  font-size: 0.87rem;
+}
+.dispatch .practiceTools button {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.68rem;
+}
+.dispatch .practiceTools svg,
+.dispatch .workshop svg {
+  width: 18px;
+  height: 18px;
+}
+.dispatch .instructions,
+.dispatch .runReport p {
+  font:
+    500 0.96rem/1.58 Manrope,
+    sans-serif;
+  margin: 0;
+  color: inherit;
+  max-width: 76ch;
 }
 .dispatch .instructions {
-  font-size: 0.91rem;
-  padding: 1rem 1.25rem;
-  color: var(--dim);
-  line-height: 1.65;
+  margin-block: 0.55rem 0.1rem;
 }
-.dispatch .instructions span {
-  display: block;
-  color: var(--light);
+.dispatch .workshop :is(button, a),
+.dispatch .pilotSwitches label {
+  min-height: 44px;
+  padding: 0.27rem 0.1rem;
+  color: inherit;
+  cursor: pointer;
+  font:
+    650 0.9rem/1.3 Manrope,
+    sans-serif;
 }
-.runReport,
-.tapeControl,
-.workshop {
+.dispatch .pilotSwitches label {
   display: flex;
-  gap: 0.7rem;
   align-items: center;
-  padding: 0.85rem 1.25rem;
+  gap: 0.46rem;
+}
+.dispatch .pilotSwitches input {
+  accent-color: var(--primary-ink);
+  width: 18px;
+  height: 18px;
+}
+.dispatch .workshop,
+.dispatch .pilotSwitches {
+  gap: 0.2rem 1.4rem;
+}
+.dispatch .workshop :is(button, a):hover,
+.dispatch .workshop [aria-pressed='true'] {
+  text-decoration: underline;
+  text-underline-offset: 0.32rem;
+}
+.dispatch .tapeControl {
+  min-width: 0;
+  padding: 0.52rem 1rem;
+  flex: 1 0 100%;
+  font-family: var(--mono-game);
+}
+.dispatch .tapeControl input {
+  height: 44px;
+  accent-color: var(--primary-ink);
+  min-width: 76px;
+  flex: 1;
+}
+.dispatch .tapeControl button,
+.dispatch .runReport button {
+  min-height: 44px;
+  padding: 0.55rem 0.86rem;
+  font-size: 0.95rem;
+}
+.dispatch .runReport {
+  gap: 0.7rem;
+}
+.dispatch .runReport p {
+  flex: 1 1 270px;
+}
+.dispatch .scrim {
+  box-shadow: none;
+  background: none;
+  pointer-events: none;
+  align-items: flex-start;
+  text-align: left;
+}
+.dispatch .scrim button {
+  pointer-events: auto;
+}
+.dispatch .visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.dispatch .screen {
+  min-width: 0;
+}
+.dispatch .screen,
+.dispatch .screen canvas {
+  box-sizing: border-box;
+}
+.dispatch .screen canvas {
+  position: absolute;
+  inset: 0;
+}
+.dispatch .touch {
+  gap: 0.65rem;
+}
+.dispatch select {
+  min-height: 44px;
+  max-width: 100%;
+}
+.dispatch .scrim button,
+.dispatch .flagLocation {
+  text-wrap: balance;
+}
+
+/* Ember Run. A piece of cloth and the bridge itself carry the interface. */
+.summit {
+  --txt: #ffedc8;
+  --primary-ink: #ffcb6e;
+  --ring: #fff8bb;
+  background: #25152b;
+  border-block: 4px solid #673540;
+  box-shadow: inset 0 4px #fead5a;
+}
+.summit .screen {
+  background: #341739 url(/ember/dusk.webp) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+.summit .screen[data-live='true'] canvas {
+  cursor: crosshair;
+}
+.summit .trailRope {
+  height: 5px;
+  background: repeating-linear-gradient(115deg, #984030 0 6px, #ffbb6e 6px 11px, #643044 11px 16px);
+}
+.watchTools {
+  position: absolute;
+  right: 2%;
+  top: 3%;
+  z-index: 2;
+}
+.watchTools .fieldTools {
+  gap: 0.35rem;
+}
+.summit .fieldTools .square {
+  background: #442235;
+  color: #ffe0a6;
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(
+    5px 0,
+    calc(100% - 5px) 0,
+    calc(100% - 5px) 4px,
+    100% 4px,
+    100% calc(100% - 4px),
+    calc(100% - 5px) calc(100% - 4px),
+    calc(100% - 5px) 100%,
+    5px 100%,
+    5px calc(100% - 4px),
+    0 calc(100% - 4px),
+    0 4px,
+    5px 4px
+  );
+  box-shadow:
+    inset 0 3px #f4ae6d,
+    inset 0 -4px #221128;
+}
+.summit .fieldTools .square:is(:hover, :focus-visible) {
+  background: #884330;
+  color: #fff1b1;
+}
+.summit .marchScrim {
+  justify-content: flex-start;
+  align-items: flex-start;
+  text-shadow: 0 3px #521b2d;
+  padding-left: 9%;
+  background: linear-gradient(92deg, #2b102c55, transparent 58%);
+}
+.flagCloth {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  text-align: center;
+  width: 39%;
+  min-height: 66%;
+  padding: 2% 2.5% 5%;
+  color: #ffe299;
+  isolation: isolate;
+  animation: flagDrop 0.45s steps(7, end) 1;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 0 4%,
+      #e9984a 4% 5%,
+      transparent 5% 95%,
+      #e9984a 95% 96%,
+      transparent 96%
+    ),
+    repeating-linear-gradient(90deg, #661e2c36 0 3px, transparent 3px 6px),
+    linear-gradient(90deg, #6e1d31, #aa3323 24%, #a82a21 76%, #6e1d31);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 100%,
+    90% 100%,
+    90% 97%,
+    80% 97%,
+    80% 94%,
+    70% 94%,
+    70% 91%,
+    60% 91%,
+    60% 88%,
+    40% 88%,
+    40% 91%,
+    30% 91%,
+    30% 94%,
+    20% 94%,
+    20% 97%,
+    10% 97%,
+    10% 100%,
+    0 100%
+  );
+}
+@keyframes flagDrop {
+  from {
+    transform: translateY(-42%);
+    opacity: 0.2;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.flagStitch {
+  font-size: clamp(0.8rem, 1.8vw, 1.5rem);
+  line-height: 1;
+  margin-bottom: 0.3rem;
+}
+.flagLocation,
+.summit .splitFlag {
+  font:
+    400 clamp(1.05rem, 2.1vw, 1.78rem)/1.07 Jersey,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.065em;
+}
+.summit .flagCloth strong {
+  color: #ffedbd;
+  margin: 0.25rem 0 1rem;
+  font:
+    400 clamp(2rem, 4.7vw, 4.3rem)/0.87 Jersey,
+    monospace;
+  text-shadow:
+    0 0.06em #e98c37,
+    0 0.11em #401432;
+}
+.summit .flagCloth strong.runLogo {
+  font-size: clamp(2.6rem, 6.85vw, 6.4rem);
+  line-height: 0.76;
+  letter-spacing: 0.02em;
+}
+.summit .runLogo span {
+  display: block;
+  line-height: 0.87;
+  font-size: 0.62em;
+  color: #ffcc72;
+  letter-spacing: 0.18em;
+  margin-left: 0.16em;
+}
+.routeStars {
+  letter-spacing: 0.3em;
+  margin-bottom: 0.35rem;
+}
+.summit .flagCloth button {
+  font-family: Jersey, monospace;
+  font-size: 1.75rem;
+  line-height: 1;
+  min-height: 46px;
+}
+.trailStart {
+  display: flex;
+  align-items: center;
+  gap: 0.53rem;
+  padding: 0.42rem 1.8rem 0.52rem;
+  color: #361935;
+  background: linear-gradient(0deg, #fdaf4e, #ffe79d);
+  border: 3px solid #4f1728;
+  outline: 2px solid #e66c31;
+  box-shadow:
+    inset 0 4px #fff3bb,
+    inset 0 -5px #bf5222,
+    0 5px #3d1024;
+  font-weight: 400;
+}
+.trailStart span {
+  font-size: 0.58em;
+}
+.trailStart:hover,
+.trailStart:focus-visible {
+  background: #fff7c0;
+  transform: translateY(-2px);
+}
+.summit .flagCloth .campAgain {
+  font-size: 1.35rem;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  padding-top: 0.45rem;
+}
+.skyScore {
+  position: absolute;
+  left: 2.6%;
+  top: 3%;
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  text-shadow:
+    2px 2px #351127,
+    -2px 2px #351127,
+    2px -2px #351127,
+    -2px -2px #351127;
+  line-height: 1;
+  pointer-events: none;
+}
+.trailLoot {
+  display: flex;
+  align-items: center;
+  color: #fff3bf;
+  font:
+    400 clamp(1.65rem, 3vw, 2.75rem)/0.95 Jersey,
+    monospace;
+}
+.trailLoot b {
+  font-size: 0.68em;
+  color: #ffca3f;
+  margin-right: 0.37rem;
+}
+.lampArt {
+  width: clamp(22px, 3vw, 37px);
+  height: auto;
+  filter: drop-shadow(0 2px 1px #351127);
+}
+.splitFlag {
+  color: #ffd091;
+}
+.onTrack {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.56rem;
+  padding: 0.25rem 1rem 0.23rem;
+  color: #ffe4a8;
+  font:
+    400 1.32rem Jersey,
+    monospace;
+}
+.summit .touch {
+  display: none;
+  justify-content: center;
+  padding: 0.5rem;
+  background: linear-gradient(180deg, #421c32, #291029);
+}
+.summit[data-mode='playing'] .touch,
+.summit[data-kind='practice'] .touch {
+  display: flex;
+}
+.summit .jet,
+.summit .secondary {
+  background: #6b3240;
+  color: #ffe9b7;
+  border-radius: 0;
+  border: 2px solid #2f1227;
+  box-shadow:
+    inset 0 2px #dc8e51,
+    inset 0 -4px #492034;
+}
+.summit .jet {
+  flex: 1;
+  max-width: 310px;
+  font:
+    400 1.6rem Jersey,
+    monospace;
+  padding: 0.42rem 0.76rem;
+  min-height: 52px;
+}
+.summit .jet[data-active='true'],
+.summit .jet:active,
+.summit .secondary:hover {
+  color: #37172a;
+  background: #ffe6a3;
+}
+.campFooter,
+.summit .runReport {
+  padding: 0.78rem clamp(0.8rem, 2vw, 1.4rem);
+  background: repeating-linear-gradient(0deg, #291626 0 2px, #2c192b 2px 4px);
+}
+.summit .runReport {
+  border-bottom: 1px solid #804148;
+}
+.summit .routeRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.7rem 1.2rem;
+}
+.summit .records {
+  margin-left: auto;
+}
+.summit .runChoice {
+  gap: 0.65rem;
+}
+.summit .runChoice button {
+  position: relative;
+  color: #d5a89c;
+  text-transform: uppercase;
+  background: transparent;
+  padding-inline: 0.62rem;
+  font:
+    400 1.55rem/1 Jersey,
+    monospace;
+  letter-spacing: 0.025em;
+}
+.summit .runChoice button[aria-pressed='true'] {
+  color: #ffd575;
+}
+.summit .runChoice .modePin {
+  margin-right: 0.45rem;
+  font-size: 0.62em;
+  vertical-align: middle;
+}
+.summit .runChoice button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  bottom: 2px;
+  right: 5px;
+  height: 3px;
+  background: #ffb558;
+}
+.summit .runChoice button:hover {
+  color: #fff1af;
+}
+.summit select {
+  border-color: #915049;
+  color: #ffedbf;
+  background-color: #432237;
+  border-radius: 0;
+}
+.summit .practiceTools button {
+  color: #e8c1aa;
+  border: 1px solid #91472e;
+}
+.summit .practiceTools button[aria-pressed='true'] {
+  color: #ffda8b;
+  background: #73303b;
+}
+.summit .instructions {
+  color: #edd1ba;
+}
+.summit .workshop {
+  border-top: 1px solid #5b303c;
+}
+.summit .workshop :is(a, button) {
+  color: #ffd486;
+}
+.posts {
+  margin-top: 0.68rem;
+  padding: 0.5rem 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 1.4rem;
+  align-items: center;
+  background: linear-gradient(100deg, #eec187, #ffe4b2 51%, #eec78f 66%, #e9b470);
+  border-block: 4px solid #99452e;
+  color: #471927;
+}
+.postTracks {
+  position: relative;
+  width: 100%;
+  height: clamp(158px, 14vw, 211px);
+}
+.postTracks svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.postTracks button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 100%;
+  width: 46px;
+  height: 46px;
+  border: 3px solid #65322a;
+  color: #5f2429;
+  background: #ffedbf;
+  box-shadow: 0 3px #a3573d;
+  font:
+    400 1.83rem/1 Jersey,
+    monospace;
+}
+.postTracks button[aria-pressed='true'] {
+  color: #fffce3;
+  background: #a52c18;
+}
+.postTracks button[data-complete='true']:not([aria-pressed='true']) {
+  background: #246052;
+  color: #fff4b1;
+}
+.postTracks button:disabled {
+  opacity: 1;
+  background: #e2bd82;
+  border: 2px dashed #8b5a40;
+  color: #543725;
+  box-shadow: none;
+}
+.postTracks button:focus-visible {
+  outline: 3px solid #292135;
+  outline-offset: 3px;
+  position: absolute;
+}
+.postTracks button b {
+  position: absolute;
+  top: calc(100% - 2px);
+  left: -9px;
+  color: #672b20;
+  width: 58px;
+  font: 700 0.88rem/1.35 system-ui;
+}
+.trailCard h3 {
+  margin: 0.3rem 0;
+  font:
+    400 2.04rem/0.85 Jersey,
+    monospace;
+}
+.trailCard small {
+  font: 700 0.84rem var(--mono-game);
+}
+.trailCard p {
+  color: #521c21;
+  margin: 0.47rem 0;
+  font-size: 0.94rem;
+  line-height: 1.4;
+}
+/* Luna Drift — enamel panel, optical finder, analog rate dial, rocker switches. */
+.orbital {
+  --txt: #24281f;
+  --ring: #197793;
+  --primary-ink: #853800;
+  --mono-game: Plex, 'Courier New', monospace;
+  border: 3px solid #625f55;
+  border-radius: 8px;
+  padding: 0 clamp(10px, 1.35vw, 22px);
+  background:
+    repeating-linear-gradient(45deg, transparent 0 2px, #423c2c06 2px 3px),
+    linear-gradient(117deg, #dedaca, #f1edde 33%, #c2bfb0 93%);
+  box-shadow:
+    inset 0 3px #fffdf3,
+    inset 0 -4px #88867f;
+  color-scheme: light;
+}
+.pilotHead,
+.consoleShelf {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem 1.15rem;
+  flex-wrap: wrap;
+  padding: 0.8rem 0;
+}
+.pilotHead .fieldTools {
+  margin-left: auto;
+  justify-content: flex-end;
+}
+.hullId {
+  font: 700 1.14rem/1.1 var(--mono-game);
+  color: #35332d;
+  letter-spacing: 0.045em;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 0.48rem;
+}
+.hullId i {
+  width: 41px;
+  height: 24px;
+  transform: skew(-19deg);
+  background: repeating-linear-gradient(90deg, #c74424 0 7px, transparent 7px 10px);
+  margin-inline: 0.35rem;
+}
+.compactTarget {
+  display: none;
+}
+.hullId b {
+  color: #b84321;
+  font-weight: 400;
+}
+.orbital .runChoice {
+  gap: 0.15rem;
+  flex-wrap: nowrap;
+}
+.orbital .runChoice button,
+.orbital .practiceTools button,
+.orbital .fieldTools .square,
+.orbital .secondary {
+  color: #202724;
+  text-shadow: 0 1px #fff8;
+  border: 1px solid #767468;
+  border-radius: 4px;
+  padding: 0.55rem 1rem;
+  background: linear-gradient(#f2efe1, #d0ccbb 92%, #a7a491 93%);
+  box-shadow:
+    inset 0 1px #fff9,
+    0 1px 2px #4c48372f;
+}
+.orbital .fieldTools .square {
+  padding: 0;
+}
+.orbital .runChoice button[aria-pressed='true'],
+.orbital .practiceTools button[aria-pressed='true'] {
+  background: #263130;
+  color: #fff9dd;
+  text-shadow: none;
+  box-shadow: inset 0 3px 4px #121718;
+}
+.orbital :is(.fieldTools .square, .secondary, .runChoice button):hover {
+  background: #fff8df;
+  color: #312e20;
+}
+.pilotGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(186px, 18%, 236px);
+  gap: clamp(7px, 1.3vw, 20px);
+  align-items: stretch;
+}
+.orbital .screen {
+  background: #03080a;
+  border: 9px solid #272825;
+  border-radius: 24px;
+  box-shadow:
+    0 0 0 2px #7f7e71,
+    0 2px 3px 3px #fff6;
+  overflow: hidden;
+  place-self: center stretch;
+  aspect-ratio: 2;
+  width: 100%;
+}
+.dispatch .screen:has(canvas[data-close]) {
+  aspect-ratio: 1.4;
+}
+.orbital .screen canvas {
+  image-rendering: auto;
+  outline-offset: -4px;
+}
+.hullMarks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 2px #08080b,
+    inset 0 6px 12px #0202056a,
+    inset 0 -2px 4px #262919;
+  background: radial-gradient(ellipse at 42% 34%, transparent 64%, #02030855);
+  border-radius: 14px;
+}
+.hullMarks i {
+  position: absolute;
+  background: repeating-linear-gradient(90deg, #e1decb 0 2px, transparent 2px 14px);
+  width: 100px;
+  height: 7px;
+  opacity: 0.63;
+  left: calc(50% - 50px);
+}
+.hullMarks i:first-child {
+  top: 0;
+}
+.hullMarks i:nth-child(2) {
+  bottom: 0;
+}
+.hullMarks i:nth-child(3) {
+  top: 50%;
+  left: -46px;
+  transform: rotate(90deg);
+}
+.hullMarks i:nth-child(4) {
+  top: 50%;
+  right: -46px;
+  left: auto;
+  transform: rotate(90deg);
+}
+.orbital .scrim.moduleScrim {
+  color: #fff6e3;
+  background: linear-gradient(90deg, #040711e6 0%, #03071073 36%, transparent 68%);
+  padding: 6%;
+  justify-content: center;
+  gap: 0.9rem;
+  text-shadow: 0 2px 2px #0e1010;
+}
+.orbital .moduleScrim strong {
+  max-width: 9ch;
+  font:
+    790 clamp(2.6rem, 6.65vw, 6.5rem)/0.87 Manrope,
+    sans-serif;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  margin: 0;
+}
+.orbital .moduleScrim[data-end='true'] strong {
+  font-size: clamp(1.7rem, 4.2vw, 4.4rem);
+  max-width: 16ch;
+}
+.windowFix,
+.surveyNumeral,
+.stationStamp {
+  font: 600 clamp(0.91rem, 1.35vw, 1.26rem)/1.2 var(--mono-game);
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+.windowFix {
+  color: #ffb574;
+}
+.surveyNumeral {
+  position: absolute;
+  top: 6%;
+  left: 5%;
+  color: #fff3bd;
+  text-shadow: 0 1px 3px #000;
+  pointer-events: none;
+  font-size: 0.98rem;
+}
+.moduleStart {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  text-transform: uppercase;
+  font:
+    750 1rem/1.1 Manrope,
+    sans-serif;
+  letter-spacing: 0.09em !important;
+  background: #ec5629;
+  color: #1e1612;
+  padding: 0.62rem 1.65rem;
+  border: 2px solid #ffab66;
+  border-radius: 3px;
+  box-shadow: 0 3px #902811;
+  gap: 1rem;
+}
+.moduleStart i {
+  height: 13px;
+  width: 13px;
+  background: #ffe49e;
+  box-shadow:
+    inset 0 1px 2px #ae4c10,
+    0 0 8px #f38e48;
+}
+.moduleStart:is(:hover, :focus-visible) {
+  background: #ffc471;
+  color: #101610;
+}
+.moduleScrim small {
+  color: #fff9da;
+  font: 500 0.9rem var(--mono-game);
+}
+.moduleMeter {
+  display: grid;
+  align-items: center;
+  align-content: space-between;
+  gap: 0.49rem;
+  position: relative;
+  padding: 14px clamp(0.7rem, 1vw, 1.15rem);
+  border-radius: 4px;
+  border: 1px solid #706e62;
+  background: linear-gradient(122deg, #bdbbae, #dfdbcb, #a7a698);
+  box-shadow:
+    inset 0 1px #fffa,
+    0 1px 1px #e6e3dc;
+  text-transform: uppercase;
+  font: 650 0.83rem/1.15 var(--mono-game);
+}
+.moduleMeter b {
+  font: 650 0.93rem var(--mono-game);
+}
+.flightAnnunciator {
+  display: flex;
+  gap: 0.63rem;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  color: #b5edbf;
+  background: #18231f;
+  padding: 0.38rem 0.55rem;
+  border: 3px solid #58564b;
+  border-radius: 3px;
+  letter-spacing: 0.08em;
+}
+.flightAnnunciator i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #a2eeb0;
+  box-shadow: 0 0 7px #c2ffb6;
+}
+.flightAnnunciator[data-warn='true'] {
+  color: #ffdb91;
+  background: #68241a;
+}
+.flightAnnunciator[data-warn='true'] i {
+  background: #ffe5a7;
+  box-shadow: 0 0 7px #f98538;
+}
+.heightDigits,
+.lateralTape div,
+.propGauge div,
+.verticalStatus,
+.spectrum {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.28rem;
+}
+.heightDigits strong {
+  font: 500 clamp(1.28rem, 2.4vw, 2.15rem)/1 var(--mono-game);
+  letter-spacing: 0.08em;
+  color: #e5efdc;
+  background: #181f1c;
+  box-shadow: inset 0 2px 4px #0007;
+  border: 2px solid #747463;
+  padding: 0.14rem 0.44rem;
+}
+.rateDial {
+  width: clamp(117px, 10.7vw, 174px);
+  height: auto;
+  max-width: 100%;
+  margin: auto;
+  filter: drop-shadow(0 2px 1px #151b1b7a);
+}
+.lateralTape i,
+.propGauge i {
+  height: 10px;
+  display: block;
+  position: relative;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), #cdc9b6 calc(10% - 1px) 10%),
+    linear-gradient(90deg, #323534 0 49%, #fdeabe 49% 51%, #323534 51%);
+  margin-top: 0.26rem;
+  box-shadow:
+    0 1px #ffffffe0,
+    inset 0 1px 2px #0007;
+}
+.lateralTape em {
+  display: block;
+  width: 4px;
+  height: 14px;
+  background: #ffb14d;
+  outline: 1px solid #31281b;
+  position: absolute;
+  top: -2px;
+  transform: translateX(-2px);
+}
+.propGauge i {
+  background: #383d34;
+}
+.propGauge em {
+  height: 100%;
+  display: block;
+  background: repeating-linear-gradient(
+    90deg,
+    #69caab 0 calc(10% - 2px),
+    #192f28 calc(10% - 2px) 10%
+  );
+  border-block: 1px solid #14201b;
+}
+.moduleMeter [data-warn='true'] b {
+  color: #821c09;
+}
+.moduleMeter [data-warn='true'] b::before {
+  content: '! ';
+  font-weight: bold;
+}
+.propGauge[data-warn='true'] em {
+  background: #ea582a;
+}
+.spectrum {
+  font-size: 0.77rem;
   flex-wrap: wrap;
 }
-.runReport {
-  padding-bottom: 0;
-}
-.runReport p {
-  flex: 1;
-  min-width: min(100%, 240px);
-  line-height: 1.5;
-  color: var(--light);
-}
-.workshop {
-  border-top: 1px solid var(--edge);
-  padding-block: 0.43rem;
-}
-.workshop a,
-.workshop button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.56rem;
-  min-height: 40px;
-  font-size: 0.9rem;
-  font-weight: 650;
-  color: var(--light);
-}
-.workshop a svg,
-.workshop button svg {
-  color: var(--flame);
-  width: 18px;
-}
-.workshop a:hover,
-.workshop button:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.3rem;
-}
-.workshop [aria-pressed='true'] {
-  color: var(--flame);
-}
-.workshop [aria-pressed='true']::after {
-  content: '';
-  width: 7px;
-  height: 13px;
-  border: solid currentColor;
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
-}
-.tapeControl {
-  padding-bottom: 0;
-  font: 400 0.86rem var(--mono);
-  color: var(--dim);
-}
-.tapeControl span {
-  min-width: 7ch;
-}
-.tapeControl input {
-  accent-color: var(--flame);
-  min-width: min(160px, 100%);
-  height: 34px;
-  flex: 1;
-}
-.tapeControl button {
-  min-height: 40px;
-  font-size: 0.88rem;
+.spectrum b {
   font-weight: 700;
-  line-height: 1.2;
 }
-@media (min-width: 981px) and (hover: hover) and (pointer: fine) {
-  .dispatch .touch:has(.jet:nth-child(2):last-child),
-  .dispatch .touch:has(.jet:nth-child(4)) {
-    display: flex;
-  }
+.consoleShelf {
+  margin-top: 0.19rem;
 }
-@media (max-width: 980px) {
-  .dispatch .toolbar {
-    padding: 0.68rem 0.8rem;
-    gap: 0.48rem;
+.consoleShelf select {
+  border-radius: 3px;
+  border: 2px solid #726f61;
+  background-color: #333636;
+  color: #f5f2e5;
+  font-weight: 550;
+  min-height: 48px;
+}
+.orbital .touch {
+  display: flex;
+  flex: 1 1 232px;
+  justify-content: center;
+  gap: 0.33rem;
+}
+.orbital .jet {
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  border: 2px solid #54554b;
+  color: #eee9d9;
+  background: linear-gradient(0deg, #222727, #383c39 64%, #484a42);
+  box-shadow:
+    0 3px #1a1b1a,
+    inset 0 2px #696b62;
+  border-radius: 4px;
+  padding: 0.5rem 0.85rem;
+  min-width: 70px;
+}
+.orbital .jet:nth-child(2) {
+  background: #cb481f;
+  color: #fff4db;
+  box-shadow:
+    0 3px #562913,
+    inset 0 2px #fb9974;
+}
+.orbital .jet[data-active='true'],
+.orbital .jet:active {
+  background: #ffd082;
+  color: #161d1b;
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.orbital .runReport {
+  border-block: 1px solid #86857f;
+  padding: 1rem 0;
+}
+.resultStrip {
+  flex: 1;
+}
+.resultStrip b,
+.resultStrip code {
+  color: #80290d;
+  font: 600 0.92rem var(--mono-game);
+}
+.resultStrip p {
+  padding-block: 0.27rem;
+}
+.pilotManual {
+  border-top: 1px solid #939387;
+  padding-top: 0.29rem;
+  padding-bottom: 0.78rem;
+}
+.pilotManual .workshop {
+  border-top: 1px solid #bcb7a5;
+}
+.pilotManual .pilotSwitches input {
+  accent-color: #97401f;
+}
+.orbital .practiceTools {
+  gap: 0.27rem;
+}
+.surveySelector {
+  display: flex;
+  align-items: center;
+  gap: 1.3rem;
+  flex-wrap: wrap;
+  padding: 0.68rem 0 1.05rem;
+}
+.surveyCopy {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+.surveyCopy p,
+.surveyCopy small {
+  font-size: 0.94rem;
+  line-height: 1.5;
+  color: #2d3029;
+  margin: 0;
+}
+.surveyCopy small {
+  font-size: 0.9rem;
+}
+.radioBank {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  max-width: 100%;
+  background: #807f72;
+  padding: 4px;
+}
+.radioBank button {
+  min-width: 48px;
+  display: grid;
+  justify-items: center;
+  gap: 0.47rem;
+  padding: 0.45rem;
+  background: linear-gradient(#fffceb, #cec8b6);
+  color: #373727;
+  font: 600 0.91rem var(--mono-game);
+  box-shadow: 0 2px #3d3f33;
+  border-radius: 2px;
+}
+.radioBank span {
+  display: flex;
+  gap: 4px;
+}
+.radioBank i {
+  width: 7px;
+  height: 7px;
+  background: #3e4138;
+  border-radius: 50%;
+}
+.radioBank i[data-lit='true'] {
+  background: #b4ff92;
+  box-shadow: 0 0 3px #99fa63;
+}
+.radioBank button[aria-pressed='true'] {
+  background: #303734;
+  color: #fff0d3;
+  box-shadow: inset 0 2px #061611;
+}
+.radioBank button:disabled {
+  opacity: 1;
+  background: #aaa899;
+  color: #38372e;
+  box-shadow: none;
+  border: 1px dashed #706e62;
+}
+/* Give the finder its full width on small laptops and portrait touch screens. */
+@media (max-width: 1130px) {
+  .pilotGrid {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .instruments {
-    padding: 0.63rem 0.4rem;
+  .moduleMeter {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.9rem;
+    align-items: center;
+    padding: 0.7rem 1rem;
   }
-  .instruments span {
+  .rateDial {
+    display: none;
+  }
+  .heightDigits {
     flex-direction: column;
-    gap: 2px;
-    line-height: 1.4;
+    gap: 0.18rem;
   }
-  .runChoice button {
-    padding: 0.55rem 0.66rem;
-    min-height: 32px;
+  .verticalStatus {
+    flex-wrap: wrap;
   }
-  .workshop,
-  .runReport,
-  .tapeControl {
-    padding-inline: 1rem;
+  .heightDigits strong {
+    padding: 0.17rem 0.4rem;
   }
-  .dispatch .scrim strong {
-    text-shadow:
-      0 3px #ad3b29,
-      0 6px #241120,
-      0 10px 12px #1a0e25;
+  .spectrum {
+    grid-column: 1/-1;
+    justify-content: center;
+    gap: 1.75rem;
   }
-  .orbital .scrim strong {
-    text-shadow:
-      0 3px #177586,
-      0 6px #091c39,
-      0 10px 12px #030919;
+  .consoleShelf .records {
+    font-size: 0.89rem;
   }
-  .dispatch .records {
-    order: 10;
+  .orbital .pilotGrid {
+    gap: 12px;
+  }
+  .hullId {
+    font-size: 1rem;
+  }
+}
+@media (max-width: 920px) {
+  .pilotHead {
+    gap: 0.56rem;
+  }
+  .orbital .fieldTools {
+    gap: 0.21rem;
+  }
+  .orbital .runChoice button {
+    padding-inline: 0.72rem;
+  }
+  .hullId {
+    font-size: 0.86rem;
+  }
+  .hullId i {
+    width: 29px;
+    height: 20px;
+  }
+  .consoleShelf .records {
     width: 100%;
   }
-}
-@media (max-width: 620px) {
-  .dispatch .toolbar {
-    gap: 0.42rem;
-    padding: 0.62rem;
-  }
-  .runChoice button {
-    padding: 0.43rem 0.59rem;
-    font-size: 0.83rem;
-  }
-  .dispatch .toolbar button.square {
-    width: 37px;
-    min-height: 37px;
-  }
-  .dispatch .toolbar .right {
-    gap: 0.32rem;
-  }
-  .dispatch select {
-    order: 5;
-    flex: 1;
-    min-width: 45%;
-    font-size: 0.86rem;
-  }
-  .practiceTools {
-    order: 6;
-    gap: 0.3rem;
-  }
-  .practiceTools button.secondary {
-    padding-inline: 0.46rem;
-    gap: 0.3rem;
-  }
-  .dispatch .toolbar .records {
-    gap: 0.42rem;
-    font-size: 0.82rem;
-  }
-  .dispatch .toolbar .records span {
+  .summit .records {
     margin-left: 0;
   }
-  .dispatch .scrim {
-    padding: 0 4.5% 2%;
-    gap: 6px;
+  .posts {
+    grid-template-columns: 1fr;
+    padding-block: 0.84rem 0.45rem;
   }
-  .runLocation {
-    font-size: 0.67rem;
+  .postTracks {
+    margin-inline: auto;
+    max-width: 575px;
   }
-  .dispatch .scrim .primary,
-  .dispatch .scrim .secondary {
-    font-size: 0.83rem;
-    min-width: auto;
-    min-height: 35px;
-    padding: 0.42rem 0.64rem;
-    gap: 0.37rem;
+  .summit .flagCloth {
+    width: 44%;
+    padding-block: 2% 5%;
+    min-height: 77%;
   }
-  .dispatch .scrim .row {
-    margin-top: 0.45rem;
-    gap: 0.46rem;
-  }
-  .dispatch .scrim strong {
-    font-size: clamp(2rem, 10vw, 3.8rem);
-  }
-  .dispatch .scrim[data-end='true'] strong {
-    font-size: clamp(1.85rem, 8vw, 3.3rem);
-  }
-  .dispatch .instructions {
-    font-size: 0.84rem;
-    padding: 0.8rem 0.85rem;
-  }
-  .instruments {
-    padding: 0.5rem 0.3rem;
-  }
-  .instruments span {
-    font-size: 0.7rem;
-  }
-  .instruments strong {
-    font-size: 0.85rem;
-  }
-  .dispatch .touch {
-    padding: 0.65rem 0.62rem 0;
-    gap: 0.35rem;
-  }
-  .dispatch .jet {
-    font-size: 0.86rem;
-    gap: 0.29rem;
-    padding: 0.58rem 0.25rem;
-    min-height: 44px;
-  }
-  .dispatch .jet svg {
-    width: 17px;
-  }
-  .runReport,
-  .workshop,
-  .tapeControl {
-    padding-inline: 0.74rem;
-    gap: 0.34rem 0.68rem;
-  }
-  .runReport p {
-    font-size: 0.86rem;
-  }
-  .workshop a,
-  .workshop button {
-    font-size: 0.83rem;
-  }
-  .tapeControl input {
-    order: 5;
-    flex-basis: 100%;
+  .flagStitch {
+    display: none;
   }
 }
-@media (max-width: 406px) {
-  .dispatch .toolbar {
-    gap: 0.31rem;
+@media (max-width: 790px) {
+  .pilotHead {
+    justify-content: space-between;
   }
-  .runChoice button {
-    padding: 0.36rem 0.45rem;
+  .pilotHead .fieldTools {
+    margin-left: auto;
+  }
+  .hullId {
+    display: none;
+  }
+  .moduleMeter {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.56rem 0.98rem;
+  }
+  .flightAnnunciator {
     font-size: 0.78rem;
+    gap: 0.25rem;
+    padding: 0.4rem;
   }
-  .dispatch .toolbar .right {
-    gap: 0.2rem;
+  .heightDigits {
+    flex-direction: row;
+    justify-content: center;
+    gap: 0.48rem;
   }
-  .dispatch .toolbar button.square {
-    width: 33px;
-    min-height: 36px;
+  .moduleMeter .verticalStatus {
+    justify-content: center;
+    gap: 0.25rem 0.4rem;
   }
-  .dispatch .toolbar select {
-    min-width: 80%;
-    order: 7;
+  .verticalStatus span:first-child {
+    width: 100%;
+    text-align: center;
   }
-  .dispatch .toolbar .records {
-    font-size: 0.77rem;
+  .orbital .screen {
+    border-width: 5px;
+    border-radius: 12px;
   }
-  .dispatch .instruments span {
-    font-size: 0.63rem;
+  .orbital .scrim.moduleScrim {
+    gap: 0.65rem;
   }
-  .dispatch .instruments strong {
+  .dispatch .tapeControl input {
+    width: 100%;
+    flex-basis: 100%;
+    order: -1;
+  }
+  .dispatch .tapeControl {
+    font-size: 0.82rem;
+    gap: 0.42rem;
+    padding-inline: 0.57rem;
+  }
+  .summit .runChoice {
+    gap: 0.29rem;
+  }
+  .summit .fieldTools {
+    gap: 0.25rem;
+  }
+  .summit .fieldTools .square {
+    width: 43px;
+    height: 43px;
+  }
+  .summit .flagCloth strong {
+    margin-bottom: 0.65rem;
+  }
+  .summit .flagLocation {
+    font-size: 1rem;
+    letter-spacing: 0.03em;
+  }
+  .summit .fieldTools .square svg {
+    width: 18px;
+    height: 18px;
+  }
+  .onTrack {
+    font-size: 1.19rem;
+    line-height: 1.1;
+  }
+}
+@media (max-width: 590px) {
+  .orbital {
+    padding: 0 6px;
+    border-width: 2px;
+  }
+  .pilotHead {
+    padding: 0.37rem 0 0.45rem;
+    gap: 0.45rem;
+  }
+  .pilotHead .runChoice {
+    order: 2;
+    width: 100%;
+  }
+  .orbital .runChoice button {
+    flex: 1;
+    padding: 0.34rem 0.18rem;
+    font-size: 0.88rem;
+  }
+  .hullId {
+    display: flex;
+    margin-left: 0.23rem;
+    font-size: 0.83rem;
+    gap: 0.24rem;
+  }
+  .hullId i {
+    width: 26px;
+    height: 15px;
+  }
+  .pilotHead .fieldTools .square {
+    width: 42px;
+    height: 42px;
+  }
+  .moduleMeter {
+    padding: 0.5rem 0.3rem;
+    gap: 0.52rem 0.55rem;
     font-size: 0.75rem;
   }
-  .orbital .jet {
+  .moduleMeter b {
+    font-size: 0.84rem;
+  }
+  .moduleMeter .heightDigits {
+    gap: 0.15rem;
     flex-direction: column;
-    gap: 2px;
   }
-  .runLocation {
-    font-size: 0.6rem;
+  .moduleMeter .heightDigits strong {
+    font-size: 1.11rem;
+    padding: 0.06rem 0.22rem;
   }
-  .dispatch .scrim .primary,
-  .dispatch .scrim .secondary {
-    padding: 0.32rem 0.53rem;
-    font-size: 0.78rem;
+  .moduleMeter .verticalStatus {
+    gap: 0.03rem 0.22rem;
   }
-  .dispatch .scrim .row {
-    margin-top: 0.32rem;
+  .lateralTape div,
+  .propGauge div {
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+  .flightAnnunciator {
+    font-size: 0.73rem;
+    letter-spacing: 0.02em;
+    border: 1px solid #625d50;
+    padding: 0.43rem 0.1rem;
+  }
+  .flightAnnunciator i {
+    width: 5px;
+    height: 5px;
+  }
+  .spectrum {
+    gap: 1.1rem;
+  }
+  .orbital .scrim.moduleScrim {
+    padding: 5%;
+    gap: 0.45rem;
+  }
+  .orbital .moduleScrim strong {
+    font-size: clamp(1.7rem, 8vw, 3rem);
+  }
+  .orbital .moduleScrim[data-end='true'] strong {
+    font-size: clamp(1.3rem, 6.6vw, 2.4rem);
+  }
+  .windowFix {
+    font-size: 0.74rem;
+    letter-spacing: 0.02em;
+  }
+  .surveyNumeral,
+  .hullId .wideLabel {
+    display: none;
+  }
+  .hullId .compactTarget {
+    display: inline;
+    color: #7c2d0b;
+    font-size: 0.96rem;
+  }
+  .moduleStart {
+    padding: 0.44rem 0.9rem;
+    min-height: 43px;
+    font-size: 0.9rem;
+    gap: 0.75rem;
+  }
+  .moduleScrim small {
+    display: none;
+  }
+  .orbital .pilotGrid {
+    gap: 0.5rem;
+  }
+  .orbital .touch {
+    order: -1;
+    flex: 0 0 100%;
+    gap: 0.27rem;
+    padding: 0;
+  }
+  .consoleShelf {
+    padding: 0.43rem 0;
+    gap: 0.72rem;
+  }
+  .orbital .jet {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.9rem;
+    padding: 0.5rem 0.36rem;
+    gap: 0.23rem;
+  }
+  .orbital .jet svg {
+    width: 17px;
+  }
+  .orbital .touch:has(button:nth-child(4)) .jet:not(:last-child) span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .orbital select {
+    flex: auto;
+  }
+  .stationStamp {
+    font-size: 0.82rem;
+  }
+  .radioBank {
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+  }
+  .surveySelector {
+    gap: 0.62rem;
+  }
+  .dispatch .runReport button,
+  .dispatch .tapeControl button {
+    font-size: 0.84rem;
+    padding: 0.45rem 0.57rem;
+  }
+  .dispatch .instructions {
+    font-size: 0.91rem;
+    line-height: 1.5;
+  }
+  .dispatch .records {
+    gap: 0.3rem;
+    font-size: 0.86rem;
+  }
+  .dispatch .workshop,
+  .dispatch .pilotSwitches {
+    gap: 0.12rem 0.83rem;
+  }
+  .summit .watchTools {
+    top: 2%;
+    right: 1.5%;
+  }
+  .summit .marchScrim {
+    padding-left: 4%;
+  }
+  .summit .flagCloth {
+    width: 50%;
+    min-height: 85%;
+    max-height: 100%;
+    padding: 2% 2.2% 6%;
+  }
+  .summit .flagCloth strong {
+    font-size: clamp(1.6rem, 6vw, 2.2rem);
+    line-height: 0.96;
+    margin: 0.25rem 0 0.52rem;
+  }
+  .summit .flagCloth strong.runLogo {
+    font-size: clamp(2rem, 7.85vw, 3.8rem);
+  }
+  .summit .flagCloth button {
+    min-height: 43px;
+    font-size: 1.35rem;
+  }
+  .trailStart {
+    gap: 0.25rem;
+    padding: 0.3rem 0.9rem 0.44rem;
+  }
+  .skyScore {
+    gap: 0.66rem;
+  }
+  .summit .flagLocation {
+    font-size: 0.92rem;
+    max-width: 18ch;
+    text-align: center;
+  }
+  .summit .splitFlag {
+    font-size: 1.12rem;
+  }
+  .summit .onTrack {
+    font-size: 1.06rem;
+    padding: 0.31rem 0.46rem;
+  }
+  .campFooter {
+    padding: 0.42rem 0.64rem 0.8rem;
+  }
+  .summit .routeRow {
+    gap: 0.48rem 0.7rem;
+  }
+  .summit .runChoice {
+    gap: 0.2rem;
+    width: 100%;
+    justify-content: space-around;
+  }
+  .summit .runChoice button {
+    padding: 0.3rem;
+    font-size: 1.38rem;
+  }
+  .summit .runChoice .modePin {
+    margin-right: 0.25rem;
+  }
+  .summit .flagCloth .campAgain {
+    font-size: 1.13rem;
+    min-height: 40px;
+  }
+  .summit .jet {
+    min-height: 48px;
+    max-width: 100%;
+    padding: 0.4rem;
+  }
+  .summit .routeStars {
+    display: none;
+  }
+  .summit .flagCloth:has(.campAgain) .flagLocation {
+    display: none;
+  }
+  .posts {
+    padding: 0.4rem 0.8rem 0.35rem;
+  }
+  .postTracks {
+    width: calc(100% - 18px);
+    height: 188px;
+  }
+  .postTracks button b {
+    font-size: 0.8rem;
   }
 }
+@media (max-width: 400px) {
+  .orbital .pilotHead .hullId {
+    margin-left: 0;
+    font-size: 0.75rem;
+    letter-spacing: 0;
+  }
+  .pilotHead:has(.fieldTools button:nth-child(4)) .hullId {
+    font-size: 0.77rem;
+  }
+  .orbital .pilotHead .hullId i {
+    display: none;
+  }
+  .orbital .fieldTools .square {
+    width: 39px;
+    height: 42px;
+  }
+  .orbital .pilotHead {
+    gap: 0.32rem;
+  }
+  .orbital .scrim.moduleScrim {
+    gap: 0.33rem;
+    padding: 4%;
+  }
+  .orbital .moduleScrim strong {
+    font-size: 1.5rem;
+    line-height: 0.96;
+    max-width: 16ch;
+  }
+  .orbital .windowFix {
+    font-size: 0.71rem;
+  }
+  .orbital .moduleScrim[data-end='true'] strong {
+    max-width: 18ch;
+    font-size: 1.22rem;
+  }
+  .moduleMeter .spectrum {
+    gap: 0.5rem;
+  }
+  .summit .flagCloth strong.runLogo {
+    font-size: 1.83rem;
+    line-height: 0.84;
+  }
+  .summit .flagCloth strong.runLogo span {
+    font-size: 0.72em;
+  }
+  .summit .flagLocation {
+    font-size: 0.83rem;
+    white-space: nowrap;
+    letter-spacing: 0;
+  }
+  .summit .flagCloth {
+    padding: 2% 1.5% 7%;
+    min-height: 92%;
+  }
+  .summit .flagCloth strong {
+    font-size: 1.4rem;
+    margin-bottom: 0.39rem;
+  }
+  .summit .fieldTools .square {
+    width: 39px;
+    height: 41px;
+  }
+  .summit .watchTools .fieldTools {
+    gap: 3px;
+  }
+  .summit .runChoice button {
+    font-size: 1.17rem;
+  }
+  .summit .flagCloth .trailStart {
+    padding: 0.28rem 0.53rem 0.38rem;
+    font-size: 1.19rem;
+  }
+  .summit .flagCloth:has(.campAgain) strong {
+    margin: 0 0 3px;
+    font-size: 1.1rem;
+  }
+  .skyScore {
+    gap: 0.27rem;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .postTracks {
+    height: 214px;
+  }
+  .summit .posts {
+    padding-inline: 0.35rem;
+  }
+  .dispatch .workshop,
+  .dispatch .pilotSwitches {
+    gap: 0.2rem 0.72rem;
+  }
+}
+
 .dispatch:fullscreen {
   overflow: auto;
   overscroll-behavior: contain;
-  border: 0;
-  border-radius: 0;
+  max-height: 100dvh;
   display: flex;
-  flex-direction: column;
-  justify-content: safe center;
   align-items: center;
+  justify-content: safe center;
+  flex-direction: column;
+  border-radius: 0;
+  border: 0;
 }
 .dispatch:fullscreen > * {
-  width: min(1520px, 100%);
+  width: min(1480px, 100%);
   flex-shrink: 0;
 }
-.dispatch:fullscreen .screen {
-  width: min(1520px, 100%, max(280px, calc(200dvh - 410px)));
-}
 .dispatch:fullscreen .workshop,
-.dispatch:fullscreen .instructions {
+.dispatch:fullscreen .instructions,
+.dispatch:fullscreen .pilotSwitches,
+.dispatch:fullscreen .trailRope {
   display: none;
 }
-.dispatch:fullscreen .toolbar {
-  padding: 0.34rem 0.68rem;
+.summit:fullscreen .screen {
+  width: min(100%, 1520px, max(280px, calc(200dvh - 350px)));
 }
-.dispatch:fullscreen .instruments {
-  padding: 0.49rem 0.3rem;
+.orbital:fullscreen .pilotGrid {
+  width: min(100%, 1520px, max(280px, calc(200dvh - 218px)));
 }
-.dispatch:fullscreen .touch {
-  padding-block: 0.42rem;
-}
-@media (min-width: 1040px) and (pointer: fine) {
-  .dispatch:fullscreen:not(:has(.practiceTools)) .screen {
-    width: min(1520px, 100%, max(280px, calc(200dvh - 320px)));
-  }
-}
-@media (max-height: 520px) and (orientation: landscape) {
-  .dispatch:fullscreen .screen {
-    width: min(100%, max(280px, calc(200dvh - 260px)));
-  }
-  .dispatch:fullscreen .toolbar {
-    min-height: 36px;
-    padding: 2px 0.5rem;
-  }
-  .dispatch:fullscreen .toolbar .records,
-  .dispatch:fullscreen .practiceTools,
-  .dispatch:fullscreen select {
+@media (max-height: 610px) and (orientation: landscape) {
+  .dispatch:fullscreen .campFooter,
+  .dispatch:fullscreen .pilotManual {
     display: none;
   }
-  .dispatch:fullscreen .toolbar .right {
-    margin-left: auto;
+  .summit:fullscreen .screen {
+    width: min(100%, max(280px, calc(200dvh - 218px)));
   }
-  .dispatch:fullscreen .instruments {
-    padding-block: 0.21rem;
+  .summit:fullscreen .flagCloth {
+    min-height: 82%;
+    padding-top: 0.25rem;
   }
-  .dispatch:fullscreen .instruments span {
-    font-size: 0.72rem;
-    flex-direction: row;
+  .summit:fullscreen .flagCloth strong {
+    font-size: clamp(1.3rem, 8dvh, 2.3rem);
+  }
+  .summit:fullscreen .flagCloth .trailStart {
+    font-size: 1.24rem;
+    min-height: 41px;
+  }
+  .summit:fullscreen .flagLocation {
+    font-size: 0.9rem;
+  }
+  .orbital:fullscreen .pilotHead {
+    padding-block: 0.16rem;
+  }
+  .orbital:fullscreen .pilotGrid {
+    grid-template-columns: minmax(0, 1fr) clamp(141px, 25%, 187px);
+    gap: 0.5rem;
+    width: min(100%, max(400px, calc(200dvh - 90px)));
+  }
+  .orbital:fullscreen .moduleMeter {
+    display: flex;
+    flex-direction: column;
     gap: 4px;
-  }
-  .dispatch:fullscreen .touch {
-    padding: 0.18rem 0.5rem;
-  }
-  .dispatch:fullscreen .jet {
-    min-height: 39px;
     padding: 0.3rem;
+    font-size: 0.73rem;
   }
-  .dispatch:fullscreen .scrim strong {
-    font-size: clamp(1.7rem, 9dvh, 3rem);
+  .orbital:fullscreen .moduleMeter > * {
+    width: 100%;
   }
-  .dispatch:fullscreen .scrim .row {
-    margin-top: 0;
+  .orbital:fullscreen .rateDial {
+    display: none;
   }
-  .dispatch:fullscreen .scrim .primary {
-    padding: 0.32rem 0.62rem;
-    font-size: 0.82rem;
-    min-height: 35px;
+  .orbital:fullscreen .moduleMeter .verticalStatus,
+  .orbital:fullscreen .moduleMeter .heightDigits,
+  .orbital:fullscreen .moduleMeter :is(.propGauge, .lateralTape) div {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+  }
+  .orbital:fullscreen .verticalStatus span:first-child {
+    width: auto;
+  }
+  .orbital:fullscreen .heightDigits strong {
+    font-size: 1rem;
+  }
+  .orbital:fullscreen .moduleMeter b {
+    font-size: 0.8rem;
+  }
+  .orbital:fullscreen .moduleScrim {
+    gap: 0.4rem;
+  }
+  .orbital:fullscreen .moduleScrim strong {
+    font-size: 1.7rem;
+    max-width: 15ch;
+  }
+  .orbital:fullscreen .consoleShelf {
+    padding: 0.3rem 0;
+  }
+  .orbital:fullscreen .stationStamp,
+  .orbital:fullscreen .records,
+  .orbital:fullscreen select,
+  .orbital:fullscreen .practiceTools,
+  .orbital:fullscreen .pilotHead .runChoice {
+    display: none;
+  }
+  .orbital:fullscreen .pilotHead .hullId {
+    display: flex;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dispatch * {
+    animation: none !important;
+    transition: none !important;
   }
 }

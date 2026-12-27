@@ -1,0 +1,48 @@
+
+# Amber Circuit assets
+
+## Touring car
+
+The fictional A79 is defined in [the Blender script](../scripts/build-coupe.py).
+It contains a lofted shell, wheel arches, glazing, mirrors, racing numbers,
+rear light bar, exhausts, a splitter, wing and four independent wheel nodes
+referencing one rim and tyre mesh. Model generation, game code, writing and
+testing used OpenAI Codex. No commercial vehicle model, logo, game asset or
+recording is included. This is a fictional vehicle, not a simulator of a real car.
+
+Use Blender 5.3.1 on a new output path. Blender 5.3.1 was used for this GLB.
+The exported mesh is selected explicitly. The startup scene is excluded.
+
+~~~text
+blender --background --factory-startup --python-exit-code 1 --python scripts/build-coupe.py -- a79-new.glb
+~~~
+
+## Photography
+
+These five freely downloadable [Poly Haven CC0 assets](https://polyhaven.com/license)
+were checked on 2026-12-27. The project embeds only game texture tiles, no external
+requests during play. Credits identify the source photographs and processing.
+
+| Asset and link | Authors | Source download |
+| --- | --- | --- |
+| [Alps Field](https://polyhaven.com/a/alps_field) | Andreas Mischok | [Tonemapped JPG](https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/alps_field.jpg) |
+| [Witsand Private Harbor](https://polyhaven.com/a/witsand_private_harbor) | Jenelle van Heerden, photography. Jarod Guest, processing. | [Tonemapped JPG](https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/witsand_private_harbor.jpg) |
+| [Qwantani Night](https://polyhaven.com/a/qwantani_night) | Greg Zaal, photography. Jarod Guest, processing. | [Tonemapped JPG](https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/qwantani_night.jpg) |
+| [Aerial Grass Rock](https://polyhaven.com/a/aerial_grass_rock) | Rob Tuytel | [Diffuse JPG 1K](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_grass_rock/aerial_grass_rock_diff_1k.jpg) |
+| [Asphalt 01](https://polyhaven.com/a/asphalt_01) | Charlotte Baglioni, photography. Dario Barresi, processing. | [Diffuse JPG 1K](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_01/asphalt_01_diff_1k.jpg) |
+
+The sky sampler addresses the upper 9/16 of an equirectangular panorama. The
+asphalt repeats in local road coordinates. The [optional offline packer](../scripts/pack-surfaces.cjs)
+validates each original with SHA-256, crops the unused area below the horizon
+and emits WebP. The packer needs Node 24 and sharp 0.35.4 on its module path.
+You do not need Blender, sharp or any original photographs to build the game.
+
+~~~text
+node scripts/pack-surfaces.cjs path/to/source-jpegs path/to/new-output
+~~~
+
+## Code, type and sound
+
+- Three.js and its bundled GLTFLoader are distributed under the MIT license. See three-license.txt in the built game.
+- Barlow Condensed from the project font set uses the SIL Open Font License. See [the full notice](fonts/barlow-condensed-OFL.txt).
+- Motor, wind, brake, road and rain effects use Web Audio synthesis. There is no music or remote audio.

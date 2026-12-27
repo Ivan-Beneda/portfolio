@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronsUp,
+  ChevronsDown,
   Rewind,
   Music2,
   UserRound,
@@ -14,12 +15,16 @@ import {
   Maximize,
   Minimize,
 } from 'lucide-react';
-import { sites, finish } from '../lib/arcade.ts';
-import { markers, sectionAt, sections, approach, runnerTarget } from '../lib/training.ts';
+import { sites } from '../lib/arcade.ts';
+import { sectionAt, approach } from '../lib/training.ts';
 import { validFrames } from '../lib/pixels.ts';
 import { arrange, rate, readSong } from '../lib/music.ts';
 import { attach } from './runs.js';
-import { Sound, Record, activate, route, get } from './ui.jsx';
+import { Sound, Record, activate, route, get, save } from './ui.jsx';
+
+import { posts, surveys, grades, openRoute, readMedals } from '../lib/campaigns.ts';
+import Trail from './Trail.jsx';
+import Landing from './Landing.jsx';
 
 const courses = [
   ['Kamenná brána', 'Stone gate'],
@@ -91,77 +96,15 @@ function useLoop(active, song, frame) {
     };
   }, [active, song]);
 }
-function Gauges({ t, fly, s, end, training }) {
-  if (!fly) {
-    const goal = runnerTarget(s, markers[training ? sectionAt(end - 1) + 1 : 4]);
-    return (
-      <div className="instruments trackHUD">
-        <span>
-          {t('Kryštály', 'Crystals')}
-          <strong>◆ {s.taken.size}</strong>
-        </span>
-        {training ? (
-          <span>
-            {t('Prekážka', 'Obstacle')}
-            <strong>{goal === null ? '—' : Math.max(0, Math.round(goal)) + ' px'}</strong>
-          </span>
-        ) : (
-          <span>
-            {t('Skóre', 'Score')}
-            <strong>{s.score}</strong>
-          </span>
-        )}
-        <span>
-          {t('Skoky', 'Jumps')}
-          <strong>{2 - s.jumps}/2</strong>
-        </span>
-        <span>
-          {t('Do cieľa', 'Time left')}
-          <strong>{Math.ceil((end - s.tick) / 60)} s</strong>
-        </span>
-      </div>
-    );
-  }
-  const { height, inRange, delta, vertical, lateral } = approach(s);
-  const pct = Math.ceil((100 * s.fuel) / s.site.fuel);
-  return (
-    <div className="instruments moonHUD">
-      <span data-warn={pct < 20}>
-        {t('Palivo', 'Fuel')}
-        <strong>{pct}%</strong>
-      </span>
-      <span>
-        {t('Výška', 'Height')}
-        <strong>{Math.round(height)}</strong>
-      </span>
-      <span data-locked={inRange}>
-        {t('Plocha', 'Pad')}
-        <strong>{inRange ? '✓' : (delta > 0 ? '→' : '←') + Math.round(Math.abs(delta))}</strong>
-      </span>
-      <span data-warn={!vertical}>
-        {t('Pokles', 'Descent')}
-        <strong>
-          {!vertical ? '! ' : ''}
-          {s.vy.toFixed(2)}
-        </strong>
-      </span>
-      <span data-warn={!lateral}>
-        {t('Bok', 'Drift')}
-        <strong>
-          {!lateral ? '! ' : ''}
-          {s.vx.toFixed(2)}
-        </strong>
-      </span>
-    </div>
-  );
-}
 function Review({ t, hud, play, watch, seek, restart, fly }) {
   const { frame, total, key } = hud;
   const held = fly
     ? [key & 2 ? '←' : '·', key & 1 ? '↑' : '·', key & 4 ? '→' : '·'].join(' ')
-    : key
-      ? t('Skok', 'Jump')
-      : '—';
+    : key & 2
+      ? t('Sklz', 'Slide')
+      : key
+        ? t('Skok', 'Jump')
+        : '—';
   return (
     <div className="tapeControl">
       <button className="secondary" onClick={watch}>
@@ -184,13 +127,24 @@ function Review({ t, hud, play, watch, seek, restart, fly }) {
     </div>
   );
 }
-export default function Arcade({ game, t, en }) {
+export default function Arcade(props) {
+  return <FieldGame key={props.game} {...props} />;
+}
+
+function FieldGame({ game, t, en }) {
   const fly = game === 'luna';
   const [stage, setStage] = useState(0),
     [part, setPart] = useState(0),
     [mode, status] = useState('ready');
-  const [training, setTraining] = useState(false),
-    [guide, point] = useState(true),
+  const [kind, choose] = useState('ranked'),
+    [chapter, setChapter] = useState(0);
+  const [marks, setMarks] = useState(() => readMedals(fly, []));
+  const [prefs, setPrefs] = useState({ still: false, detail: true, hold: false, easeRun: false });
+  const [canSave, check] = useState(true),
+    [loading, display] = useState('loading');
+  const training = kind === 'practice',
+    campaign = kind === 'campaign';
+  const [guide, point] = useState(true),
     [slow, ease] = useState(true);
   const [hud, show] = useState(null),
     [attempt, record] = useState(null),
@@ -217,11 +171,62 @@ export default function Arcade({ game, t, en }) {
     ready = mode === 'ready';
   const s = hud?.s,
     site = sites[stage];
-  const end = training && !fly ? sections[part + 1] : finish;
-  const title = fly
-    ? t(...missions[stage])
-    : t(...courses[training ? part : sectionAt(s?.tick ?? 0)]);
-  settings.current = { sound, guide, slow, model: useDrawing ? sprite : null };
+
+  const title = campaign
+    ? t(...(fly ? surveys[chapter].title : posts[chapter].name))
+    : fly
+      ? t(...missions[stage])
+      : t(...courses[training ? part : sectionAt(s?.tick ?? 0)]);
+  settings.current = { sound, guide, slow, model: useDrawing ? sprite : null, en, ...prefs };
+  const saveKey = 'voyage.' + game;
+  useEffect(() => {
+    function readLocal() {
+      const local = readMedals(fly, get(saveKey, []));
+      setMarks((existing) => existing.map((value, i) => Math.max(value, local[i])));
+    }
+    readLocal();
+    const p = get('settings.' + game, {});
+    setPrefs({
+      still: p?.still === true,
+      detail: p?.detail !== false,
+      hold: p?.hold === true,
+      easeRun: p?.easeRun === true,
+    });
+    const last = get('post.' + game, 0);
+    if (openRoute(fly, last, readMedals(fly, get(saveKey, [])))) setChapter(last);
+    window.addEventListener('storage', readLocal);
+    return () => window.removeEventListener('storage', readLocal);
+  }, [fly, saveKey, game]);
+  const open = (i) => openRoute(fly, i, marks);
+  function chooseChapter(index) {
+    if (!open(index) || run) return;
+    if (index === chapter) controls.current.reset();
+    setChapter(index);
+    if (!save('post.' + game, index)) check(false);
+  }
+  function finishLocal(result) {
+    const n = grades(result);
+    const local = readMedals(fly, get(saveKey, []));
+    local[result.chapter] = Math.max(n, local[result.chapter]);
+    setMarks((m) => m.map((v, i) => Math.max(v, local[i])));
+    if (!save(saveKey, local)) check(false);
+  }
+  function option(name, label) {
+    return (
+      <label>
+        <input
+          type="checkbox"
+          checked={prefs[name]}
+          onChange={() => {
+            const p = { ...prefs, [name]: !prefs[name] };
+            setPrefs(p);
+            if (!save('settings.' + game, p)) check(false);
+          }}
+        />
+        {label}
+      </label>
+    );
+  }
   useLoop(run && sound && music, song, hud?.frame || 0);
   useEffect(() => {
     function read() {
@@ -240,16 +245,20 @@ export default function Arcade({ game, t, en }) {
       stage,
       part,
       training,
+      campaign,
+      chapter,
+      loading: display,
+      finishLocal,
       settings,
       show,
       record,
       status,
     });
     return () => controls.current.detach();
-  }, [fly, stage, part, training]);
+  }, [fly, stage, part, training, campaign, chapter]);
   useEffect(() => {
     controls.current.paint?.();
-  }, [guide, useDrawing, sprite]);
+  }, [guide, useDrawing, sprite, prefs, en]);
   const button = (bit, label, icon) => (
     <button
       className="jet"
@@ -272,272 +281,333 @@ export default function Arcade({ game, t, en }) {
       <span>{label}</span>
     </button>
   );
-  const rewind = () => controls.current.rewind();
-  const reset = () => controls.current.reset();
-  return (
-    <div ref={surface} className={'machine dispatch ' + (fly ? 'orbital' : 'summit')}>
-      <div className="toolbar">
-        <div className="runChoice" role="group" aria-label={t('Režim', 'Mode')}>
-          <button disabled={run} aria-pressed={!training} onClick={() => setTraining(false)}>
-            {t('Súťaž', 'Ranked')}
-          </button>
-          <button disabled={run} aria-pressed={training} onClick={() => setTraining(true)}>
-            {t('Tréning', 'Practice')}
-          </button>
-        </div>
-        {fly ? (
-          <select
-            disabled={run}
-            aria-label={t('Pristátie', 'Landing')}
-            value={stage}
-            onChange={(e) => setStage(+e.target.value)}
-          >
-            {missions.map((names, i) => (
-              <option value={i} key={i}>
-                {i + 1} · {t(...names)}
-              </option>
-            ))}
-          </select>
-        ) : training ? (
-          <select
-            disabled={run}
-            value={part}
-            aria-label={t('Úsek', 'Section')}
-            onChange={(e) => setPart(+e.target.value)}
-          >
-            {courses.map((names, i) => (
-              <option value={i} key={i}>
-                {i + 1} · {t(...names)}
-              </option>
-            ))}
-          </select>
-        ) : null}
-        {training ? (
-          <div className="practiceTools">
-            <button className="secondary" aria-pressed={slow} onClick={() => ease(!slow)}>
-              {slow ? '0.6×' : '1.0×'}
-            </button>
-            <button className="secondary" aria-pressed={guide} onClick={() => point(!guide)}>
-              <ScanLine />
-              {t('Dráha', 'Path')}
-            </button>
-          </div>
-        ) : (
-          <Record game={game} t={t} stage={stage} attempt={attempt} />
-        )}
-        <div className="right">
-          <Sound t={t} value={sound} onChange={mute} />
-          {available && (
-            <button
-              className="square"
-              aria-label={
-                big ? t('Zmenšiť hru', 'Exit full screen') : t('Celá obrazovka', 'Full screen')
-              }
-              onClick={async () => {
-                try {
-                  if (big) await document.exitFullscreen();
-                  else await surface.current.requestFullscreen();
-                } catch {
-                  allow(false);
-                }
-              }}
-            >
-              {big ? <Minimize /> : <Maximize />}
-            </button>
-          )}
-          <button className="square" aria-label={t('Reštart', 'Restart')} onClick={reset}>
-            <RotateCcw />
-          </button>
-          {run && (
-            <button
-              className="square"
-              aria-label={t('Pauza', 'Pause')}
-              onClick={() => controls.current.pause()}
-            >
-              <Pause />
-            </button>
-          )}
-        </div>
-      </div>
-      <div className={'screen ' + game}>
-        <canvas
-          ref={board}
-          width="960"
-          height="480"
-          aria-label={fly ? 'Luna Drift' : 'Ember Run'}
-          tabIndex={0}
-          onPointerDown={(e) => {
-            if (!fly && run) controls.current.press(e, 1);
-          }}
-        />
-        {!run && !review && (
-          <div className="scrim" data-end={done}>
-            <span className="runLocation">
-              {training
-                ? t('Tréning', 'Practice')
-                : fly
-                  ? 'L – 0' + (stage + 1)
-                  : '0' + (1 + sectionAt(s?.tick ?? 0)) + ' / 04'}{' '}
-              / {title}
+  const start = () => controls.current.start();
+  const playText = ready
+    ? t('Štart', 'Start')
+    : done
+      ? t('Znova', 'Retry')
+      : t('Pokračovať', 'Resume');
+  const next = campaign
+    ? fly
+      ? chapter + 1 < surveys.length
+        ? [chapter + 1]
+        : []
+      : posts[chapter].next
+    : [];
+  const stars = campaign && s?.win && ('survey' in s || 'path' in s) ? grades(s) : 0;
+  const modeButtons = (
+    <div className="runChoice" role="group" aria-label={t('Režim', 'Mode')}>
+      {[
+        ['ranked', t('Súťaž', 'Ranked')],
+        ['campaign', fly ? t('Prieskum', 'Survey') : t('Hliadka', 'Patrol')],
+        ['practice', t('Tréning', 'Practice')],
+      ].map(([k, label]) => (
+        <button
+          key={k}
+          type="button"
+          disabled={run}
+          aria-pressed={kind === k}
+          onClick={() => choose(k)}
+        >
+          {!fly && kind === k && (
+            <span className="modePin" aria-hidden="true">
+              ◆
             </span>
-            <strong>
-              {ready
-                ? fly
-                  ? 'Luna Drift'
-                  : 'Ember Run'
-                : mode === 'pause'
-                  ? t('Pauza', 'Paused')
-                  : s?.win
-                    ? t('Cieľ dosiahnutý', 'Mission complete')
-                    : fly
-                      ? t('Tvrdé pristátie', 'Hard landing')
-                      : t('Koniec behu', 'Run over')}
-            </strong>
-            <div className="row">
-              <button className="primary" onClick={() => controls.current.start()}>
-                <Play fill="currentColor" />
-                {ready
-                  ? t('Štart', 'Start')
-                  : mode === 'pause'
-                    ? t('Pokračovať', 'Resume')
-                    : t('Znova', 'Retry')}
-              </button>
-              {done && s?.win && fly && stage < sites.length - 1 && (
-                <button className="secondary" onClick={() => setStage(stage + 1)}>
-                  {t('Ďalšia misia', 'Next mission')}
-                </button>
-              )}
-              {done && s?.win && training && !fly && part < 3 && (
-                <button className="secondary" onClick={() => setPart(part + 1)}>
-                  {t('Ďalší úsek', 'Next section')}
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
-      {s && <Gauges t={t} fly={fly} s={s} end={end} training={training} />}
-      {done && s && (
-        <div className="runReport">
-          <p role="status">
-            {fly
-              ? debrief(t, s)
-              : s.win
-                ? t('Za tebou zostali všetky prekážky.', 'All obstacles cleared.')
-                : t('Skús druhý skok pri klesaní.', 'Try the second jump on the way down.')}{' '}
-            {(hud.frame / 60).toFixed(2)} s
-            {fly && s.win && !training ? ' · ' + s.score + ' ' + t('b.', 'pts') : ''}
-          </p>
-          <button className="secondary" onClick={() => controls.current.watch()}>
-            <Play />
-            {t('Prehrať pokus', 'Watch replay')}
-          </button>
-        </div>
+          )}
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+  const canvas = (
+    <canvas
+      ref={board}
+      width="960"
+      height="480"
+      aria-label={fly ? 'Luna Drift' : 'Ember Run'}
+      tabIndex={0}
+      aria-describedby={'help-' + game}
+      onPointerDown={(e) => {
+        if (!fly && run) controls.current.press(e, 1);
+      }}
+    />
+  );
+  const tools = (
+    <div className="fieldTools">
+      <Sound t={t} value={sound} onChange={mute} />
+      {available && (
+        <button
+          className="square"
+          aria-label={
+            big ? t('Zmenšiť hru', 'Exit full screen') : t('Celá obrazovka', 'Full screen')
+          }
+          onClick={async () => {
+            try {
+              if (big) await document.exitFullscreen();
+              else await surface.current.requestFullscreen();
+            } catch {
+              allow(false);
+            }
+          }}
+        >
+          {big ? <Minimize /> : <Maximize />}
+        </button>
       )}
-      {review && hud ? (
-        <Review
-          t={t}
-          hud={hud}
-          fly={fly}
-          play={mode === 'movie'}
-          watch={() => controls.current.watch()}
-          seek={(n) => controls.current.seek(n)}
-          restart={() => controls.current.endReview()}
-        />
+      <button
+        className="square"
+        aria-label={t('Reštart', 'Restart')}
+        onClick={() => controls.current.reset()}
+      >
+        <RotateCcw />
+      </button>
+      {run && (
+        <button
+          className="square"
+          aria-label={t('Pauza', 'Pause')}
+          onClick={() => controls.current.pause()}
+        >
+          <Pause />
+        </button>
+      )}
+    </div>
+  );
+  const score =
+    !training && !campaign ? (
+      <Record game={game} t={t} stage={stage} attempt={attempt?.stage === stage ? attempt : null} />
+    ) : null;
+  const trainingOptions = training ? (
+    <div className="practiceTools">
+      <button aria-pressed={slow} onClick={() => ease(!slow)}>
+        {slow ? '0.6×' : '1.0×'}
+      </button>
+      <button aria-pressed={guide} onClick={() => point(!guide)}>
+        <ScanLine />
+        {t('Dráha', 'Path')}
+      </button>
+    </div>
+  ) : null;
+  const storageFailure = !canSave ? (
+    <p role="status">
+      {t(
+        'Úložisko prehliadača nie je dostupné. Postup ostáva len v tomto okne.',
+        'Browser storage is unavailable. Progress lasts until you leave this page.',
+      )}
+    </p>
+  ) : null;
+  const replay =
+    review && hud ? (
+      <Review
+        t={t}
+        hud={hud}
+        fly={fly}
+        play={mode === 'movie'}
+        watch={() => controls.current.watch()}
+        seek={(n) => controls.current.seek(n)}
+        restart={() => controls.current.endReview()}
+      />
+    ) : null;
+  const touch = (
+    <div className="touch">
+      {fly ? (
+        <>
+          {button(2, t('Vľavo', 'Left'), <ChevronLeft />)}
+          {button(1, t('Ťah', 'Thrust'), <ChevronsUp />)}
+          {button(4, t('Vpravo', 'Right'), <ChevronRight />)}
+        </>
       ) : (
-        <div className="touch">
-          {fly ? (
-            <>
-              {button(2, t('Vľavo', 'Left'), <ChevronLeft />)}
-              {button(1, t('Ťah', 'Thrust'), <ChevronsUp />)}
-              {button(4, t('Vpravo', 'Right'), <ChevronRight />)}
-            </>
-          ) : (
-            button(1, t('Skok', 'Jump'), <ChevronsUp />)
-          )}
-          {training && (
-            <button
-              className="jet"
-              disabled={!hud?.frame}
-              onClick={rewind}
-              aria-label={t('Vrátiť dve sekundy', 'Rewind two seconds')}
-            >
-              <Rewind />2 s
-            </button>
-          )}
-        </div>
+        <>
+          {campaign && button(2, t('Sklz', 'Slide'), <ChevronsDown />)}
+          {button(1, t('Skok', 'Jump'), <ChevronsUp />)}
+        </>
       )}
-      <p className="instructions">
-        {fly
-          ? t(
-              'Šípkami do strán manévruj. Šípka hore alebo medzerník brzdí pád. Pristaň medzi svetlami so zvislou rýchlosťou do ' +
-                String(site.limit).replace('.', ',') +
-                ' a bočnou do 1,2.',
-              'Steer left and right. Hold Up or Space to brake. Land between the lights with descent speed at or below ' +
-                site.limit +
-                ' and drift at or below 1.2.',
-            )
-          : t(
-              'Medzerníkom alebo ťuknutím skoč. Vo vzduchu môžeš skočiť ešte raz. ',
-              'Press Space or tap to jump. Jump again in the air. ',
-            ) +
-            (training
+      {training && (
+        <button
+          className="jet"
+          disabled={!hud?.frame}
+          onClick={() => controls.current.rewind()}
+          aria-label={t('Vrátiť dve sekundy', 'Rewind two seconds')}
+        >
+          <Rewind />2 s
+        </button>
+      )}
+    </div>
+  );
+  const actions =
+    done && s?.win ? (
+      <>
+        {campaign ? (
+          next.map((i) => (
+            <button className="secondary" key={i} onClick={() => chooseChapter(i)}>
+              {t(...(fly ? surveys[i].title : posts[i].name))}
+            </button>
+          ))
+        ) : fly && stage < sites.length - 1 ? (
+          <button className="secondary" onClick={() => setStage(stage + 1)}>
+            {t('Ďalšia misia', 'Next mission')}
+          </button>
+        ) : training && !fly && part < 3 ? (
+          <button className="secondary" onClick={() => setPart(part + 1)}>
+            {t('Ďalší úsek', 'Next section')}
+          </button>
+        ) : null}
+      </>
+    ) : null;
+  const limit = campaign && fly ? surveys[chapter].limit : site.limit;
+  const attemptReview = (
+    <button className="secondary" onClick={() => controls.current.watch()}>
+      <Play />
+      {t('Prehrať pokus', 'Watch replay')}
+    </button>
+  );
+  const instructions = (
+    <p className="instructions" id={'help-' + game}>
+      {fly
+        ? t(
+            'Šípky do strán ovládajú bočné trysky. Hore alebo medzerník brzdí pád. Pristaň medzi svetlami s klesaním do ' +
+              String(limit).replace('.', ',') +
+              ' a posunom do 1,2.',
+            'Steer sideways with the arrow keys. Press Up or Space to brake. Land between the lights with descent at or below ' +
+              limit +
+              ' and drift at or below 1.2.',
+          )
+        : t(
+            'Medzerníkom alebo ťuknutím skoč. Vo vzduchu môžeš skočiť ešte raz. ',
+            'Press Space or tap to jump. Jump once more in the air. ',
+          ) +
+          (campaign
+            ? t('Podrž ↓ alebo S na sklz a rýchly pád.', 'Hold ↓ or S to slide and drop.')
+            : training
               ? t('Dostaň sa po najbližšiu vlajku.', 'Reach the next flag.')
               : t(
                   'Zbieraj kryštály a vydrž 55 sekúnd.',
                   'Collect crystals and survive for 55 seconds.',
                 ))}{' '}
-        {t('P pozastaví hru, R ju reštartuje.', 'P pauses, R restarts.')}
-        {training && (
-          <span>
-            {t(
-              'Tréning sa do rekordov nezapočítava. Z vráti hru o dve sekundy. ',
-              'Practice runs do not affect records. Z rewinds two seconds. ',
-            )}
-            {guide &&
-              (fly
-                ? t(
-                    'Bodky ukazujú let pri nezmenenom ťahu.',
-                    'Dots predict the flight while you hold these controls.',
-                  )
-                : t('Bodky ukazujú dráhu po skoku.', 'Dots predict where a jump would take you.'))}
-          </span>
-        )}
-      </p>
-      <div className="workshop">
-        {!fly &&
-          (sprite ? (
-            <button aria-pressed={useDrawing} onClick={() => toggleArt(!useDrawing)}>
-              <UserRound />
-              {t('Vlastná postava', 'Custom character')}
-            </button>
-          ) : (
-            <a href={route('pixels', en)}>
-              <UserRound />
-              {t('Nakresli si postavu', 'Draw a character')}
-            </a>
-          ))}
-        {song ? (
-          <button
-            aria-pressed={music && sound}
-            onClick={() => {
-              if (!music || !sound) {
-                activate();
-                mute(true);
-                listen(true);
-              } else listen(false);
-            }}
-          >
-            <Music2 />
-            {t('Vlastná hudba', 'Custom music')} · {song.bpm} BPM
+      {t('P pozastaví hru, R ju reštartuje.', 'P pauses, R restarts.')}
+      {training && (
+        <span>
+          {t(
+            ' Tréning sa do rekordov nezapočítava. Z vráti hru o dve sekundy. ',
+            ' Practice does not affect scores. Z rewinds two seconds. ',
+          )}
+          {guide &&
+            (fly
+              ? t('Bodky ukazujú let pri nezmenenom ťahu.', 'Dots predict your current burn.')
+              : t('Bodky ukazujú dráhu po skoku.', 'Dots predict the next jump.'))}
+        </span>
+      )}
+      {campaign && (
+        <span>
+          {t(
+            ' Postup sa ukladá iba v tomto prehliadači.',
+            ' Progress is saved in this browser only.',
+          )}
+        </span>
+      )}
+    </p>
+  );
+  const switches = (
+    <div className="pilotSwitches">
+      {campaign &&
+        (fly
+          ? option('hold', t('Automatické brzdenie', 'Auto brake'))
+          : option('easeRun', t('Miernejšie tempo', 'Relaxed pace')))}
+      {option('still', t('Menej pohybu', 'Reduced motion'))}
+      {fly && option('detail', t('Jemné detaily', 'High detail'))}
+      {loading === 'fallback' && fly && (
+        <span role="status">{t('Záložná kresba povrchu', 'Fallback terrain')}</span>
+      )}
+    </div>
+  );
+  const workshop = (
+    <div className="workshop">
+      {!fly &&
+        (sprite ? (
+          <button aria-pressed={useDrawing} onClick={() => toggleArt(!useDrawing)}>
+            <UserRound />
+            {t('Vlastná postava', 'Custom character')}
+            {useDrawing && <span aria-hidden="true">✓</span>}
           </button>
         ) : (
-          <a href={route('tune', en)}>
-            <Music2 />
-            {t('Zlož si hudbu', 'Write a soundtrack')}
+          <a href={route('pixels', en)}>
+            <UserRound />
+            {t('Nakresli si postavu', 'Draw a character')}
           </a>
-        )}
-      </div>
+        ))}
+      {song ? (
+        <button
+          aria-pressed={music && sound}
+          onClick={() => {
+            if (!music || !sound) {
+              activate();
+              mute(true);
+              listen(true);
+            } else listen(false);
+          }}
+        >
+          <Music2 />
+          {t('Vlastná hudba', 'Custom music')} · {song.bpm} BPM
+          {music && sound && <span aria-hidden="true">✓</span>}
+        </button>
+      ) : (
+        <a href={route('tune', en)}>
+          <Music2 />
+          {t('Zlož si hudbu', 'Write a soundtrack')}
+        </a>
+      )}
+    </div>
+  );
+  const View = fly ? Landing : Trail;
+  return (
+    <div
+      ref={surface}
+      className={'dispatch ' + (fly ? 'orbital' : 'summit')}
+      data-mode={mode}
+      data-kind={kind}
+    >
+      <View
+        {...{
+          t,
+          canvas,
+          tools,
+          modeButtons,
+          controls,
+          training,
+          campaign,
+          chapter,
+          marks,
+          open,
+          part,
+          setPart,
+          courses,
+          score,
+          actions,
+          run,
+          ready,
+          review,
+          done,
+          s,
+          hud,
+          start,
+          title,
+          playText,
+          attemptReview,
+          workshop,
+          instructions,
+          storageFailure,
+          stars,
+          trainingOptions,
+          touch,
+          replay,
+          stage,
+          setStage,
+          missions,
+          debrief,
+          loading,
+        }}
+        setChapter={chooseChapter}
+        settings={switches}
+        hold={prefs.hold}
+      />
     </div>
   );
 }

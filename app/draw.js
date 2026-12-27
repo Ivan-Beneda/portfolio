@@ -1,5 +1,7 @@
-import { floorY, runnerX, track, finish, terrain, padY, sites } from '../lib/arcade.ts';
-import { approach, trajectory, flightTrace, sections } from '../lib/training.ts';
+import { floorY, runnerX, track, finish } from '../lib/arcade.ts';
+import { trajectory, sections } from '../lib/training.ts';
+export { drawLander } from './landing.js';
+import { fireHeight } from '../lib/campaigns.ts';
 import { dusk } from './scenery.js';
 
 export const hood = [
@@ -93,9 +95,11 @@ export function drawRunner(c, s, opts = {}) {
         y = 120 + ((i * 71 + s.tick / 2) % 255);
       rect(c, x, y, 3, 3, '#ffe4959e');
     }
-  for (const q of track.hazards) {
+  const course = s.path ?? track;
+  for (const q of course.hazards) {
     const x = q.x - s.scroll;
     if (x > 960 || x + q.w < 0) continue;
+    if (q.kind && obstacles(c, q, x, time, s.tick)) continue;
     const n = Math.max(2, Math.round(q.w / 23)),
       w = q.w / n;
     // A solid base and corner studs visibly bound the collision area.
@@ -115,7 +119,7 @@ export function drawRunner(c, s, opts = {}) {
     for (const a of [x, x + q.w - 4]) rect(c, a, floorY - q.h + 6, 4, q.h - 5, '#ffb9a2');
     rect(c, x - 2, floorY - 7, q.w + 4, 7, '#2d1226');
   }
-  track.gems.forEach((g, i) => {
+  course.gems.forEach((g, i) => {
     const x = g.x - s.scroll,
       y = g.y + Math.sin(time / 9 + i) * 3;
     if (x > 980 || x < -20) return;
@@ -125,6 +129,10 @@ export function drawRunner(c, s, opts = {}) {
         while (t > frame - 22 && t >= 0 && frames[t]?.s.taken.has(i)) t--;
         flare(c, x, y, frame - t, 9, '#ffe271');
       }
+      return;
+    }
+    if (g.wick) {
+      lantern(c, x, y, g.wick, time);
       return;
     }
     halo(c, x, y, 29, '#ffe854b0');
@@ -163,6 +171,11 @@ export function drawRunner(c, s, opts = {}) {
       rect(c, p.x - 2, p.y - 4, 4, 4, p.hit ? '#ff5361' : '#fffbd9');
     }
   }
+  c.save();
+  if (s.slide) {
+    c.translate(0, floorY * 0.48);
+    c.scale(1, 0.52);
+  }
   if (model?.length) {
     const f = model[Math.floor(time / 8) % model.length];
     sprite(c, f.match(/.{16}/g), palette, runnerX - 24, y - 1, 3);
@@ -175,161 +188,111 @@ export function drawRunner(c, s, opts = {}) {
     }
     sprite(c, hood, palette, runnerX - 20, y, 3, pose);
   }
-  const w = (960 * s.tick) / finish;
-  rect(c, 0, 472, 960, 8, '#38233d');
-  rect(c, 0, 472, w, 8, '#ffc25e');
-  for (const k of sections.slice(1, -1)) rect(c, (960 * k) / finish - 1, 470, 3, 10, '#fff7dd');
+  c.restore();
+  trailMark(c, s, opts);
 }
 
-const vessel = [
-  '...........k...........',
-  '...........k...........',
-  '...........y...........',
-  '.........fffff.........',
-  '........ffhhhff........',
-  '.......fhwhhhhhf.......',
-  '......fhwwwwwhhhf......',
-  '.....fhvvvvvvvvvhf.....',
-  '.....fhvaaaaaabvhf.....',
-  '...oofhvaabbvvbvhfoo...',
-  '..oyofhvbbbvvvvvhfoyo..',
-  '.vooofhvvvvvvvvvhfooov.',
-  '.vbbbfhhhhhhhhhhhfbbbv.',
-  '..vvvfooooyyyoooofvvv..',
-  '....vkbbhhhhhhbbkv.....',
-  '....vv..mvvvvvm..vv....',
-  '...vwh..vmvvvmv..hwv...',
-  '...vh....vvvvv....hv...',
-  '..vh...............hv..',
-  '.fyyhf...........fhyyf.',
-];
-const metals = {
-  a: '#a2f8f6',
-  b: '#248ab3',
-  v: '#0b1830',
-  w: '#ffffff',
-  h: '#cadceb',
-  y: '#ffdc80',
-  o: '#ed803e',
-  f: '#182d47',
-  m: '#637a8f',
-  k: '#ff653b',
-};
-function shuttle(c, s, mask) {
-  const { x, y, tick, fuel } = s;
-  if (!s.done && fuel > 0) {
-    if (mask & 1) {
-      const len = 23 + 2 * Math.round(Math.sin(tick * 2) * 4);
-      halo(c, x, y + 23, 37, '#ffbb59aa');
-      for (let i = 0; i < len; i += 2) {
-        const n = 7 - (i * 6) / len;
-        rect(c, x - n, y + 14 + i, n * 2, 2, i > len * 0.68 ? '#ff702a' : '#ffc751');
-        if (i < len * 0.57) rect(c, x - n * 0.64, y + 14 + i, n * 1.28, 2, '#fffde6');
-      }
-    }
-    for (const dir of [1, -1])
-      if (mask & (dir === 1 ? 2 : 4)) {
-        for (let i = 0; i < 6; i++)
-          rect(
-            c,
-            x + (21 + i * 3) * dir,
-            y - 2 + i * 0.45,
-            3,
-            5 - i * 0.6,
-            i > 2 ? '#ff9541' : '#fff3b1',
-          );
-      }
-  }
-  for (const [j, row] of vessel.entries())
-    for (let i = 0; i < row.length; i++) {
-      const color = metals[row[i]];
-      if (color) rect(c, x + i * 2 - 23, y + j * 2 - 22, 2, 2, color);
-    }
-  rect(c, x - 1, y - 22, 2, 4, tick % 100 < 45 ? '#ffeada' : '#db6445');
+function lantern(c, x, y, lit, time) {
+  const sway = Math.round(Math.sin(time * 0.047 + x * 0.003) * 2);
+  halo(c, x, y, 49, '#ffb61ca9');
+  rect(c, x - 4, y - 24, 9, 5, '#2b1327');
+  rect(c, x - 9, y - 19, 19, 7, '#2b1327');
+  rect(c, x - 14, y - 15, 29, 30, '#36172b');
+  rect(c, x - 10, y - 12, 21, 24, '#ed4e23');
+  rect(c, x - 7, y - 12, 15, 24, '#ffb124');
+  rect(c, x - 3 + sway, y - 7, 6, 16, '#fff6b8');
+  rect(c, x - 15, y - 16, 31, 3, '#fddb7f');
+  rect(c, x - 15, y + 12, 31, 3, '#ffdd8e');
+  rect(c, x - 9, y + 15, 19, 4, '#59212d');
+  for (let i = 0; i < lit; i++) rect(c, x - lit * 4 + i * 8 + 2, y + 20, 4, 7, '#ffdf95');
 }
-function ice(c, s) {
-  for (let x = 0; x < 960; x += 4) {
-    const y = terrain(s, x);
-    rect(c, x, y, 4, 480 - y, '#09162e');
-    rect(c, x, y, 4, 5, '#93e4eb');
-    rect(c, x, y + 5, 4, 17 + Math.sin(x * 0.15) * 9, '#297295');
-    rect(c, x, y + 12, 4, 11 + Math.sin(x * 0.32) * 8, '#153e62');
-    if (x % 24 === 0) {
-      rect(c, x, y + 34 + 14 * Math.sin(x), 7, 4, '#164066');
-      rect(c, x + 7, y + 49, 4, 12, '#102949');
+function obstacles(c, b, x, t, tick) {
+  const w = b.w,
+    h = fireHeight(b, tick),
+    y = floorY;
+  if (b.kind === 'beam') {
+    for (let k = 0; k < 8; k++) {
+      const left = x + (k * w) / 8;
+      rect(c, left, y - 137, w / 8, 97, k % 2 ? '#49223c' : '#331635');
+      rect(c, left + 4, y - 129, 3, 68, '#613344');
     }
-  }
-  for (let i = 0; i < 15; i++) {
-    const x = (i * 1937 + 111) % 960,
-      y = terrain(s, x);
-    if (Math.abs(s.site.pad - x) < s.site.width / 2 + 40) continue;
-    for (let j = 0; j < 4; j++) rect(c, x + 5 * j, y - 2 - 2 * j, 5, 7 + 2 * j, '#5295bb');
-  }
-}
-export function drawLander(c, s, mask, opts = {}) {
-  const { guide, reduced, frames = [], frame = 0 } = opts;
-  c.clearRect(0, 0, 960, 480);
-  const stage = sites.indexOf(s.site);
-  c.fillStyle =
-    ['#06234839', '#30165a50', '#210a1e47', '#16333328', '#08133770'][stage] || '#06234839';
-  c.fillRect(0, 0, 960, 480);
-  const t = reduced ? 0 : s.tick;
-  for (let i = 0; i < 70; i++) {
-    const x = ((37 + t * 0.22) * i) % 960,
-      y = (i * 937 + Math.sin(i) * 43) % 330;
-    if (i < 58) rect(c, (i * 643) % 960, y, 2, 2, '#c0f1ff88');
-    else if (!reduced)
-      rect(
-        c,
-        (x * 0.02 + 950 + i * 483 - t * 0.23) % 960,
-        30 + ((i * 59 + t * 0.43) % 410),
-        2,
-        2,
-        '#d7f0ffb3',
-      );
-  }
-  const { pad, width } = s.site;
-  const a = approach(s);
-  const target = a.inRange && a.vertical && a.lateral;
-  if (!reduced && s.y > 305 && mask & 1) {
-    for (let i = 0; i < 30; i++) {
-      const x = s.x + (((i * 479 + t * 3) % 142) - 71);
-      if (x > 0 && x < 960) rect(c, x, terrain(s, x) - 6 - ((i * 28 + t) % 22), 3, 3, '#99d6efa8');
+    for (const level of [139, 66, 47]) {
+      rect(c, x - 2, y - level, w + 4, 16, '#23122a');
+      rect(c, x - 2, y - level, w + 4, 3, '#f4af60');
+      rect(c, x + 2, y - level + 4, w - 2, 7, '#974535');
+      for (let j = 6; j < w; j += 30) rect(c, x + j, y - level + 6, 3, 4, '#ffd191');
     }
+    for (const d of [1, -1])
+      for (let i = 0; i < 6; i++) {
+        rect(c, x + w / 2 + d * i * 4 - 2, y - 82 - i * 4, 5, 7, '#ffe690');
+        rect(c, x + w / 2 + d * i * 4 - 2, y - 98 - i * 4, 5, 7, '#ef6e29');
+      }
+    for (let j = 0; j < w - 15; j += 19) rect(c, x + j, y - 31, 10, 3, '#ffe9b0');
+    return true;
   }
-  ice(c, s);
-  // Physical contact is measured under both landing feet, 15 units either side.
-  rect(c, pad - width / 2, padY, width, 6, target ? '#a6ffe4' : '#ffd78b');
-  rect(c, pad - width / 2, padY + 7, width, 9, '#184053');
-  for (let i = 0; i < width - 10; i += 16) rect(c, pad - width / 2 + i, padY + 7, 9, 7, '#338b88');
-  for (const d of [-1, 1]) {
-    const x = pad + (d * width) / 2;
-    rect(c, x - 2, padY - 23, 4, 23, '#d7efff');
-    halo(c, x, padY - 23, 20, '#ffbd519e');
-    rect(c, x - 4, padY - 28, 8, 7, t % 80 < 35 ? '#fffac9' : '#ffb137');
-    for (let i = 0; i < 5; i++) {
-      rect(c, pad + d * (i * 5 + 5), padY - 10 + i * 2, 4, 3, '#ddfff7');
-      rect(c, pad + d * (i * 5 + 5), padY + 31 + i * 2, 4, 3, '#62b3bc');
-    }
-  }
-  for (let j = frame % 4; j < frame; j += 4) {
-    const p = frames[j].s;
-    rect(c, p.x - 1, p.y, 3, 3, frames[j].key & 1 ? '#ffb875' : '#bbf9ff93');
-  }
-  if (!s.done) {
-    for (let j = s.y + 32; j < terrain(s, s.x); j += 12) rect(c, s.x - 1, j, 2, 4, '#f4fcff9a');
-    if (guide) {
-      for (const p of flightTrace(s, mask)) {
-        rect(c, p.x - 3, p.y - 3, 7, 7, '#111f37');
-        rect(c, p.x - 2, p.y - 2, 5, 5, p.hit ? '#ff8c69' : '#f8ffda');
+  if (b.kind === 'fire') {
+    rect(c, x - 1, y - 14, w + 2, 15, '#2a0e25');
+    halo(c, x + w / 2, y - h * 0.46, 85, '#f851209f');
+    for (let k = 0; k < 7; k++) {
+      const tx = x + 6 + (k * (w - 11)) / 6,
+        sz = k === 3 ? h : h * (0.45 + 0.27 * Math.sin(t * 0.21 + k));
+      for (let i = 0; i < sz; i += 4) {
+        const xx = tx + Math.round(3 * Math.sin(i * 0.14 + k + t * 0.24));
+        rect(c, xx - 7, y - i - 4, 14, 4, i > sz * 0.67 ? '#ff8b23' : '#d62c1e');
+        if (i < sz * 0.68) rect(c, xx - 4, y - i - 4, 7, 4, i > sz * 0.32 ? '#ffda48' : '#fff4b6');
       }
     }
+    for (let k = 0; k < 4; k++) rect(c, x - 3 + (k * (w - 5)) / 3, y - 8, 11, 8, '#412036');
+    return true;
   }
-  if (guide || s.done) {
-    c.font = '700 18px Plex, monospace';
-    c.textAlign = 'center';
-    c.fillStyle = '#b9ffef';
-    c.fillText('L – 0' + (stage + 1), pad, padY + 61);
+  if (b.kind === 'gap') {
+    const fade = c.createLinearGradient(0, y, 0, 480);
+    fade.addColorStop(0, '#150c24');
+    fade.addColorStop(0.58, '#54213e');
+    fade.addColorStop(1, '#e95628');
+    rect(c, x, y, w + 0.5, 480 - y, fade);
+    for (let i = 0; i < 19; i++)
+      rect(c, x + ((i * 37) % w), y + 90 - ((i * 13 + t * 0.64) % 77), 3, 3, '#ffcd7696');
+    for (const side of [-1, 1]) {
+      const wall = side < 0 ? x : x + w;
+      rect(c, wall - 3, y + 1, 6, 89, '#ef562e');
+      for (let i = 0; i < 5; i++) {
+        rect(c, wall + side * (4 + i * 8) - 4, y, 7, 9, i % 2 ? '#43182e' : '#ffce60');
+        rect(c, wall + side * 7 - 3, y + 16 + i * 13, 5, 4, '#ff9779');
+      }
+    }
+    return true;
   }
-  shuttle(c, s, mask);
+  return false;
+}
+function trailMark(c, s, opts) {
+  const end = s.path?.end ?? finish;
+  const start = 0;
+  const flags = s.path?.ticks ?? sections;
+  // The spanning bridge carries both remaining distance and the next post.
+  const part = (s.tick - start) / (end - start);
+  for (let i = 1; i <= 27; i++) {
+    const x = i * 27 + 104;
+    c.fillStyle = i / 27 <= part ? '#ffd77b' : '#78425c';
+    c.fillRect(x, 449, 7, 5);
+  }
+  rect(c, 110 + 709 * part, 444, 4, 15, '#fff3bd');
+  for (const k of flags) {
+    const x = 110 + (709 * k) / end;
+    const col = s.tick >= k ? '#ffbd50' : '#985670';
+    rect(c, x - 2, 425, 5, 29, '#341533');
+    rect(c, x - 1, 424, 3, 27, '#edb573');
+    for (let i = 0; i < 4; i++) rect(c, x + i * 4, 424 + i, 4, 13 - i * 2, col);
+  }
+  if (opts.mode === 'ready') return;
+  // Two feather shapes follow the courier. An empty outline means that
+  // a jump has been spent. No text covers the approaching obstacle.
+  for (let j = 0; j < 2; j++) {
+    const x = runnerX - 45 - j * 14,
+      y = s.y - 37;
+    const live = j < 2 - s.jumps;
+    for (let k = 0; k < 5; k++) rect(c, x - k * 3, y - k * 3, 5 + k, 8, '#381e32');
+    if (live)
+      for (let k = 0; k < 5; k++) rect(c, x - k * 3 + 1, y - k * 3 + 1, 4 + k, 4, '#ffe79d');
+  }
 }

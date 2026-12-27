@@ -359,3 +359,28 @@ test('Opening the gallery cancels an in-flight film without starting audio behin
   assert.ok(await page.locator('.playback video').evaluate((v) => v.paused && v.currentTime > 0));
   await close(page, button);
 });
+
+test('A zoom request is kept when the next image is still in transit', async (t) => {
+  const page = await pageFor(t, 1024, 800);
+  const id = 'vetrisko';
+  const url = screenshotUrl(id, screenshots[id][1][0]);
+  let resume;
+  const gate = new Promise((resolve) => (resume = resolve));
+  await page.route('**' + url, async (route) => {
+    await gate;
+    await route.continue().catch(() => {});
+  });
+  const button = await ready(page, id);
+  await button.click({ noWaitAfter: true });
+  await check(page, id, 0);
+  try {
+    await page.keyboard.press('ArrowRight');
+    await page.locator('.proofSurface[aria-busy=true]').waitFor();
+    await page.keyboard.press('z');
+    assert.equal(await page.locator('.proofScale').textContent(), '2×');
+  } finally { resume(); }
+  await check(page, id, 1, false, 2);
+  await page.keyboard.press('ArrowRight');
+  await check(page, id, 2);
+  await close(page, button);
+});

@@ -18,6 +18,8 @@
     "test:browser": "node tests/browser.cjs",
     "test:projects": "node --test --test-concurrency=1 tests/picks.cjs tests/studies.cjs tests/creation.cjs tests/boards.cjs tests/arcade.cjs tests/gallery.cjs tests/film-routes.cjs tests/embeds.cjs",
     "test:studio": "node tests/studio.cjs",
+    "test:campaigns": "node --test tests/patrols.cjs",
+    "test:recordings": "node --test tests/masters.cjs",
     "previews": "node scripts/thumbnails.mjs && node scripts/previews.mjs"
   },
   "dependencies": {
