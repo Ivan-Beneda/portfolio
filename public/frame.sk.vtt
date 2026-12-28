@@ -1,0 +1,40 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.060
+Porovnaj päť behov aj ich medián.
+
+00:00:03.180 --> 00:00:06.450
+Pri detailnej geometrii trvá snímka dlhšie,
+hoci čas GPU klesol o 17,8 %.
+
+00:00:06.700 --> 00:00:10.360
+V Protisvite sleduj rovnakú trasu
+so snímaním a bez neho.
+
+00:00:10.650 --> 00:00:14.540
+Krok 267 trvá pri snímaní 184,30 ms.
+Bez snímania len 5,04 ms.
+
+00:00:15.150 --> 00:00:18.640
+Celá trasa má 3 178 krokov.
+Vyberieme zimnú záhradu.
+
+00:00:18.840 --> 00:00:22.070
+Druhá dvojica behov ukáže
+rovnaký zásah v kroku 838.
+
+00:00:22.240 --> 00:00:25.640
+Pod kupolou sa presuň
+k záberu s tieňom.
+
+00:00:25.920 --> 00:00:29.450
+V tomto výreze prekročilo časový limit
+šesť zo 189 snímok.
+
+00:00:29.600 --> 00:00:32.620
+Výkyvy sú zoradené podľa času nad limitom.
+Prvý je krok 2466.
+
+00:00:32.780 --> 00:00:35.870
+Otvor tento úsek v Perfette
+alebo si ho ulož ako CSV.
