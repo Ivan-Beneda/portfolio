@@ -1,0 +1,31 @@
+WEBVTT
+
+00:00:00.120 --> 00:00:02.070
+Osem trhov, 24 uzavretých hodín.
+
+00:00:02.160 --> 00:00:05.910
+Vyberiem včerajší deň v UTC.
+Šípkami prejdem po riadku SOL.
+
+00:00:05.980 --> 00:00:08.500
+Rozpätie vychádza z maxima a minima.
+
+00:00:08.550 --> 00:00:10.950
+Teraz vidno počet obchodov za hodinu.
+
+00:00:11.030 --> 00:00:15.680
+V grafoch SOL a ETH posuniem čas.
+Kurzor sleduje rovnakú hodinu.
+
+00:00:15.760 --> 00:00:18.380
+Porovnanie začína na indexe 100.
+
+00:00:18.460 --> 00:00:20.820
+Pokles sa meria od priebežného maxima.
+
+00:00:20.890 --> 00:00:24.080
+V tabuľke porovnám ceny a oba indexy
+po jednotlivých hodinách.
+
+00:00:24.170 --> 00:00:27.810
+Z mapy exportujem 192 riadkov do CSV.
