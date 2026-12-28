@@ -144,7 +144,7 @@ for (const en of [false, true])
       );
       // A game frame may still be navigating while this local button opens a dialog.
       // Wait for the actual viewer and image instead of the iframe navigation.
-      await head.click({ noWaitAfter: true, timeout: 60000 }).catch(error => {
+      await head.click({ noWaitAfter: true, timeout: 60000 }).catch((error) => {
         throw new Error(id + ' at ' + width + '×' + height + ' – ' + error.message);
       });
       await page.locator('dialog.proofViewer[open]').waitFor();
@@ -165,7 +165,12 @@ test('The longest filmstrip keeps its caption and all thumbnails inside the view
   const [id, frames] = Object.entries(screenshots).sort((a, b) => b[1].length - a[1].length)[0];
   const open = await ready(page, id);
   await open.click({ noWaitAfter: true });
-  for (const [width, height] of [[1060, 560], [1280, 720], [1920, 1080], [2560, 1440]]) {
+  for (const [width, height] of [
+    [1060, 560],
+    [1280, 720],
+    [1920, 1080],
+    [2560, 1440],
+  ]) {
     await page.setViewportSize({ width, height });
     await page.locator('.proofRail button').last().click();
     await check(page, id, frames.length - 1);
@@ -227,9 +232,13 @@ test('Tab, arrow wraparound, pointer zoom and panning without a keyboard trap', 
   const after = await shot.boundingBox();
   // A second row of thumbnails changes fitted height. The selected pixel
   // centres when possible and stops at the image edge if the pan runs out.
-  const [left, view, limit] = await p.locator('.proofSurface').evaluate((area) => [
-    area.getBoundingClientRect().left, area.clientWidth, area.scrollWidth - area.clientWidth,
-  ]);
+  const [left, view, limit] = await p
+    .locator('.proofSurface')
+    .evaluate((area) => [
+      area.getBoundingClientRect().left,
+      area.clientWidth,
+      area.scrollWidth - area.clientWidth,
+    ]);
   const expected = Math.min(limit, Math.max(0, after.width * 0.68 - view / 2));
   assert.ok(Math.abs(scroll[0] - expected) < 3, JSON.stringify({ scroll, expected }));
   assert.ok(Math.abs(after.x - (left - expected)) < 3);
@@ -295,13 +304,13 @@ test('Mobile tap, horizontal swipe, scroll inside zoom and landscape', async (t)
   await p.locator('.proofScale').tap();
   await check(p, id, 0);
   await p.locator('.proofButtons button').first().tap();
-  await check(p, id, 4);
+  await check(p, id, screenshots[id].length - 1);
   await p.setViewportSize({ width: 844, height: 390 });
-  await check(p, id, 4);
+  await check(p, id, screenshots[id].length - 1);
   await p.locator('.proofZoom button:last-child').tap();
-  await check(p, id, 4, false, 2);
+  await check(p, id, screenshots[id].length - 1, false, 2);
   await p.setViewportSize({ width: 320, height: 640 });
-  await check(p, id, 4, false, 2);
+  await check(p, id, screenshots[id].length - 1, false, 2);
   await p.locator('.proofClose').tap();
   await p.locator('.proofViewer').waitFor({ state: 'hidden' });
   assert.ok(await trigger.evaluate((b) => b === document.activeElement));
@@ -378,7 +387,9 @@ test('A zoom request is kept when the next image is still in transit', async (t)
     await page.locator('.proofSurface[aria-busy=true]').waitFor();
     await page.keyboard.press('z');
     assert.equal(await page.locator('.proofScale').textContent(), '2×');
-  } finally { resume(); }
+  } finally {
+    resume();
+  }
   await check(page, id, 1, false, 2);
   await page.keyboard.press('ArrowRight');
   await check(page, id, 2);

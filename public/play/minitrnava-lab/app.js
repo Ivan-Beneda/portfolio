@@ -1,4 +1,4 @@
-import { t, sk, fmt, one, all, desk, notify, csv, ready } from './client.js';
+import { t, sk, fmt, one, all, desk, notify, csv, ready, afterRead } from './client.js';
 import {
   places,
   cards,
@@ -36,6 +36,9 @@ import {
   describe,
 } from './family.js';
 import { inCity, mealOps, mealTotals, deskQueue } from './data.js';
+import { journey } from './journey.js';
+import { workshop, playTool, hasBench, clearBench } from './workshop.js';
+import { settings, ribbon, journal, savePostcard, sound, cinema, dayline } from './festival.js';
 const root = one('#app');
 const firstView = new URLSearchParams(location.search).get('tab');
 let state,
@@ -45,6 +48,7 @@ let state,
   place = 0,
   counter = 0,
   list = false,
+  folded = false,
   returnTask = null,
   showFilm = false;
 const tr = (arr) => arr[sk ? 0 : 1],
@@ -116,7 +120,7 @@ function stationList() {
   return `<div class="stationList">${places.map((p, i) => btn('pick:' + i, '<i style="background:' + p.color + '"></i><b>' + name(i) + '</b><small>' + available(i) + '</small>', i === place ? 'chosen' : '')).join('')}</div>`;
 }
 function map() {
-  return `<div class="scenery">${landscape(state.funded)}
+  return `<div class="scenery">${landscape(state.funded, state.minute, place, sk)}
  ${sites
    .map(([x, y], i) => {
      let stateClass = i === place ? 'picked' : '';
@@ -126,6 +130,7 @@ function map() {
      return `<button data-do="pick:${i}" class="pin ${stateClass} ${job ? 'working' : ''}" style="left:${x / 10}%;top:${y / 7.1}%;--shade:${places[i].color}" aria-pressed="${place === i}" aria-description="${job ? t('Tvoja zmena', 'Your shift') : available(i)}"><span>${name(i)} ${job ? '<b aria-hidden="true">✓</b>' : i < 5 ? '<b class="' + (full ? 'closed' : '') + '">' + (full ? 0 : free(state, i)) + '</b>' : ''}</span></button>`;
    })
    .join('')}
+ <button data-do="eat:${person}" class="pin eatHere" style="left:81%;top:88.3%"><span>${t('Jedáleň', 'Canteen')}</span></button>
  </div>`;
 }
 function voucher(v) {
@@ -146,11 +151,21 @@ function election(isOperator) {
     })
     .join('');
 }
+function dayRoute() {
+  const j = journey(state, person);
+  if (j.complete) return large('journal:' + person, t('Otvoriť pohľadnicu', 'Open postcard'));
+  if (j.next === 'meal') return large('eat:' + person, t('Vybrať občerstvenie', 'Choose a snack'));
+  if (j.next === 'pickup') return large('goNext:' + person, t('K výdaju', 'Go to pickup'));
+  if (j.next === 'vote' && state.people[person].ticket)
+    return large('pick:6', t('Hlasovať na radnici', 'Vote at the town hall'));
+  return '';
+}
 function explore() {
   const p = state.people[person],
     site = places[place],
     w = p.work;
   const open = collectable(state, person);
+  const route = place === 5 && !open.length ? dayRoute() : '';
   const intro = `${prefix(site.job ? tr(site.job) : t('Služby mesta', 'City services'))}<h2>${name(place)}</h2><p>${tr(site.text)}</p>`;
   if (place === 5)
     return (
@@ -163,15 +178,21 @@ function explore() {
                 large('cash:' + person + ':' + v.number, t('Vybrať výplatu', 'Collect pay'))
             )
             .join('')
-        : p.wallet >= FEE && !p.ticket
-          ? large('pick:7', t('Ísť do kina', 'Go to the cinema')) +
-            btn('pick:6', t('Hlasovať na radnici', 'Vote at the town hall'), 'light wide')
-          : '<p class="note">' +
-            t(
-              'Žiadne šeky na vyplatenie. Vyber si prácu na mape.',
-              'No vouchers are waiting. Pick a job on the map.'
-            ) +
-            '</p>') +
+        : route +
+          (p.wallet >= FEE && !p.ticket
+            ? btn('pick:7', t('Ísť do kina', 'Go to the cinema'), 'light wide')
+            : '') +
+          (p.wallet >= FEE && !p.ticket && p.vote === null && state.funded === null
+            ? btn('pick:6', t('Hlasovať na radnici', 'Vote at the town hall'), 'light wide')
+            : '') +
+          (!route && (p.wallet < FEE || p.ticket)
+            ? '<p class="note">' +
+              t(
+                'Žiadne šeky na vyplatenie. Vyber si prácu na mape.',
+                'No vouchers are waiting. Pick a job on the map.'
+              ) +
+              '</p>'
+            : '')) +
       state.stubs
         .filter((v) => v.person === person && v.paid !== null)
         .reverse()
@@ -270,7 +291,7 @@ function myWork() {
     const q = places[w.place].tasks[w.done];
     return (
       panel +
-      `<h3 class="question">${t(q[0], q[1])}</h3><div class="answers">${q
+      `<div class="answerAlt">${t('Alebo odpovedz priamo', 'Or answer directly')}</div><h3 class="question">${t(q[0], q[1])}</h3><div class="answers">${q
         .slice(2, 5)
         .map((a, i) => btn('answer:' + i, tr(a), 'wide'))
         .join(
@@ -292,23 +313,38 @@ function myWork() {
 function player() {
   const p = state.people[person],
     unpaid = collectable(state, person);
-  return `<div class="cityGrid">
- <section class="mapPanel"><div class="mapHead"><div><h1>${t('Mesto detí', 'City of children')}</h1><p>${t('Čísla na mape ukazujú voľné miesta.', 'Numbers show free places.')}</p></div>
- ${btn('list', icon(list ? 'play' : 'menu') + t(list ? 'Mapa' : 'Zoznam', list ? 'Map' : 'List'), 'switch')}</div>
- ${list ? stationList() : map()}
- <div class="caption"><span>${t('Ukážková mapa', 'Illustrative map')}</span><span>${t('Otvorené', 'Open')} 08:00 – 14:30</span></div></section>
+  const craft = p.work?.place === place && hasBench(p.work);
+  const table = craft && !folded;
+  const toggle = craft
+    ? btn(
+        'fold',
+        icon(table ? 'play' : 'desk') + t(table ? 'Mapa' : 'Úloha', table ? 'Map' : 'Task'),
+        'switch'
+      )
+    : btn(
+        'list',
+        icon(list ? 'play' : 'menu') + t(list ? 'Mapa' : 'Zoznam', list ? 'Map' : 'List'),
+        'switch'
+      );
+  return `<div class="cityGrid${table ? ' atWork' : ''}">
+ <section class="mapPanel"><div class="mapHead"><div><h1>${table ? name(place) : t('Mesto detí', 'City of children')}</h1>
+ <p>${table ? t('Vyskúšaj si remeslo alebo zvoľ textovú odpoveď.', 'Try the tools or choose a text answer.') : t('Čísla na mape ukazujú voľné miesta.', 'Numbers show free places.')}</p></div>
+ <div class="mapTools">${settings()}${toggle}</div></div>
+ ${table ? workshop(person, p.work) : list ? stationList() : map()}
+ <div class="caption"><span>${t('Neoficiálna hra · miniTrnava', 'Unofficial game · miniTrnava')}</span><span>08:00 – 14:30</span></div></section>
  <aside id="panel">${identity()}
- ${inCity(state, person) ? paySteps(state, person) : ''}
+ ${ribbon(state, person)}
+ ${inCity(state, person) && (p.work || unpaid.length) ? paySteps(state, person) : ''}
  ${unpaid.length && place !== 5 ? btn('pick:5', t('V banke čaká šek', 'Voucher waiting') + ' ' + coin(unpaid.reduce((n, v) => n + wage(v.mins).net, 0)), 'pay wide') : ''}
  <div class="bodyPanel">${!inCity(state, person) ? '<h2>' + t('Herná karta', 'Player pass') + '</h2><p>' + t('Táto karta práve nemá vstup do mesta. Skontroluj stav na Matrike.', 'No active day stamp for this player. Check the registry.') + '</p>' + large('profile:' + person, t('Zobraziť kartu', 'Open pass')) : p.work?.place === place ? myWork() : explore()}</div>
- <div class="passport">${prefix(t('Moje pečiatky', 'My stamps'))}<div>${places
+ <div class="passport">${prefix(t('Vyskúšané remeslá', 'Jobs tried') + ' · ' + journey(state, person).jobs.length + '/5')}<div>${places
    .slice(0, 5)
    .map(
      (p, i) =>
-       `<button data-do="stamp:${i}" title="${name(i)}" aria-label="${name(i)} · ${state.stubs.some(v => v.person === person && v.place === i) ? t('pečiatka získaná', 'stamp earned') : t('bez pečiatky', 'no stamp')}"><span aria-hidden="true" style="--paper:${p.color}" class="${state.stubs.some((v) => v.person === person && v.place === i) ? 'stamp' : 'blank'}">${name(i)[0]}</span></button>`
+       `<button data-do="stamp:${i}" title="${name(i)}" aria-label="${name(i)} · ${state.stubs.some((v) => v.person === person && v.place === i) ? t('pečiatka získaná', 'stamp earned') : t('bez pečiatky', 'no stamp')}"><span aria-hidden="true" style="--paper:${p.color}" class="${state.stubs.some((v) => v.person === person && v.place === i) ? 'stamp' : 'blank'}">${name(i)[0]}</span></button>`
    )
    .join('')}</div></div></aside></div>
- <div class="familyCallout"><div>${icon('gate')}<span><b>${t('Vyskúšaj vstup na štadión', 'Try a stadium check-in')}</b><small>${t('Priprav kartu ako rodič, načítaj QR a sleduj herný deň.', 'Prepare a parent pass, scan the QR code and follow the day.')}</small></span></div>${btn('tab:home', t('Rodinné karty', 'Family passes') + icon('arrow'), 'light')}</div>`;
+ <div class="familyCallout"><div>${icon('gate')}<span><b>${t('Vyskúšaj vstup na štadión', 'Try a stadium check-in')}</b><small>${t('Priprav kartu ako rodič, načítaj QR a sleduj herný deň.', 'Prepare a parent pass, scan the QR code and follow the day.')}</small></span></div>${btn('family', t('Rodinné karty', 'Family passes') + icon('arrow'), 'light')}</div>`;
 }
 
 function staff(id) {
@@ -334,7 +370,23 @@ function station() {
   const bank = counter === 5;
   const jobs = workers(state, counter);
   const recent = state.stubs.filter((v) => bank || v.place === counter).reverse();
-  const pending = recent.filter((v) => canCash(state, v));
+  const pending = recent.filter((v) => canCash(state, v)).sort((a, b) => deadline(a) - deadline(b));
+  const held = jobs.filter((id) => state.people[id].work.start === null).length;
+  const signed = jobs.filter((id) => readyToSign(state, state.people[id].work)).length;
+  const phases = bank
+    ? [
+        [t('Na vyplatenie', 'Pending'), pending.length],
+        [
+          t('Do 15 minút', 'Due in 15 min'),
+          pending.filter((v) => deadline(v) <= state.minute + 15).length,
+        ],
+        [t('Vyplatené', 'Paid'), recent.filter((v) => v.paid !== null).length],
+      ]
+    : [
+        [t('Na nástup', 'Waiting'), held],
+        [t('Pracujú', 'Working'), jobs.length - held - signed],
+        [t('Na podpis', 'Ready to sign'), signed],
+      ];
   return `<div class="sectionHead"><div>${prefix(t('Vedúci stanovišťa', 'Station manager'))}<h1>${t('Pracovné karty', 'Work cards')}</h1></div>
  ${btn('tab:play', icon('back') + t('Do mesta', 'City'), 'light')}</div>
  <div class="ops"><nav class="selector" aria-label="${t('Stanovištia', 'Stations')}">${places
@@ -360,6 +412,7 @@ function station() {
  <div class="card queue">
  <div class="between"><h2>${name(counter)}</h2>${prefix(bank ? t('Výplaty', 'Payouts') : t('Obsadené', 'Occupied') + ' ' + jobs.length + ' / ' + state.limits[counter])}</div>
  <p>${bank ? t('Skontroluj vystavené šeky a vyplať odmenu na príslušnú kartu. Daň sa pripíše mestu.', 'Check each voucher and pay the corresponding card. The tax goes to the city.') : t('Potvrď nástup, nechaj hráča splniť dve úlohy a po odpracovaní zmeny vystav šek.', 'Confirm arrivals, help players complete two tasks and sign a voucher after the shift.')}</p>
+ <div class="queuePhases">${phases.map(([label, count]) => `<span>${label}<strong>${count}</strong></span>`).join('')}</div>
  ${bank ? pending.map((v) => '<div class="bankItem">' + voucher(v) + large('cash:' + v.person + ':' + v.number, t('Vyplatiť', 'Pay') + ' · ' + kid(v.person)) + '</div>').join('') || '<p class="note">' + t('Na vyplatenie nečaká žiadny šek.', 'No vouchers awaiting payment.') + '</p>' : (jobs.map(staff).join('') || '<p class="note">' + t('Zatiaľ nikto nečaká. V meste si vyber prácu.', 'No arrivals yet. Pick a job in the city.') + '</p>') + btn('visit:' + counter, t('Otvoriť ponuku', 'View job') + icon('arrow'), 'light')}
  ${recent.length ? '<h3>' + t('Kniha šekov', 'Vouchers') + '</h3>' + recent.map((v) => row(badge(v.number - 1) + ' · ' + kid(v.person) + ' · ' + name(v.place), v.paid === null ? (canCash(state, v) ? t('Do ', 'Until ') + time(deadline(v)) : t('Prepadol', 'Expired')) : time(v.paid) + ' · ' + coin(wage(v.mins).net))).join('') : ''}</div></div>`;
 }
@@ -405,26 +458,56 @@ function nextActions() {
     meal: t('Vydať jedlo', 'Serve meal'),
     work: t('Dokončiť úlohy', 'Finish tasks'),
   };
-  return '<section class="nextActions"><h2 tabindex="-1">' +
-    t('Na vybavenie', 'Waiting for help') + ' · ' + queue.length + '</h2>' +
-    (queue.length ? queue.map(({ kind, id, by, amount, tickets }) => {
-      const job = state.people[id].work;
-      const where = kind === 'bank' ? name(5) + ' · ' + amount + ' T'
-        : kind === 'meal' ? tabs.food + ' · ' + tickets.map(n => 'J' + String(n).padStart(3, '0')).join(', ')
-        : kind === 'entry' || kind === 'pickup' ? tabs.gate : name(job.place);
-      const timeLabel = by === null ? '—' :
-        (kind === 'bank' || kind === 'start' ? t('do ', 'by ') : '') + time(by);
-      const urgent = by !== null && by <= state.minute + 15;
-      return btn('task:' + id + ':' + kind,
-        '<time>' + timeLabel + '</time><b>' + kid(id) + ' ' + badge(id) +
-        '</b><span>' + tasks[kind] + '</span><small>' + where + '</small>' + icon('arrow'),
-        urgent ? 'urgent' : '');
-    }).join('') : '<p>' + t('Teraz nikto nečaká.', 'No one is waiting.') + '</p>') +
-    '</section>';
+  return (
+    '<section class="nextActions"><h2 tabindex="-1">' +
+    t('Na vybavenie', 'Waiting for help') +
+    ' · ' +
+    queue.length +
+    '</h2>' +
+    (queue.length
+      ? queue
+          .map(({ kind, id, by, amount, tickets }) => {
+            const job = state.people[id].work;
+            const where =
+              kind === 'bank'
+                ? name(5) + ' · ' + amount + ' T'
+                : kind === 'meal'
+                  ? tabs.food +
+                    ' · ' +
+                    tickets.map((n) => 'J' + String(n).padStart(3, '0')).join(', ')
+                  : kind === 'entry' || kind === 'pickup'
+                    ? tabs.gate
+                    : name(job.place);
+            const timeLabel =
+              by === null
+                ? '—'
+                : (kind === 'bank' || kind === 'start' ? t('do ', 'by ') : '') + time(by);
+            const urgent = by !== null && by <= state.minute + 15;
+            return btn(
+              'task:' + id + ':' + kind,
+              '<time>' +
+                timeLabel +
+                '</time><b>' +
+                kid(id) +
+                ' ' +
+                badge(id) +
+                '</b><span>' +
+                tasks[kind] +
+                '</span><small>' +
+                where +
+                '</small>' +
+                icon('arrow'),
+              urgent ? 'urgent' : ''
+            );
+          })
+          .join('')
+      : '<p>' + t('Teraz nikto nečaká.', 'No one is waiting.') + '</p>') +
+    '</section>'
+  );
 }
 function showTask(id, kind) {
   // A phone can update an entry during a refresh. Never jump by list index.
-  if (!deskQueue(state).some(row => row.id === id && row.kind === kind)) return;
+  if (!deskQueue(state).some((row) => row.id === id && row.kind === kind)) return;
   returnTask = 'task:' + id + ':' + kind;
   let selector;
   if (kind === 'work') {
@@ -433,13 +516,13 @@ function showTask(id, kind) {
   } else if (['start', 'sign', 'bank'].includes(kind)) {
     counter = kind === 'bank' ? 5 : state.people[id].work.place;
     tab = 'desk';
-    selector = kind === 'bank' ? '[data-do^="cash:' + id + ':"]'
-      : '[data-do="' + kind + ':' + id + '"]';
+    selector =
+      kind === 'bank' ? '[data-do^="cash:' + id + ':"]' : '[data-do="' + kind + ':' + id + '"]';
   } else {
     tab = kind === 'meal' ? 'food' : 'gate';
     openCounter(tab);
-    selector = kind === 'meal' ? '[data-do^="serveMeal:' + id + ':"]'
-      : '[data-player="' + id + '"]';
+    selector =
+      kind === 'meal' ? '[data-do^="serveMeal:' + id + ':"]' : '[data-player="' + id + '"]';
   }
   render();
   const target = one(selector);
@@ -457,6 +540,7 @@ function management() {
   return `<div class="sectionHead"><div>${prefix(t('Organizátor', 'Organiser') + ' · ' + time(state.minute))}<h1>${t('Herný deň', 'City dashboard')}</h1></div><div class="controls"><a class="openWall" href="?display=1&amp;lang=${sk ? 'sk' : 'en'}" target="_blank" rel="noopener">${t('Tabuľa na premietanie', 'Projector board')} ↗</a>${btn('passes', t('Tlačiť karty', 'Print passes'), 'light')}${btn('ledger', icon('download') + t('Výplaty CSV', 'Pay CSV'), 'light')}${btn('print', t('Tlačiť', 'Print'), 'light')}</div></div>
  <div class="stats">${num(used + ' / ' + cap, t('Obsadené miesta', 'Occupied places'))}${num(issues, t('Čaká na nástup', 'Waiting to start'))}${num(coin(cash.owed), t('Na vyplatenie', 'Awaiting payment'))}${num(coin(cash.funds), t('Pokladnica mesta', 'City treasury'))}</div>
  ${serviceLine(state)}
+ ${dayline(state)}
  ${nextActions()}
  <div class="dash"><section class="card"><h2>${t('Stanovištia', 'Stations')}</h2><p>${t('Zmeň počet miest alebo otvor stanovište cez jeho názov.', 'Adjust capacity or select a station to open its desk.')}</p>
  ${places
@@ -498,6 +582,7 @@ function wall() {
   root.innerHTML = `<article class="wall">
  <div class="sectionHead"><div class="brand">${fruit()}<div><b>Trnky</b><span>miniTrnava</span></div></div>
  <div class="clock">${icon('clock')} <b>${time(state.minute)}</b></div></div>
+ ${dayline(state, true)}
  <h1>${open ? t('Kde je voľné miesto?', 'Where can I work?') : t('Nové zmeny sú uzavreté', 'Shifts have closed')}</h1>
  <div class="board">${places
    .slice(0, 5)
@@ -553,10 +638,13 @@ function render() {
   }
   const old = document.activeElement,
     key = old?.getAttribute('data-do');
+  root.dataset.view = tab;
+  if (!hasBench(state.people[person].work)) clearBench();
   root.innerHTML =
     header() +
-    (returnTask && tab !== 'city' ? btn('backQueue', icon('back') +
-      t('Späť k čakajúcim', 'Back to queue'), 'backQueue') : '') +
+    (returnTask && tab !== 'city'
+      ? btn('backQueue', icon('back') + t('Späť k čakajúcim', 'Back to queue'), 'backQueue')
+      : '') +
     (tab === 'play'
       ? player()
       : tab === 'desk'
@@ -572,6 +660,10 @@ function render() {
       ?.focus({ preventScroll: true });
   if (old?.id && ['person', 'household', 'meeting', 'pickup', 'familySwitch'].includes(old.id))
     document.getElementById(old.id)?.focus({ preventScroll: true });
+  if (old?.dataset.tool)
+    one('[data-tool="' + old.dataset.tool + '"]')?.focus({ preventScroll: true });
+  if (old?.dataset.pref)
+    one('[data-pref="' + old.dataset.pref + '"]')?.focus({ preventScroll: true });
   updateClock();
 }
 // The portfolio expands an embedded document to content height. Centre a
@@ -609,6 +701,7 @@ function modal(html) {
   d.innerHTML =
     html + '<div class="end">' + btn('close', t('Zavrieť', 'Close'), 'light') + '</div>';
   d.setAttribute('aria-labelledby', 'dialogTitle');
+  if (d.querySelector('.keepsake')) d.className = 'postDialog';
   document.body.appendChild(d);
   d.showModal();
   fitDialog(d);
@@ -623,7 +716,7 @@ function rules() {
  <ol class="guide"><li>${t('Vyber si zvieraciu kartu a prácu. Prepni sa na stanovište, kde potvrdíš nástup.', 'Choose an animal card and a job. Open the station and confirm your start.')}</li>
  <li>${t('Vyrieš dve úlohy. Zmena trvá aspoň 30 minút. Odchod hlásiš 15 minút vopred. Odpovede a tlačidlo +15 posúvajú všetky hodiny naraz.', 'Solve two tasks, work for at least 30 minutes and give 15 minutes’ notice. Correct answers and +15 advance the whole city clock.')}</li>
  <li>${t('Na stanovišti dostaneš šek. Do 30 minút si ho v banke vymeň za trnky. Z hodinovej mzdy 80 trniek dostane mesto 25 % na spoločný projekt.', 'Get a voucher at the station and cash it at the bank within 30 minutes. 25% of the 80 tokens per hour goes to the city.')}</li>
- <li>${t('V kine si kúp lístok. Na radnici hlasuj. Organizátor môže podporiť víťazný projekt.', 'Buy a cinema ticket and vote at the town hall. The organiser can fund a winning project.')}</li></ol>
+ <li>${t('V jedálni si vyzdvihni jedlo alebo si kúp lístok do kina. Na radnici hlasuj. Štyri pečiatky ti odomknú pohľadnicu. Organizátor môže podporiť víťazný projekt.', 'Collect a meal or buy a cinema ticket. Vote at the town hall. Four stamps unlock a postcard. The organiser can fund a winning project.')}</li></ol>
  <p>${t('Ide o samostatnú ukážku. Úlohy, prevádzky, ceny a hlasovanie sú herné príklady. Začíname o 08:30 s rozbehnutými zmenami.', 'Independent demo. Activities, venues, prices and voting are illustrative. Start at 08:30 with shifts already in progress.')}</p>
  <p>${t('Jedna hra na prehliadač. Stav na serveri vyprší 24 hodín po poslednej zmene. V prehliadači zostáva náhodný kľúč.', 'One game per browser. The server state expires 24 hours after the last change. A random key is stored in this browser.')}</p>
  <p>${t('Tento nezávislý návrh nie je súčasťou portálu SmartLabu. QR prístup, vzor preukazu a jedáleň sú ukážkové rozšírenia. Na podujatie tu nikoho neprihlásiš.', 'This independent proposal is separate from the SmartLab portal. QR entry, sample documents and the canteen are illustrative additions. Registration here is fictional.')}</p>
@@ -633,41 +726,7 @@ function rules() {
 function film() {
   if (showFilm || !state.people[person].ticket) return;
   showFilm = true;
-  const frames = [
-    [14, 23, t('O ôsmej sa otvorilo prvé okno.', 'At eight, the first window opened.')],
-    [82, 53, t('Z pekárne sa niesla vôňa čerstvého chleba.', 'The bakery smelled of fresh bread.')],
-    [
-      69,
-      65,
-      t('Posledný bochník cestoval cez celé mesto.', 'The last loaf made its way across town.'),
-    ],
-    [
-      46,
-      31,
-      t('Na námestí sa oň podelili šiesti kamaráti.', 'Six friends shared it in the square.'),
-    ],
-  ];
-  modal(`<h2 id="dialogTitle">${t('Posledný bochník', 'The last loaf')}</h2>
- <div class="film">${frames
-   .map(
-     ([x, y, title], i) =>
-       '<section style="--x:' +
-       x +
-       '%;--y:' +
-       y +
-       '%;--time:' +
-       i * 3 +
-       's"><div>' +
-       landscape(state.funded)
-         .replaceAll('id="tree', 'id="f' + i + 'tree')
-         .replaceAll('#tree', '#f' + i + 'tree') +
-       '</div><p>' +
-       title +
-       '</p></section>'
-   )
-   .join(
-     ''
-   )}<div class="endframe">${cards.map((v, i) => avatar(i)).join('')}<b>${t('Koniec', 'The end')}</b></div></div>`);
+  modal(cinema(state));
 }
 
 const errors = {
@@ -720,13 +779,63 @@ const api = desk(
   }
 );
 function changePerson(id) {
+  folded = false;
   person = id;
   place = state.people[id].work?.place ?? (collectable(state, id).length ? 5 : place);
   tab = 'play';
 }
-function reveal() {
-  const panel = one('#panel');
-  if (panel && matchMedia('(max-width:760px)').matches) panel.scrollIntoView({ block: 'nearest' });
+function reveal(selector) {
+  const panel = selector ? one(selector) : (one('.benchView h2') ?? one('#panel .bodyPanel'));
+  if (!panel) return;
+  if (!panel.matches('button')) panel.tabIndex = -1;
+  panel.focus({ preventScroll: true });
+  const visible = selector ? panel : (one('.bench') ?? panel);
+  const smaller = visible.getBoundingClientRect().height > innerHeight * 0.85;
+  visible.scrollIntoView({ block: smaller ? 'start' : 'nearest' });
+}
+async function answer(n) {
+  if (!(await api.send('answer', person, n))) return;
+  sound('stamp');
+  reveal();
+}
+function toNext(id) {
+  const j = journey(state, id);
+  const placeOfWork = state.people[id].work?.place;
+  changePerson(id);
+  switch (j.next) {
+    case 'work':
+      place = placeOfWork;
+      break;
+    case 'apply':
+      place = j.firstFree;
+      break;
+    case 'bank':
+      place = 5;
+      break;
+    case 'vote':
+      place = 6;
+      break;
+    case 'film':
+      place = 7;
+      break;
+    case 'meal':
+    case 'pickup':
+      tab = 'food';
+      tabChanged(tab);
+      if (j.next === 'pickup') openCounter(tab);
+      break;
+    case 'gate':
+    case 'exit':
+      render();
+      one('[data-do="profile:' + id + '"]')?.click();
+      return;
+    default:
+      break;
+  }
+  render();
+  if (tab === 'food')
+    reveal(j.next === 'pickup' ? '[data-do^="serveMeal:' + id + ':"]' : '.sectionHead h1');
+  else reveal();
 }
 root.addEventListener('change', (e) => {
   if (changePortalInput(e.target, state)) {
@@ -744,6 +853,11 @@ root.addEventListener('change', (e) => {
   render();
 });
 document.addEventListener('click', async (e) => {
+  const candidate = e.target.closest('button[data-tool],button[data-do]');
+  if (api.busy && candidate?.dataset.do !== 'close' && !(await afterRead(candidate))) return;
+  const tool = e.target.closest('button[data-tool]');
+  if (tool && state && !api.busy)
+    return playTool(tool, person, state.people[person].work, answer, sound);
   const el = e.target.closest('button[data-do]');
   if (!el || el.disabled) return;
   const [op, ...rest] = el.dataset.do.split(':');
@@ -777,9 +891,44 @@ document.addEventListener('click', async (e) => {
     return;
   }
   switch (op) {
+    case 'family':
+      tab = 'home';
+      tabChanged(tab);
+      render();
+      reveal('.sectionHead h1');
+      return;
+    case 'journal':
+      modal(journal(state, a));
+      return;
+    case 'pickup':
+      person = a;
+      tab = 'food';
+      openCounter(tab);
+      render();
+      reveal('[data-do^="serveMeal:' + a + ':"]');
+      return;
+    case 'goNext':
+      el.closest('dialog')?.close();
+      toNext(a);
+      return;
+    case 'souvenir':
+      savePostcard(state, a);
+      return;
+    case 'fold':
+      folded = !folded;
+      list = false;
+      render();
+      reveal(folded ? '.mapHead h1' : null);
+      return;
     case 'statement':
-      modal('<h2 id="dialogTitle">' + kid(person) + ' ' + badge(person) + '</h2>' +
-        ledgerPanel(state, person));
+      modal(
+        '<h2 id="dialogTitle">' +
+          kid(person) +
+          ' ' +
+          badge(person) +
+          '</h2>' +
+          ledgerPanel(state, person)
+      );
       return;
     case 'task':
       showTask(a, rest[1]);
@@ -813,6 +962,8 @@ document.addEventListener('click', async (e) => {
     case 'fresh':
       el.closest('dialog').close();
       clearPortal();
+      clearBench();
+      folded = false;
       returnTask = null;
       if (!(await api.fresh())) return;
       tab = 'play';
@@ -867,6 +1018,15 @@ document.addEventListener('click', async (e) => {
       if (tab === 'desk') counter = state.people[person].work?.place ?? (place <= 5 ? place : 0);
       break;
     case 'desk':
+      tab = 'desk';
+      counter = a;
+      render();
+      reveal(
+        one('[data-do="start:' + person + '"], [data-do="sign:' + person + '"]')
+          ? '[data-do="start:' + person + '"], [data-do="sign:' + person + '"]'
+          : '.queue h2'
+      );
+      return;
     case 'station':
       counter = a;
       tab = 'desk';
@@ -880,6 +1040,7 @@ document.addEventListener('click', async (e) => {
       break;
     case 'stamp':
     case 'pick':
+      folded = false;
       place = a;
       break;
     case 'list':
@@ -889,13 +1050,17 @@ document.addEventListener('click', async (e) => {
       film();
       return;
     case 'apply':
-      if (await api.send(op, person, a))
+      folded = false;
+      if (await api.send(op, person, a)) {
+        sound('stamp');
+        reveal();
         notify(
           t(
             'Miesto je tvoje. Potvrď nástup na stanovišti.',
             'Place reserved. Confirm your start at the station.'
           )
         );
+      }
       return;
     case 'start':
       if (!(await api.send(op, a))) return;
@@ -921,11 +1086,18 @@ document.addEventListener('click', async (e) => {
       if (await api.send(op, person)) film();
       return;
     case 'vote':
+      if (await api.send(op, person, a)) {
+        sound('stamp');
+        if (journey(state, person).complete) modal(journal(state, person));
+        else notify(t('Hlas je započítaný.', 'Vote counted.'));
+      }
+      return;
     case 'answer':
-      await api.send(op, person, a);
+      await answer(a);
       return;
     case 'notice':
-      await api.send(op, person);
+      folded = false;
+      if (await api.send(op, person)) reveal();
       return;
     case 'cancel':
       await api.send(op, a);

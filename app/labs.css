@@ -226,6 +226,23 @@
   border: 0;
   box-shadow: 0 0 0 1px #ffffff18;
 }
+.labStage.fitValley {
+  container-type: inline-size;
+}
+.labStage.fitValley iframe:not(:fullscreen) {
+  height: clamp(372px, 56.25cqw, 1000px);
+  max-height: calc(100vh - 6px);
+  max-height: calc(100dvh - 6px);
+}
+@media (orientation: portrait) and (max-width: 880px) {
+  .labStage.fitValley iframe:not(:fullscreen) {
+    height: clamp(530px, 160cqw, 980px);
+  }
+}
+.labStage.fitValley iframe:fullscreen {
+  height: 100dvh;
+  max-height: none;
+}
 .labStage iframe:fullscreen {
   border: 0;
   border-radius: 0;

@@ -38,7 +38,10 @@ for (const lang of ['sk', 'en']) {
         assert.equal(res.status(), 200);
         await p.locator('[data-ready=yes]').waitFor();
         const iframe = p.locator('.labStage iframe');
-        assert.equal(await iframe.getAttribute('src'), path);
+        assert.equal(
+          await iframe.getAttribute('src'),
+          project.id === 'vetrisko' ? path + '&fit=host' : path,
+        );
         await iframe.scrollIntoViewIfNeeded();
         await p
           .frameLocator('.labStage iframe')

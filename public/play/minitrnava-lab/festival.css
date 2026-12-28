@@ -1,0 +1,1051 @@
+/* A traveller's notebook beside the illustrated city. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#app[data-view='play'] {
+  --paperStock: #fffaf0;
+  --blueEdge: #1a3068;
+}
+body:has([data-view='play']),
+body:has(.mobilePass) {
+  background:
+    radial-gradient(#82642f12 0.85px, transparent 1px) 0 0/5px 5px,
+    #fcf8ee;
+}
+#app[data-view='play'] .cityGrid {
+  gap: clamp(16px, 1.8vw, 30px);
+  margin-top: 16px;
+  grid-template-columns: minmax(0, 1.98fr) minmax(325px, 1fr);
+}
+#app[data-view='play'] header {
+  border-bottom-color: #d6cab2;
+}
+.mapPanel,
+.mapTools,
+.cityGrid > * {
+  min-width: 0;
+}
+.mapHead {
+  margin: 0 0 13px;
+}
+.mapHead h1 {
+  font-size: clamp(26px, 3vw, 42px);
+  font-weight: 780;
+}
+.mapHead p {
+  font-size: 14px;
+  color: #434356;
+}
+.mapTools,
+.gamePrefs {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+.gamePrefs {
+  gap: 1px;
+}
+.mapTools button,
+.gamePrefs button {
+  min-height: 44px;
+}
+.gamePrefs button {
+  min-width: 42px;
+  padding: 8px;
+  color: var(--royal);
+}
+.gamePrefs button[aria-pressed='true'] {
+  color: white;
+  background: var(--royal);
+}
+.gamePrefs button[aria-pressed='true']:hover {
+  color: white;
+  background: var(--dark);
+}
+.gamePrefs button svg {
+  width: 21px;
+  height: 21px;
+}
+.scenery,
+.scenery::after {
+  border-radius: 8px;
+}
+.scenery {
+  box-shadow:
+    0 0 0 4px #fff,
+    0 1px 0 5px #d4c7aa,
+    0 7px 10px #87672e20;
+}
+.pin.eatHere span {
+  background: #ffdf92;
+  color: #412714;
+  border-color: #873623;
+}
+.pin.eatHere:hover span,
+.pin.eatHere:focus-visible span {
+  background: #92313b;
+  color: white;
+  border-color: white;
+}
+.caption {
+  color: #625134;
+  margin-top: 12px;
+}
+#panel {
+  background: #fff;
+  border-radius: 10px;
+  border-color: #c3b9a2;
+  box-shadow: 0 3px #7f633520;
+}
+#panel .identity {
+  padding: 13px clamp(13px, 1.45vw, 22px);
+  background: #21347b;
+  color: white;
+  border: 0;
+}
+#panel .identity :is(label, small) {
+  color: #edecfb;
+}
+#panel .identity select {
+  color: white;
+}
+#panel .identity option {
+  color: var(--ink);
+  background: white;
+}
+#panel .identity .purse {
+  color: white;
+}
+#panel .identity .purse:hover {
+  background: #ffffff22;
+}
+#panel .identity :focus-visible {
+  outline-color: #ffcc78;
+}
+#panel .bodyPanel {
+  padding: clamp(15px, 1.55vw, 24px);
+}
+#panel .bodyPanel h2 {
+  font-weight: 760;
+}
+#panel .bodyPanel .question {
+  line-height: 1.28;
+  margin: 5px 0 10px;
+}
+#panel .passport {
+  padding: 14px clamp(12px, 1.55vw, 24px);
+  background: #fffefa;
+}
+#panel .passport button {
+  padding: 1px 3px;
+  min-width: 39px;
+  min-height: 42px;
+  overflow: visible;
+}
+#panel .passport > div {
+  gap: clamp(3px, 0.75vw, 10px);
+}
+#panel .passport .blank {
+  color: var(--paper);
+  border-color: var(--paper);
+}
+#panel .passport .stamp {
+  animation: stampIn 0.28s ease-out;
+}
+#panel .passport .smallcap {
+  color: #634b38;
+}
+#panel .paySteps {
+  padding-block: 12px;
+}
+.atWork #panel .bodyPanel {
+  padding-block: 14px;
+}
+.atWork .bodyPanel .answers button {
+  font-size: 14px;
+  padding-block: 9px;
+  min-height: 44px;
+}
+.atWork .bodyPanel .between {
+  padding-block: 4px;
+}
+.answerAlt {
+  border-top: 1px dashed #b19d78;
+  padding-top: 12px;
+  margin-top: 14px;
+  color: #735031;
+  font-size: 13px;
+  font-weight: 680;
+}
+#app .letterStrip {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  padding: 14px clamp(12px, 1.25vw, 21px);
+  gap: 12px;
+  min-height: 76px;
+  background: #fff0c9;
+  color: #352d26;
+  border-radius: 0;
+  border-bottom: 1px dashed #ac8556;
+}
+#app .letterStrip:hover:enabled {
+  background: #ffe5a0;
+}
+#app .letterStrip.ready {
+  background: #d8f1d8;
+  border-bottom-color: #5a9c77;
+}
+#app .letterStrip.ready:hover {
+  background: #c9eac9;
+}
+#app .letterStrip:focus-visible {
+  outline-offset: -4px;
+}
+.letterStrip > b,
+.letterStrip > span {
+  display: block;
+}
+.letterStrip small {
+  font-size: 12px;
+  font-weight: 490;
+  color: #44372b;
+  line-height: 1.33;
+  margin-top: 3px;
+}
+.letterStrip b {
+  font-size: 14px;
+  font-weight: 740;
+  letter-spacing: -0.02em;
+}
+.letterStrip > i {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 23px;
+}
+#app .letterStrip .imprints {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+.engraved {
+  width: 26px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 1.5px dashed #946741;
+  color: #735130;
+  background: #fffcf0;
+  transform: rotate(-5deg);
+  border-radius: 3px;
+}
+.engraved:nth-child(even) {
+  transform: rotate(5deg);
+}
+.engraved.stamped {
+  background: #215d47;
+  border-color: #205e49;
+  color: white;
+  animation: stampIn 0.27s ease-out;
+}
+.engraved svg {
+  width: 19px;
+  height: 19px;
+}
+.sealLog {
+  padding: 0;
+  margin: 9px 0;
+  list-style: none;
+}
+.sealLog li {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding: 11px 0;
+}
+.sealLog li span {
+  display: block;
+  font-size: 14px;
+  color: var(--muted);
+}
+.sealLog .engraved {
+  width: 40px;
+  height: 43px;
+}
+.sealLog .engraved svg {
+  height: 27px;
+  width: 27px;
+}
+.postDialog {
+  max-width: min(720px, 94vw);
+  width: min(720px, 94vw);
+  background: #fffaf0;
+}
+.keepsake {
+  width: 100%;
+  display: block;
+  box-shadow: 0 3px 8px #49372136;
+  margin: 14px 0 18px;
+  animation: arrive 0.32s ease-out;
+}
+.cityWindow {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px 10px 0 0;
+}
+.skyline {
+  width: 100%;
+  display: block;
+}
+.projectRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 0;
+  border-top: 1px dashed #c3b296;
+}
+.projectRow .light {
+  width: auto;
+  margin: 0;
+  padding: 10px;
+  min-height: 44px;
+}
+.cinemaLine,
+.townBallot {
+  margin-top: 8px;
+}
+#app .phoneEnd {
+  padding-block: 12px;
+}
+#app.mobilePass .letterStrip {
+  padding: 13px;
+  border-inline: 1px solid var(--line);
+}
+#app.mobilePass .passBrand {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 0;
+  flex-wrap: wrap;
+}
+.mobilePass .passBrand .gamePrefs {
+  gap: 1px;
+}
+.mobilePass .passBrand .gamePrefs button {
+  padding: 6px;
+  min-width: 37px;
+}
+.mobilePass .subTabs button {
+  white-space: nowrap;
+}
+.mobilePass .solo .skyline {
+  border-radius: 6px;
+  margin-bottom: 12px;
+}
+.mobilePass .solo .skyline + .entryArt {
+  margin-top: -55px;
+  position: relative;
+}
+.mobilePass .solo .entryArt svg {
+  background: #ffefd0;
+  border-radius: 50%;
+  border: 4px solid white;
+  padding: 6px;
+}
+.mobilePass .myTicket {
+  padding: 14px 17px;
+}
+.mobilePass .myTicket > svg {
+  width: 45px;
+  height: 45px;
+}
+.film.paused * {
+  animation-play-state: paused !important;
+}
+html.still *,
+html.still *:before,
+html.still *:after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+.still .film {
+  aspect-ratio: auto;
+}
+.still .film section,
+.still .endframe {
+  position: relative;
+}
+.still .film section > div {
+  transform: scale(1.65);
+}
+.still .endframe {
+  padding: 18px;
+}
+.still .pauseMovie {
+  display: none;
+}
+@keyframes stampIn {
+  from {
+    opacity: 0.5;
+    scale: 1.28;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0.7;
+    transform: translateY(4%) rotate(-1deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes droplet {
+  to {
+    opacity: 0.2;
+    translate: 0 6px;
+  }
+}
+@keyframes wind {
+  to {
+    rotate: -7deg;
+  }
+}
+@keyframes raiseFlag {
+  from {
+    translate: 0 5px;
+  }
+  to {
+    translate: 0 -4px;
+  }
+}
+.littleFlag {
+  animation: wind 3.8s var(--delay, 0s) ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: top center;
+}
+.hereFlag {
+  animation: raiseFlag 1.3s ease-in-out alternate infinite;
+}
+.bead {
+  animation: droplet 0.45s alternate infinite;
+}
+/* The illustrated work surface coexists with short text-only answers. */
+.bench {
+  position: relative;
+  background: #fffcf3;
+  border: 1px solid #baaa91;
+  border-radius: 9px;
+  overflow: hidden;
+  box-shadow: 0 4px #64532f26;
+  container-type: inline-size;
+}
+.bench:focus-visible,
+.bodyPanel:focus-visible {
+  outline-offset: -4px;
+}
+.bench .workArt {
+  display: block;
+  background: #ffebc4;
+  overflow: hidden;
+  border-bottom: 5px solid var(--job);
+}
+.workArt svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.workTools {
+  padding: 14px clamp(14px, 3.8cqw, 30px) 22px;
+}
+.workToolsBar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-bottom: 3px;
+}
+.workToolsBar span {
+  font-size: 13px;
+  font-weight: 745;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  margin-right: auto;
+  color: var(--job);
+}
+.workToolsBar button {
+  min-height: 42px;
+  padding: 8px;
+  color: var(--job);
+}
+.workToolsBar button:hover,
+.workToolsBar [aria-expanded='true'] {
+  background: #e8e5d7;
+}
+.workTools h2 {
+  font-size: clamp(24px, 4.6cqw, 34px);
+  line-height: 1.12;
+  color: #222e45;
+  font-weight: 780;
+}
+.workTools p {
+  font-size: clamp(15px, 2.4cqw, 19px);
+  font-weight: 495;
+  line-height: 1.43;
+  color: #343842;
+  margin: 7px 0 14px;
+}
+.workKeys {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.workKeys button,
+.pressResult {
+  display: inline-flex;
+  flex: 1 1 60px;
+  min-height: 50px;
+  min-width: max-content;
+  border-radius: 7px;
+  border: 1.6px solid var(--job);
+  box-shadow: 0 3px var(--job);
+  color: var(--job);
+  background: white;
+  font-size: clamp(15px, 2.5cqw, 19px);
+  font-weight: 700;
+  padding: 10px 16px;
+}
+.workKeys button:hover:enabled,
+.workKeys button[aria-pressed='true'],
+.pressResult,
+.pressResult:hover:enabled {
+  color: white;
+  background: var(--job);
+}
+.workKeys button:active:enabled,
+.pressResult:active:enabled {
+  transform: translateY(2px);
+  box-shadow: 0 1px var(--job);
+}
+.workKeys button:disabled {
+  color: #4b505b;
+  background: #e6e3d6;
+  border-color: #6a6b60;
+  box-shadow: none;
+  opacity: 1;
+}
+.pressResult {
+  min-width: 0;
+  width: 100%;
+  padding-inline: 12px;
+  box-shadow: 0 3px #263539;
+  animation: arrive 0.21s ease-out;
+}
+.rollTools {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+.rollTools > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+}
+.rollTools b {
+  font-size: 21px;
+  width: 28px;
+  text-align: center;
+}
+.rollTools button {
+  min-width: 0;
+  padding: 8px;
+  white-space: nowrap;
+  font-size: clamp(14px, 2.1cqw, 18px);
+}
+.benchNote,
+.workTools p.benchHint {
+  font-size: 14px;
+  line-height: 1.45;
+  color: #455065;
+  font-weight: 575;
+  margin: 16px 0 0;
+}
+.benchNote.retry {
+  color: #922d2c;
+}
+.workTools p.benchHint {
+  padding: 11px 15px;
+  border-left: 4px solid #b68b49;
+  background: #f8e5bc;
+  color: #513918;
+}
+.mobilePass .bench {
+  margin-bottom: 20px;
+}
+@container (max-width:520px) {
+  .workTools {
+    padding: 8px 13px 15px;
+  }
+  .workToolsBar {
+    gap: 4px;
+    justify-content: space-between;
+  }
+  .workToolsBar span {
+    margin: 0;
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+  .workToolsBar button {
+    padding: 6px 3px;
+    font-size: 13px;
+  }
+  .workKeys button {
+    padding: 10px 11px;
+    flex-basis: auto;
+    min-width: 60px;
+    font-size: 15px;
+  }
+  .rollTools {
+    gap: 8px;
+  }
+  .rollTools > div {
+    flex-direction: column;
+    gap: 5px;
+  }
+  .rollTools button {
+    min-height: 44px;
+    min-width: 0;
+    width: 100%;
+    flex: none;
+    padding: 6px;
+  }
+}
+/* Neutral desk and kitchen surfaces, with distinct queue and deadline signs. */
+.sampleNotice,
+.sampleStatus {
+  font-size: 14px;
+  line-height: 1.46;
+}
+.sampleNotice {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  border-left: 5px solid var(--gold);
+  background: #f8edd9;
+  padding: 12px 15px;
+  margin-bottom: 15px;
+  color: #493822;
+}
+.sampleNotice b {
+  white-space: nowrap;
+}
+.sampleStatus {
+  margin: 12px 0 0;
+  color: #415273;
+}
+.profileInfo .letterStrip {
+  margin-top: 13px;
+}
+.ticketCall {
+  display: inline-block;
+  background: var(--royal);
+  color: white;
+  padding: 7px 13px;
+  border-radius: 3px;
+  margin: 0 9px 5px 0;
+}
+#app[data-view='food'] > .letterStrip {
+  max-width: 510px;
+  margin-top: 18px;
+  border: 1px dashed #ac8556;
+}
+#app[data-view='city'] .sectionHead {
+  margin: 18px 0 15px;
+}
+.cityTime {
+  display: grid;
+  grid-template-columns: auto minmax(150px, 1fr) auto;
+  gap: 22px;
+  align-items: center;
+  background: var(--royal);
+  color: white;
+  padding: 12px 20px;
+  margin-top: 14px;
+  border-radius: 6px;
+}
+.sunClock b {
+  font-size: 24px;
+  line-height: 1;
+  display: block;
+  font-weight: 725;
+}
+.sunClock span,
+.nextTime,
+.cityRule > div + div {
+  font-size: 13px;
+  font-weight: 560;
+}
+.cityRule > div:first-child {
+  position: relative;
+  background: #667ab8;
+  height: 6px;
+  margin: 7px 3px 8px;
+  display: flex;
+}
+.cityRule > div + div {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+}
+.cityRule i {
+  display: block;
+  position: relative;
+  background: #ffdc91;
+}
+.cityRule i:after {
+  content: '';
+  position: absolute;
+  right: -5px;
+  top: -3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffda8b;
+  box-shadow: 0 0 0 3px var(--royal);
+}
+.cityRule strong {
+  position: absolute;
+  top: -5px;
+  width: 3px;
+  height: 15px;
+  background: white;
+}
+.notice {
+  pointer-events: none;
+}
+.publicTime .sunClock b {
+  font-size: clamp(15px, 1.8vw, 23px);
+}
+.queuePhases {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin: 17px 0;
+}
+.queuePhases span {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 3px;
+  padding: 12px;
+  border-top: 4px solid var(--gold);
+  background: #faf5eb;
+  font-size: 14px;
+  font-weight: 625;
+  color: #534122;
+}
+.queuePhases span:nth-child(2) {
+  border-color: #638aa6;
+  background: #eff4f9;
+  color: #203e58;
+}
+.queuePhases span:nth-child(3) {
+  border-color: #4b9075;
+  background: #ecf6ed;
+  color: #254938;
+}
+.queuePhases strong {
+  font-size: 26px;
+  line-height: 1;
+}
+.registryRow .routeTask {
+  color: #62300e;
+  background: #ffedc8;
+}
+.registryRow .controls {
+  max-width: 320px;
+}
+.registryRow time.soon {
+  display: block;
+  color: #83320d;
+  font-weight: 690;
+  font-size: 13px;
+}
+.qrUsed {
+  color: var(--mint);
+  font-size: 14px;
+  font-weight: 650;
+  margin: 10px 0;
+}
+@media (max-width: 480px) {
+  .queuePhases span {
+    font-size: 12px;
+    padding: 9px 5px;
+  }
+  .queuePhases strong {
+    font-size: 22px;
+  }
+}
+.nextTime.due {
+  background: #ffdc91;
+  color: #53340d;
+  border-radius: 4px;
+  padding: 7px 11px;
+}
+.publicTime {
+  margin: 8px 0 17px;
+  padding-right: 0;
+  overflow: hidden;
+}
+.publicTime .skyline {
+  width: 245px;
+  margin: -14px 0;
+}
+.wall .sectionHead {
+  margin: 0 0 8px;
+  padding-top: 12px;
+}
+.wall .clock {
+  font-size: clamp(19px, 2vw, 27px);
+}
+.wall h1 {
+  font-size: clamp(24px, 3vw, 44px);
+}
+.wall .board {
+  margin: 1vw 0;
+}
+.wall .boardLine {
+  font-size: clamp(19px, 2.2vw, 32px);
+  padding: 0.8vw 1.5vw;
+  margin: 0.65vw 0;
+  border-radius: 6px;
+}
+.wall > p {
+  font-size: clamp(18px, 1.8vw, 30px);
+}
+@media (max-width: 1060px) {
+  #app[data-view='play'] .cityGrid {
+    grid-template-columns: minmax(0, 1.65fr) minmax(315px, 1fr);
+  }
+  .mapHead h1 {
+    font-size: 27px;
+  }
+  .mapHead p {
+    font-size: 13px;
+  }
+  .mapTools {
+    gap: 4px;
+  }
+  #panel .passport > div {
+    gap: 3px;
+  }
+  #app .letterStrip {
+    gap: 8px;
+  }
+  .letterStrip .engraved {
+    width: 22px;
+    height: 25px;
+  }
+  .letterStrip .engraved svg {
+    width: 16px;
+  }
+}
+@media (max-width: 760px) {
+  #app[data-view='play'] .cityGrid {
+    grid-template-columns: 1fr;
+    margin-top: 12px;
+    gap: 14px;
+  }
+  #app .cityGrid .mapHead {
+    margin-bottom: 10px;
+  }
+  .mapHead p {
+    font-size: 12px;
+  }
+  .mapHead h1 {
+    font-size: 25px;
+  }
+  .gamePrefs button {
+    min-width: 38px;
+    min-height: 42px;
+  }
+  .gamePrefs button svg {
+    width: 18px;
+    height: 18px;
+  }
+  .sampleNotice {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+  }
+  .cityTime {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 14px;
+  }
+  .cityRule {
+    grid-column: span 2;
+    grid-row: 2;
+  }
+  .sunClock span {
+    font-size: 12px;
+  }
+  .nextTime {
+    text-align: right;
+    font-size: 12px;
+  }
+  .publicTime .skyline {
+    margin: 0;
+    width: 100%;
+    max-width: 176px;
+    justify-self: end;
+  }
+  .wall .boardLine {
+    font-size: clamp(15px, 3vw, 22px);
+    padding: 12px;
+    gap: 8px;
+    margin: 8px 0;
+  }
+  .caption {
+    margin-top: 9px;
+    font-size: 11px;
+  }
+  .mapPanel .bench h2 {
+    line-height: 1.14;
+  }
+  #panel .passport {
+    align-items: center;
+    padding: 11px;
+  }
+}
+@media (max-width: 480px) {
+  #app.mobilePass {
+    padding-inline: 11px;
+  }
+  .mobilePass .subTabs button {
+    font-size: 13px;
+    padding: 8px 4px;
+    min-height: 45px;
+    flex: 1 1 auto;
+  }
+  .mobilePass .passBrand b {
+    font-size: 20px;
+  }
+  .mobilePass .passBrand span {
+    font-size: 11px;
+  }
+  .mobilePass .passBrand svg {
+    width: 30px;
+  }
+  .mobilePass .passBrand .gamePrefs button {
+    min-width: 34px;
+    padding: 6px;
+  }
+  .mobilePass .gamePrefs button svg {
+    width: 18px;
+    height: 18px;
+  }
+  .mobilePass .passBrand > div {
+    gap: 4px;
+  }
+  .mobilePass .myTicket {
+    padding: 11px 13px;
+  }
+  .mobilePass .solo .entryArt {
+    margin-top: -35px;
+  }
+  .mapTools .switch svg {
+    display: none;
+  }
+  .mapTools .switch {
+    min-height: 40px;
+    padding-inline: 8px;
+  }
+  #app .letterStrip {
+    padding: 11px;
+    min-height: 66px;
+  }
+  .projectRow {
+    flex-wrap: wrap;
+  }
+  #app .mealIntro .ticketCall {
+    font-size: 14px;
+  }
+  .caption {
+    font-size: 10px;
+    margin-inline: 1px;
+  }
+}
+@media (max-width: 375px) {
+  #app.mobilePass {
+    padding-inline: 7px;
+  }
+  .mobilePass .passBrand span {
+    display: none;
+  }
+  .mapTools .gamePrefs button {
+    min-width: 34px;
+    padding: 6px;
+  }
+  #app .letterStrip .imprints {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 3px;
+  }
+  .mapHead {
+    flex-wrap: wrap;
+  }
+  .mapHead > div:first-child {
+    flex: 1 1 133px;
+  }
+  .mapHead h1 {
+    font-size: 21px;
+    overflow-wrap: anywhere;
+  }
+  .mapHead p {
+    font-size: 11px;
+  }
+  #panel .passport button {
+    min-width: 36px;
+  }
+  .wall .boardLine {
+    font-size: 15px;
+    padding-inline: 8px;
+    border-left-width: 5px;
+  }
+}
+@media print {
+  .gamePrefs,
+  .cityTime,
+  .sampleStatus,
+  .sampleNotice,
+  .letterStrip {
+    display: none !important;
+  }
+  html body {
+    background: white !important;
+  }
+  .passCard .paperOnly {
+    display: block;
+  }
+}

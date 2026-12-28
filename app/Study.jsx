@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { screenshotUrl, screenshots } from '../lib/screens.js';
 import { Share } from './ui.jsx';
+import StarAtlas from './StarAtlas.jsx';
 import { Qr } from './Picks.jsx';
 import {
   attach,
@@ -612,6 +613,9 @@ export default function Study({ viewer, p, t, en, seed, order, onStep }) {
     p.id
   ];
   return Component ? (
-    <Component viewer={viewer} p={p} t={t} en={en} seed={seed} order={order} onStep={onStep} />
+    <>
+      {p.id === 'numerion' && <StarAtlas t={t} en={en} />}
+      <Component viewer={viewer} p={p} t={t} en={en} seed={seed} order={order} onStep={onStep} />
+    </>
   ) : null;
 }

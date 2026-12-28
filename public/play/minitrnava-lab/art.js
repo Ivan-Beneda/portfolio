@@ -115,7 +115,7 @@ function sign(x, y, glyph, c) {
     dot(1, 3, 23, '#322b3040') + dot(0, 0, 22, cream) + dot(0, 0, 18, c) + decoration
   );
 }
-function cottage(k) {
+function cottage(k, minute = 0, slovak = true) {
   const tone = [
     '#ffdda0',
     '#9cbadc',
@@ -216,8 +216,7 @@ function cottage(k) {
     u += rect(-24, -151, 48, 91, '#ffe89d', 2) + path('M24 -151l10 -6v88l-10 9Z', '#da8952');
     u += rect(-30, -147, 60, 7, '#af593a', 1) + rect(-30, -103, 60, 6, cream, 1);
     u += many(3, (i) => rect(-17 + i * 13, -95, 8, 19, '#713c37', 4));
-    u +=
-      dot(0, -122, 16, dark) + dot(0, -122, 13, cream) + line('M-6 -126L0 -122L5 -132', navy, 2.4);
+    u += clockFace(minute);
     u +=
       path('M-32 -148Q-20 -158 -17 -163H17Q21 -155 32 -148Z', '#3f8578') +
       path('M-18 -163Q-19 -176 -6 -180L0 -197L6 -180Q19 -176 18 -163Z', '#24756c') +
@@ -253,7 +252,9 @@ function cottage(k) {
       (i) => dot(-z + 5 + i * 9.5, -81, 2.3, '#fffbe6') + dot(-z + 5 + i * 9.5, -49, 2.3, '#fffbe6')
     );
     u +=
-      '<text x="0" y="-56" font-family="system-ui,sans-serif" fill="#973349" text-anchor="middle" font-weight="950" font-size="21" letter-spacing="5">KINO</text>' +
+      '<text x="0" y="-56" font-family="system-ui,sans-serif" fill="#973349" text-anchor="middle" font-weight="950" font-size="21" letter-spacing="5">' +
+      (slovak ? 'KINO' : 'FILM') +
+      '</text>' +
       sign(0, -103, 'film', shade);
     return u;
   }
@@ -366,7 +367,7 @@ function project(id) {
     );
   return blossom(829, 505);
 }
-export function landscape(funded) {
+export function landscape(funded, minute = 0, active = -1, slovak = true) {
   const tracks = [
     'M-45 217Q254 327 489 272T1030 230',
     'M-40 485Q144 436 410 461T1037 514',
@@ -480,7 +481,13 @@ export function landscape(funded) {
     bench(449, 526) +
     fountain(322, 292) +
     project(funded) +
-    sites.map(([x, y], i) => group(x, y, cottage(i), 1, 'class="building b' + i + '"')).join('') +
+    sites
+      .map(([x, y], i) => group(x, y, cottage(i, minute, slovak), 1, 'class="building b' + i + '"'))
+      .join('') +
+    pennants(0, 13, 332, 13) +
+    pennants(648, 0, 352, 13) +
+    kiosk() +
+    (active >= 0 ? selectedFlag(active) : '') +
     person(276, 328, red) +
     person(389, 281, '#548abc', '#ac7355') +
     person(363, 318, '#de7258') +
@@ -512,21 +519,189 @@ export function fruit() {
   );
 }
 export function avatar(id) {
-  const colors = ['#ffc455', '#f68b60', '#83bc6f', '#aa92eb', '#be8f6c', '#ffb3cf'];
-  const c = colors[id];
+  // The head shapes and markings distinguish all six characters in greyscale.
+  const colours = ['#d58a45', '#ef7543', '#83bc6f', '#9283c7', '#926149', '#fbafac'];
+  const c = colours[id];
+  const eyes = (x, y) =>
+    [24 - x, 24 + x]
+      .map((px) => dot(px, y, 2.4, navy) + dot(px + 0.6, y - 1, 0.8, '#fff'))
+      .join('');
+  const snout = () =>
+    path('M20 30Q24 28 28 30L24 34Z', navy) + line('M24 33q-3 5 -6 1M24 33q3 5 6 1', navy, 1.3);
+  const art = [
+    () =>
+      oval(24, 25, 20, 18, c) +
+      path('M6 22Q18 20 24 26Q33 20 42 21Q48 42 24 43Q2 42 6 22', cream) +
+      path('M15 12Q11 -2 27 9Q29 2 34 8L29 14', c, navy, 1.6) +
+      line('M6 19L16 22M42 19L32 22', dark, 4) +
+      eyes(9, 24) +
+      path('M17 29L24 27L31 29L24 35Z', '#ed7330', navy, 1.6),
+    () =>
+      path('M5 25L5 3L19 13Q24 11 29 13L43 3L42 25L45 31L24 44L3 31Z', c, navy, 1.6) +
+      path('M8 9L15 14L9 19M40 9L33 14L39 19', dark) +
+      path('M3 31Q13 24 24 35Q35 24 45 31L24 44Z', paperWhite) +
+      eyes(9, 24) +
+      dot(24, 34, 4, navy),
+    () =>
+      oval(24, 29, 21, 15, c) +
+      oval(24, 34, 16, 9, cream) +
+      [13, 35].map((x) => dot(x, 16, 9, c) + dot(x, 16, 7, paperWhite)).join('') +
+      eyes(11, 17) +
+      line('M12 30Q24 40 36 30', navy, 1.9) +
+      dot(22, 25, 1.3, navy) +
+      dot(26, 25, 1.3, navy),
+    () =>
+      path('M6 19L5 5L17 11Q24 9 31 11L43 5L41 19Q51 44 24 44Q-3 44 6 19', c, navy, 1.5) +
+      [15, 33].map((x) => dot(x, 24, 11, cream) + dot(x, 24, 7, golden)).join('') +
+      eyes(9, 24) +
+      path('M19 30H29L24 37Z', '#f27735', navy, 1.4) +
+      line('M18 37l2 2 2 -2M26 37l2 2 2 -2', cream, 1.2),
+    () =>
+      path(
+        'M3 34L0 22L5 24L3 11L10 15L13 4L20 11L24 1L29 10L37 4L38 15L45 11L42 23L48 21L44 34Q25 51 3 34Z',
+        c
+      ) +
+      path('M6 33Q5 11 24 23Q44 10 42 33Q27 52 6 33', '#ffcd8b') +
+      eyes(9, 28) +
+      snout(),
+    () =>
+      path('M5 23L6 4L18 14Q24 12 30 14L42 4L43 24Q49 44 24 44Q0 44 5 23Z', c, navy, 1.6) +
+      path('M20 13L24 22L28 13M7 25l9 4 -11 1M41 25l-9 4 11 1', '#bd5b64') +
+      eyes(8, 24) +
+      snout() +
+      line('M14 30L2 28M14 34L3 37M34 30L46 28M34 34L45 37', navy, 1.5),
+  ];
+  const paperWhite = '#fff7e2',
+    golden = '#ffc65b';
+  return `<svg viewBox="0 0 48 48" aria-hidden="true">${art[id]()}</svg>`;
+}
+
+function clockFace(minute) {
+  const hand = (angle, r, w) =>
+    line(`M0 -122l${r * Math.sin(angle)} ${-r * Math.cos(angle)}`, navy, w);
   return (
-    '<svg viewBox="0 0 48 48" aria-hidden="true">' +
-    (id % 2
-      ? path('M8 22L5 2L22 12H27L43 2L41 25Z', c, navy, 2)
-      : dot(15, 13, 8, c) + dot(33, 13, 8, c)) +
-    path('M4 28Q4 10 24 10Q44 10 44 28Q44 43 24 43Q4 43 4 28', c, navy, 2) +
-    dot(16, 25, 2.8, navy) +
-    dot(32, 25, 2.8, navy) +
-    (id === 0
-      ? path('M19 30L29 30L24 35Z', '#ed7345', navy, 1.4)
-      : line('M20 31q4 6 8 0', navy, 2)) +
-    oval(11, 30, 3, 1.7, '#ed7759') +
-    oval(37, 30, 3, 1.7, '#ed7759') +
-    '</svg>'
+    dot(0, -122, 16, dark) +
+    dot(0, -122, 13, cream) +
+    hand(((480 + minute) * Math.PI) / 360, 8, 2.9) +
+    hand((minute * Math.PI) / 30, 11, 2) +
+    dot(0, -122, 1.9, dark)
+  );
+}
+function pennants(x, y, width, count) {
+  const curve = (n) => Math.sin(n * Math.PI) * 23;
+  return group(
+    x,
+    y,
+    line(`M0 0Q${width / 2} 46 ${width} 0`, '#68533d', 2) +
+      many(count, (i) =>
+        group(
+          (width * (i + 0.5)) / count,
+          curve((i + 0.5) / count),
+          path('M-8 0L8 0L0 16Z', [red, cream, '#245a8b', '#e89d2a'][i % 4]),
+          1,
+          `class="littleFlag" style="--delay:${-i * 0.3}s"`
+        )
+      )
+  );
+}
+function kiosk() {
+  return group(
+    810,
+    627,
+    rect(-85, -18, 170, 54, '#86553a', 6) +
+      many(12, (i) => rect(-84 + i * 14, -22, 13, 51, i % 2 ? '#e4b770' : '#edc789', 2)) +
+      [-75, 75]
+        .map((x) => rect(x, -31, 8, 66, '#955f35', 2) + oval(x + 4, -31, 6, 3, '#f4cc83'))
+        .join('') +
+      oval(4, -4, 68, 14, '#5e6f3a5c') +
+      rect(-51, -43, 99, 36, '#aa4a32', 3) +
+      rect(-51, -38, 99, 26, '#e2774a', 2) +
+      [-40, 37]
+        .map((x) => rect(x, -79, 6, 42, '#714530') + dot(x, -6, 9, navy) + dot(x, -6, 5, cream))
+        .join('') +
+      rect(-54, -45, 106, 7, cream, 2) +
+      dot(-10, -50, 8, '#ffb438') +
+      dot(-20, -52, 8, '#eb6954') +
+      dot(-15, -60, 7, '#ffdb5c') +
+      rect(2, -53, 18, 8, '#ffcd8e', 4) +
+      rect(20, -53, 18, 8, '#ffcd8e', 4) +
+      path('M-55 -77L-40 -98H39L55 -77Z', red) +
+      awning(-55, -78, 110, red) +
+      dot(0, -86, 17, cream) +
+      path('M-12 -89H12Q8 -70 -8 -80Z', '#a3383e') +
+      line('M-7 -94Q-2 -102 0 -95T7 -97', navy, 2.8)
+  );
+}
+function selectedFlag(index) {
+  const [x, y] = sites[index] || [810, 627];
+  const dx = index === 4 || index === 3 || index === 5 ? -96 : 96;
+  return group(
+    x + dx,
+    y - 53,
+    line('M0 41V-27', dark, 4) +
+      path('M-17 -32L0 -47L17 -32V-12L0 2L-17 -12Z', '#ffd16b', navy, 3) +
+      dot(0, -23, 8, navy) +
+      dot(0, -23, 3, cream),
+    1,
+    'class="hereFlag"'
+  );
+}
+
+// Decorative miniature skyline for the keepsake, player-city tab and boards.
+// It is an invented scene, not a wayfinding map of the real venue.
+export function panorama(choice, minute = 0) {
+  const block = (i) => {
+    const w = 59 + (i % 3) * 10,
+      h = 41 + ((17 * i) % 36);
+    const c = ['#dc694d', '#ca5843', '#347e81', '#be493a'][i % 4];
+    return group(
+      33 + i * 62,
+      231 - (i % 2) * 4,
+      rect(-w / 2, -h, w, h, ['#ffd996', '#fff2c6', '#ed916c', '#fff4d8'][i % 4]) +
+        path(`M${-w / 2 - 3} -${h}l13 -28h${w - 29}l21 28Z`, c) +
+        rect(-w / 2, -h + 2, w, 4, '#95442d') +
+        many(3, (j) => rect(-w / 2 + 9 + (j * (w - 27)) / 2, -h + 12, 9, 18, navy, 3))
+    );
+  };
+  const spire = (x, y, k) =>
+    group(
+      x,
+      y,
+      rect(-25, -100, 50, 100, '#f3d996') +
+        rect(-32, -102, 64, 7, '#99523b') +
+        path(
+          'M-27 -105Q-14 -113 -14 -120Q-26 -131 -6 -144L0 -172L6 -144Q26 -131 14 -120Q14 -113 27 -105Z',
+          '#276869'
+        ) +
+        rect(-28, -106, 56, 6, '#ba6143') +
+        rect(-26, -52, 52, 5, cream) +
+        [-14, 3].map((tx) => rect(tx, -91, 11, 30, navy, 5)).join('') +
+        line('M0 -174V-188M-6 -183H6', '#b97d32', 3),
+      k
+    );
+  return (
+    rect(0, 0, 700, 252, '#a1ddd9') +
+    dot(498, 87, 68, '#ffeb9e') +
+    oval(33, 76, 108, 14, cream) +
+    oval(66, 69, 32, 20, cream) +
+    oval(662, 57, 104, 10, cream) +
+    path('M0 142Q92 61 227 144Q381 53 599 126Q650 103 700 125V245H0Z', '#7ebcaf') +
+    [92, 142, 540, 578].map((x, i) => spire(x, 192, i < 2 ? 0.83 : 0.67)).join('') +
+    many(12, block) +
+    group(341, 232, cottage(6, minute), 1.08) +
+    many(7, (i) => group([9, 61, 185, 232, 427, 589, 678][i], 234, tree(i % 3), 0.95)) +
+    rect(0, 231, 700, 21, '#89ac61') +
+    group(
+      496,
+      228,
+      choice === 1
+        ? fountain(0, 0)
+        : choice === 2
+          ? bench(0, 0) + rect(-3, -34, 19, 15, cream)
+          : tree(1) + group(26, 0, tree(0), 0.7)
+    ) +
+    pennants(0, 21, 242, 10) +
+    pennants(438, 4, 262, 11) +
+    line('M179 65q8 -11 17 0 8 -11 17 0M207 49q6 -7 12 0 6 -7 12 0', navy, 3)
   );
 }

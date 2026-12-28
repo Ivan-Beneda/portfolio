@@ -154,7 +154,7 @@ function Reel({ t, town = false, en = false }) {
     <>
       <button className="secondary" onClick={open}>
         <CirclePlay />
-        {town ? t('Trnky · 52 s', 'Trnky · 52s') : t('Video · 60 s', 'Showreel · 60s')}
+        {town ? t('Trnky · 60 s', 'Trnky · 60s') : t('Video · 60 s', 'Showreel · 60s')}
       </button>
       <dialog
         className="reel"
@@ -315,7 +315,7 @@ function Ambience({ t }) {
   );
 }
 function Card({ p, t, en, eager, selected, order = [] }) {
-  const internal = !!(available[p.id] || p.embed);
+  const internal = !!(available[p.id] || p.embed || p.companion);
   const title = internal
     ? p.type === 1
       ? t('Hrať', 'Play')
@@ -336,7 +336,10 @@ function Card({ p, t, en, eager, selected, order = [] }) {
         : Images;
   const desc = selected && labels[p.id] ? t(...labels[p.id]) : p.desc;
   const src =
-    p.id === 'ember' || p.id === 'luna' ? '/screens/' + p.id + '/play.webp' : '/' + p.id + '.webp';
+    p.companion?.poster ||
+    (p.id === 'ember' || p.id === 'luna'
+      ? '/screens/' + p.id + '/play.webp'
+      : '/' + p.id + '.webp');
   return (
     <a
       className="project"
@@ -354,6 +357,7 @@ function Card({ p, t, en, eager, selected, order = [] }) {
           fetchPriority={eager ? 'auto' : 'low'}
         />
         {p.video && <CoverFilm p={p} />}
+        {p.id === 'minitrnava-lab' && <CoverFilm p={p} source="/minitrnava-lab-loop.mp4" />}
       </div>
       <div className="cardCopy">
         <div className="cardLabel">
@@ -422,8 +426,8 @@ const labels = {
     'Bring water to the islands. Turn a single channel and watch the flow change across the whole network.',
   ],
   numerion: [
-    'Matematická adventúra pre školákov. Preskúmaj ostrovy a doplň terénny denník.',
-    'A maths adventure for young learners. Explore the islands and fill in the field journal.',
+    'Numerion a nová webová hra Hviezdny atlas. Rozsvieť tri majáky a podľa meraní nájdi súhvezdie.',
+    'Numerion and its browser companion, Star Atlas. Light three beacons and find a constellation.',
   ],
   'amber-circuit': [
     'V pohári rozhoduje aj výber pneumatík pred dažďom. V časovke si porovnáš brzdenie v dvoch kolách.',
@@ -438,8 +442,8 @@ const labels = {
     'A separate demo of the Montio workflow, from a partner request through review to a payout batch.',
   ],
   'minitrnava-lab': [
-    'Neoficiálny model detského mesta. Vyskúšaj vstup na QR kód, prácu na stanovišti a platbu za obed.',
-    'An independent model of a children’s city. Try QR check-in, work a shift and buy lunch.',
+    'Pracuj v záhrade, pekárni či redakcii a hlasuj o premene námestia. Neoficiálna hra s QR vstupom.',
+    'Try the garden, bakery or newsroom, then vote on the town square. An independent game with QR check-in.',
   ],
   'atlas-obci': [
     'Ako sa zmenila tvoja obec od roku 2011? Porovnaj vek obyvateľov s okresom alebo celým Slovenskom.',
@@ -483,7 +487,7 @@ const topics = {
   tideglass: '3D voda puzzle logická hra',
   vetrisko:
     '3D RPG úlohy dobrodružstvo príbeh inventár crafting adventure combat role playing action quests',
-  numerion: '3D matematika vzdelávanie škola education',
+  numerion: '3D matematika vzdelávanie škola education hviezdny atlas star atlas',
   'atlas-obci': 'demografia mapy samospráva obyvateľstvo population map',
   'kota-terrain': 'turistika mapy gpx 3D hory',
   'minitrnava-lab': 'mesto trnava deti žetóny jedlo points lunch',
@@ -1126,21 +1130,23 @@ function Detail({ p, t, en, map, projects, order, demo, onStep }) {
       </div>
       {p.embed ? (
         <Lab key={p.id + en} p={p} t={t} en={en} />
-      ) : p.video && !Component ? (
+      ) : p.video && !Component && !p.companion ? (
         <Footage p={p} t={t} />
       ) : Component ? (
         <Component game={p.id} t={t} en={en} map={decode(map) ? map : null} />
       ) : (
         <Study viewer={viewer} p={p} t={t} en={en} seed={demo} order={order} onStep={onStep} />
       )}
-      {p.video && (p.embed || Component) && (
+      {p.video && (p.embed || Component || p.companion) && (
         <details className="nativeClip">
           <summary>
             <CirclePlay aria-hidden="true" />
-            {p.webFilm
-              ? t('Záznam hry v prehliadači', 'Browser gameplay recording')
-              : t('Záznam z hry pre Windows', 'Windows gameplay recording')}{' '}
-            <span>{p.tech[0]}</span>
+            {p.companion
+              ? t('Záznam webovej hry · ', 'Browser game recording · ') + p.companion.title
+              : p.webFilm
+                ? t('Záznam hry v prehliadači', 'Browser gameplay recording')
+                : t('Záznam z hry pre Windows', 'Windows gameplay recording')}{' '}
+            <span>{p.companion?.tech || p.tech[0]}</span>
             <ChevronDown aria-hidden="true" />
           </summary>
           <Footage p={p} t={t} />

@@ -23,6 +23,7 @@ import {
   readyToSign,
 } from './data.js';
 import { avatar } from './art.js';
+import { ribbon, sound } from './festival.js';
 const tr = (a) => a[sk ? 0 : 1],
   card = (n) => '#' + String(n + 1).padStart(2, '0'),
   who = (id) => tr(cards[id]),
@@ -105,7 +106,9 @@ export function activity(s, id) {
     .filter((e) => actionNames[e.op])
     .reverse();
   return (
-    '<ol class="logList" tabindex="0" aria-label="' + t('Priebeh dňa', 'Activity log') + '">' +
+    '<ol class="logList" tabindex="0" aria-label="' +
+    t('Priebeh dňa', 'Activity log') +
+    '">' +
     events
       .map((e) => {
         const detail = describe(s, e);
@@ -170,51 +173,114 @@ export function paySteps(s, id) {
   const p = s.me || s.people[id];
   const work = p.work;
   const report = dayStatement(s, id);
-  const own = s.stubs.filter(v => v.person === id);
-  const stage = work ? (work.start === null ? 1 : readyToSign(s, work) ? 3 : 2)
-    : report.due ? 4 : own.length && own.at(-1).paid !== null ? 5 : 0;
-  const steps = [t('Karta', 'Card'), t('Nástup', 'Start'), t('Úlohy', 'Tasks'),
-    t('Šek', 'Voucher'), t('Banka', 'Bank')];
-  const caption = stage === 5 ? t('Výplata je na karte', 'Pay added to your card')
-    : stage === 4 ? t('Šek platí do ', 'Redeem by ') + time(report.validUntil)
-    : stage === 3 ? t('Vyzdvihni si šek', 'Collect your voucher')
-    : stage === 2 ? t('Splnené úlohy', 'Tasks done') + ' · ' + work.done + ' / 2'
-    : stage === 1 ? t('Potvrď nástup', 'Confirm your start')
-    : t('Cesta k výplate', 'How to get paid');
-  return '<section class="paySteps" aria-label="' + t('Priebeh zmeny', 'Shift progress') + '">' +
-    '<b>' + caption + '</b><ol>' +
-    steps.map((step, i) => '<li' + (i === stage ? ' aria-current="step"' : '') +
-      (i < stage ? ' class="done"' : '') + '><i>' + (i < stage ? '✓' : i + 1) +
-      '</i>' + step + '</li>').join('') + '</ol></section>';
+  const own = s.stubs.filter((v) => v.person === id);
+  const stage = work
+    ? work.start === null
+      ? 1
+      : readyToSign(s, work)
+        ? 3
+        : 2
+    : report.due
+      ? 4
+      : own.length && own.at(-1).paid !== null
+        ? 5
+        : 0;
+  const steps = [
+    t('Karta', 'Card'),
+    t('Nástup', 'Start'),
+    t('Úlohy', 'Tasks'),
+    t('Šek', 'Voucher'),
+    t('Banka', 'Bank'),
+  ];
+  const caption =
+    stage === 5
+      ? t('Výplata je na karte', 'Pay added to your card')
+      : stage === 4
+        ? t('Šek platí do ', 'Redeem by ') + time(report.validUntil)
+        : stage === 3
+          ? t('Vyzdvihni si šek', 'Collect your voucher')
+          : stage === 2
+            ? t('Splnené úlohy', 'Tasks done') + ' · ' + work.done + ' / 2'
+            : stage === 1
+              ? t('Potvrď nástup', 'Confirm your start')
+              : t('Cesta k výplate', 'How to get paid');
+  return (
+    '<section class="paySteps" aria-label="' +
+    t('Priebeh zmeny', 'Shift progress') +
+    '">' +
+    '<b>' +
+    caption +
+    '</b><ol>' +
+    steps
+      .map(
+        (step, i) =>
+          '<li' +
+          (i === stage ? ' aria-current="step"' : '') +
+          (i < stage ? ' class="done"' : '') +
+          '><i>' +
+          (i < stage ? '✓' : i + 1) +
+          '</i>' +
+          step +
+          '</li>'
+      )
+      .join('') +
+    '</ol></section>'
+  );
 }
 
 export function ledgerPanel(s, id) {
   const r = dayStatement(s, id);
   const entry = (label, amount, sign = '') =>
     '<div><dt>' + label + '</dt><dd>' + (amount ? sign : '') + fmt(amount) + ' T</dd></div>';
-  return '<section class="dayLedger"><h3>' + t('Výpis z karty', 'Card statement') +
-    ' · ' + time(s.minute) + '</h3><dl>' +
+  return (
+    '<section class="dayLedger"><h3>' +
+    t('Výpis z karty', 'Card statement') +
+    ' · ' +
+    time(s.minute) +
+    '</h3><dl>' +
     entry(t('Vyplatená hrubá mzda', 'Gross pay collected'), r.gross, '+') +
     entry(t('Mestská daň', 'City tax'), r.tax, '−') +
     entry(t('Kino', 'Cinema'), r.cinema, '−') +
     entry(t('Vydané jedlo', 'Meals collected'), r.served, '−') +
     entry(t('Rezervované jedlo', 'Meals reserved'), r.reserved, '−') +
-    entry(t('Zostatok', 'Balance'), r.balance) + '</dl>' +
-    (r.due ? '<p class="due">' + t('Ešte v banke', 'Waiting at the bank') + ' · ' +
-      fmt(r.due) + ' T · ' + t('najbližší termín ', 'first deadline ') +
-      time(r.validUntil) + '</p>' : '') +
-    (r.meals.length ? '<p class="due">' + t('Lístky na výdaj', 'Pickup tickets') +
-      ' · ' + r.meals.map(ticket).join(', ') + '</p>' : '') +
-    '</section>';
+    entry(t('Zostatok', 'Balance'), r.balance) +
+    '</dl>' +
+    (r.due
+      ? '<p class="due">' +
+        t('Ešte v banke', 'Waiting at the bank') +
+        ' · ' +
+        fmt(r.due) +
+        ' T · ' +
+        t('najbližší termín ', 'first deadline ') +
+        time(r.validUntil) +
+        '</p>'
+      : '') +
+    (r.meals.length
+      ? '<p class="due">' +
+        t('Lístky na výdaj', 'Pickup tickets') +
+        ' · ' +
+        r.meals.map(ticket).join(', ') +
+        '</p>'
+      : '') +
+    '</section>'
+  );
 }
 export function readyForExit(s, id) {
   const tasks = remainingTasks(s, id);
-  const names = { bank: t('šek v banke', 'bank voucher'),
-    work: t('pracovná karta', 'work card'), meal: t('rezervácia jedla', 'meal reservation') };
-  if (!tasks.length) return '<span class="exitOK">' +
-    t('Odchod je možný', 'Ready to check out') + '</span>';
-  return '<span class="exitPending">' + t('Pred odchodom vyrieš', 'Before exit, settle') + ' ' +
-    tasks.map(k => names[k]).join(', ') + '</span>';
+  const names = {
+    bank: t('šek v banke', 'bank voucher'),
+    work: t('pracovná karta', 'work card'),
+    meal: t('rezervácia jedla', 'meal reservation'),
+  };
+  if (!tasks.length)
+    return '<span class="exitOK">' + t('Odchod je možný', 'Ready to check out') + '</span>';
+  return (
+    '<span class="exitPending">' +
+    t('Pred odchodom vyrieš', 'Before exit, settle') +
+    ' ' +
+    tasks.map((k) => names[k]).join(', ') +
+    '</span>'
+  );
 }
 
 export function openCounter(dest) {
@@ -496,25 +562,27 @@ export function canteen(s, id, isKitchen, identity) {
       txt +
       '</p>' +
       (open.length
-        ? '<strong>' +
+        ? '<strong class="ticketCall">' +
           t('Pri okienku ukáž', 'Show at pickup') +
           ' · ' +
           open.map((o) => ticket(o.number)).join(', ') +
-          '</strong>'
+          '</strong>' +
+          B('pickup:' + id, t('Otvoriť výdaj', 'Open pickup'), 'light')
         : !inCity(s, id)
           ? B('profile:' + id, t('Zobraziť kartu', 'View card'), 'textBtn')
           : s.people[id].wallet < 5
             ? B('return:' + id, t('Zarobiť trnky v meste', 'Earn tokens in town'), 'textBtn')
             : '') +
       '</div></div>' +
-      menu(s, id, inCity(s, id) && !s.people[id].work && s.minute < END);
+      menu(s, id, inCity(s, id) && !s.people[id].work && s.minute < END) +
+      (inCity(s, id) ? ribbon(s, id) : '');
   }
   return (
     body +
     '<p class="cityNote">' +
     t(
-      'Ponuka, ceny aj výdaj sú súčasťou simulácie. Skutočné podmienky podujatia uvádza mesto.',
-      'Menu, prices and pickup are simulated. See the city for actual event arrangements.'
+      'Jedáleň je vymyslená. Mesto v roku 2026 odporúčalo priniesť si vlastnú stravu a fľašu na vodu.',
+      'This canteen is fictional. In 2026 the city recommended bringing food and a water bottle.'
     ) +
     ' <a href="https://www.trnava.sk/stranka/minitrnava" target="_blank" rel="noopener">miniTrnava ↗</a></p>'
   );
@@ -614,6 +682,14 @@ function newApplication(s, gate) {
   const a = draft;
   const available = pickups.map(time);
   return (
+    '<div class="sampleNotice"><b>' +
+    t('Herná ukážka', 'Simulation') +
+    '</b><span>' +
+    t(
+      'Použi iba pripravené postavy. QR kód slúži na vstup do hry. Na podujatie v roku 2026 sa deti prihlasovali priamo na Matrike.',
+      'Choose a fictional character. The QR code is for the game. Registration for the 2026 event was at the venue.'
+    ) +
+    '</span></div>' +
     '<div class="familyGrid"><section class="servicePanel registerPanel">' +
     '<div class="step"><span>1</span><h2>' +
     t('Kto príde na štadión?', 'Who is visiting?') +
@@ -655,6 +731,19 @@ function newApplication(s, gate) {
     t('Doklad na kontrolu', 'Sample document') +
     '</h2></div>' +
     sample(a.proof, a.id) +
+    '<p class="sampleStatus" role="status">' +
+    (a.proof
+      ? pickups[a.pickup] <= s.minute
+        ? tr(labels.pickup)
+        : t(
+            'Vzor je pripravený. Skontroluj súhrn v treťom kroku.',
+            'Sample attached. Review the summary in step three.'
+          )
+      : t(
+          'Bez vzoru sa karta nevydá. Prilož pripravený vzor.',
+          'Attach the sample to enable the pass.'
+        )) +
+    '</p>' +
     '</section>' +
     '<aside class="familySummary"><div class="poster">' +
     stadium() +
@@ -784,12 +873,22 @@ function qrPanel(s, id) {
     ' · ' +
     (v.paired ? t('Telefón pripojený', 'Phone linked') : t('Na Matrike', 'At registry')) +
     '</span>' +
+    (v.paired
+      ? '<p class="qrUsed">' +
+        t('Vstupný QR kód už nemožno použiť.', 'The admission QR code has been used.') +
+        '</p>'
+      : '') +
     B('return:' + id, t('Otvoriť mesto', 'Open city'), 'primary wide') +
     B('eat:' + id, t('Pozrieť jedáleň', 'View canteen'), 'light wide') +
     (v.paired
       ? replaceButton
       : B('newCode:' + id, t('Pripojiť telefón', 'Link a phone'), 'light wide', s.minute >= END)) +
-    B('leaveOne:' + id, t('Potvrdiť odchod', 'Check out'), 'textBtn', remainingTasks(s, id).length > 0) +
+    B(
+      'leaveOne:' + id,
+      t('Potvrdiť odchod', 'Check out'),
+      'textBtn',
+      remainingTasks(s, id).length > 0
+    ) +
     '</div>'
   );
 }
@@ -855,7 +954,7 @@ function profile(s, id) {
     fact(t('Odchod', 'Exit'), v.left === null ? '—' : time(v.left)) +
     '</dl>' +
     (active ? '<p class="exitStatus">' + readyForExit(s, id) + '</p>' : '') +
-    (v.joined !== null ? ledgerPanel(s, id) : '') +
+    (v.joined !== null ? ribbon(s, id) + ledgerPanel(s, id) : '') +
     (late
       ? '<p class="attention">' +
         t(
@@ -880,7 +979,7 @@ function familyView(s) {
     return (
       top(
         t('Rodič · skúšobná registrácia', 'Parent · demo registration'),
-        t('Prihláška do miniTrnavy', 'Register for miniTrnava'),
+        t('Skúšobná prihláška', 'Practice registration'),
         ids.length ? B('profile:' + ids[0], t('Moje karty', 'My passes')) : ''
       ) + newApplication(s, false)
     );
@@ -965,13 +1064,33 @@ function registry(s) {
     '</p>' +
     (ids.length
       ? ids
-          .sort((a, b) => Number(s.visits[a].joined !== null) - Number(s.visits[b].joined !== null))
+          .sort((a, b) => {
+            const priority = (v) =>
+              v.left !== null ? Infinity : v.joined === null ? -1 : pickups[v.pickup];
+            return priority(s.visits[a]) - priority(s.visits[b]);
+          })
           .map((id) => {
             const v = s.visits[id],
               done = v.left !== null,
               inside = v.joined !== null;
+            const due = pickups[v.pickup] - s.minute;
+            const delayed = inside && !done && due <= 30;
+            const blockers = inside && !done ? remainingTasks(s, id) : [];
+            const task = blockers.length
+              ? B(
+                  'goNext:' + id,
+                  {
+                    bank: t('Do banky', 'Bank'),
+                    work: t('K práci', 'Shift'),
+                    meal: t('K výdaju', 'Pickup'),
+                  }[blockers[0]],
+                  'routeTask'
+                )
+              : '';
             return (
-              '<div class="registryRow" data-player="' + id + '" tabindex="-1"><div class="kidName">' +
+              '<div class="registryRow" data-player="' +
+              id +
+              '" tabindex="-1"><div class="kidName">' +
               avatar(id) +
               '<div><b>' +
               who(id) +
@@ -992,12 +1111,25 @@ function registry(s) {
               t('Stretnutie', 'Pickup') +
               ' · ' +
               time(pickups[v.pickup]) +
-              '</small>' + (inside && !done ? readyForExit(s, id) : '') + '</div><div class="controls">' +
+              '</small>' +
+              (delayed
+                ? '<time class="soon">' +
+                  (due <= 0 ? t('Čas stretnutia', 'Pickup due') : t('O ', 'In ') + due + ' min') +
+                  '</time>'
+                : '') +
+              (inside && !done ? readyForExit(s, id) : '') +
+              '</div><div class="controls">' +
+              task +
               B('profile:' + id, t('Karta', 'Card')) +
               (done
                 ? ''
                 : inside
-                  ? B('leaveOne:' + id, t('Odchod', 'Exit'), 'primary', remainingTasks(s, id).length > 0)
+                  ? B(
+                      'leaveOne:' + id,
+                      t('Odchod', 'Exit'),
+                      'primary',
+                      remainingTasks(s, id).length > 0
+                    )
                   : B('admitOne:' + id, t('Potvrdiť vstup', 'Admit'), 'primary', s.minute >= END)) +
               '</div></div>'
             );
@@ -1107,6 +1239,7 @@ export async function portalClick(el, s, api, modal, go, current) {
       const { id, adult, meet, pickup } = draft,
         walk = op === 'registerHere';
       if (await api.send(walk ? 'walk' : 'register', id, adult, meet, pickup, 1)) {
+        sound('stamp');
         adding = false;
         selected = id;
         draft = null;
@@ -1116,6 +1249,7 @@ export async function portalClick(el, s, api, modal, go, current) {
       return;
     }
     case 'actor':
+      if (draft.id !== a) draft.proof = false;
       draft.id = a;
       keep();
       return;
@@ -1237,7 +1371,8 @@ export async function portalClick(el, s, api, modal, go, current) {
       return;
     case 'confirmMeal':
       el.closest('dialog').close();
-      if (await api.send(v, b, c))
+      if (await api.send(v, b, c)) {
+        sound('stamp');
         notify(
           v === 'serve'
             ? t('Porcia vydaná.', 'Meal served.')
@@ -1245,6 +1380,7 @@ export async function portalClick(el, s, api, modal, go, current) {
               ? t('Rezervované. Ukáž číslo pri výdaji.', 'Reserved. Show the ticket at pickup.')
               : t('Trnky sú späť na karte.', 'Tokens refunded.')
         );
+      }
       return;
     case 'ordersCSV':
       orderCSV(s);

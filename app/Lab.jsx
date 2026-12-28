@@ -48,6 +48,7 @@ export function Lab({ p, t, en }) {
   const [Icon, query, sk, english] = shortcuts[p.id] || [];
   const frame = useRef(null);
   const src = '/play/' + p.id + '/?lang=' + (en ? 'en' : 'sk');
+  const hostFit = p.id === 'vetrisko';
   const [height, resize] = useState(680),
     [fullscreen, canExpand] = useState(false);
   const take = (h) => {
@@ -56,6 +57,46 @@ export function Lab({ p, t, en }) {
   };
   useEffect(() => {
     canExpand(!!document.fullscreenEnabled);
+    if (hostFit) {
+      // An embedded canvas cannot infer the host's orientation from its own old height.
+      const target = frame.current;
+      let redraw = 0,
+        previous = innerWidth,
+        lastTop = Infinity;
+      const position = () => {
+        lastTop = target.getBoundingClientRect().top;
+      };
+      const fit = () => {
+        if (document.fullscreenElement) return;
+        const aligned = Math.abs(lastTop) < 20;
+        const turning = previous !== innerWidth;
+        previous = innerWidth;
+        if (!turning || (!aligned && document.activeElement !== target)) return;
+        cancelAnimationFrame(redraw);
+        redraw = requestAnimationFrame(() => {
+          const box = target.getBoundingClientRect();
+          if (box.bottom > 0 && box.top < innerHeight)
+            target.scrollIntoView({ block: 'center', behavior: 'instant' });
+        });
+      };
+      const focus = () => {
+        if (document.fullscreenElement === target) {
+          target.contentDocument?.querySelector('#valley')?.focus({ preventScroll: true });
+        } else if (!document.fullscreenElement && document.activeElement === target) {
+          target.scrollIntoView({ block: 'center', behavior: 'instant' });
+        }
+      };
+      position();
+      document.addEventListener('fullscreenchange', focus);
+      addEventListener('scroll', position, { passive: true });
+      addEventListener('resize', fit);
+      return () => {
+        cancelAnimationFrame(redraw);
+        removeEventListener('resize', fit);
+        removeEventListener('scroll', position);
+        document.removeEventListener('fullscreenchange', focus);
+      };
+    }
     const measure = (event) => {
       if (
         event.origin !== location.origin ||
@@ -74,13 +115,14 @@ export function Lab({ p, t, en }) {
       removeEventListener('message', measure);
       removeEventListener('pageshow', loaded);
     };
-  }, [src]);
+  }, [src, hostFit]);
   function loaded() {
+    if (hostFit) return;
     const root = frame.current?.contentDocument?.querySelector('#app');
     if (root) take(root.getBoundingClientRect().height);
   }
   return (
-    <div className="labStage">
+    <div className={hostFit ? 'labStage fitValley' : 'labStage'}>
       <div className="labBand">
         <p>{p.guide}</p>
         <div>
@@ -161,7 +203,7 @@ export function Lab({ p, t, en }) {
         title={p.title}
         allow="fullscreen; gamepad; autoplay"
         allowFullScreen
-        src={src}
+        src={hostFit ? src + '&fit=host' : src}
       ></iframe>
     </div>
   );
@@ -204,9 +246,9 @@ export function Footage({ p, t }) {
         src={index ? '/' + filename + '.mp4' : p.video}
         master={!index ? p.master : null}
         original={Object.hasOwn(originals, filename) ? filename : null}
-        poster={'/' + filename + '.webp'}
+        poster={p.companion?.poster || '/' + filename + '.webp'}
         label={
-          p.title +
+          (p.companion?.title || p.title) +
           (p.webFilm
             ? t(' · záznam hry v prehliadači', ' · browser gameplay')
             : t(' · záznam z hry vo Windows', ' · Windows gameplay'))
@@ -233,7 +275,8 @@ export function Footage({ p, t }) {
       </Film>
       <div>
         <p>
-          {p.title} · {p.tech[0]} · {p.webFilm ? t('Web', 'Browser') : 'Windows'}
+          {p.companion?.title || p.title} · {p.companion?.tech || p.tech[0]} ·{' '}
+          {p.webFilm ? t('Web', 'Browser') : 'Windows'}
           {hasRoutes && ' · ' + routes[index]}
         </p>
         <small>{p.note}</small>
@@ -278,7 +321,7 @@ export function WindowsRelease({ p, t }) {
   );
 }
 
-export function CoverFilm({ p }) {
+export function CoverFilm({ p, source = p.clip || p.video }) {
   const ref = useRef(null);
   function film(node) {
     if (
@@ -288,7 +331,7 @@ export function CoverFilm({ p }) {
     )
       return;
     if (navigator.connection?.saveData) return;
-    if (!node.src) node.src = p.clip || p.video;
+    if (!node.src) node.src = source;
     node
       .play()
       .then(() => {

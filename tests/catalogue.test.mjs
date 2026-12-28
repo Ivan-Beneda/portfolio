@@ -37,6 +37,8 @@ test('Collection links have matching titles, previews and field guides', () => {
     asset('Ivan-Beneda-Game-Dev-' + lang + '.pdf');
     asset('copperwake-all.' + lang + '.vtt');
   }
+  asset('minitrnava-lab-loop.mp4');
+  asset('Trnky.mp4');
   asset('copperwake-all.mp4');
   asset('copperwake-all.webp');
   asset('models/index.html');

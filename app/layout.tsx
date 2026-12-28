@@ -11,6 +11,7 @@ import './play.css';
 import './tables.css';
 import './freight.css';
 import './podium.css';
+import './atlas.css';
 import './screens.css';
 
 export const metadata: Metadata = {

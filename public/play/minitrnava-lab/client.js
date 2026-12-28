@@ -7,6 +7,19 @@ export const one = (s) => document.querySelector(s);
 export const all = (s) => Array.from(document.querySelectorAll(s));
 export const fmt = (n, d = 0) =>
   n.toLocaleString(sk ? 'sk-SK' : 'en-GB', { maximumFractionDigits: d });
+// A notice belongs to one step. Do not cover the next activity with old advice.
+document.addEventListener(
+  'click',
+  (e) => {
+    if (!e.target.closest('button,select,a')) return;
+    const el = one('.notice');
+    if (el) {
+      clearTimeout(el.timer);
+      el.hidden = true;
+    }
+  },
+  true
+);
 export function notify(s) {
   let el = one('.notice');
   if (!el) {
@@ -62,6 +75,33 @@ function identity(fresh = false) {
   } catch {}
   return key;
 }
+// A slow background poll must not swallow a tap. Each page is either a
+// player or a desk and has at most one read in flight. Never queue a write
+// behind another write or replay a click against a different revision.
+let reading = null;
+export function beginRead(action, revision) {
+  if (action) return null;
+  let finish;
+  reading = new Promise((resolve) => {
+    finish = resolve;
+  });
+  return (ok, current) => {
+    reading = null;
+    finish(ok && revision === current);
+  };
+}
+export async function afterRead(el) {
+  if (!reading || !el || el.disabled) return false;
+  const unchanged = await reading;
+  if (unchanged && el.isConnected && !el.disabled) return true;
+  notify(
+    t(
+      'Stav karty sa zmenil alebo sa nedá overiť. Skontroluj kartu a skús to znova.',
+      'The pass changed or could not be verified. Check it before trying again.'
+    )
+  );
+  return false;
+}
 export function desk(update, error) {
   let key = identity(),
     revision = -1,
@@ -76,6 +116,8 @@ export function desk(update, error) {
       if (!action) pendingRead = true;
       return false;
     }
+    const finishRead = beginRead(action, revision);
+    let ok = false;
     busy = true;
     root.setAttribute('aria-busy', 'true');
     const controller = new AbortController(),
@@ -98,6 +140,7 @@ export function desk(update, error) {
         error(doc.error || 'invalid', revision < 0);
         return false;
       }
+      ok = Boolean(doc.state);
       if (action) channel?.postMessage(revision);
       return true;
     } catch {
@@ -107,6 +150,7 @@ export function desk(update, error) {
       clearTimeout(timer);
       busy = false;
       root.removeAttribute('aria-busy');
+      finishRead?.(ok, revision);
       if (pendingRead) {
         pendingRead = false;
         queueMicrotask(() => request());

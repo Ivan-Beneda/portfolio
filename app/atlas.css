@@ -1,0 +1,1242 @@
+@font-face {
+  font-family: SpectralStar;
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('/celestial/spectral-latin-ext-700-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: SpectralStar;
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('/celestial/spectral-latin-700-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+.starAtlas {
+  container: atlas / inline-size;
+  --gilt: #ffd385;
+  --paper: #ffefc8;
+  --deep: #071b30;
+  --night: #0b283a;
+  --oldtype: SpectralStar, Georgia, serif;
+  isolation: isolate;
+  color: var(--paper);
+  background: #06142a;
+  position: relative;
+  border: 1px solid #c19152;
+  outline: 1px solid #dfaa6794;
+  outline-offset: 3px;
+  margin: 6px 4px 0;
+  scroll-margin-top: 14px;
+  font:
+    600 1rem/1.49 Manrope,
+    Arial,
+    sans-serif;
+}
+.starAtlas button {
+  color: inherit;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.56em;
+  line-height: 1.26;
+  min-height: 44px;
+}
+.starAtlas .atSvg {
+  width: 1.48em;
+  height: 1.48em;
+  flex: none;
+}
+.starAtlas :is(button, input):focus-visible {
+  outline: 3px solid #a1fdff;
+  outline-offset: 3px;
+}
+.starAtlas :is(h2, h3) {
+  font-family: var(--oldtype);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.14;
+  color: inherit;
+}
+.starAtlas [data-turn]:focus {
+  outline: none;
+}
+.starAtlas button:not(:disabled):active {
+  transform: none;
+}
+.atVoyage {
+  background:
+    linear-gradient(180deg, #0013284a 0%, transparent 34%, transparent 66%, #020b19af 100%),
+    url('/celestial/sky.webp') center / 100% 100% no-repeat;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  min-height: max(512px, 51cqw);
+}
+.atVoyage:before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  pointer-events: none;
+  z-index: 5;
+  border: 1px solid #edc7819a;
+  background:
+    linear-gradient(135deg, #d9af66 0 9px, transparent 9px) left top/20px 20px,
+    linear-gradient(225deg, #d9af66 0 9px, transparent 9px) right top/20px 20px,
+    linear-gradient(45deg, #d9af66 0 9px, transparent 9px) left bottom/20px 20px,
+    linear-gradient(-45deg, #d9af66 0 9px, transparent 9px) right bottom/20px 20px;
+  background-repeat: no-repeat;
+}
+.atTop,
+.atBottom,
+.atTrail {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: clamp(21px, 2.1cqw, 35px) clamp(24px, 3.8cqw, 54px);
+}
+.atTrail {
+  padding-block: 15px 6px;
+  justify-content: space-between;
+}
+.atTrail span {
+  text-align: center;
+  font-family: var(--oldtype);
+  font-size: clamp(17px, 2.1cqw, 22px);
+  line-height: 1.1;
+}
+.atTrail i {
+  font-style: normal;
+  font-size: 0.73em;
+  color: var(--gilt);
+  margin-inline: 8px;
+}
+.starAtlas .atName {
+  font-size: clamp(32px, 4.5cqw, 61px);
+  text-shadow: 0 2px 6px #041128;
+  margin-right: auto;
+}
+.atChoice {
+  display: flex;
+  align-items: center;
+  gap: 0.34rem;
+  color: var(--gilt);
+  text-shadow: 0 2px 3px #051329;
+}
+.atChoice strong {
+  font-size: 0.84rem;
+  letter-spacing: 0.07em;
+  margin-right: 0.6em;
+  text-transform: uppercase;
+}
+.starAtlas .atChoice button,
+.starAtlas .atButton,
+.starAtlas .atBeam button {
+  border: 1px solid #c99e66;
+  width: 44px;
+  background: #051b32e6;
+  color: var(--paper);
+  border-radius: 50%;
+  font: 700 23px/1 var(--oldtype);
+  position: relative;
+}
+.starAtlas .atButton {
+  font-size: 17px;
+  margin-left: 10px;
+}
+.starAtlas .atBeam button {
+  font-size: 15px;
+}
+.atChoice button[aria-pressed='true'],
+.starAtlas :is(.atChoice button, .atButton, .atBeam button):hover {
+  background: var(--gilt);
+  color: #082137;
+  box-shadow:
+    inset 0 0 0 3px var(--gilt),
+    inset 0 0 0 4px #062335;
+}
+.atChoice .atStars {
+  position: absolute;
+  top: -7px;
+  right: -6px;
+}
+.atChoice .atStars svg {
+  filter: drop-shadow(0 1px 2px #072035);
+}
+.atArch {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.atTrack {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 1px #10304c);
+}
+.starAtlas .atPort {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: start;
+  gap: 0;
+  pointer-events: auto;
+  width: 31.2%;
+  top: 26%;
+  left: 2.1%;
+  filter: drop-shadow(0 6px 3px #00132e38);
+  border-radius: 50%;
+}
+.starAtlas .atPort1 {
+  left: 34.4%;
+  top: 12%;
+}
+.starAtlas .atPort2 {
+  left: 66.7%;
+  top: 26%;
+}
+.atLand {
+  position: relative;
+  width: 100%;
+  transition:
+    transform 0.28s ease,
+    filter 0.28s ease;
+  pointer-events: none;
+}
+.atLand img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  object-fit: contain;
+}
+.atLit {
+  display: block;
+  position: absolute;
+  inset: 11% auto auto 50%;
+  background: #ffde76;
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+  box-shadow:
+    0 0 12px 6px #ffe799,
+    0 0 20px 20px #ffa542a1,
+    0 0 42px 32px #ff832e5c;
+  animation: atFlicker 2.4s infinite ease alternate;
+}
+.atPort0 .atLit,
+.atLand:has([src$='harbour.webp']) .atLit {
+  top: 26.8%;
+  left: 53%;
+}
+.atPort1 .atLit,
+.atLand:has([src$='clock.webp']) .atLit {
+  top: 36.4%;
+  left: 48%;
+}
+.atPort2 .atLit,
+.atLand:has([src$='tower.webp']) .atLit {
+  top: 22.3%;
+  left: 53%;
+}
+.atTitle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.32rem;
+  font: 700 clamp(20px, 2.5cqw, 33px)/1.07 var(--oldtype);
+  letter-spacing: -0.028em;
+  text-shadow:
+    0 1px 3px #020d20,
+    0 0 12px #020d20;
+  margin-top: -0.46cqw;
+}
+.atTitle:after {
+  content: '';
+  height: 1px;
+  display: block;
+  width: 86px;
+  background: var(--gilt);
+  transform: scaleX(0);
+  transition: transform 0.32s ease;
+}
+.atPort:is(:hover, :focus-visible) .atTitle {
+  color: var(--gilt);
+}
+.atPort:is(:hover, :focus-visible) .atTitle:after {
+  transform: scaleX(1);
+}
+.atPort:is(:hover, :focus-visible) .atLand {
+  transform: translateY(-2.2%);
+  filter: drop-shadow(0 0 19px #ffe7b844) brightness(1.13);
+}
+.atStars {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.23rem;
+}
+.atStars svg {
+  color: #f7ce8c;
+  fill: #0a1c30;
+}
+.atStars svg[data-on='true'] {
+  fill: #fff6a6;
+  color: #ffbe50;
+  filter: drop-shadow(0 0 6px #e6a845a8);
+}
+.atBottom {
+  position: absolute;
+  inset: auto 0 0;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 0;
+}
+.atLog {
+  display: inline-flex;
+  gap: 0.75em;
+  align-items: center;
+  font-size: clamp(14px, 1.53cqw, 18px);
+  color: var(--paper);
+}
+.atLog .atSvg {
+  color: var(--gilt);
+  width: 29px;
+  height: 29px;
+}
+.starAtlas .atBrass,
+.starAtlas .atSide {
+  position: relative;
+  min-height: 49px;
+  line-height: 1.25;
+  padding: 0.72rem 1.35rem;
+}
+.starAtlas .atSide {
+  color: var(--paper);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.starAtlas .atBrass {
+  border: 1px solid #fbe0ad;
+  background: linear-gradient(112deg, #dd9448 1%, #ffd777 25%, #ffe8a5 37%, #edbb6a 86%, #ffda81);
+  color: #291d1c;
+  clip-path: polygon(
+    0 9px,
+    9px 0,
+    calc(100% - 9px) 0,
+    100% 9px,
+    100% calc(100% - 9px),
+    calc(100% - 9px) 100%,
+    9px 100%,
+    0 calc(100% - 9px)
+  );
+  text-shadow: 0 1px #fff3bb;
+  box-shadow:
+    inset 0 0 0 3px #f7c476,
+    inset 0 0 0 4px #60280d96;
+}
+.starAtlas .atBrass:hover,
+.starAtlas .atBrass:focus-visible {
+  background: #ffefbc;
+  box-shadow:
+    inset 0 0 0 2px #fdcf7c,
+    inset 0 0 0 4px #713819;
+}
+.starAtlas .atBrass:focus-visible {
+  background: #abfff2;
+  box-shadow:
+    inset 0 0 0 3px #abfff2,
+    inset 0 0 0 6px #063b4f;
+}
+.atPilot span {
+  font-variant-numeric: tabular-nums;
+  padding-left: 0.73rem;
+  border-left: 1px solid #974c2f80;
+}
+.atBrass[data-next='true'] .atSvg {
+  animation: atSpin 18s linear infinite;
+}
+.atWarning {
+  padding: 1em 1.5em;
+  color: var(--deep);
+  background: var(--gilt);
+}
+.atProvenance {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.75rem;
+  align-items: baseline;
+  color: var(--mute);
+  font-size: 0.9rem;
+  margin: 16px 0 28px;
+}
+.atProvenance a {
+  color: var(--gilt, #ffd385);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.atProvenance strong {
+  color: var(--ink);
+  font-weight: 800;
+}
+@keyframes atFlicker {
+  to {
+    opacity: 0.68;
+    transform: scale(1.35);
+  }
+}
+@keyframes atSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes atUnroll {
+  from {
+    transform: translateY(7px);
+    opacity: 0.2;
+  }
+}
+@keyframes atSpark {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.starAtlas:not([data-view='map']) .atVoyage {
+  background:
+    linear-gradient(180deg, #061328ca, #051932ce),
+    url('/celestial/sky.webp') center / cover no-repeat;
+  display: flex;
+  flex-direction: column;
+}
+.atDesk {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  align-items: stretch;
+  flex: 1;
+  gap: clamp(22px, 3cqw, 42px);
+  padding: 16px clamp(26px, 4cqw, 76px) clamp(27px, 3cqw, 42px);
+}
+.atBox {
+  align-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-flow: column;
+  text-align: center;
+  gap: 4px;
+  padding-top: 0.45rem;
+}
+.atBox > strong {
+  font: 700 clamp(21px, 2.52cqw, 35px)/1.2 var(--oldtype);
+  color: var(--gilt);
+  display: none;
+}
+.atMachine {
+  margin: 0;
+  width: 100%;
+  max-width: 470px;
+}
+.atMachine svg {
+  display: block;
+  width: 100%;
+  height: clamp(240px, 30cqw, 360px);
+  font: bold 1rem/1.1 var(--oldtype);
+  filter: drop-shadow(0 3px 4px #01092460);
+}
+.atMachine figcaption {
+  font-size: clamp(14px, 1.8cqw, 20px);
+  color: var(--paper);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.atBeam {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 406px;
+  margin-top: 8px;
+}
+.starAtlas .atBeam button {
+  flex: none;
+}
+.atBeam input {
+  min-width: 0;
+  appearance: none;
+  margin: 0;
+  background: transparent;
+  height: 44px;
+  color: var(--gilt);
+  cursor: pointer;
+  flex: 1;
+  touch-action: pan-y;
+}
+.atBeam input::-webkit-slider-runnable-track {
+  height: 8px;
+  border: 1px solid #cfa55e;
+  background: linear-gradient(to right, #ffe8a6 var(--turn), #1c4960 var(--turn));
+}
+.atBeam input::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 29px;
+  margin-top: -11px;
+  background: linear-gradient(90deg, #d07234, #ffed9d 35%, #d99349 90%);
+  border: 1px solid var(--paper);
+  border-radius: 3px;
+  box-shadow: 0 2px 6px #05142788;
+}
+.atBeam input::-moz-range-track {
+  height: 8px;
+  border: 1px solid #cfa55e;
+  background: #1c4960;
+}
+.atBeam input::-moz-range-progress {
+  height: 6px;
+  background: #ffe8a6;
+}
+.atBeam input::-moz-range-thumb {
+  width: 24px;
+  height: 29px;
+  border: 1px solid var(--paper);
+  background: var(--gilt);
+}
+.atSheet,
+.atDialog {
+  background-color: var(--paper);
+  color: #32291e;
+  background-image:
+    radial-gradient(ellipse at 42% 33%, #fffbdd70, transparent 58%, #ca81381a 85%, #be6f2f47),
+    repeating-linear-gradient(15deg, #ad713005 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(-31deg, #ad713008 0 1px, transparent 1px 4px);
+  box-shadow:
+    inset 0 0 0 4px var(--paper),
+    inset 0 0 0 5px #9f642f,
+    inset 0 0 0 8px var(--paper),
+    inset 0 0 0 9px #99683596,
+    0 12px 30px #00101e42;
+  border: 1px solid #523720;
+  padding: clamp(25px, 3.8cqw, 52px);
+  animation: atUnroll 0.2s ease-out both;
+}
+.atCard {
+  display: flex;
+  flex-flow: column;
+  justify-content: center;
+  align-self: center;
+  min-height: clamp(415px, 38cqw, 483px);
+}
+.starAtlas .atSheet :is(button, input):focus-visible,
+.starAtlas .atDialog :is(button, input, label):focus-visible {
+  outline-color: #054562;
+}
+.atEyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: clamp(12px, 1.3cqw, 14px);
+  line-height: 1.45;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 800;
+  color: #794421;
+}
+.atSheet .atStars svg {
+  color: #925227;
+  fill: #fff6d0;
+}
+.atSheet .atStars svg[data-on='true'] {
+  color: #883c1e;
+  fill: #a3471b;
+}
+.starAtlas :is(.atSheet, .atDialog) h3 {
+  font-size: clamp(26px, 3.6cqw, 43px);
+  margin-top: 0.64rem;
+  color: #542c21;
+}
+.starAtlas .atSheet p,
+.atDialog p {
+  margin-block: 0.65rem 0;
+  font-size: clamp(0.96rem, 1.55cqw, 1.04rem);
+  line-height: 1.47;
+}
+.atSheet .atTale {
+  font-weight: 550;
+  color: #584130;
+}
+.atSheet .atQuestion {
+  font-weight: 800;
+}
+.atFormula {
+  margin: 0.85rem 0;
+  display: block;
+  font: 700 clamp(23px, 2.7cqw, 30px)/1.2 var(--oldtype);
+  letter-spacing: -0.03em;
+  color: #174853;
+}
+.atCard form {
+  display: flex;
+  align-items: stretch;
+  justify-content: start;
+  gap: 1em;
+  flex-wrap: wrap;
+}
+.atEntry {
+  display: flex;
+  gap: 0.45em;
+  align-items: center;
+  background: transparent;
+  border-bottom: 2px solid #704430;
+  font-size: 1.2rem;
+  font-weight: 800;
+  padding-right: 6px;
+}
+.atEntry input {
+  font: 700 1.55rem/1.25 var(--oldtype);
+  padding: 0 6px;
+  appearance: none;
+  color: inherit;
+  background: #fff9de;
+  border: none;
+  width: 4.15rem;
+  min-height: 46px;
+  text-align: center;
+}
+.atEntry input::placeholder {
+  color: #6e502e;
+  opacity: 1;
+}
+.starAtlas .atSheet .atBrass {
+  border: 0;
+  background: #0f4651;
+  color: #fff4c4;
+  text-shadow: none;
+  box-shadow:
+    inset 0 0 0 3px #0f4651,
+    inset 0 0 0 4px #f4d480aa;
+  padding: 0.7rem 1.1rem;
+}
+.starAtlas .atSheet .atBrass:hover {
+  background: #062d41;
+}
+.starAtlas .atSheet .atBrass:focus-visible {
+  background: #061a25;
+  box-shadow:
+    inset 0 0 0 3px #051725,
+    inset 0 0 0 6px #ffaa38;
+}
+.atNote,
+.atHints {
+  font-size: 0.925rem;
+  line-height: 1.49;
+}
+.atNote:not(:empty),
+.atHints:not(:empty) {
+  margin-top: 0.65rem;
+}
+.atNote b {
+  color: #90280c;
+}
+.atDesk[data-done='true'] .atNote {
+  color: #0b4447;
+  font-weight: 750;
+}
+.atDesk[data-done='true'] .atNote b {
+  color: #0c4545;
+}
+.starAtlas .atHint {
+  padding-right: 0.3rem;
+  color: #77421e;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.starAtlas .atHints p {
+  font-size: 0.925rem;
+  margin: 0.5rem 0;
+}
+.atDialog {
+  margin: auto;
+  width: min(94vw, 480px);
+  max-width: 94vw;
+  max-height: 90dvh;
+  overflow: auto;
+  padding: 36px 34px 32px;
+}
+.atDialog::backdrop {
+  background: #010a19bd;
+}
+.starAtlas .atDialog > button {
+  position: absolute;
+  right: 13px;
+  top: 11px;
+  width: 44px;
+}
+.starAtlas .atDialog h3 {
+  margin-top: 0;
+  font-size: 1.8rem;
+  padding-right: 22px;
+}
+.starAtlas .atDialog p {
+  font-size: 1rem;
+  margin-bottom: 0.84em;
+}
+.starAtlas .atDialog label {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 49px;
+  cursor: pointer;
+  border-block-end: 1px solid #70422763;
+}
+.starAtlas .atDialog label:focus-within,
+.atEntry:focus-within {
+  outline: 2px solid #0b394a;
+  outline-offset: 3px;
+}
+.starAtlas .atDialog input {
+  width: 23px;
+  height: 23px;
+  margin: 0;
+  accent-color: #0f4651;
+  color-scheme: light;
+}
+.atLedger {
+  width: min(90%, 602px);
+  margin: 10px auto 36px;
+  padding: clamp(24px, 3cqw, 40px);
+}
+.atLedger > div {
+  margin: 1rem 0;
+}
+.starAtlas .atLine {
+  display: flex;
+  width: 100%;
+  justify-content: start;
+  gap: 1rem;
+  text-align: left;
+  padding: 0.6rem 0;
+  border-top: 1px solid #97663773;
+}
+.atLine img {
+  display: block;
+  width: clamp(42px, 8cqw, 82px);
+  height: auto;
+}
+.atLine > span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font: 700 clamp(1.03rem, 2cqw, 1.5rem)/1.1 var(--oldtype);
+  flex: 1;
+}
+.atLine .atStars svg {
+  width: 15px;
+  height: 15px;
+}
+.atLine b {
+  font: 700 1.4rem/1.2 var(--oldtype);
+  color: #104c52;
+}
+.atLine:hover b,
+.atLine:hover > span {
+  color: #84290f;
+}
+.atDawn {
+  display: flex;
+  flex-flow: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 7cqw 42px;
+  flex: 1;
+}
+.atDawn .atEyebrow {
+  color: var(--gilt);
+  justify-content: center;
+}
+.starAtlas .atDawn h3 {
+  font-size: clamp(33px, 5.1cqw, 68px);
+  margin: 0.65rem auto 0.5rem;
+}
+.atDawn p {
+  max-width: 52ch;
+  font-size: clamp(1rem, 1.7cqw, 1.2rem);
+}
+.atStarsRow {
+  display: flex;
+  gap: 0.65rem 1rem;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 1.5rem;
+}
+.atArrive .atLand {
+  max-width: min(100%, 358px);
+  margin-top: -2rem;
+}
+.atSign {
+  max-width: 33%;
+  height: auto;
+  filter: drop-shadow(0 0 8px #fce08391);
+}
+.atSky {
+  width: min(100%, 680px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 1em;
+}
+.atSky .atSign:only-child {
+  width: 235px;
+  max-width: 84%;
+}
+.atSign path {
+  animation: atSpark 0.85s both;
+}
+.atSign polyline {
+  stroke-dasharray: 600;
+  animation: atReveal 1.62s both;
+}
+@keyframes atReveal {
+  0% {
+    stroke-dashoffset: 600;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@container atlas (max-width:950px) {
+  .starAtlas .atPort {
+    top: 28%;
+  }
+  .starAtlas .atPort1 {
+    top: 19%;
+  }
+  .atArch .atTitle {
+    margin-top: 5px;
+  }
+  .atTop,
+  .atBottom {
+    gap: 9px;
+  }
+  .atChoice strong {
+    margin-right: 2px;
+    font-size: 12px;
+  }
+  .starAtlas .atBrass {
+    font-size: 0.92rem;
+    padding: 0.7rem 1rem;
+  }
+  .atChoice {
+    gap: 5px;
+  }
+  .atTop .atButton {
+    margin-left: 5px;
+  }
+  .atLog {
+    font-size: 14px;
+  }
+  .atDesk {
+    grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+    gap: 14px;
+    padding: 12px 23px 24px;
+  }
+  .atCard {
+    padding: 24px;
+    min-height: 402px;
+  }
+  .atCard form {
+    gap: 0.65rem;
+  }
+  .atEntry input {
+    width: 3.6rem;
+  }
+  .starAtlas .atSheet .atBrass {
+    padding: 0.68rem 0.82rem;
+  }
+  .atBeam {
+    gap: 6px;
+  }
+}
+@container atlas (max-width:680px) {
+  .starAtlas[data-view='map'] .atVoyage {
+    background:
+      linear-gradient(180deg, #00132887 0%, #00132803 32%, #031829aa 100%),
+      url('/celestial/sky-narrow.webp') center / 100% 100% no-repeat;
+    min-height: 0;
+  }
+  .atTop {
+    display: grid;
+    grid-template-columns: 1fr 44px;
+    gap: 6px 6px;
+    padding: 20px 21px 0;
+  }
+  .starAtlas .atName {
+    font-size: clamp(23px, 7cqw, 35px);
+  }
+  .atChoice {
+    grid-column: 1/-1;
+    grid-row: 2;
+    align-self: start;
+    gap: 10px;
+  }
+  .starAtlas .atTop .atButton {
+    margin-left: 0;
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .atChoice strong {
+    color: var(--paper);
+    text-shadow: 0 1px 3px #001325;
+  }
+  .atArch {
+    position: relative;
+    display: flex;
+    flex-flow: column;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px 16px;
+  }
+  .atTrack {
+    display: none;
+  }
+  .starAtlas .atPort,
+  .starAtlas .atPort1,
+  .starAtlas .atPort2 {
+    display: grid;
+    grid-template-columns: 52% 48%;
+    align-items: center;
+    position: relative;
+    left: 0;
+    top: auto;
+    width: 100%;
+    border-radius: 0;
+    min-height: 108px;
+    text-align: center;
+  }
+  .starAtlas .atPort1 {
+    grid-template-columns: 48% 52%;
+  }
+  .starAtlas .atPort1 .atLand {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .starAtlas .atPort1 .atTitle {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .atPort .atTitle {
+    margin: 8px 0 0;
+    padding: 0 3px;
+    letter-spacing: -0.025em;
+    font-size: clamp(18px, 5.1cqw, 28px);
+    line-height: 1.04;
+    text-shadow:
+      0 2px 3px #001229,
+      0 1px 10px #020f2a,
+      0 2px 15px #03142b;
+  }
+  .atPort .atLand {
+    max-width: 245px;
+    margin: 0 auto;
+  }
+  .atPort0 .atTitle {
+    color: #fff3cb;
+    background: radial-gradient(closest-side, #02152aec 0%, #01172b59 102%, transparent 117%);
+    box-shadow: 0 0 14px 5px #01172b59;
+    border-radius: 48%;
+  }
+  .atBottom {
+    position: relative;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 11px 22px 22px;
+    gap: 10px;
+  }
+  .atLog {
+    font-size: 0.88rem;
+  }
+  .atLog .atSvg {
+    width: 24px;
+    height: 24px;
+  }
+  .atBottom .atPilot {
+    font-size: 0.93rem;
+    max-width: 100%;
+  }
+  .atTrail {
+    padding: 15px 20px 5px;
+    gap: 6px;
+  }
+  .atTrail span {
+    font-size: 16px;
+  }
+  .atTrail .atButton {
+    margin: 0;
+    flex: none;
+  }
+  .atTrail i {
+    display: none;
+  }
+  .atBack {
+    font-size: 0.92rem;
+    flex: none;
+  }
+  .atBox {
+    gap: 0;
+    position: relative;
+    padding-top: 0;
+  }
+  .atDesk {
+    display: flex;
+    flex-flow: column;
+    gap: 9px;
+    padding: 0 15px 15px;
+  }
+  .atMachine,
+  .atBeam {
+    width: min(82cqw, 390px);
+  }
+  .atMachine svg {
+    height: clamp(146px, 52cqw, 228px);
+  }
+  .atMachine figcaption {
+    font-size: 15px;
+  }
+  .atBeam {
+    gap: 10px;
+    margin-top: 3px;
+  }
+  .atCard {
+    align-self: stretch;
+    min-height: 0;
+    padding: 21px 22px;
+  }
+  .starAtlas .atSheet h3 {
+    margin-top: 0.35rem;
+    font-size: clamp(23px, 5.4cqw, 33px);
+  }
+  .starAtlas .atSheet p {
+    line-height: 1.41;
+    margin-top: 0.4rem;
+    font-size: 0.95rem;
+  }
+  .atFormula {
+    font-size: 1.4rem;
+    margin: 0.5rem 0;
+  }
+  .atCard form {
+    gap: 0.5rem;
+  }
+  .atCard .atBrass {
+    flex: 1;
+  }
+  .atEntry {
+    font-size: 1.1rem;
+    gap: 0.25rem;
+    padding-right: 0.22rem;
+  }
+  .atEntry input {
+    width: 3.25rem;
+    font-size: 1.28rem;
+  }
+  .starAtlas .atSheet .atBrass {
+    font-size: 0.94rem;
+    padding: 0.62rem 0.8rem;
+  }
+  .atNote:not(:empty),
+  .atHints:not(:empty) {
+    margin-top: 0.25rem;
+  }
+  .atCard .atNote,
+  .starAtlas .atHint {
+    font-size: 0.91rem;
+  }
+  .atDawn {
+    padding: 20px 21px 30px;
+  }
+  .atStarsRow {
+    gap: 4px;
+    flex-direction: column;
+  }
+  .atLedger {
+    padding: 23px;
+    margin-top: 12px;
+    margin-bottom: 22px;
+  }
+  .starAtlas .atLine {
+    gap: 0.48rem;
+    min-height: 68px;
+  }
+  .atLine b {
+    font-size: 1.16rem;
+  }
+  .atLine .atSvg {
+    width: 18px;
+  }
+  .atLedger .atStars svg {
+    width: 13px;
+  }
+}
+@container atlas (max-width:360px) {
+  .atTrail .atBack .atSvg,
+  .atBottom .atLog .atSvg,
+  .atLine img {
+    display: none;
+  }
+  .atCard form button[data-next-task] svg {
+    display: none;
+  }
+  .atDialog {
+    padding: 28px 25px;
+  }
+  .atBottom .atPilot {
+    font-size: 0.85rem;
+  }
+  .starAtlas .atTrail span {
+    font-size: 15px;
+  }
+  .atDesk {
+    padding-inline: 13px;
+  }
+  .atCard {
+    padding-inline: 19px;
+  }
+  .atVoyage .atStars svg {
+    width: 15px;
+  }
+  .atDialog p {
+    font-size: 0.94rem;
+  }
+}
+.starAtlas[data-bold='true'] :is(.atTitle, .atLog, .atTrail span) {
+  background: #010a18;
+  color: #fff;
+  padding: 6px;
+  box-shadow: none;
+  border-radius: 0;
+}
+.starAtlas[data-bold='true'] .atSheet {
+  background: #fffcdf;
+  color: #000;
+}
+.starAtlas[data-bold='true'] .atMachine {
+  background: #010b16;
+  color: #fff;
+}
+.starAtlas[data-still='true'] * {
+  animation: none !important;
+  transition: none !important;
+}
+.starAtlas[data-still='true'] .atPort:is(:hover, :focus-visible) .atLand {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .starAtlas * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .starAtlas .atPort:is(:hover, :focus-visible) .atLand {
+    transform: none;
+  }
+}
+.starAtlas .atSheet .atQuestion,
+.starAtlas .atHints p,
+.starAtlas .atSheet.atLedger p,
+.starAtlas .atDialog p {
+  color: #2c231e;
+}
+.starAtlas .atDawn p {
+  color: var(--paper);
+}
+.starAtlas .atEntry input {
+  border-radius: 0;
+  outline: none;
+}
+.starAtlas .atEntry:focus-within {
+  box-shadow: 0 2px #07434c;
+  outline: 2px solid #044353;
+}
+.starAtlas .atEntry input:focus-visible {
+  outline: none;
+}
+.starAtlas .atMachine[data-grab='true'] svg {
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.starAtlas .atMachine[data-grab='true'] svg:active {
+  cursor: grabbing;
+}
+.starAtlas .atMachine svg text {
+  paint-order: stroke;
+  stroke-width: 1.75px;
+  stroke: #051526;
+}
+.starAtlas .atMachine svg text[fill='#09253b'] {
+  stroke: none;
+}
+.atPort0 .atLand:after,
+.atPort2 .atLand:after {
+  position: absolute;
+  content: '';
+  bottom: 14%;
+  left: 10%;
+  width: 82%;
+  height: 4%;
+  background: linear-gradient(180deg, #cffff91c, transparent);
+  box-shadow:
+    0 9px 5px -5px #ffedba3b,
+    0 13px 10px -8px #61f5df5c;
+  border-radius: 50%;
+  animation: atSurf 4.8s infinite ease-in-out alternate;
+}
+.atPort2 .atLand:after {
+  animation-delay: -2.3s;
+}
+@keyframes atSurf {
+  0% {
+    opacity: 0.15;
+    transform: scaleX(0.78);
+  }
+  100% {
+    opacity: 0.9;
+    transform: scaleX(1.05) translateY(3px);
+  }
+}
+.starAtlas[data-still='true'] *:after {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .starAtlas *:after {
+    animation: none;
+  }
+}
+@container atlas (max-width:680px) {
+  .atMachine svg {
+    height: clamp(174px, 57cqw, 228px);
+  }
+  .starAtlas .atMachine svg text {
+    font-size: 21px;
+  }
+  .starAtlas .atTrail span i {
+    display: inline;
+    margin: 0 2px;
+  }
+  .starAtlas .atBeam {
+    max-width: 326px;
+  }
+}

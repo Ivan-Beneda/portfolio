@@ -1,4 +1,4 @@
-import { one, ready, t, sk, notify } from './client.js';
+import { one, ready, t, sk, notify, beginRead, afterRead } from './client.js';
 import {
   cards,
   places,
@@ -14,6 +14,18 @@ import {
 } from './data.js';
 import { fruit, avatar } from './art.js';
 import { menu, foodPrompt, portalErrors, activity, ledgerPanel, paySteps } from './family.js';
+import { journey } from './journey.js';
+import { workshop, playTool, hasBench, clearBench } from './workshop.js';
+import {
+  settings,
+  ribbon,
+  journal,
+  savePostcard,
+  sound,
+  cinema,
+  phoneCity,
+  skyline,
+} from './festival.js';
 const root = one('#app');
 root.className = 'mobilePass';
 const tr = (a) => a[sk ? 0 : 1],
@@ -75,7 +87,9 @@ const bar = () =>
   fruit() +
   '<b>Trnky</b></div><span>miniTrnava · ' +
   t('ukážka', 'demo') +
-  '</span></div>';
+  '</span>' +
+  settings() +
+  '</div>';
 const foot = () =>
   '<footer>' +
   t(
@@ -100,7 +114,9 @@ function checkin() {
   const id = data.id;
   root.innerHTML =
     bar() +
-    '<section class="servicePanel solo"><div class="entryArt">' +
+    '<section class="servicePanel solo">' +
+    skyline({ funded: null, minute: 0 }) +
+    '<div class="entryArt">' +
     avatar(id) +
     '</div><span class="smallcap">' +
     t('Vstup na štadión', 'Stadium entrance') +
@@ -209,7 +225,9 @@ function work(s) {
     head +
     '<p>' +
     t('Odpracované minúty', 'Minutes worked') +
-    ' · ' + elapsed + ' / 30</p><div class="meter"><div style="width:' +
+    ' · ' +
+    elapsed +
+    ' / 30</p><div class="meter"><div style="width:' +
     Math.min(100, (elapsed / 30) * 100) +
     '%"></div></div>';
   if (readyToSign(s, w))
@@ -233,7 +251,9 @@ function work(s) {
   else if (w.done < 2) {
     const q = places[w.place].tasks[w.done];
     body +=
-      '<h3 class="question">' +
+      '<div class="answerAlt">' +
+      t('Alebo odpovedz priamo', 'Or answer directly') +
+      '</div><h3 class="question">' +
       t(q[0], q[1]) +
       '</h3><div class="answers">' +
       q
@@ -251,7 +271,7 @@ function work(s) {
       '<p>' +
       t('Počkaj, kým organizátor posunie hodiny.', 'Wait for the organiser to advance the clock.') +
       '</p>';
-  return '<div class="servicePanel">' + body + '</div>';
+  return (hasBench(w) ? workshop(s.id, w) : '') + '<div class="servicePanel">' + body + '</div>';
 }
 function render() {
   if (!data) return;
@@ -273,6 +293,7 @@ function render() {
   const buttons = [
     ['work', t('Práca', 'Work')],
     ['meal', t('Jedáleň', 'Canteen')],
+    ['town', t('Mesto', 'City')],
     ['history', t('Môj deň', 'My day')],
   ];
   const links =
@@ -315,12 +336,21 @@ function render() {
     ledgerPanel(s, id) +
     activity(s, id) +
     '</section>';
-  const old = document.activeElement?.dataset.do;
+  const before = document.activeElement?.dataset;
+  const old = before?.do;
+  if (!hasBench(s.me.work)) clearBench();
   root.innerHTML =
     bar() +
     badge +
+    ribbon(s, id) +
     links +
-    (tab === 'work' ? paySteps(s, id) + work(s) : tab === 'meal' ? meals : progress) +
+    (tab === 'work'
+      ? (hasBench(s.me.work) ? '' : paySteps(s, id)) + work(s)
+      : tab === 'meal'
+        ? meals
+        : tab === 'town'
+          ? phoneCity(s)
+          : progress) +
     '<div class="phoneEnd"><span>' +
     t('Denná pečiatka ✓', 'Day stamp ✓') +
     '</span>' +
@@ -331,6 +361,8 @@ function render() {
     Array.from(root.querySelectorAll('button'))
       .find((b) => b.dataset.do === old)
       ?.focus({ preventScroll: true });
+  if (before?.tool) one('[data-tool="' + before.tool + '"]')?.focus({ preventScroll: true });
+  if (before?.pref) one('[data-pref="' + before.pref + '"]')?.focus({ preventScroll: true });
 }
 async function request(action) {
   if (busy) return false;
@@ -338,6 +370,8 @@ async function request(action) {
     unavailable('link');
     return false;
   }
+  const finishRead = beginRead(action, revision);
+  let ok = false;
   busy = true;
   root.setAttribute('aria-busy', 'true');
   const controller = new AbortController();
@@ -379,6 +413,7 @@ async function request(action) {
       else notify(word(result.error));
       return false;
     }
+    ok = Boolean(result.state);
     return true;
   } catch {
     failed = true;
@@ -414,11 +449,58 @@ async function request(action) {
     clearTimeout(timeout);
     root.removeAttribute('aria-busy');
     busy = false;
+    finishRead?.(ok, revision);
   }
 }
+function modal(content) {
+  const d = document.createElement('dialog');
+  d.setAttribute('aria-labelledby', 'dialogTitle');
+  d.innerHTML = content + B('close', t('Zavrieť', 'Close'), 'light wide');
+  if (d.querySelector('.keepsake')) d.className = 'postDialog';
+  document.body.appendChild(d);
+  d.showModal();
+  d.onclose = () => d.remove();
+}
+function spotlight(selector) {
+  const target = one(selector);
+  if (!target) return;
+  if (!target.matches('button')) target.tabIndex = -1;
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: 'nearest' });
+}
+async function answer(n) {
+  if (await request(['answer', data.id, n])) {
+    sound('stamp');
+    spotlight('.servicePanel h2');
+  }
+}
+function goNext() {
+  const j = journey(data, data.id);
+  tab =
+    j.next === 'vote' || j.next === 'film'
+      ? 'town'
+      : j.next === 'meal' || j.next === 'pickup'
+        ? 'meal'
+        : 'work';
+  render();
+  const focus = {
+    work: hasBench(data.me.work) ? '.bench' : ' .servicePanel h2',
+    bank: '.bankSlip button',
+    vote: '.townBallot',
+    film: '.cinemaLine',
+    meal: '.foodGrid',
+    pickup: '.showTicket',
+    apply: '[data-do="apply:' + j.firstFree + '"]',
+  }[j.next];
+  if (focus) spotlight(focus);
+}
 document.addEventListener('click', async (e) => {
+  const candidate = e.target.closest('button[data-tool],button[data-do]');
+  if (busy && candidate?.dataset.do !== 'close' && !(await afterRead(candidate))) return;
+  const tool = e.target.closest('button[data-tool]');
+  if (tool && data?.me && !busy) return playTool(tool, data.id, data.me.work, answer, sound);
   const el = e.target.closest('button[data-do]');
-  if (!el || el.disabled || busy) return;
+  if (!el || el.disabled || (busy && el.dataset.do !== 'close')) return;
   const [op, v, , n] = el.dataset.do.split(':');
   if (op === 'refresh') {
     await request();
@@ -430,6 +512,15 @@ document.addEventListener('click', async (e) => {
   }
   if (!data) return;
   const id = data.id;
+  if (op === 'journal') return modal(journal(data, id));
+  if (op === 'goNext') {
+    el.closest('dialog').close();
+    goNext();
+    return;
+  }
+  if (op === 'souvenir') return savePostcard(data, id);
+  if (op === 'answer') return answer(Number(v));
+  if (op === 'film' && data.me.ticket) return modal(cinema(data));
   if (op === 'tab') {
     tab = v;
     render();
@@ -437,12 +528,7 @@ document.addEventListener('click', async (e) => {
   }
   if (op === 'food' || op === 'revoke') {
     const k = Number(el.dataset.do.split(':')[2]);
-    const d = document.createElement('dialog');
-    d.setAttribute('aria-labelledby', 'dialogTitle');
-    d.innerHTML = foodPrompt(data, op, id, k) + B('close', t('Späť', 'Back'), 'light wide');
-    document.body.appendChild(d);
-    d.showModal();
-    d.onclose = () => d.remove();
+    modal(foodPrompt(data, op, id, k));
     return;
   }
   if (op === 'confirmMeal') {
@@ -453,9 +539,15 @@ document.addEventListener('click', async (e) => {
   }
   const a = v === undefined ? [op, id] : [op, id, Number(v)];
   const ok = await request(a);
+  if (ok && ['apply', 'sign', 'enter', 'cash', 'vote', 'buy'].includes(op)) sound('stamp');
+  if (ok && op === 'buy') return modal(cinema(data));
+  if (ok && op === 'vote') {
+    if (journey(data, id).complete) modal(journal(data, id));
+    else notify(t('Hlas je započítaný.', 'Vote counted.'));
+  }
+  if (ok && ['notice', 'start'].includes(op)) spotlight('.bench');
   if (ok && op === 'cash') notify(t('Trnky sú na tvojej karte.', 'Tokens added to your card.'));
-  if (ok && ['enter', 'apply', 'sign', 'start'].includes(op))
-    root.scrollIntoView({ block: 'start' });
+  if (ok && ['enter', 'apply', 'sign'].includes(op)) root.scrollIntoView({ block: 'start' });
 });
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && data && !invite) request();
