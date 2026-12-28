@@ -45,6 +45,28 @@ The browser sessions use only sample data, with no real customers, children, pay
 4. To inspect the two render folders, install optional `jsqr` and run `node scripts/inspect-films.cjs STUDIO_FOLDER PORTFOLIO_FOLDER`. It locates chapter changes from consecutive pictures and decodes each QR at several sizes. The reviewed versions passed at widths from 320 to 1280 pixels. This check uses decoded video frames, not a physical camera.
 5. The screening page is bilingual HTML built by [studio.mjs](../scripts/studio.mjs). Both language pages and their caption tracks share the same edit points. The mobile cut uses the same 1,440 frames as the main cut. The offline archive embeds both caption tracks so they can be opened from disk.
 
+## Watch a project without starting its engine
+
+[Open the video library](https://ivan-beneda.vezen.chatgpt.site/?watch=vetrisko&lang=en) or link to a single take, such as [The Whale Trail](https://ivan-beneda.vezen.chatgpt.site/?watch=copperwake-whale&lang=en) or [a dispatch run](https://ivan-beneda.vezen.chatgpt.site/?watch=vyjazd&lang=en). Each `watch` link has server-rendered metadata. The player starts paused. A programme entry opens the recording first. **Open project** goes to the working build or its release page. Filter the list without interrupting playback. Within the programme use Up, Down, Home or End to move between titles and Enter to select one. The video itself keeps its native keyboard controls.
+
+The language switch keeps the take. Both caption files are available and the page language selects the default. Changing the take cancels a pending download, pauses any loaded video and releases its blob URL. The complete file is requested on **Play recording** to make seeking work on a host without range support. Where a smaller first-party copy exists the original is optional. GitHub-only recordings are marked with their size before playback. The client requests those files without credentials or a referrer and checks them against the digest stored in [films.js](../lib/films.js). The programme shows the two separate browser games Star Atlas and SWITCHBOARD 07 under their own names. Neither recording is footage of the archived Unity game.
+
+The implementation follows [W3C guidance on media player controls](https://www.w3.org/WAI/media/av/player/) and [web.dev on video loading](https://web.dev/articles/lazy-loading-video). We checked [reflow at 320 CSS pixels](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) and the [size and spacing of interactive targets](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html). Those checks and automated scans do not replace testing with a physical phone or assistive technology.
+
+### Catalogue images
+
+The title cards use a smaller WebP made from the corresponding capture. Large high-density displays can request the original. The detail gallery is unchanged. The introductory landscape still loads first. This applies [responsive image selection](https://web.dev/articles/serve-responsive-images) and [browser lazy loading](https://web.dev/articles/browser-level-image-lazy-loading). Run the following after any cover change with Node 24 and sharp 0.35.4 available.
+
+```sh
+node scripts/catalogue-cards.cjs --write
+node scripts/catalogue-cards.cjs
+node --test tests/collection-media.test.mjs
+```
+
+On 28 December 2026 the 46-project set had 30 recordings across 24 project pages. At 390 × 844 CSS pixels in fresh Edge profiles with a scale factor of one and reduced motion, reported resource transfers through 740 ms after initial fonts and eager images were ready changed from 2,528,394 to 817,999 bytes. The local 1440 × 940 run went from 2,707,886 to 1,140,915 bytes. These measurements omit the HTML document and cover the initial view only. They are snapshots of a local production build. Different devices, cache state, hosting and the browser's prefetch distance will change the result.
+
+Run `node --test tests/cinema.cjs` with `QA_BASE` set to the preview URL. Set `CINEMA_ALL=1` for the network pass. It plays every recording, compares runtime with its programme entry, checks the active caption language and seeks into an actual cue. The regular pass follows the keyboard, changes filters and orientation, tests cancellation and checks that browsing never loads the game or downloads a movie. [The workbench test](../tests/workbench.cjs) separately exercises the SWITCHBOARD 07 repair loop and storage in isolated profiles.
+
 ## Design references
 
 The short selection and immediate gameplay follow the portfolio advice from [ScreenSkills](https://www.screenskills.com/starting-your-career/building-your-portfolio/build-your-games-portfolio/) and [Riot Games](https://www.riotgames.com/en/portfolio-and-reel-suggestions). Each project links on to implementation details, following [Epic’s advice for programming candidates](https://www.epicgames.com/site/earlycareers/career-paths?lang=en). These are editorial references. No artwork or game footage from those sources appears in the films.

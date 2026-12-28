@@ -546,19 +546,16 @@ nav a[data-active='true']:after {
   aspect-ratio: 1.83;
   background: #1e1e32;
 }
-.cover > img {
+.cover > picture,
+.cover > picture > img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   transition: transform 0.32s ease;
 }
-.project:hover .cover > img {
+.project:hover .cover > picture > img {
   transform: scale(1.04);
-}
-.cover.thumb-numerion img {
-  height: 148%;
-  margin-top: -12.5%;
-  object-position: center;
 }
 .cover.thumb-loans img {
   object-position: center 10%;

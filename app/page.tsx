@@ -1,4 +1,5 @@
 import Portfolio from './Portfolio';
+import { programme, filmMeta } from '../lib/collection-media.js';
 import { linkMetadata } from '../lib/previews.js';
 import { parsePicks, shareMeta } from '../lib/picks.js';
 import { collection, collectionMeta } from '../lib/projects.js';
@@ -16,6 +17,10 @@ export async function generateMetadata({ searchParams }: { searchParams: Params 
     const first = projects.find((p) => p.id === order[0]);
     return shareMeta(linkMetadata(first, '', collectionMeta('', t), en), order, projects, en);
   }
+  if (!project && !order.length && one(params.watch)) {
+    const cut = programme(projects, t).find((f: { id: string }) => f.id === params.watch);
+    if (cut) return filmMeta(linkMetadata(cut.p, '', collectionMeta('', t), en), cut, en);
+  }
   const selection = collectionMeta(one(params.view), t);
   return linkMetadata(project, one(params.view), selection, en);
 }
@@ -29,6 +34,7 @@ export default async function Page({ searchParams }: { searchParams: Params }) {
       view={one(params.view)}
       picks={one(params.list)}
       seed={one(params.demo)}
+      watch={one(params.watch)}
     />
   );
 }

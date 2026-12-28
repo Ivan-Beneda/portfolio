@@ -3,10 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   AppWindow,
   Box,
-  ArrowUpRight,
-  ArrowDown,
-  ArrowRight,
-  ArrowLeft,
+  Clapperboard,
   Menu,
   FileText,
   X,
@@ -40,6 +37,16 @@ import { PickButton, Folio } from './Picks.jsx';
 import { Lab, WindowsRelease, Footage, CoverFilm } from './Lab.jsx';
 import FrameLab from './FrameLab.jsx';
 import { Film } from './Film.jsx';
+import { Screening } from './Screening.jsx';
+import {
+  artwork,
+  cardPath,
+  filmId,
+  filmPath,
+  programme,
+  timecode,
+  duration,
+} from '../lib/collection-media.js';
 import { GalleryButton, Screens } from './Screens.jsx';
 import { ModelDetail, ModelShelf } from './Models.jsx';
 import { Crates, Editor, Flux } from './Boards.jsx';
@@ -259,7 +266,7 @@ function Reel({ t, town = false, en = false }) {
                       aria-label={t('Otvoriť projekt', 'Open project') + ' · ' + title}
                       title={t('Otvoriť projekt', 'Open project') + ' · ' + title}
                     >
-                      <ArrowUpRight aria-hidden="true" />
+                      <AppWindow aria-hidden="true" />
                     </a>
                   )}
                 </div>
@@ -356,18 +363,14 @@ function Card({ p, t, en, eager, selected, order = [] }) {
   const Icon = internal
     ? p.type === 1
       ? Play
-      : ArrowUpRight
+      : AppWindow
     : p.video
       ? CirclePlay
       : p.live
-        ? ArrowUpRight
+        ? Globe
         : Images;
   const desc = selected && labels[p.id] ? t(...labels[p.id]) : p.desc;
-  const src =
-    p.companion?.poster ||
-    (p.id === 'ember' || p.id === 'luna'
-      ? '/screens/' + p.id + '/play.webp'
-      : '/' + p.id + '.webp');
+  const src = cardPath(p);
   return (
     <a
       className="project"
@@ -375,15 +378,20 @@ function Card({ p, t, en, eager, selected, order = [] }) {
       href={route(p.id, en) + (order.length ? '&list=' + order.join(',') : '')}
     >
       <div className={'cover thumb-' + p.id}>
-        <img
-          src={src}
-          alt=""
-          width="780"
-          height="436"
-          loading={eager ? 'eager' : 'lazy'}
-          decoding="async"
-          fetchPriority={eager ? 'auto' : 'low'}
-        />
+        <picture>
+          {src !== artwork(p) && (
+            <source media="(min-width: 1080px) and (min-resolution: 1.5dppx)" srcSet={artwork(p)} />
+          )}
+          <img
+            src={src}
+            alt=""
+            width="780"
+            height="436"
+            loading={eager ? 'eager' : 'lazy'}
+            decoding="async"
+            fetchPriority={eager ? 'auto' : 'low'}
+          />
+        </picture>
         {p.video && <CoverFilm p={p} />}
         {p.id === 'minitrnava-lab' && <CoverFilm p={p} source="/minitrnava-lab-loop.mp4" />}
       </div>
@@ -925,15 +933,15 @@ function ProjectsGallery({ projects, t, en, view, setView }) {
         </>
       ) : featured ? (
         <>
-          <div className="gallery highlights">{cards(chosen(showcase.games), 5)}</div>
+          <div className="gallery highlights">{cards(chosen(showcase.games), 2)}</div>
           <div className="toolsHeading">
             <h3>{t('Aplikácie a weby', 'Apps and websites')}</h3>
             <button className="textAction" onClick={() => select('apps', true)}>
               {t('Ďalšie aplikácie', 'More apps')}
-              <ArrowUpRight />
+              <AppWindow aria-hidden="true" />
             </button>
           </div>
-          <div className="gallery">{cards(chosen(showcase.tools), 3)}</div>
+          <div className="gallery">{cards(chosen(showcase.tools))}</div>
         </>
       ) : (
         <div className="gallery">{cards(list, 3)}</div>
@@ -941,13 +949,13 @@ function ProjectsGallery({ projects, t, en, view, setView }) {
       {featured && (
         <button className="secondary more" type="button" onClick={() => select('all', true)}>
           {t('Všetky projekty', 'All projects') + ' (' + projects.length + ')'}
-          <ArrowUpRight />
+          <LayoutGrid aria-hidden="true" />
         </button>
       )}
       {view === 'all' && !q && (
         <button className="secondary more" type="button" onClick={() => select('', true)}>
           {t('Späť na výber', 'Back to selected work')}
-          <ArrowUpRight />
+          <LayoutGrid aria-hidden="true" />
         </button>
       )}
     </section>
@@ -1086,6 +1094,7 @@ function ReturnLink({ order, t, en }) {
     if (ref.origin !== location.origin || ref.pathname !== '/' || ref.searchParams.get('p')) return;
     const previous = window.navigation?.entries?.()[window.navigation.currentEntry.index - 1]?.url;
     const source = previous && new URL(previous);
+    if (ref.searchParams.has('watch')) return;
     allowBack({
       path: cataloguePath(en, ref.searchParams.get('view') || ''),
       same:
@@ -1107,7 +1116,7 @@ function ReturnLink({ order, t, en }) {
         }
       }}
     >
-      <ArrowLeft aria-hidden="true" />
+      <LayoutGrid aria-hidden="true" />
       {order.length
         ? t('Späť na výber', 'Back to selection')
         : t('Späť na projekty', 'Back to projects')}
@@ -1122,7 +1131,15 @@ function Detail({ p, t, en, map, projects, order, demo, onStep }) {
   const link = p.source || (p.file ? repo + '/blob/main/' + p.file : null);
   return (
     <main id="detail-main" className="wrap detail">
-      <ReturnLink order={order} t={t} en={en} />
+      <div className="backStrip">
+        <ReturnLink order={order} t={t} en={en} />
+        {filmId(p) && (
+          <a href={filmPath(filmId(p), en)} className="watchThis">
+            <Clapperboard aria-hidden="true" />
+            {t('Pozrieť video', 'Watch video')} <time>{timecode(duration[filmId(p)])}</time>
+          </a>
+        )}
+      </div>
       <div className="detailHeading">
         <div>
           <div className="micro">{[typeName(p.type, t), ...p.tech].join(' · ')}</div>
@@ -1273,7 +1290,8 @@ function Detail({ p, t, en, map, projects, order, demo, onStep }) {
     </main>
   );
 }
-export default function Portfolio({ id, en, map, view, picks, seed }) {
+export default function Portfolio({ id, en, map, view, picks, seed, watch }) {
+  const [watchId, cue] = useState(watch);
   const [demo, recordDemo] = useState(seed);
   const [section, setSection] = useState(views.includes(view) ? view : '');
   const [ready, setReady] = useState(false),
@@ -1283,14 +1301,17 @@ export default function Portfolio({ id, en, map, view, picks, seed }) {
     projects = collection(t),
     order = parsePicks(picks, projects),
     p = projects.find((x) => x.id === id);
+  const films = watchId && !p && !order.length ? programme(projects, t) : [];
+  const playing = films.find((f) => f.id === watchId);
   const home = en ? '/?lang=en' : '/';
   useEffect(() => {
-    if (!p && !order.length) document.title = collectionMeta(section, translation(en)).title;
-  }, [section, en, id, order.length]);
+    if (playing) document.title = playing.titleLine + ' · Video · Ivan Beneda';
+    else if (!p && !order.length) document.title = collectionMeta(section, translation(en)).title;
+  }, [section, en, id, order.length, playing?.id]);
   useEffect(() => {
     document.documentElement.lang = en ? 'en' : 'sk';
     setReady(true);
-    if (p) return;
+    if (p || playing) return;
     const listen = () => {
       let anchor = 'uvod';
       for (const token of ['projekty', 'o-mne'])
@@ -1306,11 +1327,13 @@ export default function Portfolio({ id, en, map, view, picks, seed }) {
     listen();
     window.addEventListener('scroll', listen, { passive: true });
     return () => window.removeEventListener('scroll', listen);
-  }, [en, id]);
+  }, [en, id, !!playing]);
   return (
     <div lang={en ? 'en' : 'sk'} data-ready={ready ? 'yes' : 'no'}>
-      <a className="skipMain" href={p ? '#detail-main' : '#projekty'}>
-        {t('Preskočiť na projekt', 'Skip to projects')}
+      <a className="skipMain" href={playing ? '#screening' : p ? '#detail-main' : '#projekty'}>
+        {playing
+          ? t('Prejsť na video', 'Skip to video')
+          : t('Preskočiť na projekt', 'Skip to projects')}
       </a>
       <header
         id="uvod"
@@ -1337,24 +1360,32 @@ export default function Portfolio({ id, en, map, view, picks, seed }) {
             {[
               ['uvod', t('Úvod', 'Home')],
               ['projekty', t('Projekty', 'Projects')],
+              ['screening', t('Videá', 'Videos')],
               ['gamedev', t('Pre štúdiá', 'For studios')],
               ['o-mne', t('O mne', 'About')],
             ].map(([key, title]) => (
               <a
                 data-active={
-                  active === 'projekty' && section === 'gamedev' && !p
-                    ? key === 'gamedev'
-                    : active === key
+                  playing
+                    ? key === 'screening'
+                    : active === 'projekty' && section === 'gamedev' && !p
+                      ? key === 'gamedev'
+                      : active === key
                 }
                 key={key}
                 href={
-                  key === 'gamedev'
-                    ? cataloguePath(en, 'gamedev')
-                    : (p || order.length || (key === 'projekty' && section === 'gamedev')
-                        ? home
-                        : '') +
-                      '#' +
-                      key
+                  key === 'screening'
+                    ? filmPath(playing?.id || (p && filmId(p)) || 'vetrisko', en)
+                    : key === 'gamedev'
+                      ? cataloguePath(en, 'gamedev')
+                      : (p ||
+                        playing ||
+                        order.length ||
+                        (key === 'projekty' && section === 'gamedev')
+                          ? home
+                          : '') +
+                        '#' +
+                        key
                 }
                 onClick={() => toggle(false)}
               >
@@ -1366,14 +1397,16 @@ export default function Portfolio({ id, en, map, view, picks, seed }) {
             <a
               className="lang"
               href={
-                p
-                  ? (p.id === 'loans'
-                      ? loanLink(loanSnapshot(demo), !en)
-                      : route(p.id, !en, decode(map) ? map : null)) +
-                    (order.length ? '&list=' + order.join(',') : '')
-                  : order.length
-                    ? pickPath(order, !en)
-                    : cataloguePath(!en, section)
+                playing
+                  ? filmPath(playing.id, !en)
+                  : p
+                    ? (p.id === 'loans'
+                        ? loanLink(loanSnapshot(demo), !en)
+                        : route(p.id, !en, decode(map) ? map : null)) +
+                      (order.length ? '&list=' + order.join(',') : '')
+                    : order.length
+                      ? pickPath(order, !en)
+                      : cataloguePath(!en, section)
               }
               title={en ? 'Slovenčina' : 'English'}
             >
@@ -1400,7 +1433,9 @@ export default function Portfolio({ id, en, map, view, picks, seed }) {
           </div>
         </div>
       </header>
-      {p ? (
+      {playing ? (
+        <Screening programme={films} cut={playing} onChoose={cue} t={t} en={en} />
+      ) : p ? (
         <Detail
           p={p}
           t={t}
@@ -1467,14 +1502,14 @@ export default function Portfolio({ id, en, map, view, picks, seed }) {
                 <div className="row">
                   <a className="primary" href="#projekty">
                     {t('Pozrieť projekty', 'View projects')}
-                    <ArrowDown aria-hidden="true" />
+                    <LayoutGrid aria-hidden="true" />
                   </a>
                   <Reel t={t} en={en} />
                 </div>
               </div>
               <div className="crossingCredit">
                 <a href={route('snowline-47', en)}>
-                  Snowline 47 <ArrowRight aria-hidden="true" />
+                  <Gamepad2 aria-hidden="true" /> Snowline 47
                 </a>
                 <Ambience t={t} />
               </div>

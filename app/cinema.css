@@ -1,0 +1,641 @@
+/* Keep the tram lettering on the nameplate. The library and film programme
+   use the type families common to both languages, including their diacritics. */
+.selection .galleryHead h2,
+.about h2,
+.detailText h2,
+.detailHeading h1,
+.cutHeader h1,
+.programme h2 {
+  font:
+    800 clamp(2rem, 3.2vw, 2.85rem)/1.12 Manrope,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+.selection .galleryHead h2 {
+  flex-shrink: 1;
+}
+.detailHeading h1 {
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  text-wrap: balance;
+}
+.detailHeading .micro {
+  text-wrap: balance;
+  line-height: 1.55;
+}
+.detailHeading > div:first-child {
+  min-width: 0;
+}
+.detailHeading .row .secondary,
+.detailHeading .row .primary,
+.detailHeading .row .subtle {
+  min-height: 44px;
+}
+.detailText .micro {
+  line-height: 1.65;
+}
+.selection .gallery .cardCopy p,
+.detailText p {
+  text-wrap: pretty;
+}
+.selection .gallery .tech span {
+  font-size: 0.8125rem;
+}
+.selection .gallery .tech span + span::before {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #7d8ba7;
+}
+@media (min-width: 681px) and (max-width: 1120px) {
+  .headerRow {
+    grid-template-columns: auto 1fr auto;
+    column-gap: clamp(0.65rem, 1.8vw, 1.55rem);
+  }
+  #site-nav {
+    justify-content: center;
+    gap: clamp(0.8rem, 2vw, 1.7rem);
+  }
+  .topTools {
+    gap: 0.6rem;
+  }
+}
+@media (min-width: 681px) and (max-width: 945px) {
+  .headGit {
+    width: 44px;
+    min-width: 44px;
+    border: 0;
+    background: none;
+    padding: 0;
+  }
+  .headGit span {
+    display: none;
+  }
+  .topTools .lang {
+    font-size: 0.92rem;
+    padding: 0;
+  }
+  #site-nav {
+    gap: clamp(0.65rem, 1.75vw, 1rem);
+  }
+  #site-nav a {
+    font-size: 0.895rem;
+  }
+  .headerRow .logo {
+    font-size: 1.01rem;
+    gap: 0.45rem;
+  }
+}
+@media (max-width: 680px) {
+  .selection .galleryHead h2 {
+    font-size: clamp(1.48rem, 6.45vw, 2.1rem);
+    letter-spacing: -0.04em;
+  }
+  .backStrip + .detailHeading {
+    padding-top: 1rem;
+  }
+  .detailHeading h1 {
+    font-size: clamp(1.95rem, 7.8vw, 2.55rem);
+  }
+  .detailHeading .micro {
+    font-size: 0.805rem;
+    letter-spacing: 0.045em;
+  }
+}
+.backStrip,
+.watchThis,
+.cutHeader,
+.cutSteps,
+.cutSteps a,
+.cutMeta,
+.cutActions,
+.cutActions > span,
+.listTop,
+.listTop h2,
+.cinemaFilter,
+.cutTakes,
+.cutTakes a {
+  display: flex;
+  align-items: center;
+}
+.backStrip {
+  gap: 0.45rem 0.85rem;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.backStrip .returnLink,
+.backStrip .watchThis {
+  margin: 1rem 0 0;
+  min-height: 44px;
+  font-size: 0.9375rem;
+}
+.backStrip .returnLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.watchThis {
+  gap: 0.52em;
+  font-weight: 650;
+  color: #ffca91;
+}
+.watchThis:hover {
+  color: white;
+}
+.watchThis time {
+  font: 0.875rem var(--mono);
+  color: var(--mute);
+}
+@media (max-width: 680px) {
+  .backStrip .returnLink,
+  .backStrip .watchThis {
+    font-size: 0.875rem;
+    margin-top: 0.56rem;
+  }
+  .backStrip .returnLink svg {
+    display: none;
+  }
+  .watchThis time {
+    font-size: 0.81rem;
+  }
+}
+@media (max-width: 365px) {
+  .watchThis time {
+    display: none;
+  }
+}
+
+.cinema {
+  --cin-line: #323b51;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(315px, 26vw, 385px);
+  align-items: start;
+  gap: clamp(1.3rem, 3vw, 3.8rem);
+  padding-block: clamp(1.45rem, 3vw, 2.85rem) clamp(3rem, 5vw, 5.5rem);
+}
+.cutStage {
+  min-width: 0;
+  scroll-margin-top: 1.15rem;
+  outline-offset: 6px;
+}
+.cutStage:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.cutHeader,
+.listTop {
+  justify-content: space-between;
+  gap: 1rem;
+}
+.cutHeader {
+  margin-bottom: 1.5rem;
+}
+.cutHeader h1 {
+  font-size: clamp(1.95rem, 3.1vw, 3.1rem);
+  line-height: 1.14;
+  text-wrap: pretty;
+}
+.cutHeader h1 span:before {
+  content: '·';
+  margin-left: 0.26em;
+}
+.cutHeader h1 span {
+  font-weight: 550;
+  font-size: 0.62em;
+  letter-spacing: -0.026em;
+  color: #d0d5e5;
+}
+.cutMeta {
+  gap: 0.5rem 0.95rem;
+  flex-wrap: wrap;
+  color: #d5ddf1;
+  margin: 0 0 0.58rem;
+  font: 0.875rem/1.35 var(--mono);
+}
+.cutMeta > svg {
+  width: 19px;
+  height: 19px;
+  color: var(--accent);
+  margin-right: -0.35rem;
+}
+.cutMeta time {
+  color: var(--accent);
+}
+.cutSteps {
+  gap: 0.38rem;
+}
+.cutSteps a {
+  justify-content: center;
+  min-height: 44px;
+  width: 44px;
+  border: 1px solid #49546c;
+  border-radius: 50%;
+  color: #e3eafe;
+}
+.cutSteps a:hover {
+  background: #ffe5bd;
+  border-color: #ffe5bd;
+  color: #101521;
+}
+.cutSteps svg {
+  fill: currentColor;
+  width: 17px;
+}
+.playback.screeningFilm {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.screeningFilm .filmFrame,
+.screeningFilm .filmFrame video {
+  border-radius: 0.5rem;
+}
+.screeningFilm .filmFrame video {
+  object-fit: contain;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  aspect-ratio: 16/9;
+  background: #05070c;
+}
+.screeningFilm .filmStart {
+  padding: clamp(15px, 2.1vw, 28px);
+}
+.screeningFilm .filmStart span {
+  background: var(--accent);
+  color: #23150d;
+  font-size: 1rem;
+  line-height: 1.4;
+  padding: 0.75em 1em;
+  box-shadow: none;
+}
+.screeningFilm .filmStart:hover span {
+  background: #ffcf9f;
+}
+.screeningFilm .filmStart small {
+  color: #352112;
+}
+.screeningFilm .filmFrame:focus-within video:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+.screeningFilm video::cue {
+  font-family: Arial, sans-serif;
+  line-height: 1.35;
+}
+.cutStage .screeningFilm .filmEditions {
+  align-items: center;
+  justify-content: space-between;
+  flex-flow: row wrap;
+}
+.cutStage .screeningFilm .filmQuality {
+  color: #ceddf8;
+}
+.cutTakes {
+  flex-wrap: wrap;
+  column-gap: 1.5rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--cin-line);
+}
+.cutTakes a {
+  min-height: 44px;
+  gap: 0.5em;
+  position: relative;
+  font-size: 0.925rem;
+  font-weight: 620;
+  line-height: 1.35;
+  color: #cad2ea;
+}
+.cutTakes a time {
+  font: 0.825rem var(--mono);
+}
+.cutTakes a:hover {
+  color: var(--ink);
+}
+.cutTakes a[aria-current='true'] {
+  color: var(--accent);
+}
+.cutTakes a[aria-current='true']:after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--accent);
+}
+.cutActions {
+  gap: 0.65rem 1.15rem;
+  flex-wrap: wrap;
+  padding: 1.35rem 0;
+}
+.cutActions .primary {
+  min-height: 46px;
+  padding: 0.7rem 1.1rem;
+}
+.cutActions .copyField {
+  min-width: 0;
+  max-width: 100%;
+}
+.cutActions > span {
+  margin-left: auto;
+  color: #c4cce1;
+  gap: 0.48em;
+  font: 400 0.86rem var(--mono);
+  min-height: 36px;
+}
+.cutCaption {
+  max-width: 63ch;
+  line-height: 1.62;
+  font-size: clamp(1.02rem, 1.32vw, 1.2rem);
+  font-weight: 600;
+  color: #f0f3ff;
+}
+.cutNote {
+  margin-top: 0.75rem;
+  line-height: 1.63;
+  font-weight: 500;
+  max-width: 74ch;
+  color: #bac4da;
+}
+.programme {
+  min-width: 0;
+}
+.listTop h2 {
+  font-size: 1.55rem;
+  gap: 0.7rem;
+  letter-spacing: -0.035em;
+}
+.listTop svg {
+  color: var(--accent);
+  width: 1.45rem;
+  height: 1.45rem;
+  stroke-width: 1.7;
+}
+.listTop > span {
+  font: 400 0.835rem/1.35 var(--mono);
+  color: #bfc9df;
+}
+.cinemaFilter {
+  border-bottom: 1px solid var(--cin-line);
+  gap: clamp(1.5rem, 2.55vw, 2.4rem);
+  margin: 0.65rem 0 0.55rem;
+}
+.cinemaFilter button {
+  position: relative;
+  min-height: 46px;
+  padding: 0;
+  font-size: 0.96rem;
+  font-weight: 650;
+  color: #c7cfe0;
+}
+.cinemaFilter button:hover,
+.cinemaFilter button[aria-pressed='true'] {
+  color: white;
+}
+.cinemaFilter button[aria-pressed='true']:after {
+  content: '';
+  position: absolute;
+  height: 3px;
+  inset: auto 0 -1px;
+  background: var(--accent);
+}
+.cutList {
+  list-style: none;
+  padding: 0 0.45rem 0 0;
+  margin: 0;
+  max-height: clamp(380px, 100svh - 270px, 900px);
+  overflow-y: auto;
+  scrollbar-color: #556383 #141b2a;
+  scrollbar-width: thin;
+}
+.cutList li {
+  border-bottom: 1px solid #2b3347;
+}
+.cutList a {
+  display: grid;
+  grid-template-columns: clamp(73px, 6.2vw, 96px) minmax(0, 1fr) max-content;
+  gap: clamp(0.65rem, 0.82vw, 0.9rem);
+  align-items: center;
+  padding: 0.88rem 0.6rem 0.88rem 0.68rem;
+  position: relative;
+}
+.cutList a:hover {
+  background: #171f31;
+}
+.cutList a[aria-current='true'] {
+  background: #1d273b;
+}
+.cutList a[aria-current='true']:before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--accent);
+}
+.cutList a:focus-visible {
+  outline-offset: -3px;
+}
+.cutList b,
+.cutList b + span {
+  display: block;
+}
+.cutList b {
+  font-size: 1rem;
+  font-weight: 760;
+  letter-spacing: -0.018em;
+  line-height: 1.23;
+  overflow-wrap: anywhere;
+}
+.cutList b + span {
+  margin-top: 0.32rem;
+  color: #c5cde0;
+  line-height: 1.3;
+  font-size: 0.84rem;
+}
+.cutList time {
+  font: 400 0.81rem/1.4 var(--mono);
+  color: #c6cfe2;
+}
+.cutList a[aria-current='true'] time {
+  color: var(--accent);
+}
+.filmMini {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16/9;
+  background: #090c12;
+  overflow: hidden;
+  border-radius: 0.2rem;
+}
+.filmMini img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+.filmMini:has(svg) img {
+  opacity: 0.57;
+}
+.filmMini svg {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  filter: drop-shadow(0 1px 2px #000);
+  color: white;
+}
+@media (max-width: 959px) {
+  .cinema {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.4rem;
+  }
+  .cutList {
+    max-height: none;
+    overflow-y: visible;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.3rem;
+    padding: 0;
+  }
+  .cutList li > a {
+    height: 100%;
+  }
+  .cutList a {
+    grid-template-columns: clamp(75px, 9vw, 95px) minmax(0, 1fr) max-content;
+  }
+}
+@media (max-width: 700px) {
+  .cutList {
+    display: block;
+  }
+  .cinema {
+    padding-top: 1.18rem;
+    gap: 1.85rem;
+  }
+  .cutHeader {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    margin-bottom: 1.05rem;
+    gap: 0.68rem;
+  }
+  .cutHeader > div:first-child {
+    display: contents;
+  }
+  .cutHeader .cutMeta {
+    grid-column: 1/-1;
+    margin-bottom: 0;
+  }
+  .cutStage .cutHeader {
+    row-gap: 0.4rem;
+  }
+  .cutHeader h1 {
+    font-size: clamp(1.55rem, 6.7vw, 2.1rem);
+  }
+  .cutHeader h1 span:before {
+    content: none;
+  }
+  .cutHeader h1 span {
+    display: block;
+    font-size: 1rem;
+    letter-spacing: 0;
+    margin-top: 0.42em;
+  }
+  .cutMeta {
+    font-size: 0.81rem;
+    gap: 0.37rem 0.67rem;
+  }
+  .cutMeta > svg {
+    width: 16px;
+    height: 16px;
+  }
+  .cutSteps {
+    gap: 0.13rem;
+  }
+  .cutSteps a {
+    border: 0;
+  }
+  .cutSteps a:hover {
+    background: #222e45;
+    color: var(--accent);
+  }
+  .cutSteps svg {
+    width: 20px;
+  }
+  .cutActions {
+    gap: 0.6rem;
+    padding: 1rem 0 0.9rem;
+  }
+  .cutActions > span {
+    margin-left: 0;
+  }
+  .cutActions .primary,
+  .cutActions .subtle {
+    padding: 0.57rem 0.7rem;
+    min-height: 44px;
+    font-size: 0.93rem;
+  }
+  .cutActions .subtle {
+    padding-inline: 0.4rem;
+  }
+  .screeningFilm .filmStart span {
+    font-size: 0.9rem;
+  }
+  .screeningFilm .filmEditions > span {
+    font-size: 0.875rem;
+  }
+  .screeningFilm .filmEditions > span:first-child:not(:empty) {
+    padding-top: 0.45rem;
+  }
+  .cutStage .screeningFilm .filmEditions {
+    padding: 0.15rem 0;
+  }
+  .cutStage .screeningFilm .filmQuality {
+    font-size: 0.9rem;
+  }
+  .cutList a {
+    grid-template-columns: clamp(82px, 24vw, 110px) minmax(0, 1fr) max-content;
+  }
+}
+@media (max-width: 392px) {
+  .cutActions .primary,
+  .cutActions .subtle {
+    font-size: 0.875rem;
+    gap: 0.35rem;
+  }
+  .cutActions {
+    gap: 0.24rem;
+  }
+  .cutActions .primary {
+    padding-inline: 0.55rem;
+  }
+  .cutActions > span {
+    flex-basis: 100%;
+  }
+  .cutList a {
+    padding-inline: 0.58rem;
+  }
+  .cutSteps a {
+    border: 0;
+    width: 40px;
+  }
+}
+@media (max-width: 345px) {
+  .cutMeta {
+    gap: 0.36rem 0.46rem;
+  }
+  .cutMeta svg {
+    display: none;
+  }
+  .cutActions .primary,
+  .cutActions .subtle {
+    padding-inline: 0.37rem;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .screeningFilm .filmFrame video {
+    max-height: 90svh;
+  }
+  .cutStage {
+    scroll-margin-top: 0;
+  }
+}

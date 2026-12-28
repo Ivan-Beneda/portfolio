@@ -13,6 +13,7 @@ import './freight.css';
 import './podium.css';
 import './atlas.css';
 import './screens.css';
+import './cinema.css';
 
 export const metadata: Metadata = {
   title: 'Ivan Beneda · Hry a aplikácie',

@@ -4,6 +4,8 @@
 
 [Eight games in 48 seconds](https://ivan-beneda.vezen.chatgpt.site/studio/en/) · [Osem hier za 48 sekúnd](https://ivan-beneda.vezen.chatgpt.site/studio/)
 
+[Video library](https://ivan-beneda.vezen.chatgpt.site/?watch=vetrisko&lang=en) · [Videá](https://ivan-beneda.vezen.chatgpt.site/?watch=vetrisko) · [Film sources, playback and measurements](docs/FILMS.md)
+
 ![The last tram on the viaduct below the observatory](public/viaduct.webp)
 
 I study Applied Computer Science at UCM in Trnava, Slovakia. My interests are gameplay programming, tools for designers and real-time graphics.

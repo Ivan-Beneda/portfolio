@@ -1,0 +1,99 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, statSync, existsSync } from 'node:fs';
+import { collection } from '../lib/projects.js';
+import { linkMetadata } from '../lib/previews.js';
+import { masters, archiveUrl } from '../lib/films.js';
+import {
+  artwork,
+  cardPath,
+  programme,
+  filmPath,
+  filmId,
+  duration,
+  timecode,
+  filmMeta,
+} from '../lib/collection-media.js';
+
+const sk = (a) => a,
+  en = (a, b) => b;
+const projects = collection(sk);
+const films = programme(projects, sk);
+const publicFile = (url) => new URL('../public' + url, import.meta.url);
+const bytes = (url) => readFileSync(publicFile(url));
+
+test('The catalogue shows smaller versions of full captures at unchanged project URLs', () => {
+  const ids = new Set(),
+    cards = new Set();
+  let source = 0,
+    previews = 0;
+  for (const p of projects) {
+    const full = artwork(p),
+      file = cardPath(p);
+    assert(!ids.has(p.id) && !cards.has(file), p.id);
+    ids.add(p.id);
+    cards.add(file);
+    const a = bytes(full),
+      b = bytes(file);
+    for (const data of [a, b]) assert.equal(data.toString('ascii', 8, 12), 'WEBP', file);
+    if (p.companion) assert.equal(full, p.companion.poster);
+    assert(b.length <= a.length, p.id);
+    source += a.length;
+    previews += b.length;
+  }
+  assert(previews < source * 0.35);
+});
+test('One primary recording per filmed project with a choice of cuts', () => {
+  assert.deepEqual(
+    films.filter((f) => f.primary).map((f) => f.p.id),
+    projects.filter(filmId).map((p) => p.id),
+  );
+  assert.deepEqual([...new Set(films.map((f) => f.id))].sort(), Object.keys(duration).sort());
+  assert.equal(films.length, Object.keys(duration).length);
+  assert(films.filter((f) => f.p.id === 'copperwake').length >= 4);
+  assert(films.some((f) => f.id === 'Trnky' && f.caption === '/Trnky-'));
+  assert.equal(films.find((f) => f.id === 'clockwork').title, 'SWITCHBOARD 07');
+  assert.notEqual(films.find((f) => f.id === 'numerion').title, 'Numerion');
+  assert.equal(timecode(0), '0:00');
+  assert.equal(timecode(60), '1:00');
+});
+test('All programme posters, subtitle tracks and durations belong to the released files', () => {
+  for (const item of films) {
+    const { id, poster, video, length, master, caption } = item;
+    assert.equal(bytes(poster).toString('ascii', 8, 12), 'WEBP', poster);
+    if (master) {
+      assert.equal(video, archiveUrl(id, masters[id][0]));
+      assert.equal(master[1], masters[id][1]);
+    } else assert.equal(video, '/' + id + '.mp4');
+    const local = '/' + id + '.mp4';
+    if (!master || existsSync(publicFile(local))) {
+      const b = bytes(local),
+        start = b.indexOf('mvhd') + 4;
+      assert.ok(start > 4 && start + 34 < b.length, id);
+      const pos = start + (b[start] === 1 ? 20 : 12);
+      const ticks = b[start] === 1 ? Number(b.readBigUInt64BE(pos + 4)) : b.readUInt32BE(pos + 4);
+      const seconds = ticks / b.readUInt32BE(pos);
+      assert.equal(Math.round(seconds), length, id);
+      if (master) assert.equal(statSync(publicFile(local)).size, master[1]);
+    }
+    for (const lang of ['sk', 'en']) {
+      const cc = bytes(caption + lang + '.vtt').toString('utf8');
+      assert(cc.trim().startsWith('WEBVTT') && cc.includes(' --> '), id + ' ' + lang);
+    }
+  }
+});
+test('Every copied route previews the right title, language and project artwork', () => {
+  for (const english of [false, true])
+    for (const entry of programme(collection(english ? en : sk), english ? en : sk)) {
+      const basic = linkMetadata(entry.p, '', {}, english);
+      const meta = filmMeta(basic, entry, english);
+      const url = new URL(meta.openGraph.url);
+      assert.equal(url.pathname + url.search, filmPath(entry.id, english));
+      assert.equal(url.searchParams.get('watch'), entry.id);
+      assert.equal(url.searchParams.has('p'), false);
+      assert.deepEqual(meta.openGraph.images, basic.openGraph.images);
+      assert(meta.title.startsWith(entry.titleLine));
+      assert.equal(meta.twitter.title, meta.title);
+      assert(meta.description.includes(timecode(entry.length)));
+    }
+});

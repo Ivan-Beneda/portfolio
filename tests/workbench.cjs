@@ -37,10 +37,17 @@ for (const [width, height, lang, flat] of [
       writes = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('response', (r) => {
-      if (r.status() >= 400) errors.push([r.status(), r.url()]);
+      if (r.status() >= 400)
+        errors.push([r.status(), new URL(r.url()).pathname.split('/').slice(0, 4).join('/')]);
     });
     page.on('request', (r) => {
-      if (r.method() === 'POST') writes.push(r.url());
+      // Site hosting can verify a browser separately. Count application writes
+      // on every origin without logging request parameters from the provider.
+      if (r.method() === 'POST') {
+        const url = new URL(r.url());
+        if (url.origin === new URL(base).origin && url.pathname.startsWith('/cdn-cgi/')) return;
+        writes.push(url.origin + url.pathname);
+      }
     });
     const iframe = page.locator('.switchboardStudy iframe'),
       stage = page.frameLocator('.switchboardStudy iframe');

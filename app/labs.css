@@ -717,7 +717,7 @@
 .selection .project:is(:focus-visible, :hover) {
   transform: none;
 }
-.selection .project:hover .cover > img {
+.selection .project:hover .cover > picture > img {
   transform: scale(1.02);
 }
 .toolsHeading,
@@ -889,7 +889,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .selection .project:hover .cover > img {
+  .selection .project:hover .cover > picture > img {
     transform: none;
   }
 }
