@@ -75,29 +75,7 @@
 .openStudy:hover > span {
   background: #37405b;
 }
-.launchStudy {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  position: absolute;
-  left: 1.15rem;
-  bottom: 0.9rem;
-  min-height: 44px;
-  background: #fff9ed;
-  font-weight: 800;
-  font-size: 0.93rem;
-  color: #101827;
-  padding: 0.5rem 1rem;
-  border-radius: 6px;
-  box-shadow: 0 3px 14px #0005;
-}
-.launchStudy svg {
-  width: 15px;
-  fill: currentColor;
-}
-.launchStudy:hover {
-  background: #ffe5c7;
-}
+
 .studyNotes {
   padding: 1.5rem 1.65rem;
   border-radius: 10px;
@@ -482,33 +460,269 @@
 .loanSlip > div {
   min-width: 0;
 }
+/* Two independently loaded seasons. The full image opens a scene, the
+   inspection button opens the corresponding frame at its native ratio. */
+.cottageStudy {
+  scroll-margin-block-start: 5.4rem;
+}
+.seasons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.3rem, 3.2vw, 2.5rem);
+}
+.season {
+  --paper: #d7edff;
+  min-width: 0;
+}
+.season.archive {
+  --paper: #ffe0b6;
+}
+.seasonPhoto {
+  border-radius: 6px;
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  background: #161925;
+  color: #121820;
+  text-align: left;
+}
+.seasonPhoto > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.seasonPhoto > span {
+  position: absolute;
+  bottom: 0.9rem;
+  left: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 44px;
+  max-width: calc(100% - 1.8rem);
+  border-radius: 3px;
+  background: var(--paper);
+  font-weight: 800;
+  padding: 0.55rem 0.95rem;
+  box-shadow: 0 2px 8px #0004;
+  font-size: 0.92rem;
+}
+.seasonPhoto > span svg {
+  fill: currentColor;
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.seasonPhoto:is(:hover, :focus-visible) span {
+  background: #fff;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .seasonPhoto img {
+    transition: transform 1.1s cubic-bezier(0.15, 0.55, 0.3, 1);
+  }
+  .seasonPhoto:hover img {
+    transform: scale(1.035);
+  }
+}
+.seasonInfo {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.85rem;
+}
+.seasonInfo > div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem 1rem;
+  flex-wrap: wrap;
+  flex: 1 1 0;
+}
+.seasonInfo h2,
+.cottageTools h2 {
+  margin: 0;
+  color: var(--paper, #fff7e6);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+  font-size: clamp(1.6rem, 2.4vw, 2.1rem);
+  line-height: 1.16;
+  letter-spacing: -0.03em;
+}
+.seasonInfo span {
+  color: var(--mute);
+  font: 0.78rem var(--mono);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.seasonInfo span svg {
+  height: 17px;
+  width: 17px;
+  color: var(--paper);
+}
+.seasonInspect {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--paper);
+}
+.seasonInspect svg {
+  width: 20px;
+  height: 20px;
+}
+.seasonInspect:hover {
+  background: #ffffff12;
+}
+.season p,
+.seasonGuide {
+  color: var(--mute);
+  margin: 0.48rem 0 0;
+  line-height: 1.63;
+  font-size: 1rem;
+  max-width: 50ch;
+}
+.cottageSources {
+  border-top: 1px solid #ffffff25;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.2rem;
+  margin-top: 1.6rem;
+  padding-top: 0.78rem;
+  font-size: 0.9rem;
+}
+.cottageSources p {
+  flex: 1 1 270px;
+  margin: 0;
+  color: var(--mute);
+  line-height: 1.55;
+}
+.cottageSources > div {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.25rem;
+}
+.cottageSources a,
+.cottageTools a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  color: #ffcb90;
+  font-weight: 700;
+}
+.cottageSources a:is(:hover, :focus-visible),
+.cottageTools a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.cottageSources a svg,
+.cottageTools a svg {
+  height: 16px;
+  width: 16px;
+  flex-shrink: 0;
+}
 .cottageLive {
   position: relative;
-  border-radius: 10px;
+  border-radius: 6px;
   overflow: hidden;
   background: #070913;
 }
 .cottageLive iframe {
   display: block;
   width: 100%;
-  height: min(68dvh, 670px);
-  min-height: 340px;
+  height: clamp(420px, calc(100dvh - 12rem), 710px);
   border: 0;
+}
+.cottageLive[data-season='winter'] {
+  container-type: inline-size;
+  overflow-anchor: none;
+}
+.cottageLive[data-season='winter'] iframe {
+  height: clamp(554px, 61.6cqi, 864px);
+}
+@container (width < 545px) {
+  .cottageLive[data-season='winter'] iframe {
+    height: clamp(529px, 172cqi, 726px);
+  }
 }
 .cottageLive p {
   position: absolute;
   top: 50%;
   left: 10%;
   width: 80%;
-  background: #0007;
+  background: #000a;
+  color: #fff;
   text-align: center;
   padding: 1rem;
+  pointer-events: none;
 }
 .cottageTools {
   flex-wrap: wrap;
+  margin: 0 0 1rem;
+  gap: 0.5rem 1rem;
 }
-.cottageTools p {
-  flex: 1 1 270px;
+.cottageTools h2 {
+  font-size: 1.6rem;
+}
+.seasonGuide {
+  max-width: 78ch;
+  margin: 0.95rem 0 0;
+}
+@media (max-width: 740px) {
+  .seasons {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+  .seasonInfo {
+    margin-top: 0.55rem;
+    gap: 0.45rem;
+  }
+  .season p {
+    margin-top: 0.36rem;
+  }
+  .cottageTools h2 {
+    flex: 1 0 100%;
+    order: -1;
+  }
+  .cottageSources {
+    margin-top: 1.2rem;
+  }
+  .cottageSources p {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 410px) {
+  .seasonPhoto > span {
+    bottom: 0.65rem;
+    left: 0.65rem;
+    font-size: 0.85rem;
+  }
+  .cottageTools {
+    font-size: 0.82rem;
+    gap: 0.3rem 0.6rem;
+  }
+  .cottageTools button.secondary {
+    font-size: inherit;
+    padding: 0.45rem 0.6rem;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .cottageLive iframe {
+    height: 100dvh;
+    min-height: 300px;
+  }
+}
+@media (forced-colors: active) {
+  .seasonPhoto,
+  .seasonPhoto > span {
+    outline: 1px solid ButtonText;
+    outline-offset: -1px;
+  }
 }
 @media (min-width: 881px) {
   .studyScreen:is(.numerion, .clockwork, .loans) {
@@ -539,12 +753,7 @@
     flex: 1 1 150px;
     font-size: 0.829rem;
   }
-  .launchStudy {
-    left: 0.55rem;
-    bottom: 0.55rem;
-    padding: 0.4rem 0.8rem;
-    min-height: 40px;
-  }
+
   .openStudy > span {
     bottom: 0.55rem;
     right: 0.55rem;

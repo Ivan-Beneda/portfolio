@@ -566,6 +566,8 @@ const topics = {
   kurzovna:
     'bitcoin krypto crypto ceny kurz mapa volatilita trhy heatmap Kraken trade volume EUR USD UTC CSV',
   tune: 'hudba slučka zvuk music audio mix stopy vrstvy stems adaptívna adaptive ZIP WAV MIDI Unity Unreal Godot',
+  cabin:
+    'Modrá hodina Blue Hour horská chalupa Zlatý večer cottage cabin zima sneh wallpaper tapeta architektúra archviz architecture 3D Blender Three.js WebGL PNG',
   pixels: 'kreslenie animácia sprite art',
   frame:
     'profiling benchmark fps nanite gpu perfetto csv presentmon protisvit čas snímky merania game thread',
@@ -1191,7 +1193,11 @@ function Detail({ p, t, en, map, projects, order, demo, onStep }) {
           {p.live && (
             <a className="primary" href={p.live} target="_blank" rel="noreferrer">
               <Play fill="currentColor" />
-              {p.type === 1 ? t('Hrať', 'Play') : t('Otvoriť web', 'Open site')}
+              {p.type === 1
+                ? t('Hrať', 'Play')
+                : p.id === 'cabin'
+                  ? t('Pôvodný web', 'Original site')
+                  : t('Otvoriť web', 'Open site')}
             </a>
           )}
         </div>
@@ -1209,13 +1215,15 @@ function Detail({ p, t, en, map, projects, order, demo, onStep }) {
         <details className="nativeClip">
           <summary>
             <CirclePlay aria-hidden="true" />
-            {p.companion
-              ? t('Záznam webovej hry · ', 'Browser game recording · ') + p.companion.title
-              : p.webFilm && p.type !== 1
-                ? t('Ukážka práce v aplikácii', 'Application walkthrough')
-                : p.webFilm
-                  ? t('Záznam hry v prehliadači', 'Browser gameplay recording')
-                  : t('Záznam z hry pre Windows', 'Windows gameplay recording')}{' '}
+            {p.id === 'cabin'
+              ? t('Záznam zimnej prehliadky · ', 'Winter tour · ') + p.companion.title
+              : p.companion
+                ? t('Záznam webovej hry · ', 'Browser game recording · ') + p.companion.title
+                : p.webFilm && p.type !== 1
+                  ? t('Ukážka práce v aplikácii', 'Application walkthrough')
+                  : p.webFilm
+                    ? t('Záznam hry v prehliadači', 'Browser gameplay recording')
+                    : t('Záznam z hry pre Windows', 'Windows gameplay recording')}{' '}
             <span>{p.filmTech || p.companion?.tech || p.tech[0]}</span>
             <ChevronDown aria-hidden="true" />
           </summary>

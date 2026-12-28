@@ -103,7 +103,10 @@ for (const en of [false, true]) {
     jobs.set(filename, {
       title: typography[p.id] || p.title,
       caption: p.tech.slice(0, scene ? 4 : 3).join(' · '),
-      art: [['ember', 'luna'].includes(p.id) ? `screens/${p.id}/play` : p.id],
+      art:
+        p.id === 'cabin'
+          ? ['screens/cabin/moon', 'cabin']
+          : [['ember', 'luna'].includes(p.id) ? `screens/${p.id}/play` : p.id],
       mode: scene ? 'scene' : squares.has(p.id) ? 'square' : 'panel',
       theme: bright.has(p.id) ? 'light' : 'dark',
       en,
@@ -142,6 +145,8 @@ p{font-size:28px;line-height:1.4;margin:25px 0 0;color:#cfdaee;font-weight:680;m
 .scene .art[data-img="harbor-shift"]{transform:scale(1.27)}
 .scene .art[data-img="priehrada"]{transform:scale(1.31);object-position:55% 40%}
 .scene .art[data-img^="screens/"]{transform:scale(1.14)}
+.scene .art[data-img="screens/cabin/moon"]{width:58%;object-position:62% 50%;transform:none}
+.scene .art[data-img="cabin"]{left:46%;width:54%;object-position:10% 50%;transform:none;clip-path:polygon(17% 0,100% 0,100% 100%,0 100%)}
 .scene .art:is([data-img="numerion"],[data-img="tideglass"],[data-img="skyweave"],[data-img="meadowline"]){transform:scale(1.22)}
 .panel .content p,.square .content p,.collection .content p{white-space:pre-line}
 .scene:after,.home:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,14,30,.83),transparent 30%,transparent 40%,rgba(7,14,28,.72) 68%,#070d1d 101%),linear-gradient(90deg,rgba(9,16,30,.56),transparent 70%)}

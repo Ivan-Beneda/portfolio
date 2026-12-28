@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="sk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#111a24" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="ui.css" />
+    <title>Modrá hodina</title>
+    <script type="module" src="blue.js"></script>
+  </head>
+  <body>
+    <noscript
+      >Na zobrazenie chalupy povoľte JavaScript. Enable JavaScript to see the cabin.</noscript
+    >
+    <main id="shell" aria-labelledby="name">
+      <div id="monitor">
+        <div id="lens" tabindex="0" role="img" aria-describedby="gesture">
+          <canvas id="world" aria-hidden="true"></canvas>
+          <canvas id="image" aria-hidden="true" hidden></canvas>
+          <div id="grid" aria-hidden="true" hidden></div>
+        </div>
+        <span class="sr" id="gesture" data-text="gesture"></span>
+        <header id="top" class="overlay">
+          <div id="identity">
+            <span data-glyph="ridge"></span>
+            <h1 id="name" data-text="title">Modrá hodina</h1>
+            <span class="micro" id="stillFlag" data-text="still" hidden></span>
+          </div>
+          <div class="top-controls">
+            <button type="button" id="language"></button>
+            <button type="button" id="pause" aria-keyshortcuts="Space"></button>
+            <button
+              type="button"
+              id="help"
+              data-action="help"
+              data-icon="help"
+              aria-haspopup="dialog"
+            ></button>
+            <button
+              type="button"
+              id="hide"
+              data-action="hide"
+              data-icon="eye"
+              aria-keyshortcuts="H"
+            ></button>
+            <button type="button" id="screen" aria-keyshortcuts="F"></button>
+          </div>
+        </header>
+        <footer id="dock" class="overlay">
+          <div id="location" role="group" data-label="view">
+            <button type="button" id="prev" data-action="prev" data-icon="left"></button>
+            <div class="view-frame">
+              <span class="micro" id="counter"></span>
+              <strong aria-live="polite" aria-atomic="true" id="view"></strong>
+            </div>
+            <button type="button" id="next" data-action="next" data-icon="right"></button>
+          </div>
+          <button type="button" id="tour" aria-keyshortcuts="T"></button>
+          <div id="timeline" role="group" data-label="clock">
+            <button type="button" id="timePlay" aria-keyshortcuts="L"></button>
+            <label for="hour" id="time">
+              <span id="digits" aria-hidden="true"></span>
+              <span class="sr" data-text="clock"></span>
+            </label>
+            <div id="rail">
+              <input type="range" min="0" max="124" step="1" id="hour" value="77" />
+            </div>
+            <div id="presets">
+              <button
+                type="button"
+                id="gold"
+                data-action="sunset"
+                data-icon="sun"
+                data-time="0"
+              ></button>
+              <button
+                type="button"
+                id="cool"
+                data-action="blue"
+                data-icon="haze"
+                data-time="1"
+              ></button>
+              <button
+                type="button"
+                id="night"
+                data-action="night"
+                data-icon="moon"
+                data-time="2"
+              ></button>
+            </div>
+          </div>
+          <div id="tools">
+            <button
+              type="button"
+              id="controls"
+              data-action="controls"
+              data-icon="settings"
+              data-caption="controls"
+              aria-controls="inspector"
+              aria-expanded="false"
+              aria-keyshortcuts="S"
+            ></button>
+            <button
+              type="button"
+              id="photo"
+              data-action="photo"
+              data-icon="camera"
+              data-caption="photo"
+              aria-controls="inspector"
+              aria-expanded="false"
+              aria-keyshortcuts="P"
+            ></button>
+          </div>
+        </footer>
+        <div class="note" role="status" id="toast" hidden></div>
+      </div>
+
+      <aside id="inspector" hidden aria-labelledby="panelTitle">
+        <div id="panelBar">
+          <h2 id="panelTitle" tabindex="-1"></h2>
+          <button type="button" id="panelPause"></button>
+          <button
+            type="button"
+            id="panelHelp"
+            data-action="help"
+            data-icon="help"
+            aria-haspopup="dialog"
+          ></button>
+          <button type="button" id="close" data-action="close" data-icon="close"></button>
+        </div>
+        <div id="scroll">
+          <section id="atmosphere">
+            <div id="qualityBox" class="section">
+              <div class="line">
+                <span id="renderLabel" data-text="quality"></span
+                ><span class="micro" id="current"></span>
+              </div>
+              <div class="segments" role="group" aria-labelledby="renderLabel">
+                <button type="button" data-quality="auto" data-text="auto"></button>
+                <button type="button" data-quality="low" data-text="low"></button>
+                <button type="button" data-quality="high" data-text="high"></button>
+                <button type="button" data-quality="still" data-text="still"></button>
+              </div>
+              <p id="qualityHelp"></p>
+            </div>
+            <div id="lights" class="section">
+              <button
+                type="button"
+                id="room"
+                role="switch"
+                data-icon="lamp"
+                data-action="room"
+                data-caption="room"
+              ></button>
+              <button
+                type="button"
+                id="lanterns"
+                role="switch"
+                data-icon="lantern"
+                data-action="lanterns"
+                data-caption="lanterns"
+              ></button>
+            </div>
+            <div id="weather" class="section">
+              <span id="snowLabel" data-text="snow"></span>
+              <div class="segments" role="group" aria-labelledby="snowLabel">
+                <button type="button" data-snow="0" data-text="none"></button>
+                <button type="button" data-snow="1" data-text="flakes"></button>
+                <button type="button" data-snow="2" data-text="blizzard"></button>
+              </div>
+              <label for="wind" class="line"
+                ><span data-text="wind"></span><span class="readout" id="windLevel"></span
+              ></label>
+              <input id="wind" type="range" min="0" max="150" step="1" value="87" />
+            </div>
+            <div id="orientation" class="section">
+              <span id="aimLabel" data-text="aim"></span>
+              <div class="aim" role="group" aria-labelledby="aimLabel">
+                <button type="button" data-aim="left" data-action="left" data-icon="left"></button>
+                <button type="button" data-aim="up" data-action="up" data-icon="up"></button>
+                <button type="button" id="recenter" data-action="reset" data-icon="target"></button>
+                <button type="button" data-aim="down" data-action="down" data-icon="down"></button>
+                <button
+                  type="button"
+                  data-aim="right"
+                  data-action="right"
+                  data-icon="right"
+                ></button>
+              </div>
+            </div>
+          </section>
+          <section id="darkroom">
+            <div class="section">
+              <span id="cropLabel" data-text="ratio"></span>
+              <div class="segments crops" role="group" aria-labelledby="cropLabel">
+                <button type="button" data-crop="live" data-text="full"></button>
+                <button type="button" data-crop="16:9">16:9</button>
+                <button type="button" data-crop="3:2">3:2</button>
+                <button type="button" data-crop="4:5">4:5</button>
+                <button type="button" data-crop="9:16">9:16</button>
+              </div>
+              <button
+                type="button"
+                id="thirds"
+                role="switch"
+                data-icon="grid"
+                data-action="thirds"
+                data-caption="thirds"
+              ></button>
+            </div>
+            <div class="section">
+              <label class="line" for="zoom"
+                ><span data-text="zoom"></span><span id="power" class="readout"></span
+              ></label>
+              <input id="zoom" type="range" min="100" max="183" value="100" step="1" />
+              <label class="line" for="ev"
+                ><span data-text="exposure"></span><span id="stops" class="readout"></span
+              ></label>
+              <input id="ev" type="range" min="-15" max="15" step="1" value="0" />
+              <button
+                type="button"
+                id="reset"
+                data-action="resetCamera"
+                data-caption="resetCamera"
+                data-icon="reset"
+              ></button>
+            </div>
+            <div class="section">
+              <p data-text="saveTip"></p>
+              <p id="stillTip" data-text="stillTip"></p>
+            </div>
+          </section>
+        </div>
+        <div id="panelFoot">
+          <button type="button" id="swap"></button>
+          <button type="button" id="save"></button>
+        </div>
+      </aside>
+      <div id="loading" role="status">
+        <span data-glyph="ridge"></span>
+        <strong data-text="title">Modrá hodina</strong>
+        <p id="message" data-text="loading"></p>
+        <button
+          type="button"
+          id="retry"
+          hidden
+          data-action="retry"
+          data-icon="reset"
+          data-caption="retry"
+        ></button>
+      </div>
+    </main>
+    <dialog id="guide" aria-labelledby="guideTitle">
+      <div class="guide-head">
+        <h2 id="guideTitle" data-text="help"></h2>
+        <button type="button" id="dismiss" data-action="close" data-icon="close" autofocus></button>
+      </div>
+      <div class="instructions" tabindex="0" role="region" aria-labelledby="guideTitle">
+        <p id="summary"></p>
+        <h3 data-text="snapshot"></h3>
+        <p data-text="shoot"></p>
+        <h3 data-text="wall"></h3>
+        <p data-text="hideHelp"></p>
+        <h3 data-text="keys"></h3>
+        <dl id="commands"></dl>
+        <p class="fine" data-text="origin"></p>
+      </div>
+    </dialog>
+    <span id="updates" class="sr" role="status"></span>
+  </body>
+</html>

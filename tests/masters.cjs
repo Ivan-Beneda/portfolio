@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const { chromium } = require('playwright');
 const { masters } = require('../lib/films.js');
+const { smallEdition } = require('../lib/editions.js');
 const base = (process.env.QA_BASE || 'http://127.0.0.1:5173/').replace(/\/$/, '');
 let browser;
 test.before(async () => {
@@ -119,10 +120,13 @@ for (const [id, english, recording = id] of [
         const { archiveUrl, originals } = require('../lib/films.js');
         const [sha, bytes] = originals[recording];
         const url = archiveUrl(recording, sha);
-        const localMovies = [];
+        const compact = smallEdition('/' + recording + '.mp4');
+        const localMovies = [],
+          delivery = [];
         page.on('pageerror', (e) => errors.push(e.message));
         page.on('request', (req) => {
           if (req.url() === url) calls.push(req);
+          if (compact && req.url() === compact.url) delivery.push(req);
           if (req.url().startsWith(base + '/') && /\.mp4$/.test(req.url()))
             localMovies.push(new URL(req.url()).pathname);
         });
@@ -178,7 +182,15 @@ for (const [id, english, recording = id] of [
           assert.equal(await video.getAttribute('poster'), '/' + recording + '.webp');
           // The player swaps in a blob URL so an Edge client can seek. Check
           // the actual network request before playback and the resulting object.
-          assert.deepEqual(localMovies, ['/' + recording + '.mp4']);
+          assert.deepEqual(localMovies, compact ? [] : ['/' + recording + '.mp4']);
+          if (compact) {
+            assert.equal(delivery.length, 1);
+            const headers = await delivery[0].allHeaders();
+            assert.ok(!headers.referer && !headers.cookie && !headers.authorization);
+            const res = await delivery[0].response();
+            assert.equal(res.status(), 200);
+            assert.equal((await res.body()).length, compact.file[1]);
+          }
           assert.ok(
             await video.evaluate((v) => v.currentSrc.startsWith('blob:') && v.seekable.length > 0),
           );

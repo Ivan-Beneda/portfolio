@@ -116,9 +116,13 @@ From the repository root with Edge available, set `QA_BASE` to the URL of a loca
 
 [Level Kit](../public/editor.mp4) takes 34 seconds. The first 25 follow the editor as the playback switches between a floor plan and a model. After downloading the project, the last nine show the same three crates in Godot 4.7.2. The worker takes 24 steps and pushes once per crate. The closing footsteps, wooden slides and single brass strike come from the game. [Recreate both takes](LEVEL-KIT.md#reproduce-the-checks) with the browser and engine scripts.
 
+## Two evenings at the cottage
+
+[Blue Hour](https://ivan-beneda.vezen.chatgpt.site/?watch=cabin&lang=en) follows a winter walk from the path to the window. The [33-second recording](../public/cabin.mp4) comes from the running browser scene at 1280 × 720, 24 frames per second. It has no audio. At 19 seconds the viewfinder closes to a 3:2 crop. The guide lines and menus stay out of the downloaded picture. [Scene files and checks](../projects/blue-hour/VERIFICATION.md) describe the separate still-image fallback. The original October sunset remains available by selecting **Golden evening** in [Mountain Cottage](https://ivan-beneda.vezen.chatgpt.site/?p=cabin&lang=en).
+
 ## Compact editions and direct links
 
-Thirteen MP4 files use the [public playback mirror](https://github.com/Ivan-Beneda/portfolio/tree/30e7ab85dcc0b32b48b69be0d86e676e50ff4418/public/editions). Twelve of those have a separate, higher-resolution option. Amber Circuit has one edition. The list is deliberately exact. [File checks](../tests/films.test.mjs) compare content lengths and SHA-256 digests, and the production build stops on a mismatch. A hover preview never fetches these files.
+Sixteen MP4 files use the [public playback mirror](https://github.com/Ivan-Beneda/portfolio/tree/34bb2d8183811c5bbf405f06589c160929a700f3/public/editions). Fifteen of those have a separate, higher-resolution option. Amber Circuit has one edition. The list is deliberately exact. [File checks](../tests/films.test.mjs) compare content lengths and SHA-256 digests, and the production build stops on a mismatch. A hover preview never fetches these files.
 
 The [player](../app/Film.jsx) loads these editions only after a click or a keyboard action, requests no cookies and sends no referral URL. The original MP4 paths remain accessible through an exact-match redirect in the Worker. Neither the gallery nor a visit to a project page starts one of these downloads.
 

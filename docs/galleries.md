@@ -35,6 +35,12 @@ A desktop thumbnail strip gives direct access to every image. Smaller screens re
 
 The gallery uses the same keys in both languages. Dvorná, Dielňa, Loop Deck, Pathsmith and Protisvit have separate sets of real captures. The viewer appends `-en` to the project folder for those English images. [Checks](../tests/field-work.cjs) open each workshop and studio frame through the catalogue in both languages. Descriptive captions follow the visitor's language even when the underlying capture is shared.
 
+### Mountain Cottage
+
+The two scenes have separate start and enlarge buttons. The October 2026 images are still accessible in the gallery. The nine new images come from [Blue Hour](../projects/blue-hour/README.md), including two portrait views. Inspecting either scene does not start the renderer or connect to the external sunset site.
+
+[Browser checks](../tests/blue-hour.cjs) follow the same route as a visitor. They open the full image and return focus, start the winter scene, move to the next viewpoint and download a real PNG. They check the image dimensions and metadata, stop the scene and start it again. The embedded frame follows height changes from that frame's own window and origin. This keeps the camera controls visible after rotation. The desktop, phone layout and no-WebGL layout ran in Edge on Windows. The phone checks use emulation.
+
 ## Adding a capture
 
 1. Reproduce the screen with a clean profile and fictional data. Keep the original framing and check every readable field. Inspect QR destinations and hidden metadata. Leave out personal contact details, local paths, private files, notifications and account or session credentials. Keep original credit lines and record the source.
@@ -49,7 +55,7 @@ After [local setup](../README.md#running-locally), leave the local server runnin
 
 ```sh
 node --test tests/screens.test.mjs tests/catalogue.test.mjs
-node --test tests/gallery.cjs tests/studies.cjs
+node --test tests/gallery.cjs tests/studies.cjs tests/blue-hour.cjs
 ```
 
 Set `CHANNEL=msedge` to use Microsoft Edge. Use `QA_BASE` for a different local port. The [browser checks](../tests/gallery.cjs) cycle every image in both languages across nine viewport sizes. They check fitted and enlarged geometry, caption text, keyboard navigation, focus restoration, simulated touch, landscape rotation, load failure and media interruption. The cottage study loads its original public WebGL scene on request and requires a connection. Touch emulation cannot establish behaviour on physical phones.

@@ -12,6 +12,9 @@ import {
   Cpu,
   Power,
   QrCode,
+  Snowflake,
+  Sunset,
+  ArrowUpRight,
 } from 'lucide-react';
 import { screenshotUrl, screenshots } from '../lib/screens.js';
 import { Share } from './ui.jsx';
@@ -579,69 +582,203 @@ function Lending({ viewer, p, t, en, seed, order, onStep }) {
   );
 }
 
-function Cottage({ viewer, p, t }) {
-  const [live, set] = useState(false),
-    stage = useRef(null);
-  const [loading, start] = useState(true);
+function Cottage({ viewer, p, t, en }) {
+  const [active, open] = useState(null);
+  const [loading, start] = useState(false);
   const [slow, wait] = useState(false);
+  const stage = useRef(null);
+  const back = useRef(null);
+  const surface = useRef(null);
+  const [height, setHeight] = useState(null);
+  const game = p.companion;
+  const winter = '/play/blue-hour/?lang=' + (en ? 'en' : 'sk') + '&view=trail&time=blue';
+  const scenes = [
+    {
+      id: 'winter',
+      title: game.title,
+      time: '12 / 2026',
+      image: 'moon',
+      url: winter,
+      icon: Snowflake,
+      action: t('Vstúpiť do snehu', 'Step into the snow'),
+      caption: t(
+        'Prejdi po stopách až k osvetlenému oknu. Zmeň čas, svetlá aj vietor a nastav si vlastný záber.',
+        'Follow the tracks to the glowing window. Adjust time, lights and wind, then frame a photograph.',
+      ),
+    },
+    {
+      id: 'archive',
+      title: t('Zlatý večer', 'Golden evening'),
+      time: '10 / 2026',
+      image: 'cover',
+      url: p.live,
+      icon: Sunset,
+      action: t('Spustiť pôvodnú scénu', 'Start original scene'),
+      caption: t(
+        'Pohni kurzorom alebo potiahni prstom po lúke. Pôvodný web sa načíta až po spustení.',
+        'Move the pointer or swipe across the meadow. The original site loads only when you start the scene.',
+      ),
+    },
+  ];
+  const scene = scenes.find((item) => item.id === active);
   useEffect(() => {
-    if (!live || !loading) return;
+    if (!active || !loading) return;
     const timeout = setTimeout(() => wait(true), 9000);
     return () => clearTimeout(timeout);
-  }, [live, loading]);
-  function toggle() {
-    set(!live);
+  }, [active, loading]);
+  useEffect(() => {
+    if (active !== 'winter') return;
+    const frame = surface.current;
+    const measure = (value) => {
+      if (Number.isInteger(value) && value >= 264 && value <= 1152) setHeight(value);
+    };
+    const receive = (e) => {
+      if (
+        e.source === frame.contentWindow &&
+        e.origin === location.origin &&
+        e.data?.kind === 'lab-height'
+      )
+        measure(e.data.value);
+    };
+    window.addEventListener('message', receive);
+    // A cached frame can finish before the host subscribes to its messages.
+    measure(frame.contentDocument?.getElementById('shell')?.clientHeight);
+    return () => window.removeEventListener('message', receive);
+  }, [active]);
+  function launch(id) {
+    setHeight(null);
     start(true);
     wait(false);
-    if (live) requestAnimationFrame(() => stage.current.querySelector('.launchStudy')?.focus());
+    open(id);
+    requestAnimationFrame(() => {
+      back.current?.focus({ preventScroll: true });
+      stage.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
+  }
+  function stop() {
+    const id = active;
+    open(null);
+    start(false);
+    wait(false);
+    requestAnimationFrame(() => {
+      const trigger = stage.current?.querySelector('[data-start="' + id + '"]');
+      trigger?.focus({ preventScroll: true });
+      trigger?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    });
   }
   return (
     <section className="cottageStudy" ref={stage} aria-label={p.title}>
-      {live ? (
-        <div className="cottageLive">
-          <iframe
-            src={p.live}
-            title={p.title}
-            referrerPolicy="no-referrer"
-            allow="fullscreen"
-            allowFullScreen
-            onLoad={() => {
-              start(false);
-              wait(false);
-            }}
-          />
-          {loading && (
-            <p role="status">
-              {slow
-                ? t(
-                    'Scéna sa dlho načítava. Môžeš ju otvoriť samostatne.',
-                    'The scene is taking a while to load. Open it separately if needed.',
-                  )
-                : t('Načítavam pôvodnú scénu…', 'Loading the original scene…')}
-            </p>
-          )}
-        </div>
-      ) : (
-        <Viewer viewer={viewer} p={p} t={t}>
-          <button className="launchStudy" onClick={toggle}>
-            <Play />
-            {t('Spustiť scénu', 'Start scene')}
-          </button>
-        </Viewer>
-      )}
-      {live && (
-        <div className="cottageTools">
-          <p>
-            {t(
-              'Pohni kurzorom alebo potiahni prstom po scéne.',
-              'Move the pointer or swipe across the scene.',
+      {scene ? (
+        <>
+          <div className="cottageTools">
+            <button type="button" className="secondary" ref={back} onClick={stop}>
+              <ChevronLeft aria-hidden="true" />
+              {t('Späť k scénam', 'Back to scenes')}
+            </button>
+            <h2>{scene.title}</h2>
+            <a href={scene.url} target="_blank" rel="noreferrer">
+              {t('Samostatné okno', 'Open separately')}
+              <ArrowUpRight aria-hidden="true" />
+            </a>
+          </div>
+          <div className="cottageLive" data-season={active}>
+            <iframe
+              key={active}
+              ref={surface}
+              style={active === 'winter' && height ? { height } : undefined}
+              src={scene.url}
+              title={scene.title + ' · ' + p.title}
+              referrerPolicy="no-referrer"
+              allow="fullscreen"
+              allowFullScreen
+              onLoad={() => {
+                start(false);
+                wait(false);
+              }}
+            />
+            {loading && (
+              <p role="status">
+                {slow
+                  ? t(
+                      'Scéna sa dlho načítava. Môžeš ju otvoriť samostatne.',
+                      'The scene is taking a while to load. Open it separately if needed.',
+                    )
+                  : t('Načítavam scénu…', 'Loading the scene…')}
+              </p>
             )}
-          </p>
-          <button className="secondary" onClick={toggle}>
-            {t('Ukončiť scénu', 'Close scene')}
-          </button>
+          </div>
+          <p className="seasonGuide">{active === 'winter' ? game.guide : scene.caption}</p>
+        </>
+      ) : (
+        <div className="seasons">
+          {scenes.map(({ id, title, time, icon: Icon, image, caption, action }) => {
+            const index = screenshots[p.id].findIndex((frame) => frame[0] === image);
+            return (
+              <section key={id} className={'season ' + id} aria-labelledby={'season-' + id}>
+                <button
+                  type="button"
+                  className={id === 'archive' ? 'seasonPhoto launchStudy' : 'seasonPhoto'}
+                  data-start={id}
+                  aria-label={action + ' · ' + title}
+                  onClick={() => launch(id)}
+                >
+                  <img src={screenshotUrl(p.id, image)} alt="" width="1280" height="720" />
+                  <span>
+                    <Play aria-hidden="true" />
+                    {action}
+                  </span>
+                </button>
+                <div className="seasonInfo">
+                  <div>
+                    <h2 id={'season-' + id}>{title}</h2>
+                    <span>
+                      <Icon aria-hidden="true" />
+                      {time}
+                    </span>
+                  </div>
+                  <button
+                    className="seasonInspect"
+                    type="button"
+                    title={t('Zväčšiť snímku', 'Enlarge screenshot')}
+                    aria-label={t('Zväčšiť snímku', 'Enlarge screenshot') + ' · ' + title}
+                    aria-haspopup="dialog"
+                    onClick={(event) => viewer.current.open(index, event.currentTarget)}
+                  >
+                    <Maximize2 aria-hidden="true" />
+                  </button>
+                </div>
+                <p>{caption}</p>
+              </section>
+            );
+          })}
         </div>
       )}
+      <footer className="cottageSources">
+        <p>
+          {t(
+            'Modrá hodina je nová 3D scéna vytvorená s pomocou AI.',
+            'Blue Hour is a new 3D scene developed with AI assistance.',
+          )}
+        </p>
+        <div>
+          <a href={game.source} target="_blank" rel="noreferrer">
+            {t('Model a kód', 'Model and code')}
+            <ArrowUpRight aria-hidden="true" />
+          </a>
+          <a
+            href={
+              game.source.replace('/tree/', '/blob/') +
+              '/INSTALL.md' +
+              (en ? '#windows-and-mobile' : '#windows-a-telefón')
+            }
+            target="_blank"
+            rel="noreferrer"
+          >
+            {t('Tapeta na počítači a mobile', 'Desktop and phone wallpaper')}
+            <ArrowUpRight aria-hidden="true" />
+          </a>
+        </div>
+      </footer>
     </section>
   );
 }

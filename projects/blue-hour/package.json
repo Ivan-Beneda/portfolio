@@ -1,0 +1,27 @@
+{
+  "name": "blue-hour-cabin",
+  "version": "1.0.0",
+  "description": "A standalone interactive winter landscape for the Mountain Cabin portfolio entry",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node tools/build.cjs",
+    "serve": "node tools/serve.cjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.cjs",
+    "test:layout": "node tests/layout.cjs",
+    "test:tour": "node tests/tour.cjs",
+    "test:art": "node tools/verify-art.cjs"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "esbuild": "0.28.2",
+    "playwright": "1.66.0",
+    "sharp": "0.35.4"
+  }
+}

@@ -38,7 +38,18 @@ async function deck(width, en) {
     sent = [];
   p.on('pageerror', (err) => errors.push(err.message));
   p.on('request', (req) => {
-    if (['POST', 'PUT', 'PATCH'].includes(req.method())) sent.push(new URL(req.url()).pathname);
+    if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method())) return;
+    const url = new URL(req.url());
+    // On the hosted site the browser also contacts the edge's challenge
+    // endpoint. Only that same-origin request is separate from application IO.
+    if (
+      req.method() === 'POST' &&
+      url.origin === base &&
+      url.hostname.endsWith('.chatgpt.site') &&
+      url.pathname.startsWith('/cdn-cgi/challenge-platform/')
+    )
+      return;
+    sent.push(url.origin === base ? url.pathname.split('/').slice(0, 3).join('/') : 'external');
   });
   // Inspect the arguments of the real Web Audio nodes. The browser still renders the sound.
   await p.addInitScript(() => {
