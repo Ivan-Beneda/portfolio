@@ -1,0 +1,45 @@
+WEBVTT
+
+00:00:00.120 --> 00:00:03.980
+Missing clone
+The system should be on the M.2 SATA drive.
+
+00:00:04.080 --> 00:00:06.370
+[Two beeps] Boot error.
+
+00:00:06.450 --> 00:00:09.120
+BIOS can see only the archive drive.
+
+00:00:09.310 --> 00:00:12.880
+The exploded view reveals the drive
+in socket B, which accepts only NVMe.
+
+00:00:12.980 --> 00:00:16.000
+[Click] With power off, the module
+moves to the combined socket A.
+
+00:00:16.150 --> 00:00:18.480
+[Beep] The system starts up.
+
+00:00:18.560 --> 00:00:21.360
+The first test checks memory,
+both drives and CPU temperature.
+
+00:00:21.450 --> 00:00:24.780
+[Two beeps] The archive is missing.
+M.2 SATA also occupies lane SATA 1.
+
+00:00:24.860 --> 00:00:27.280
+[Click] The archive data cable
+moves to port SATA 2.
+
+00:00:27.390 --> 00:00:29.520
+POST detects both drives.
+
+00:00:29.630 --> 00:00:32.870
+[Fans speed up]
+The second test ends at 66 °C.
+
+00:00:33.010 --> 00:00:35.880
+[Stamp] Order delivered.
+Two changes, 100 points.

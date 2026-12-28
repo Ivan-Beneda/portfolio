@@ -1,0 +1,45 @@
+WEBVTT
+
+00:00:00.120 --> 00:00:03.980
+Stratený klon
+Systém má byť na module M.2 SATA.
+
+00:00:04.080 --> 00:00:06.370
+[Dve pípnutia] Chyba štartu.
+
+00:00:06.450 --> 00:00:09.120
+BIOS vidí iba disk s archívom.
+
+00:00:09.310 --> 00:00:12.880
+Po rozložení zostavy vidno modul
+v slote B, ktorý podporuje iba NVMe.
+
+00:00:12.980 --> 00:00:16.000
+[Cvaknutie] Po vypnutí PC sa modul
+presunie do kombinovaného slotu A.
+
+00:00:16.150 --> 00:00:18.480
+[Pípnutie] Systém sa spustil.
+
+00:00:18.560 --> 00:00:21.360
+Prvá skúška preverí pamäť,
+disky aj teplotu procesora.
+
+00:00:21.450 --> 00:00:24.780
+[Dve pípnutia] Chýba archív.
+Linku SATA 1 už používa modul M.2.
+
+00:00:24.860 --> 00:00:27.280
+[Cvaknutie] Dátový kábel
+archívu ide na SATA 2.
+
+00:00:27.390 --> 00:00:29.520
+POST rozpoznal oba disky.
+
+00:00:29.630 --> 00:00:32.870
+[Ventilátory zrýchľujú]
+Druhá skúška končí pri 66 °C.
+
+00:00:33.010 --> 00:00:35.880
+[Pečiatka] Zákazka odovzdaná.
+Dve zmeny, 100 bodov.
