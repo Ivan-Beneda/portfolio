@@ -13,6 +13,46 @@ test.after(async () => {
 });
 const cases = [
   [
+    'vydajna',
+    '&demo=return',
+    'body[data-ready=true] select[data-input="condition:KAM-01"]',
+    async (p, act) => {
+      const action = (key) => act('button[data-cmd="' + key + '"]:visible');
+      const pick = (code, value) =>
+        p.selectOption('select[data-input="condition:' + code + '"]', value);
+      assert.equal(await p.locator('.condition select').count(), 4);
+      await pick('KAM-01', 'signal');
+      await pick('STA-01', 'ok');
+      await action('sheet:intake');
+      await p.locator('#panel').filter({ hasText: 'V-206' }).waitFor();
+      await action('receive');
+      assert.equal(await p.locator('.condition select').count(), 2);
+      assert.equal(await p.locator('.related .blocked').count(), 1);
+      await act('button.link-row[data-cmd="ticket:V-206"]:visible');
+      await act('button.primary[data-cmd="edit"]:visible');
+      assert.match(await p.textContent('#panel .proposal'), /KAM-02/);
+      assert.ok(await p.isDisabled('#panel button[data-cmd="commit"]'));
+      await action('substitute');
+      await action('commit');
+      assert.match(await p.textContent('.units'), /KAM-02/);
+      for (const key of [
+        'tab:service',
+        'service:KAM-01',
+        'start:KAM-01',
+        'test:KAM-01',
+        'fail:KAM-01',
+      ])
+        await action(key);
+      assert.equal(await p.locator('[data-cmd="pass:KAM-01"]').count(), 0);
+      await action('test:KAM-01');
+      await action('pass:KAM-01');
+      assert.equal(await p.locator('.stock-item[aria-pressed=true] .free').count(), 1);
+      await p.reload({ waitUntil: 'domcontentloaded' });
+      await p.locator('body[data-ready=true] .condition select').first().waitFor();
+      assert.equal(await p.locator('.condition select').count(), 4);
+    },
+  ],
+  [
     'economy-lab',
     '&view=deadline',
     '#deadline[data-ready=true]',

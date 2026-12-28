@@ -132,8 +132,8 @@ test('Catalogue uses stable identifiers, complete local assets and bilingual ent
 });
 test('Every independent project has its own source link and any download has a known size', () => {
   const entries = labs(en);
-  assert.equal(entries.length, 35);
-  assert.equal(entries.filter((p) => p.download).length, 15);
+  assert.equal(entries.length, 36);
+  assert.equal(entries.filter((p) => p.download).length, 16);
   for (const p of entries) {
     assert.equal(p.source, 'https://github.com/Ivan-Beneda/' + p.id);
     assert.ok(p.embed || p.video);

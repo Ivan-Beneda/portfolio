@@ -35,6 +35,7 @@ import { footage, originals } from '../lib/films.js';
 // Shortcuts open an independent tab so trying a scenario keeps the current
 // session (for example an unfinished game) in the embedded player.
 const shortcuts = {
+  vydajna: [QrCode, '&demo=return', 'Vrátenie súpravy', 'Return a kit'],
   pathsmith: [Route, '&view=convoy', 'Skupina na moste', 'Convoy experiment'],
   'prestup-bk': [Bus, '&view=delay', 'Stihnem prestup?', 'Will I make it?'],
   'orbit-workshop': [Orbit, '&view=transfer', 'Okno odletu', 'Launch window'],

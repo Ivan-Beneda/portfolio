@@ -56,7 +56,7 @@ test('Public gallery captures and thumbnails are in the bilingual manifest', () 
     }
     assert.ok(previewBytes < 150000, id + ' oversized preview strip');
   }
-  assert.equal(shots.size, 473);
+  assert.equal(shots.size, 485);
   assert.equal(thumbs.size, shots.size);
   for (const [dir, allowed] of [
     ['screens', shots],

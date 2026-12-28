@@ -96,6 +96,12 @@ These silent recordings follow real browser controls. Open the corresponding les
 | [Pathsmith](../public/pathsmith.mp4) | 39 s | Opening a bridge eight ticks sooner reduces the convoy’s terrain cost. The last arrival stays at tick 45. [Replay the C++ experiment](https://github.com/Ivan-Beneda/pathsmith). |
 | [Orbit Workshop](../public/orbit-workshop.mp4) | 36 s | Timing the launch can close the gap at arrival. A second burn also matches velocity. [Model and numerical checks](https://github.com/Ivan-Beneda/orbit-workshop/blob/main/docs/transfer.md). |
 
+## A student equipment desk
+
+[The 29-second recording](../public/vydajna.mp4) follows a partial return at the counter. A camera with intermittent signal also has a later booking. The desk locates a replacement and keeps the existing appointment. The browser edition has no soundtrack. [Open the exercise](https://ivan-beneda.vezen.chatgpt.site/play/vydajna/?lang=en&demo=return) and [compare the two builds](https://github.com/Ivan-Beneda/vydajna/blob/main/docs/VERIFICATION.md).
+
+The standalone project uses synthetic records and an in-memory shift. The QR in the gallery opens the exercise from its starting point. The original PožičajMi coursework retains its own credits and files.
+
 ## Two design decisions
 
 [Economy Lab](../public/economy-lab.mp4) takes 36 seconds. The browser compares upgrade policies on matched bonus rolls. With two upgrades allowed and round 60 as the deadline, 959 of 1,200 simulated players reach the goal in the first sample. One additional success would meet the chosen 80% target. Change the round or repeat the experiment with the [independent Python runner](https://github.com/Ivan-Beneda/economy-lab). A result depends on the selected seed.

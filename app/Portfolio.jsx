@@ -516,6 +516,8 @@ const collect = (p, name) => {
   }
 };
 const topics = {
+  vydajna:
+    'kamera médiá technika dielňa výpožička rezervácia servis tlač inventár odovzdanie QR kalendár inventory check-in lending service equipment camera checkout iCalendar Windows',
   protisvit:
     '3D FPS príbehová strieľačka puzzle galéria slnovrat projektor záblesk zrkadlo fotografie first person shooter mirrors photography gallery solstice',
   sachta:
