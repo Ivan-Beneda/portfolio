@@ -1,0 +1,45 @@
+WEBVTT
+
+00:00:00.100 --> 00:00:02.470 line:20% position:40% size:52% align:center
+A* skirts the marsh.
+The route costs 42.
+
+00:00:02.590 --> 00:00:05.520 line:20% position:40% size:52% align:center
+BFS saves six moves
+but the cost rises to 66.
+
+00:00:06.170 --> 00:00:09.520 line:66% position:36% size:56% align:center
+Twelve units need to cross
+the mill marsh.
+
+00:00:09.730 --> 00:00:12.820 line:65% position:36% size:54% align:center
+The barrier comes down
+at tick five.
+
+00:00:12.960 --> 00:00:16.140 line:64% position:36% size:54% align:center
+Arrows show the cheapest
+detour from each tile.
+
+00:00:16.380 --> 00:00:20.140 line:65% position:36% size:56% align:center
+The detour pushes the last
+arrival from tick 35 to 45.
+
+00:00:20.530 --> 00:00:23.930 line:65% position:36% size:54% align:center
+What if the bridge reopens
+eight ticks earlier?
+
+00:00:24.100 --> 00:00:27.360 line:65% position:36% size:54% align:center
+Some units can now return
+to the shorter route.
+
+00:00:27.550 --> 00:00:31.380 line:65% position:36% size:57% align:center
+The cost falls from 430 to 388.
+Where do units wait?
+
+00:00:31.630 --> 00:00:35.200 line:65% position:36% size:56% align:center
+Numbers count waiting time.
+It rose from 44 to 86 ticks.
+
+00:00:35.340 --> 00:00:38.830 line:65% position:36% size:60% align:center
+Despite the saving, the last unit
+still arrives at tick 45.
