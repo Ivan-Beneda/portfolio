@@ -1,0 +1,37 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.780
+Modelový deň porovná dĺžku prestávky
+s časom na chôdzu a rezervou.
+
+00:00:02.970 --> 00:00:05.570
+Presun vnútri budovy ani regionálny
+spoj nemajú odhad chôdze.
+
+00:00:05.720 --> 00:00:08.480
+Pri ceste z SMS35 do JC11 chýbajú
+dve minúty. Upravme ukážkovú hodinu.
+
+00:00:08.620 --> 00:00:12.760
+Začiatok o 10:02 dáva 17 minút.
+Vlastný rozvrh sa nemení.
+
+00:00:13.000 --> 00:00:15.920
+V párnom týždni má ukážková hodina
+iné miesto. Over si ho v rozvrhu.
+
+00:00:16.110 --> 00:00:18.750
+Odkaz do Kompasu obsahuje iba
+jazyk a dvojicu budov.
+
+00:00:18.960 --> 00:00:21.510 line:6%
+Kompas má vlastnú ukážkovú
+prestávku v dĺžke 15 minút.
+
+00:00:21.700 --> 00:00:25.890 line:6%
+Po ručnom zadaní 17 minút ostáva
+12 minút na chôdzu a 5 na rezervu.
+
+00:00:26.040 --> 00:00:28.930 line:6%
+Model nezahŕňa cestu v budove
+ani čakanie na priechodoch.

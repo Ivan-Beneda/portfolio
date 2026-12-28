@@ -1,0 +1,37 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.780
+An example day compares each break
+with walking time plus a buffer.
+
+00:00:02.970 --> 00:00:05.570
+No walking estimate is given indoors
+or for regional journeys.
+
+00:00:05.720 --> 00:00:08.480
+The SMS35 to JC11 transfer is two
+minutes short. Edit the example class.
+
+00:00:08.620 --> 00:00:12.760
+Starting at 10:02 allows 17 minutes.
+Your own timetable is unchanged.
+
+00:00:13.000 --> 00:00:15.920
+In even weeks the example class moves.
+Confirm the location in your timetable.
+
+00:00:16.110 --> 00:00:18.750
+The Kompas link carries only
+the language and two buildings.
+
+00:00:18.960 --> 00:00:21.510 line:6%
+Kompas starts with its own
+15-minute example break.
+
+00:00:21.700 --> 00:00:25.890 line:6%
+Enter 17 minutes manually for a walk
+of 12 minutes and a buffer of five.
+
+00:00:26.040 --> 00:00:28.930 line:6%
+The model excludes indoor walking
+and waiting at crossings.

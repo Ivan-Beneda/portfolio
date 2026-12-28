@@ -1,0 +1,38 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.100
+Vlajka ukazuje najvyššiu vzorku
+výrezu pri Gerlachovskom štíte.
+
+00:00:05.350 --> 00:00:08.430
+Na porovnanie pripneme výrez
+pri Popradskom plese.
+
+00:00:08.550 --> 00:00:10.520
+Susedný výrez má spoločnú hranu.
+
+00:00:10.640 --> 00:00:13.090
+Sklon pod 20° má 12,7 % vzoriek.
+Pri plese ich bolo 33,2 %.
+
+00:00:13.220 --> 00:00:15.000
+Modré svahy vidno aj v pôdoryse.
+
+00:00:15.100 --> 00:00:17.510
+Pri 40° podiel stúpne na 70,2 %.
+
+00:00:17.610 --> 00:00:20.500
+Po výmene porovnávame obe miesta
+z pohľadu doliny.
+
+00:00:21.050 --> 00:00:24.610 line:9%
+Pre Unity vyberieme mriežku
+513 × 513 vzoriek.
+
+00:00:24.820 --> 00:00:28.850 line:9%
+V ZIP sú výšky RAW a dva GeoTIFFy.
+Samostatne stiahneme model GLB.
+
+00:00:29.120 --> 00:00:33.150
+Návod uvádza mierku, polohu
+a výšky všetkých štyroch rohov.

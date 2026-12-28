@@ -1,0 +1,38 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.100
+The flag marks the highest sample
+in the Gerlachovský štít tile.
+
+00:00:05.350 --> 00:00:08.430
+We pin the tile at Popradské pleso
+for comparison.
+
+00:00:08.550 --> 00:00:10.520
+The next tile shares one edge.
+
+00:00:10.640 --> 00:00:13.090
+12.7% of samples are below 20°,
+compared with 33.2% by the lake.
+
+00:00:13.220 --> 00:00:15.000
+Blue marks slopes below the threshold.
+
+00:00:15.100 --> 00:00:17.510
+At 40°, the share rises to 70.2%.
+
+00:00:17.610 --> 00:00:20.500
+We swap tiles to view the comparison
+from the valley.
+
+00:00:21.050 --> 00:00:24.610 line:9%
+For Unity, we select a grid
+of 513 × 513 samples.
+
+00:00:24.820 --> 00:00:28.850 line:9%
+The ZIP includes RAW heights and two
+GeoTIFFs. The GLB is a separate download.
+
+00:00:29.120 --> 00:00:33.150
+The guide lists scale, position
+and the four corner elevations.
