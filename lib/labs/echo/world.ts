@@ -1,7 +1,17 @@
 /** Coordinates in the level descriptions are 30-pixel grid units. */
 export type Point = [number, number];
-export type Block = [number, number, number, number, number?];
-type Stage = { spawn: Point; gate: Point; pads: Point[]; blocks: Block[]; name: [string, string] };
+export type Phase = 0 | 1;
+// Column, row, width, height, optional echo switch, optional sun (0) or moon (1).
+export type Block = [number, number, number, number, number?, Phase?];
+export type Stage = {
+  spawn: Point;
+  gate: Point;
+  pads: Point[];
+  blocks: Block[];
+  name: [string, string];
+  star?: Point;
+};
+export const crossingCount = 12;
 export const stages: Stage[] = [
   {
     name: ['Prvá ozvena', 'First echo'],
@@ -221,6 +231,174 @@ export const stages: Stage[] = [
       [23, 4, 9, 1, 0],
     ],
   },
+  // Three lantern districts. The final field on each ledge is its engraving.
+  {
+    name: ['Príliv', 'High tide'],
+    spawn: [3, 16],
+    gate: [29, 10],
+    pads: [[12, 10]],
+    star: [4, 5],
+    blocks: [
+      [0, 16, 7, 2],
+      [9, 10, 6, 1, undefined, 1],
+      [1, 5, 6, 1, undefined, 0],
+      [18, 15, 6, 1, 0, 0],
+      [26, 10, 6, 1, 0, 1],
+    ],
+  },
+  {
+    name: ['Mys vydier', 'Otter Point'],
+    spawn: [16, 16],
+    gate: [29, 5],
+    pads: [[6, 10]],
+    star: [14, 5],
+    blocks: [
+      [11, 16, 10, 2],
+      [3, 10, 6, 1, undefined, 1],
+      [11, 5, 6, 1, undefined, 0],
+      [18, 10, 6, 1, 0, 1],
+      [26, 5, 6, 1, 0, 0],
+    ],
+  },
+  {
+    name: ['Dvojitý odraz', 'Twin reflection'],
+    spawn: [16, 16],
+    gate: [16, 5],
+    pads: [
+      [5, 10],
+      [27, 10],
+    ],
+    star: [1.8, 5],
+    blocks: [
+      [10, 16, 12, 2],
+      [3, 10, 6, 1, undefined, 1],
+      [23, 10, 7, 1, 0, 1],
+      [13, 5, 6, 1, 1, 0],
+      [0, 5, 4, 1, undefined, 0],
+    ],
+  },
+  {
+    name: ['Na hladine', 'Skimming the sea'],
+    spawn: [3, 16],
+    gate: [29, 7],
+    pads: [
+      [12, 10],
+      [20, 5],
+    ],
+    star: [14, 15],
+    blocks: [
+      [0, 16, 7, 2],
+      [9, 10, 6, 1, undefined, 1],
+      [17, 5, 6, 1, 0, 0],
+      [11, 15, 6, 1, undefined, 1],
+      [21, 13, 5, 1, 1, 0],
+      [26, 7, 6, 1, 1, 1],
+    ],
+  },
+  {
+    name: ['Za oponou', 'Veil of mist'],
+    spawn: [28, 16],
+    gate: [3, 5],
+    pads: [
+      [20, 10],
+      [11, 15],
+      [26, 5],
+    ],
+    star: [19, 5],
+    blocks: [
+      [24, 16, 8, 2],
+      [17, 10, 6, 1, undefined, 1],
+      [9, 15, 6, 1, 0, 0],
+      [24, 5, 6, 1, 0, 0],
+      [4, 10, 5, 1, 1, 1],
+      [0, 5, 6, 1, 2, 0],
+      [16.5, 5, 5, 1, undefined, 0],
+    ],
+  },
+  {
+    name: ['Biely vietor', 'White wind'],
+    spawn: [16, 10],
+    gate: [29, 5],
+    pads: [
+      [6, 16],
+      [17, 5],
+      [26, 16],
+    ],
+    star: [4, 5],
+    blocks: [
+      [13, 10, 6, 1],
+      [2, 16, 8, 2, undefined, 0],
+      [8, 10, 4, 1, 0, 1],
+      [14, 5, 6, 1, 0, 0],
+      [23, 16, 9, 2, 1, 0],
+      [21, 10, 5, 1, 2, 1],
+      [26, 5, 6, 1, 2, 0],
+      [1, 5, 5, 1, undefined, 0],
+    ],
+  },
+  {
+    name: ['Polárny deň', 'Polar day'],
+    spawn: [3, 16],
+    gate: [28, 5],
+    pads: [
+      [11, 10],
+      [4, 5],
+      [20, 15],
+    ],
+    star: [27, 15],
+    blocks: [
+      [0, 16, 7, 2],
+      [8, 10, 6, 1, undefined, 1],
+      [1, 5, 6, 1, 0, 0],
+      [17, 15, 6, 1, 1, 0],
+      [11, 5, 5, 1, 1, 1],
+      [21, 10, 5, 1, 2, 1],
+      [25, 5, 7, 1, 2, 0],
+      [25, 15, 6, 1, undefined, 1],
+    ],
+  },
+  {
+    name: ['Cez lávky', 'Through the gantries'],
+    spawn: [28, 16],
+    gate: [15, 4],
+    pads: [
+      [21, 10],
+      [12, 15],
+      [4, 9],
+      [27, 5],
+    ],
+    star: [6, 4],
+    blocks: [
+      [24, 16, 8, 2],
+      [18, 10, 6, 1, undefined, 1],
+      [9, 15, 6, 1, 0, 0],
+      [1, 9, 6, 1, 1, 1],
+      [24, 5, 6, 1, 2, 0],
+      [12, 4, 6, 1, 3, 0],
+      [3, 4, 6, 1, undefined, 0],
+    ],
+  },
+  {
+    name: ['Posledné svetlo', 'The last light'],
+    spawn: [16, 16],
+    gate: [16, 4],
+    pads: [
+      [5, 10],
+      [26, 10],
+      [4, 5],
+      [28, 5],
+    ],
+    star: [16, 10],
+    blocks: [
+      [10, 16, 12, 2],
+      [2, 10, 6, 1, undefined, 1],
+      [23, 10, 6, 1, 0, 1],
+      [1, 5, 6, 1, 1, 0],
+      [25, 5, 6, 1, 2, 0],
+      [13, 10, 6, 1, 2, 1],
+      [13, 4, 6, 1, 3, 0],
+    ],
+  },
 ];
 export type Body = {
   x: number;
@@ -231,6 +409,10 @@ export type Body = {
   face: number;
   coyote: number;
   buffer: number;
+  phase: Phase;
+  spring: boolean;
+  pressing: boolean;
+  star: boolean;
 };
 export function spawn(s: Stage): Body {
   return {
@@ -242,6 +424,10 @@ export function spawn(s: Stage): Body {
     face: 1,
     coyote: 5,
     buffer: 0,
+    phase: 0,
+    spring: !!s.star,
+    pressing: false,
+    star: false,
   };
 }
 export const on = (p: Body, d: Point) =>
@@ -252,21 +438,37 @@ export function padsAt(level: Stage, echoes: Body[][], tick: number) {
 /** One-way ledges, six ticks of jump buffering and five ticks of coyote time. */
 export function step(p: Body, input: number, s: Stage, active: boolean[]): Body {
   const dx = (input & 2 ? 1 : 0) - (input & 1 ? 1 : 0);
+  const pressing = !!(input & 4);
+  const press = pressing && (!s.star || !p.pressing);
+  let phase = p.phase,
+    spring = p.spring;
   let vx = dx * 4.4,
     vy = p.vy,
-    buffer = input & 4 ? 6 : Math.max(0, p.buffer - 1),
+    buffer = press ? 6 : Math.max(0, p.buffer - 1),
     coyote = p.ground ? 5 : Math.max(0, p.coyote - 1);
   if (coyote && buffer) {
     vy = -11.6;
     buffer = 0;
     coyote = 0;
+  } else if (press && spring && !p.ground) {
+    // The second tap spends the airborne spring and changes which engraved
+    // ledges this traveller can land on. Each recording has its own phase.
+    phase = phase === 0 ? 1 : 0;
+    spring = false;
+    vy = -11.6;
+    buffer = 0;
   }
   const x = Math.min(949, Math.max(11, p.x + vx));
   vy = Math.min(18, vy + 0.52);
   let y = p.y + vy,
     ground = false;
+  if (s.star && y < 39) {
+    y = 39;
+    vy = 0;
+  }
   if (vy >= 0)
-    for (const [bx, by, bw, , lock] of s.blocks) {
+    for (const [bx, by, bw, , lock, symbol] of s.blocks) {
+      if (symbol !== undefined && phase !== symbol) continue;
       if (lock !== undefined && !active[lock]) continue;
       const floor = by * 30;
       if (p.y <= floor && y >= floor && x + 8 > bx * 30 && x - 8 < (bx + bw) * 30) {
@@ -275,24 +477,42 @@ export function step(p: Body, input: number, s: Stage, active: boolean[]): Body 
         vy = 0;
       }
     }
-  return { x, y, vx, vy, ground, face: dx || p.face, buffer, coyote };
+  const actor = {
+    x,
+    y,
+    vx,
+    vy,
+    ground,
+    face: dx || p.face,
+    buffer,
+    coyote,
+    phase,
+    spring: !!s.star && (ground || spring),
+    pressing,
+    star: p.star,
+  };
+  if (s.star && on(actor, s.star)) actor.star = true;
+  return actor;
 }
 export function finished(body: Body, s: Stage, pads: boolean[]) {
   return pads.every(Boolean) && on(body, s.gate);
 }
 export const maxTicks = 60 * 35;
 /** Replay format is ASCII 0..7, one three-bit direction/jump sample per tick. */
-export function verify(stage: number, tapes: string[]) {
+// Re-simulate from input on every load. A checkpoint may contain any number
+// of completed switch runs and never includes a partial run to the gate.
+export function pathsFor(stage: number, tapes: string[], checkpoint = false) {
   const level = stages[stage];
   if (
     !Number.isInteger(stage) ||
     !level ||
     !Array.isArray(tapes) ||
-    tapes.length !== level.pads.length + 1
+    (checkpoint ? tapes.length > level.pads.length : tapes.length !== level.pads.length + 1)
   )
     throw Error('stage');
   const ghosts: Body[][] = [];
   let time = 0;
+  const paths: Body[][] = [];
   for (const [i, tape] of tapes.entries()) {
     if (typeof tape !== 'string' || !tape.length || tape.length > maxTicks || /[^0-7]/.test(tape))
       throw Error('input');
@@ -303,15 +523,21 @@ export function verify(stage: number, tapes: string[]) {
       const next = step(path[j], Number(tape[j]), level, active);
       if (next.y > 600) throw Error('fall');
       const win = finished(next, level, padsAt(level, ghosts, j + 1));
-      if (win !== (i === tapes.length - 1 && j === tape.length - 1)) throw Error('finish');
+      if (win !== (!checkpoint && i === tapes.length - 1 && j === tape.length - 1))
+        throw Error('finish');
       path.push(next);
     }
-    if (i !== tapes.length - 1) {
+    paths.push(path);
+    if (checkpoint || i !== tapes.length - 1) {
       const end = path[path.length - 1];
       const pad = level.pads.findIndex((d) => on(end, d));
       if (pad < 0 || ghosts.some((g) => on(g[g.length - 1], level.pads[pad]))) throw Error('plate');
       ghosts.push(path);
     }
   }
-  return { ticks: time, echoes: ghosts.length };
+  return { ticks: time, paths, star: paths.some((p) => p.at(-1)!.star) };
+}
+export function verify(stage: number, tapes: string[]) {
+  const { ticks, paths } = pathsFor(stage, tapes);
+  return { ticks, echoes: paths.length - 1 };
 }

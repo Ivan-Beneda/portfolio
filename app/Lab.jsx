@@ -15,6 +15,7 @@ import {
   Building2,
   Banknote,
   Box,
+  MonitorPlay,
   Scale,
   BookOpen,
 } from 'lucide-react';
@@ -24,6 +25,8 @@ import { footage, originals } from '../lib/films.js';
 // Shortcuts open an independent tab so trying a scenario keeps the current
 // session (for example an unfinished game) in the embedded player.
 const shortcuts = {
+  'echo-crossing': [Moon, '&room=13', 'Začať Príliv svetiel', 'Play Tide of Lights'],
+  rezia: [MonitorPlay, '&view=crew&team=4', 'Monitor obrazovej réžie', 'Video department monitor'],
   vyjazd: [Box, '&view=stock', 'Sklad materiálu', 'Materials store'],
   vetrisko: [BookOpen, '&story=1', 'Režim príbehu pre novú cestu', 'Story mode for a new journey'],
   meshledger: [Box, '&model=tram', 'Električka 47', 'Tram 47'],

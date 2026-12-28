@@ -1,0 +1,557 @@
+{
+  "version": 1,
+  "title": [
+    "Noc v depe",
+    "Night at the Depot"
+  ],
+  "venue": [
+    "Hala 02",
+    "Hall 02"
+  ],
+  "start": 70200,
+  "offset": 90,
+  "initial": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "anchors": {
+    "5": 720,
+    "8": 1500
+  },
+  "teams": [
+    {
+      "bit": 1,
+      "code": "LX",
+      "label": [
+        "Svetlá",
+        "Lighting"
+      ]
+    },
+    {
+      "bit": 2,
+      "code": "SND",
+      "label": [
+        "Zvuk",
+        "Sound"
+      ]
+    },
+    {
+      "bit": 4,
+      "code": "VID",
+      "label": [
+        "Obraz",
+        "Video"
+      ]
+    },
+    {
+      "bit": 8,
+      "code": "STG",
+      "label": [
+        "Pódium",
+        "Stage"
+      ]
+    }
+  ],
+  "tips": [
+    [
+      "Ukončiť do minúty",
+      "Wrap in one minute"
+    ],
+    [
+      "Posledných 30 sekúnd",
+      "30 seconds left"
+    ],
+    [
+      "Spomaliť tempo",
+      "Slow down"
+    ],
+    [
+      "Skrátiť vstup",
+      "Keep it brief"
+    ],
+    [
+      "Zostať na značke",
+      "Stay on the mark"
+    ],
+    [
+      "Mikrofón bližšie",
+      "Move mic closer"
+    ],
+    [
+      "Čakáme na obraz",
+      "Waiting for video"
+    ],
+    [
+      "Pripraviť záverečný obraz",
+      "Prepare final slide"
+    ],
+    [
+      "Pokračovať podľa plánu",
+      "Continue as scheduled"
+    ],
+    [
+      "Skontrolovať odposluch",
+      "Check foldback"
+    ]
+  ],
+  "templates": [
+    {
+      "id": 1,
+      "label": [
+        "Otvorenie sály",
+        "House open"
+      ],
+      "duration": 150,
+      "floor": 90,
+      "who": 15,
+      "tasks": [
+        [
+          "Hľadisko na 70 %, bočné svetlá na 25 %.",
+          "House at 70%, side light at 25%."
+        ],
+        [
+          "Podmaz v sále, mikrofóny stiahnuté.",
+          "House bed up, microphones down."
+        ],
+        [
+          "Statická grafika festivalu na plátne.",
+          "Festival holding slide on screen."
+        ],
+        [
+          "Skontrolovať nástup zľava.",
+          "Check entrance from stage left."
+        ]
+      ]
+    },
+    {
+      "id": 2,
+      "label": [
+        "Úvodná zvučka",
+        "Opening sting"
+      ],
+      "duration": 45,
+      "floor": 45,
+      "who": 7,
+      "tasks": [
+        [
+          "Hľadisko stiahnuť na 15 % za štyri sekundy.",
+          "Fade house to 15% over four seconds."
+        ],
+        [
+          "Zvuk zo stopy videa, podmaz stiahnuť.",
+          "Take video audio and fade the house bed."
+        ],
+        [
+          "Klip 01 od začiatku, po dohraní logo.",
+          "Roll clip 01 from top, hold logo on end."
+        ],
+        [
+          "Podľa aktuálneho pokynu.",
+          "Follow current cue."
+        ]
+      ]
+    },
+    {
+      "id": 3,
+      "label": [
+        "Privítanie na pódiu",
+        "Welcome on stage"
+      ],
+      "duration": 135,
+      "floor": 90,
+      "who": 11,
+      "tasks": [
+        [
+          "Teplý predný kľúč na stredovej značke.",
+          "Warm front key on centre mark."
+        ],
+        [
+          "Ručný mikrofón A, bez podmazu.",
+          "Handheld A, no music bed."
+        ],
+        [
+          "Podľa aktuálneho pokynu.",
+          "Follow current cue."
+        ],
+        [
+          "Uvádzač vstupuje zľava na stred.",
+          "Host enters from stage left to centre."
+        ]
+      ]
+    },
+    {
+      "id": 4,
+      "label": [
+        "Rozhovor pri koľajach",
+        "Platform interview"
+      ],
+      "duration": 330,
+      "floor": 180,
+      "who": 15,
+      "tasks": [
+        [
+          "Dvojica vľavo, stredový kľúč zostáva.",
+          "Light the pair stage left and retain centre key."
+        ],
+        [
+          "Ručné mikrofóny A a B.",
+          "Open handhelds A and B."
+        ],
+        [
+          "Dvojzáber, neskôr detail hosťa.",
+          "Two shot, then guest close-up."
+        ],
+        [
+          "Druhá stolička na zadnú značku.",
+          "Second chair on the upstage mark."
+        ]
+      ]
+    },
+    {
+      "id": 5,
+      "label": [
+        "Premiéra krátkeho filmu",
+        "Short film premiere"
+      ],
+      "duration": 210,
+      "floor": 210,
+      "who": 7,
+      "tasks": [
+        [
+          "Stiahnuť scénu, ponechať bočný obrys.",
+          "Fade stage and retain side outline."
+        ],
+        [
+          "Stereo z prehrávača 1, uzavrieť A a B.",
+          "Stereo from player 1, mute A and B."
+        ],
+        [
+          "Klip 02 bez slučky, po dohraní čierna.",
+          "Roll clip 02 once, take black at end."
+        ],
+        [
+          "Podľa aktuálneho pokynu.",
+          "Follow current cue."
+        ]
+      ]
+    },
+    {
+      "id": 6,
+      "label": [
+        "Debata po projekcii",
+        "Post-screening talk"
+      ],
+      "duration": 420,
+      "floor": 240,
+      "who": 15,
+      "tasks": [
+        [
+          "Široký teplý záber na trojicu.",
+          "Warm wide wash on three positions."
+        ],
+        [
+          "Otvoriť kanály A, B a C.",
+          "Open channels A, B and C."
+        ],
+        [
+          "Statický názov bloku, kamera 2 v náhľade.",
+          "Talk title slide, preview camera 2."
+        ],
+        [
+          "Trojica vstupuje sprava.",
+          "Group of three enters from stage right."
+        ]
+      ]
+    },
+    {
+      "id": 7,
+      "label": [
+        "Prestavba scény",
+        "Stage change"
+      ],
+      "duration": 90,
+      "floor": 60,
+      "who": 10,
+      "tasks": [
+        [
+          "Podľa aktuálneho pokynu.",
+          "Follow current cue."
+        ],
+        [
+          "Krátky podmaz prestavby.",
+          "Play the changeover bed."
+        ],
+        [
+          "Podľa aktuálneho pokynu.",
+          "Follow current cue."
+        ],
+        [
+          "Stoličky vzad, pripraviť rečnícky pult.",
+          "Move chairs upstage, set lectern."
+        ]
+      ]
+    },
+    {
+      "id": 8,
+      "label": [
+        "Vstup z druhej sály",
+        "Remote stage link"
+      ],
+      "duration": 180,
+      "floor": 180,
+      "who": 14,
+      "tasks": [
+        [
+          "Podľa aktuálneho pokynu.",
+          "Follow current cue."
+        ],
+        [
+          "Prepojiť návrat z druhej sály.",
+          "Take return feed from stage two."
+        ],
+        [
+          "Obraz z linky 2, po vstupe logo.",
+          "Take video link 2, end on logo."
+        ],
+        [
+          "Ukázať čas zostávajúci do konca vstupu.",
+          "Display time remaining to remote presenter."
+        ]
+      ]
+    },
+    {
+      "id": 9,
+      "label": [
+        "Svetelná štúdia",
+        "Light study"
+      ],
+      "duration": 240,
+      "floor": 240,
+      "who": 7,
+      "tasks": [
+        [
+          "Sled obrazov 21 až 26 podľa scenára.",
+          "Run looks 21 to 26 from the cue sheet."
+        ],
+        [
+          "Prevziať linku zo zdroja 2.",
+          "Take line from source 2."
+        ],
+        [
+          "Premietať slučku s kresbou koľají.",
+          "Loop the rail drawing."
+        ],
+        [
+          "Podľa aktuálneho pokynu.",
+          "Follow current cue."
+        ]
+      ]
+    },
+    {
+      "id": 10,
+      "label": [
+        "Nástup poroty",
+        "Jury entrance"
+      ],
+      "duration": 45,
+      "floor": 30,
+      "who": 11,
+      "tasks": [
+        [
+          "Pult a pravá značka do teplej bielej.",
+          "Warm white on lectern and stage-right mark."
+        ],
+        [
+          "Otvoriť mikrofón pultu.",
+          "Open lectern microphone."
+        ],
+        [
+          "Podľa aktuálneho pokynu.",
+          "Follow current cue."
+        ],
+        [
+          "Porota vstupuje sprava.",
+          "Jury enters from stage right."
+        ]
+      ]
+    },
+    {
+      "id": 11,
+      "label": [
+        "Odovzdanie ceny",
+        "Award presentation"
+      ],
+      "duration": 180,
+      "floor": 120,
+      "who": 15,
+      "tasks": [
+        [
+          "Stred pódia a pult na rovnakej úrovni.",
+          "Match centre stage and lectern levels."
+        ],
+        [
+          "Pult a ručný mikrofón A.",
+          "Lectern and handheld A."
+        ],
+        [
+          "Titulok ceny, náhľad kamery 1.",
+          "Award lower third and camera 1 preview."
+        ],
+        [
+          "Cena na stole, uvádzač na strede.",
+          "Award on table, host centre stage."
+        ]
+      ]
+    },
+    {
+      "id": 12,
+      "label": [
+        "Záverečné titulky",
+        "Closing credits"
+      ],
+      "duration": 75,
+      "floor": 75,
+      "who": 7,
+      "tasks": [
+        [
+          "Hľadisko na 60 % po záverečnom obraze.",
+          "House to 60% after the final look."
+        ],
+        [
+          "Zvuk z klipu, uzavrieť mikrofóny.",
+          "Take clip audio, close microphones."
+        ],
+        [
+          "Klip 03, na konci záverečné logo.",
+          "Roll clip 03, hold final logo."
+        ],
+        [
+          "Podľa aktuálneho pokynu.",
+          "Follow current cue."
+        ]
+      ]
+    },
+    {
+      "id": 13,
+      "label": [
+        "Otázky z publika",
+        "Audience questions"
+      ],
+      "duration": 240,
+      "floor": 90,
+      "who": 10,
+      "tasks": [
+        [
+          "Podľa aktuálneho pokynu.",
+          "Follow current cue."
+        ],
+        [
+          "Otvoriť mikrofón v sále podľa slova.",
+          "Take audience microphone on request."
+        ],
+        [
+          "Podľa aktuálneho pokynu.",
+          "Follow current cue."
+        ],
+        [
+          "Poslať mikrofón do voľného radu.",
+          "Pass microphone to the free aisle."
+        ]
+      ]
+    },
+    {
+      "id": 14,
+      "label": [
+        "Čakanie na spojenie",
+        "Link standby"
+      ],
+      "duration": 60,
+      "floor": 15,
+      "who": 6,
+      "tasks": [
+        [
+          "Podľa aktuálneho pokynu.",
+          "Follow current cue."
+        ],
+        [
+          "Podmaz na nízkej úrovni.",
+          "Low-level bed."
+        ],
+        [
+          "Vyčkať na obrazový návrat.",
+          "Wait for video return."
+        ],
+        [
+          "Podľa aktuálneho pokynu.",
+          "Follow current cue."
+        ]
+      ]
+    },
+    {
+      "id": 15,
+      "label": [
+        "Organizačný oznam",
+        "House announcement"
+      ],
+      "duration": 60,
+      "floor": 30,
+      "who": 10,
+      "tasks": [
+        [
+          "Podľa aktuálneho pokynu.",
+          "Follow current cue."
+        ],
+        [
+          "Ručný mikrofón A.",
+          "Handheld A."
+        ],
+        [
+          "Podľa aktuálneho pokynu.",
+          "Follow current cue."
+        ],
+        [
+          "Uvádzač na značku pri pulte.",
+          "Host to lectern mark."
+        ]
+      ]
+    },
+    {
+      "id": 16,
+      "label": [
+        "Technická prestávka",
+        "Technical break"
+      ],
+      "duration": 300,
+      "floor": 60,
+      "who": 15,
+      "tasks": [
+        [
+          "Rozsvietiť hľadisko.",
+          "Bring up house lights."
+        ],
+        [
+          "Podmaz pre prestávku.",
+          "Bring up interval bed."
+        ],
+        [
+          "Grafika prestávky.",
+          "Interval slide."
+        ],
+        [
+          "Skontrolovať poradie po prestávke.",
+          "Confirm order after the break."
+        ]
+      ]
+    }
+  ]
+}

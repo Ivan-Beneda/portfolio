@@ -153,14 +153,14 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
     await click('Stlmiť električku');
     for (const [name, n] of [
       ['Hry', 20],
-      ['Aplikácie', 22],
+      ['Aplikácie', 23],
       ['Weby', 8],
-      ['Windows', 13],
+      ['Windows', 14],
       ['Trnava', 3],
       ['Slovensko', 8],
       ['UCM', 2],
       ['Vývoj hier', 19],
-      ['Všetko', 45],
+      ['Všetko', 46],
       ['Výber', 8],
     ]) {
       if (['Windows', 'Trnava', 'Slovensko', 'UCM', 'Vývoj hier'].includes(name))
@@ -178,7 +178,7 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('.topicToggle').getAttribute('aria-expanded'), 'false');
     await page.locator('.more').click();
-    assert.equal(await page.locator('.project').count(), 45);
+    assert.equal(await page.locator('.project').count(), 46);
     await page.evaluate(async () =>
       Promise.all(
         [...document.images].map((el) => {
@@ -192,13 +192,13 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
     await page.locator('html[lang=en]').waitFor();
     assert.equal(await page.locator('html').getAttribute('lang'), 'en');
     await checkPortfolio('en');
-    assert.equal(await page.locator('.project').count(), 45);
+    assert.equal(await page.locator('.project').count(), 46);
     await page.locator('.topicToggle').click();
     await click('Windows');
     assert.equal(new URL(page.url()).searchParams.get('view'), 'windows');
     await page.reload();
     await page.locator('[data-ready=yes]').waitFor();
-    assert.equal(await page.locator('.project').count(), 13);
+    assert.equal(await page.locator('.project').count(), 14);
     for (const title of ['Ink Trail', 'Meshledger', 'Priehrada', 'Vetrisko', 'Šachta'])
       await expectText(page.locator('.project'), title);
     await go('?view=games#projekty');
@@ -206,7 +206,7 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
     await expectText(page.locator('.project'), 'Snowline 47');
     await expectText(page.locator('.project'), 'Copperwake');
     await go('?view=apps#projekty');
-    assert.equal(await page.locator('.project').count(), 22);
+    assert.equal(await page.locator('.project').count(), 23);
     await go('?view=slovensko#projekty');
     assert.equal(await page.title(), 'Slovensko · Ivan Beneda');
     assert.equal(

@@ -3,14 +3,33 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <meta name="theme-color" content="#111623" />
+    <meta name="theme-color" content="#0e1028" />
     <title>Echo Crossing</title>
-    <meta name="description" content="A time-loop platformer with recorded companions" />
+    <meta
+      name="description"
+      content="Record echoes, cross twenty-one rooms and bring nine lighthouses back to life"
+    />
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./app.css" />
   </head>
   <body>
-    <main id="app"></main>
+    <main id="app">
+      <div class="dawn" role="status" aria-label="Echo Crossing">
+        <svg
+          viewBox="0 0 80 80"
+          width="72"
+          height="72"
+          fill="none"
+          stroke="#efcb86"
+          aria-hidden="true"
+        >
+          <circle cx="40" cy="40" r="36" />
+          <circle cx="40" cy="40" r="32" stroke-dasharray="3 4" />
+          <path d="M40 11l5 22 17 7-17 6-5 23-5-23-17-6 17-7z" fill="#efcb86" />
+        </svg>
+        <span>Echo Crossing</span>
+      </div>
+    </main>
     <noscript>Enable JavaScript to run this project.</noscript>
     <script type="module" src="./app.js"></script>
   </body>

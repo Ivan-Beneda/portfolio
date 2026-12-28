@@ -87,7 +87,8 @@ test('Public links expose localized Open Graph and large image metadata without 
       assert.deepEqual(linkMetadata(null, invalid, collectionMeta(invalid, t), english), home);
     }
   }
-  assert.equal(used.size, 66);
+  // Two languages per view. Cabin also has two localized covers.
+  assert.equal(used.size, previewViews.length * 2 + collection(en).length + 1);
 });
 
 test('Catalogue uses stable identifiers, complete local assets and bilingual entries', () => {
@@ -129,8 +130,8 @@ test('Catalogue uses stable identifiers, complete local assets and bilingual ent
 });
 test('Every independent project has its own source link and any download has a known size', () => {
   const entries = labs(en);
-  assert.equal(entries.length, 33);
-  assert.equal(entries.filter((p) => p.download).length, 13);
+  assert.equal(entries.length, 34);
+  assert.equal(entries.filter((p) => p.download).length, 14);
   for (const p of entries) {
     assert.equal(p.source, 'https://github.com/Ivan-Beneda/' + p.id);
     assert.ok(p.embed || p.video);
