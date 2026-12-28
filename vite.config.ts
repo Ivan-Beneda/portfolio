@@ -1,4 +1,6 @@
-import { cpSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { smaller } from "./lib/editions.js";
 import { gzipSync, gunzipSync } from "node:zlib";
 import { resolve } from "node:path";
 import vinext from "vinext";
@@ -52,9 +54,24 @@ export default defineConfig(async () => {
           // Keep the game exports self-contained in source. Both Godot players
           // can use the same bytes in production until their versions diverge.
           const same = readFileSync(winter).equals(readFileSync(dam));
+          // GitHub has the high resolution files at the root and a compact copy
+          // under editions. The Sites checkout has the smaller copy at the root.
+          // Refuse to elide a movie without verifying its exact pinned edition.
+          const archived = new Set<string>();
+          for (const [url, [size, integrity]] of Object.entries(smaller)) {
+            if (!/^\/[a-z0-9-]+\.mp4$/.test(url)) throw new Error("Invalid film path");
+            const local = resolve(root, url.slice(1));
+            const mirror = resolve(root, "editions", url.slice(1));
+            const file = readFileSync(existsSync(mirror) ? mirror : local);
+            if (file.length !== size || "sha256-" + createHash("sha256").update(file).digest("base64") !== integrity) {
+              throw new Error("Check the registered smaller film " + url);
+            }
+            archived.add(local);
+            archived.add(mirror);
+          }
           cpSync(root, resolve(options.dir), {
             recursive: true,
-            filter: (file) => !same || resolve(file) !== winter,
+            filter: (file) => (!same || resolve(file) !== winter) && !archived.has(resolve(file)),
           });
           // Only Meshledger's internal loader accepts either plain or gzipped
           // input. Do not change raw examples in source or any user downloads.

@@ -1,8 +1,22 @@
 import handler from 'vinext/server/fetch-handler';
+import { smallEdition } from '../lib/editions.js';
 
 export default {
   fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext) {
     const url = new URL(request.url);
+    // Older links to a standalone MP4 remain valid. Look up exact paths only.
+    if (request.method === 'GET' || request.method === 'HEAD') {
+      const edition = smallEdition(url.pathname);
+      if (edition)
+        return new Response(null, {
+          status: 307,
+          headers: {
+            Location: edition.url,
+            'Referrer-Policy': 'no-referrer',
+            'Cache-Control': 'no-store',
+          },
+        });
+    }
     // Static assets take priority over the Worker. Only a build with identical
     // Godot binaries omits this URL from the asset table.
     if (

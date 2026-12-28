@@ -2,7 +2,48 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import { labs } from '../lib/labs.js';
-import { footage } from '../lib/films.js';
+import { footage, originals } from '../lib/films.js';
+import { smaller, smallEdition } from '../lib/editions.js';
+import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
+test('The small versions resolve to reviewed files and cannot redirect other URLs', () => {
+  for (const [url, [bytes, integrity]] of Object.entries(smaller)) {
+    const item = smallEdition(url);
+    const id = url.slice(1, -4);
+    if (id === 'amber-circuit') {
+      // This short recording has a single edition in both repositories.
+      const single = readFileSync(new URL('../public' + url, import.meta.url));
+      assert.equal(single.length, bytes);
+      assert.equal('sha256-' + createHash('sha256').update(single).digest('base64'), integrity);
+    } else {
+      assert.ok(Object.hasOwn(originals, id));
+      assert(bytes < originals[id][1]);
+    }
+    assert.match(
+      item.url,
+      /^https:\/\/raw\.githubusercontent\.com\/Ivan-Beneda\/portfolio\/[0-9a-f]{40}\/public\/editions\/[a-z0-9-]+\.mp4$/,
+    );
+    assert(item.url.endsWith(url));
+    const mirror = new URL('../public/editions' + url, import.meta.url);
+    const data = readFileSync(
+      existsSync(mirror) ? mirror : new URL('../public' + url, import.meta.url),
+    );
+    assert.equal(data.length, bytes);
+    assert.equal('sha256-' + createHash('sha256').update(data).digest('base64'), integrity);
+    assert.deepEqual(item.file.slice(1), [bytes, integrity]);
+  }
+  for (const path of [
+    '/constructor',
+    '__proto__',
+    '/../file',
+    '//host',
+    '',
+    '/sachta.mp4',
+    '/showreel.mp4',
+    '/snowline-47.mp4?next=',
+  ])
+    assert.equal(smallEdition(path), null);
+});
 
 test('Each gameplay route offers its own film, matching poster and caption tracks', () => {
   const sources = new Set();
@@ -24,7 +65,9 @@ test('Each gameplay route offers its own film, matching poster and caption track
       assert.notEqual(tracks[0], tracks[1]);
       for (const text of tracks) {
         assert.match(text.trim(), /^WEBVTT/);
-        const cues = Array.from(text.matchAll(/(\d\d:\d\d:\d\d\.\d{3}) --> (\d\d:\d\d:\d\d\.\d{3})/g));
+        const cues = Array.from(
+          text.matchAll(/(\d\d:\d\d:\d\d\.\d{3}) --> (\d\d:\d\d:\d\d\.\d{3})/g),
+        );
         assert.ok(cues.length > 1, name);
         for (const [, start, end] of cues) assert.ok(start < end, name);
       }

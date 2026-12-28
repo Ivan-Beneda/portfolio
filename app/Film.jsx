@@ -1,6 +1,7 @@
 'use client';
 import { useState, useRef, useEffect, useImperativeHandle } from 'react';
 import { archiveUrl, originals } from '../lib/films.js';
+import { smallEdition } from '../lib/editions.js';
 import { CirclePlay, RotateCcw } from 'lucide-react';
 
 // Static hosting here returns HTTP 200 even for a byte-range request. A native
@@ -71,6 +72,8 @@ export function Film({ src, label, poster, t, controller, children, master, orig
   const [isFull, selectFull] = useState(false);
   const [failed, fallback] = useState(false);
   const ready = state === 'ready';
+  const compact = smallEdition(src);
+  const remoteFile = master || compact?.file;
 
   function discard() {
     sequence.current++;
@@ -80,7 +83,7 @@ export function Film({ src, label, poster, t, controller, children, master, orig
     task.controller.abort();
     task.node.pause();
     if (task.url) {
-      if (master) task.node.removeAttribute('src');
+      if (remoteFile) task.node.removeAttribute('src');
       else task.node.src = src;
       URL.revokeObjectURL(task.url);
     }
@@ -120,7 +123,7 @@ export function Film({ src, label, poster, t, controller, children, master, orig
   }, [src]);
 
   // Share one timeline across editions. A blocked or slow CDN must never
-  // prevent playback of the local copy. Explicit cancellation wins over retries.
+  // prevent trying the smaller copy. Explicit cancellation wins over retries.
   async function loadEdition(node, task, full) {
     if (full && original) {
       const abort = new AbortController();
@@ -144,7 +147,7 @@ export function Film({ src, label, poster, t, controller, children, master, orig
         task.controller.signal.removeEventListener('abort', relay);
       }
     }
-    await prepare(src, node, task, progress, master);
+    await prepare(compact?.url || src, node, task, progress, remoteFile);
   }
 
   function switchEdition() {
@@ -201,7 +204,7 @@ export function Film({ src, label, poster, t, controller, children, master, orig
           controls={!enhanced || ready}
           playsInline
           preload="none"
-          src={master ? undefined : src}
+          src={remoteFile ? undefined : src}
           poster={poster}
           aria-label={label}
         >
@@ -238,12 +241,12 @@ export function Film({ src, label, poster, t, controller, children, master, orig
                   ) : (
                     t('Prehrať záznam', 'Play recording')
                   )}
-                  {master && (
+                  {remoteFile && (
                     <small>
                       GitHub ·{' '}
                       {t(
-                        (master[1] / 1e6).toFixed(1).replace('.', ','),
-                        (master[1] / 1e6).toFixed(1),
+                        (remoteFile[1] / 1e6).toFixed(1).replace('.', ','),
+                        (remoteFile[1] / 1e6).toFixed(1),
                       )}{' '}
                       MB
                     </small>
@@ -259,8 +262,8 @@ export function Film({ src, label, poster, t, controller, children, master, orig
           <span role="status">
             {failed
               ? t(
-                  'Originál je nedostupný. Používam miestnu kópiu.',
-                  'Original unavailable. Using the local copy.',
+                  'Originál je nedostupný. Používam úspornú verziu.',
+                  'Original unavailable. Using the data saver version.',
                 )
               : isFull
                 ? t('Pôvodné rozlíšenie', 'Original resolution')
