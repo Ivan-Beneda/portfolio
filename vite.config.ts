@@ -1,3 +1,5 @@
+import { cpSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import vinext from "vinext";
 import { defineConfig } from "vite";
 import { readExecutionProfile } from "./scripts/execution-profile.mjs";
@@ -35,8 +37,26 @@ export default defineConfig(async () => {
           : {}),
       },
     },
+    build: { copyPublicDir: false },
     plugins: [
       vinext(),
+      {
+        name: "portfolio-static-files",
+        apply: "build",
+        writeBundle(options: { dir?: string }) {
+          if (this.environment.name !== "client" || !options.dir) return;
+          const root = resolve("public");
+          const winter = resolve(root, "play/snowline-47/engine.bin");
+          const dam = resolve(root, "play/priehrada/engine.bin");
+          // Keep the game exports self-contained in source. Both Godot players
+          // can use the same bytes in production until their versions diverge.
+          const same = readFileSync(winter).equals(readFileSync(dam));
+          cpSync(root, resolve(options.dir), {
+            recursive: true,
+            filter: (file) => !same || resolve(file) !== winter,
+          });
+        },
+      },
       sites({ portable: !managedLinux }),
       cloudflare({
         viteEnvironment: { name: "rsc", childEnvironments: ["ssr"] },

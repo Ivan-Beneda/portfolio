@@ -10,6 +10,7 @@ import './creation.css';
 import './play.css';
 import './tables.css';
 import './freight.css';
+import './podium.css';
 import './screens.css';
 
 export const metadata: Metadata = {

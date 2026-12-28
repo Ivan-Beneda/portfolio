@@ -1,0 +1,1057 @@
+@font-face {
+  font-family: Turnaj;
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('/podium/barlow-condensed-latin-ext-800-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: Turnaj;
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('/podium/barlow-condensed-latin-800-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+.stadium {
+  --paper: #f9f4e3;
+  --ink: #131f45;
+  --ice: #dce7e7;
+  --floor: #e6e8d9;
+  --blue: #193dae;
+  --lime: #efff69;
+  --hot: #ff4d1f;
+  --display: Turnaj, Impact, Arial, sans-serif;
+  font:
+    600 1rem/1.45 Manrope,
+    Arial,
+    sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  color-scheme: light;
+  container-type: inline-size;
+  isolation: isolate;
+  overflow: clip;
+  border-radius: 9px;
+  box-shadow: 0 6px 0 #92988f;
+  margin-bottom: 0.4rem;
+}
+.stadium :is(button, select) {
+  letter-spacing: 0;
+  cursor: pointer;
+}
+.stadium button:disabled {
+  cursor: default;
+}
+.stadium :is(button, select, label):focus-visible,
+.stadium .f4-choice:focus-within {
+  outline: 3px solid #0064da;
+  outline-offset: 3px;
+  z-index: 3;
+}
+.stadium svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
+}
+.stadium .f4-crest {
+  width: 2.1rem;
+  height: 2.1rem;
+  display: block;
+}
+.f4-bar,
+.f4-rail,
+.f4-pair,
+.f4-setup > div,
+.f4-actions,
+.f4-par,
+.stadium .records,
+.f4-halls {
+  display: flex;
+  align-items: center;
+}
+.f4-bar {
+  padding: 0.75rem clamp(0.8rem, 2cqw, 1.5rem);
+  gap: 0.5rem;
+  border-bottom: 2px solid currentColor;
+}
+.f4-bar > strong {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+  letter-spacing: -0.02em;
+  font: 800 2.45rem/0.95 var(--display);
+  text-transform: uppercase;
+  transform: skewX(-9deg);
+}
+.f4-bar .f4-crest {
+  color: var(--hot);
+  width: 2.45rem;
+  height: 2.45rem;
+  transform: skewX(9deg);
+}
+.f4-bar > strong i {
+  color: var(--blue);
+  font-style: normal;
+}
+.f4-banner {
+  flex: 1;
+  height: 1.45rem;
+  margin-inline: 1rem;
+  background: linear-gradient(
+    180deg,
+    var(--blue) 0 20%,
+    transparent 20% 27%,
+    #666aec 27% 47%,
+    transparent 47% 54%,
+    var(--hot) 54% 74%,
+    transparent 74% 81%,
+    #ffb824 81% 100%
+  );
+  transform: skewX(-30deg);
+}
+.f4-choice {
+  display: flex;
+  position: relative;
+  align-items: center;
+}
+.f4-choice svg {
+  position: absolute;
+  right: 0.7rem;
+  pointer-events: none;
+}
+.f4-choice select {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 2.75rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 800;
+  padding: 0 2.2rem 0 0.88rem;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+}
+.stadium .f4-knob {
+  height: 2.75rem;
+  width: 2.75rem;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 100%;
+  border: 2px solid var(--ink);
+  background: white;
+  box-shadow: 0 2px var(--ink);
+}
+.stadium .f4-knob[aria-pressed='true'] {
+  background: var(--lime);
+}
+.stadium .f4-knob:hover,
+.f4-choice select:hover {
+  background: #ffcb6b;
+}
+.f4-arena {
+  display: grid;
+  grid-template-columns: minmax(0, 1.23fr) minmax(0, 1fr);
+}
+.f4-floor {
+  padding: 1.05rem 2.3cqw 0.875rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+  background:
+    radial-gradient(
+      ellipse at 50% 50%,
+      transparent 44%,
+      #ffffff66 44% 44.6%,
+      transparent 44.6% 51%,
+      #ffffff55 51% 51.6%,
+      transparent 51.6%
+    ),
+    linear-gradient(90deg, transparent 49.8%, #ffffff55 49.8% 50.2%, transparent 50.2%),
+    repeating-linear-gradient(0deg, #236bac0a 0 2px, transparent 2px 6px), #b4d7e8;
+}
+.f4-pair,
+.f4-rail,
+.f4-case {
+  width: 100%;
+  max-width: 35rem;
+}
+.f4-pair {
+  justify-content: space-between;
+  font: 800 1.24rem/1 var(--display);
+  text-transform: uppercase;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.f4-pair strong {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+.f4-pair strong[data-active='true'] {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+.f4-pair span {
+  font: 700 0.88rem/1 var(--mono);
+  letter-spacing: -0.04em;
+}
+.f4-rail {
+  gap: 0.5rem;
+  margin-top: 1.2rem;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.f4-rail span {
+  font-size: 0.875rem;
+  margin-right: auto;
+}
+.f4-rail b {
+  font: 700 0.875rem var(--mono);
+}
+.stadium .f4-rail button,
+.f4-paper button,
+.f4-setup button:not(.f4-knob) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2.65rem;
+  min-width: 2.65rem;
+  padding: 0.3rem 0.66rem;
+  line-height: 1.16;
+  font-size: 0.925rem;
+  font-weight: 800;
+  border-radius: 3px;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  color: var(--ink);
+  box-shadow: 0 2px 0 var(--ink);
+}
+.f4-case {
+  padding: clamp(7px, 1.25cqw, 15px);
+  padding-top: 0;
+  border: 2px solid #081938;
+  border-radius: 14px;
+  position: relative;
+  background: linear-gradient(170deg, #2354db, #0630ad 87%);
+  box-shadow:
+    inset 0 3px #79b4ff88,
+    inset 0 -3px #112783,
+    0 6px 0 #192956,
+    0 13px 10px -8px #1a2e65af;
+}
+.stadium .f4-table {
+  display: grid;
+  position: relative;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0;
+  overflow: clip;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+}
+.stadium .f4-lane {
+  display: grid;
+  justify-items: center;
+  grid-template-rows: 1.85rem repeat(6, minmax(0, 1fr));
+  gap: 0;
+  min-width: 0;
+  position: relative;
+  align-items: center;
+  padding: 0;
+  border-radius: 0;
+  opacity: 1;
+}
+.stadium .f4-lane > b {
+  font: 800 1.1rem/1 var(--display);
+  color: white;
+}
+.stadium .flux .f4-lane:is(:hover, :focus-visible):not(:disabled) {
+  background: #b4edff39;
+  outline: 2px dashed white;
+  outline-offset: -2px;
+  transform: none;
+}
+.stadium .flux .f4-lane[data-tip='true'] {
+  background: #f6ff6a73;
+  outline: 3px solid var(--lime);
+  outline-offset: -3px;
+}
+.stadium .f4-lane[data-tip='true'] b {
+  color: var(--ink);
+  background: var(--lime);
+  border-radius: 100%;
+  width: 1.45rem;
+  padding: 0.15rem;
+}
+.stadium .disc {
+  display: grid;
+  place-items: center;
+  border-radius: 100%;
+  position: relative;
+  box-sizing: border-box;
+}
+.stadium .f4-lane .disc {
+  width: 100%;
+  aspect-ratio: 1;
+  border: clamp(2px, 0.39cqw, 4.7px) solid transparent;
+  background-clip: padding-box;
+}
+.stadium .f4-lane .d0 {
+  background: linear-gradient(145deg, #88abc9, #c4def2) padding-box;
+  box-shadow:
+    inset 0 0.53cqw 0.1cqw #112359,
+    inset 0 1.1cqw 0.83cqw #12305b77,
+    inset 0 -0.18cqw #83a3c6;
+}
+.stadium .d1,
+.stadium .d2 {
+  --top: #b792ff;
+  --base: #7232c8;
+  --edge: #381782;
+  --detail: #f4e9ff;
+  background: radial-gradient(circle at 35% 20%, var(--top) 0, var(--base) 64%) padding-box;
+  box-shadow:
+    inset 0 0.27cqw 0.08cqw var(--top),
+    inset 0 -0.5cqw 0.1cqw var(--edge),
+    inset 0 0 0 0.17cqw var(--edge);
+}
+.stadium .d2 {
+  --top: #ff9657;
+  --base: #ed4912;
+  --edge: #922405;
+  --detail: #fff8ba;
+}
+.stadium .f4-pair .disc {
+  width: 1.6rem;
+  box-shadow: inset 0 -2px var(--edge);
+}
+.stadium .d1::after,
+.stadium .d2::after,
+.stadium [data-landing]::after,
+.stadium [data-mark]::after {
+  content: '';
+  position: absolute;
+  inset: 23% 23% 28%;
+  border: clamp(2px, 0.47cqw, 5.5px) solid var(--detail);
+  border-radius: 50%;
+  filter: drop-shadow(0 1px 0 #15245a77);
+}
+.stadium .f4-pair .d1::after {
+  border-width: 2.5px;
+}
+.stadium .d2::after,
+.stadium [data-mark='two']::after,
+.stadium [data-landing='2']:not([data-mark])::after {
+  border: 0;
+  inset: 16% 18% 21%;
+  border-radius: 0;
+  background: var(--detail);
+  clip-path: polygon(
+    50% 0,
+    61% 23%,
+    85% 15%,
+    78% 39%,
+    100% 50%,
+    78% 61%,
+    85% 85%,
+    61% 77%,
+    50% 100%,
+    39% 77%,
+    15% 85%,
+    22% 61%,
+    0 50%,
+    22% 39%,
+    15% 15%,
+    39% 23%
+  );
+}
+.stadium [data-landing]:not([data-mark])::after {
+  opacity: 0;
+  --detail: #122256;
+}
+.stadium .f4-lane:is(:hover, :focus-visible, [data-tip='true']) [data-landing]::after {
+  opacity: 0.75;
+}
+.stadium [data-mark='one']::after {
+  --detail: #59199e;
+}
+.stadium [data-mark='two']::after {
+  --detail: #bc2d04;
+}
+.stadium [data-mark='both']::after {
+  border-color: #59199e;
+  background: #ed4912;
+}
+.stadium .disc[data-last='true']::before,
+.stadium .disc.glowing::before {
+  content: '';
+  position: absolute;
+  inset: -1.5%;
+  border: clamp(2px, 0.3cqw, 3px) solid white;
+  border-radius: 100%;
+}
+.stadium .disc.glowing {
+  outline: 0;
+}
+.stadium .disc.glowing::before {
+  border-color: var(--lime);
+}
+.stadium svg.f4-strike {
+  width: 100%;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: calc(100% - 1.85rem);
+  pointer-events: none;
+  stroke-width: 11;
+  stroke-linecap: round;
+  stroke: var(--lime);
+  filter: drop-shadow(0 2px 1px #0006);
+  overflow: visible;
+}
+.stadium[data-contrast='true'] .d1 {
+  --top: #532b9c;
+  --base: #260443;
+  --edge: black;
+  --detail: white;
+}
+.stadium[data-contrast='true'] .d2 {
+  --top: #ffd38b;
+  --base: #ffbc00;
+  --edge: #711e00;
+  --detail: black;
+}
+.stadium[data-contrast='true'] .d0 {
+  background: #f3f4ea padding-box;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stadium[data-quiet='false'] .disc[data-last='true']:not(.d0) {
+    animation: f4-rebound 0.26s cubic-bezier(0.44, 0.07, 0.8, 0.42);
+  }
+  .stadium[data-quiet='false'] .f4-strike line {
+    stroke-dasharray: 1;
+    animation: f4-score 0.3s 0.22s ease-out backwards;
+  }
+}
+@keyframes f4-rebound {
+  0% {
+    transform: translateY(var(--flight));
+  }
+  76% {
+    transform: translateY(1%);
+  }
+  92% {
+    transform: translateY(-8%);
+  }
+}
+@keyframes f4-score {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.stadium .panel.f4-keeper {
+  display: block;
+  color: var(--ink);
+  background: var(--paper);
+  min-width: 0;
+  margin: 0;
+  padding: 1.75cqw;
+  border: 0;
+  border-left: 2px solid currentColor;
+  border-radius: 0;
+  text-align: left;
+}
+.f4-clock {
+  background: repeating-linear-gradient(0deg, #111828 0 2px, #161c2b 2px 4px);
+  color: var(--paper);
+  display: grid;
+  grid-template-columns: 1fr 0.8fr 1fr;
+  padding: 1rem 0.5rem;
+  border-radius: 7px;
+  box-shadow:
+    inset 0 0 0 3px #4e5458,
+    0 2px 0 #848a77;
+}
+.f4-clock > div {
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  align-content: center;
+}
+.f4-clock small {
+  font: 800 1rem/1.1 var(--display);
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+}
+.f4-clock .f4-mid {
+  color: #ffd848;
+  border-left: 1px solid #495061;
+  border-right: 1px solid #495061;
+}
+.f4-clock .f4-crest {
+  width: 3.25rem;
+  height: 3.25rem;
+}
+.f4-clock .f4-vane svg {
+  width: clamp(3.2rem, 7cqw, 5.75rem);
+  height: auto;
+  fill: #36362f;
+  display: block;
+}
+.f4-clock [data-on='true'] {
+  fill: #ffcb54;
+  filter: drop-shadow(0 0 0.45px #ffa301);
+}
+.f4-paper {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.8rem;
+  margin-top: 1.1rem;
+  min-width: 0;
+}
+.stadium .f4-topline {
+  font: 800 1rem/1.05 var(--display);
+  text-transform: uppercase;
+  color: #1942a4;
+  letter-spacing: 0.1em;
+}
+.stadium .f4-paper h3,
+.stadium .f4-setup h3 {
+  font: 800 clamp(1.95rem, 3.8cqw, 3rem)/0.99 var(--display);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.stadium .panel p,
+.stadium .f4-setup p {
+  font-size: 1rem;
+  color: #374259;
+  line-height: 1.58;
+  margin: 0;
+}
+.f4-ribbon {
+  display: flex;
+  position: relative;
+  align-items: center;
+  width: 100%;
+  overflow-x: auto;
+  gap: 0.3rem;
+  min-height: 3.4rem;
+  padding: 0.45rem 0.25rem;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 9px, #9c9076 9px 14px, transparent 14px 19px)
+      top/100% 2px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 9px, #9c9076 9px 14px, transparent 14px 19px)
+      bottom/100% 2px no-repeat,
+    #e9e3ce;
+  scrollbar-color: #586578 #e9e3ce;
+  scrollbar-width: thin;
+}
+.f4-ribbon span {
+  padding-left: 0.5rem;
+  color: #4a4b50;
+  font-weight: 600;
+  font-size: 0.885rem;
+}
+.stadium .f4-ribbon button {
+  position: relative;
+  flex: none;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  border-radius: 50%;
+  box-shadow: none;
+  padding: 0;
+  background: #6730b5;
+  color: white;
+  border: 2px solid transparent;
+  font: 800 1.15rem/1 var(--display);
+}
+.stadium .f4-ribbon button[data-player='2'] {
+  background: #ff762e;
+  color: #241407;
+}
+.stadium .f4-ribbon button[data-seed='true'] {
+  border: 2px dotted #e8ddcc;
+}
+.stadium .f4-ribbon button[data-future='true'] {
+  opacity: 0.54;
+}
+.stadium .f4-ribbon button[aria-current='step'] {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+.stadium .f4-ribbon button[data-test='true'] {
+  background: #014662;
+}
+.stadium .f4-ribbon button:disabled {
+  opacity: 1;
+}
+.stadium .f4-ribbon button:focus-visible {
+  outline-offset: 1px;
+}
+.f4-actions {
+  flex-wrap: wrap;
+  gap: 0.54rem;
+}
+.stadium .f4-accent,
+.stadium .f4-paper button[aria-pressed='true']:not([data-pass]),
+.f4-paper button:hover:not(:disabled),
+.stadium .f4-rail button:hover:not(:disabled) {
+  background: var(--blue);
+  color: white;
+}
+.stadium .problemResult {
+  font-size: 0.96rem;
+  line-height: 1.45;
+  color: #942608;
+  font-weight: 800;
+  min-height: 0;
+  margin: 0;
+}
+.stadium .problemResult:empty {
+  display: none;
+}
+.stadium .problemResult[data-win='true'] {
+  color: #005a41;
+}
+.stadium .f4-stamps {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.42rem;
+}
+.stadium .f4-halls {
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.4rem;
+  padding-bottom: 0.25rem;
+}
+.stadium .f4-stamps button,
+.stadium .f4-halls button {
+  position: relative;
+  padding: 0.45rem 0.1rem;
+  min-width: 0;
+  font: 800 1.23rem/1 var(--display);
+}
+.stadium .f4-halls button {
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.stadium .f4-halls button b {
+  font-size: 1rem;
+}
+.stadium .f4-halls button > svg:not(.f4-crest) {
+  height: 1rem;
+  width: 1rem;
+}
+.stadium .f4-halls button .f4-crest {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+.stadium .f4-paper button[data-pass='true'] {
+  color: var(--ink);
+  background: var(--lime);
+}
+.stadium .f4-paper button[aria-pressed='true'][data-pass] {
+  color: white;
+  background: var(--blue);
+  border-color: #0d1260;
+}
+.stadium .f4-paper button[data-pass='true']::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 0.6rem;
+  height: 0.5rem;
+  background: currentColor;
+  clip-path: polygon(0 60%, 16% 40%, 43% 65%, 84% 0, 100% 20%, 45% 100%);
+}
+.stadium .f4-halls button:disabled {
+  color: #646661;
+  background: #e6e2d0;
+  border-color: transparent;
+  box-shadow: none;
+  opacity: 1;
+}
+.stadium .f4-keeper .records,
+.f4-par {
+  width: 100%;
+  gap: 0.35rem 0.65rem;
+  font-size: 0.875rem;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  padding-top: 0.85rem;
+  margin: 0.13rem 0 0;
+  color: #35415b;
+  border-top: 1px solid #bcbfb4;
+}
+.stadium .records > span,
+.stadium .records > b,
+.stadium .records small,
+.stadium .records span b,
+.stadium .records svg {
+  color: inherit;
+  font-size: inherit;
+}
+.stadium .records > span {
+  margin-left: auto;
+}
+.stadium .records small {
+  flex-basis: 100%;
+}
+.stadium .f4-par {
+  margin-top: -0.15rem;
+  padding: 0.5rem 0;
+  border-block: 1px solid #acaa9d;
+  justify-content: space-between;
+}
+.stadium .f4-par span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.stadium .panel .f4-warning {
+  padding: 0.44rem 0.6rem;
+  font-weight: 800;
+  background: #fff0a7;
+  color: var(--ink);
+}
+.f4-error {
+  color: #8e2309;
+  padding-top: 0.6rem;
+  font-weight: 800;
+  font-size: 0.875rem;
+}
+.stadium .f4-doors {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  background: var(--ink);
+  border-top: 2px solid var(--ink);
+}
+.stadium .f4-doors button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.58rem;
+  background: #fffdf1;
+  min-height: 3.85rem;
+  padding: 0.4rem;
+  text-transform: uppercase;
+  font: 800 1.26rem/1.2 var(--display);
+}
+.stadium .f4-doors b {
+  font: 700 0.88rem/1.3 var(--mono);
+  letter-spacing: -0.05em;
+}
+.stadium .f4-doors button[aria-pressed='true'] {
+  background: var(--lime);
+  box-shadow: inset 0 -4px var(--ink);
+}
+.stadium .f4-doors button:not([aria-pressed='true']):hover {
+  background: #c9e8ff;
+}
+.stadium .f4-doors button:focus-visible {
+  outline-offset: -5px;
+}
+.stadium .f4-setup {
+  margin: auto;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  max-width: min(32rem, 94vw);
+  max-height: 88dvh;
+  background: var(--paper);
+  color: var(--ink);
+  padding: clamp(0.8rem, 4vw, 1.4rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.stadium .f4-setup::backdrop {
+  background: #101f48b5;
+}
+.stadium .f4-setup > div {
+  justify-content: space-between;
+  gap: 1rem;
+}
+.stadium .f4-setup h3 {
+  font-size: 2rem;
+}
+.stadium .f4-setup p {
+  margin-block: 1rem;
+}
+.stadium .f4-setup button.f4-switch {
+  width: 100%;
+  margin-bottom: 0.5rem;
+  justify-content: space-between;
+  font-size: 1rem;
+}
+.stadium .f4-setup button[aria-pressed='true'] {
+  background: var(--lime);
+}
+@container (max-width:880px) {
+  .stadium .panel.f4-keeper {
+    padding: 1rem;
+  }
+  .f4-floor {
+    padding: 1rem 0.9rem;
+  }
+  .f4-arena {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+  .f4-rail span {
+    font-size: 0.83rem;
+  }
+  .f4-rail b {
+    display: none;
+  }
+  .stadium .f4-doors button {
+    gap: 0.4rem;
+    font-size: 1.1rem;
+  }
+  .stadium .f4-doors b {
+    font-size: 0.84rem;
+  }
+  .f4-clock {
+    padding: 0.75rem 0.4rem;
+  }
+  .f4-clock .f4-crest {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  .f4-paper {
+    gap: 0.68rem;
+  }
+}
+@container (max-width:735px) {
+  .f4-arena {
+    display: block;
+  }
+  .stadium .panel.f4-keeper {
+    border-left: 0;
+    border-top: 2px solid var(--ink);
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+  }
+  .stadium .f4-clock {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    padding: 0.58rem;
+    order: 2;
+    margin-top: 0.85rem;
+  }
+  .f4-clock > div {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .f4-clock .f4-crest {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+  .f4-clock .f4-vane svg {
+    width: 2.35rem;
+  }
+  .f4-clock .f4-mid {
+    padding-inline: 0.6rem;
+  }
+  .f4-clock > div:last-child {
+    flex-direction: row-reverse;
+  }
+  .f4-clock small {
+    font-size: 0.94rem;
+  }
+  .f4-paper {
+    margin: 0;
+  }
+  .f4-rail span {
+    font-size: 0.88rem;
+  }
+  .f4-rail b {
+    display: inline;
+  }
+  .stadium .f4-lane .disc {
+    border-width: 0.77cqw;
+  }
+  .stadium .d1::after {
+    border-width: 1cqw;
+  }
+  .stadium .d1,
+  .stadium .d2 {
+    box-shadow:
+      inset 0 0.55cqw 0.15cqw var(--top),
+      inset 0 -1cqw 0.18cqw var(--edge),
+      inset 0 0 0 0.33cqw var(--edge);
+  }
+  .f4-pair {
+    margin-bottom: 0.62rem;
+    font-size: 1.15rem;
+  }
+  .f4-bar > strong {
+    font-size: 1.96rem;
+  }
+  .f4-bar {
+    padding: 0.7rem 0.8rem;
+  }
+  .f4-bar .f4-crest {
+    width: 1.93rem;
+    height: 1.93rem;
+  }
+  .f4-rail {
+    margin-top: 1rem;
+  }
+  .f4-banner {
+    margin-inline: 0;
+  }
+  .stadium .f4-doors button {
+    flex-direction: column;
+    gap: 0.22rem;
+  }
+  .stadium .f4-doors button svg {
+    display: none;
+  }
+  .stadium .f4-doors button:first-child svg {
+    display: block;
+  }
+}
+@container (max-width:555px) {
+  .f4-bar {
+    display: grid;
+    grid-template-columns: auto 1fr 2.75rem 2.75rem;
+    gap: 0.5rem;
+  }
+  .f4-choice {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .f4-choice select {
+    font-size: 1rem;
+    height: 2.65rem;
+  }
+  .f4-floor {
+    padding: 0.77rem 0.7rem;
+  }
+  .f4-clock .f4-crest {
+    display: none;
+  }
+  .f4-clock .f4-mid {
+    padding-inline: 0.48rem;
+  }
+  .stadium .f4-clock {
+    gap: 0.43rem;
+  }
+  .f4-clock small {
+    font-size: 0.875rem;
+    letter-spacing: 0;
+  }
+  .f4-rail {
+    gap: 0.4rem;
+  }
+  .f4-rail span {
+    max-width: 6.7rem;
+  }
+  .f4-rail b {
+    display: none;
+  }
+  .stadium .f4-rail button {
+    font-size: 0.885rem;
+    padding: 0.4rem 0.5rem;
+  }
+  .stadium .f4-pair span {
+    font:
+      600 0.85rem/1 Manrope,
+      Arial,
+      sans-serif;
+  }
+  .stadium .panel.f4-keeper {
+    padding: 0.88rem;
+  }
+  .stadium .f4-doors {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .stadium .f4-doors button {
+    flex-direction: row;
+    gap: 0.4rem;
+    min-height: 2.9rem;
+  }
+  .stadium .f4-doors button:first-child svg {
+    display: none;
+  }
+  .f4-paper .f4-stamps,
+  .f4-paper .f4-halls {
+    gap: 0.32rem;
+  }
+  .stadium .f4-ribbon button {
+    min-width: 2.55rem;
+  }
+}
+@container (max-width:350px) {
+  .f4-bar > strong {
+    font-size: 1.78rem;
+    gap: 0.25rem;
+  }
+  .f4-floor {
+    padding: 0.72rem 0.45rem;
+  }
+  .f4-pair {
+    font-size: 1rem;
+    gap: 0.25rem;
+  }
+  .f4-pair strong {
+    gap: 0.25rem;
+  }
+  .f4-pair .disc {
+    width: 1.3rem;
+  }
+  .f4-clock .f4-mid {
+    display: none;
+  }
+  .stadium .f4-clock {
+    gap: 1.5rem;
+  }
+  .f4-rail span {
+    max-width: 4rem;
+    font-size: 0.875rem;
+  }
+  .f4-rail span b {
+    display: none;
+  }
+  .stadium .f4-doors button {
+    gap: 0.27rem;
+    font-size: 0.98rem;
+  }
+  .stadium .f4-rail button {
+    padding-inline: 0.4rem;
+    min-height: 2.75rem;
+  }
+  .stadium .panel.f4-keeper {
+    padding: 0.7rem;
+  }
+  .stadium .f4-rail button svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  .stadium .f4-stamps button {
+    min-height: 2.75rem;
+  }
+}

@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#07192c" />
     <meta
       name="description"
-      content="Fly the Lark through three airborne archipelagos in Solstice Drift, a 3D arcade game."
+      content="Escort Meridian through six Tidewatch patrols or race your own flight in Solstice Drift, a 3D arcade game."
     />
     <title>Solstice Drift</title>
     <link
@@ -22,7 +22,9 @@
       <canvas id="light" aria-hidden="true"></canvas>
       <div id="cover" aria-hidden="true"></div>
       <div id="boot" role="status">
-        <span>Solstice Drift</span><i></i>
+        <span>Solstice Drift</span>
+        <progress id="loadLevel" max="6" value="0" aria-label="Solstice Drift"></progress>
+        <b id="loadTask"></b>
         <noscript>Enable JavaScript to play. Na hranie zapni JavaScript.</noscript>
       </div>
       <div id="deck"></div>
