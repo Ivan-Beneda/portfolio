@@ -436,7 +436,7 @@ function controls(t) {
 export function mountMap(root, { data, index, lang, onPin, onExpand }) {
   const t = (sk, en) => (lang ? en : sk);
   const view = { x: 0, y: 0, w: 0, h: 0, scale: 1 };
-  let controlBoxes = [], marker = null;
+  let controlBoxes = [], marker = null, progress = null;
   let route,
     overview = false,
     autoFit = true,
@@ -487,6 +487,28 @@ export function mountMap(root, { data, index, lang, onPin, onExpand }) {
     const pixels = route.points.map((p) => pointOnMap(view, p));
     const grid = ledger(view, pixels, controlBoxes);
     let selected = '';
+    if (!marker && progress && progress.remaining > 0) {
+      // Draw the rest of the walk from the interpolated graph position.
+      const [x, y] = pointOnMap(view, progress.point);
+      const next = route.along.findIndex(at => at > progress.metre);
+      if (next >= 0) {
+        const d = line([[x, y], ...pixels.slice(next)]);
+        selected = `<path class="walk-left" d="${d}"/><path class="walk-dash" d="${d}"/>`;
+      }
+      if (progress.elapsed > 0) {
+        grid.boxes.push([x - 17, y - 17, x + 17, y + 17]);
+        const label = grid.place(x, y, 62, 28, [[0, -32], [0, 32], [-52, 0], [52, 0]]);
+        selected += `<g class="walk-mark"><circle cx="${x}" cy="${y}" r="11"
+          fill="#ebd24b" stroke="#3d3935" stroke-width="3"/>
+          <circle cx="${x}" cy="${y}" r="4" fill="#3d3935"/>`;
+        if (label) {
+          const [u, v] = midpoint(label);
+          selected += `<rect x="${u-30}" y="${v-13}" width="60" height="26" fill="#3d3935"/>
+            <text x="${u}" y="${v+5}">${progress.elapsed} min</text>`;
+        }
+        selected += '</g>';
+      }
+    }
     if (marker) {
       const [x, y] = pointOnMap(view, marker.point);
       grid.boxes.push([x - 22, y - 22, x + 22, y + 22]);
@@ -641,7 +663,12 @@ export function mountMap(root, { data, index, lang, onPin, onExpand }) {
       view.scale = clamp(root.clientWidth / 245, 1.15, 2.45);
       resize();
     },
+    preview(sample) {
+      progress = sample;
+      queue();
+    },
     display(next) {
+      progress = null;
       marker = null;
       route = next;
       for (const path of svg.querySelectorAll('.trip')) path.setAttribute('d', line(route.points));

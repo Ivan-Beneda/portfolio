@@ -1,0 +1,376 @@
+/* Alongside the map, the time scale has its own track, outside the pins. */
+#plot:not(.not-local) {
+  display: grid;
+  grid-template-rows: minmax(375px, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+#plot > #map {
+  position: relative;
+  grid-row: 1;
+  min-height: 0;
+}
+#crossing {
+  grid-row: 2;
+  min-width: 0;
+  border-top: 1px solid #bbb5a5;
+  background: #f7f5eb;
+  padding: 1px clamp(15px, 2.1vw, 36px);
+  font-variant-numeric: tabular-nums;
+  container: crossings / inline-size;
+}
+#crossing.open {
+  background: var(--paper);
+  padding-top: 8px;
+  padding-bottom: 13px;
+}
+.cross-head,
+.progress-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 8px;
+}
+.cross-head h2 {
+  font: 800 21px/1.1 var(--display);
+}
+.cross-head button,
+#walk-limit {
+  min-height: 42px;
+  font-weight: 720;
+  line-height: 1.15;
+}
+#break-toggle {
+  font-weight: 800;
+  text-align: left;
+}
+#break-toggle[aria-expanded='true'] svg:last-child {
+  transform: rotate(180deg);
+}
+#break-compare,
+#walk-limit {
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-align: left;
+}
+#break-compare:hover,
+#walk-limit:hover,
+#break-toggle:hover {
+  text-decoration: underline 2px;
+  text-underline-offset: 3px;
+}
+#cross-instrument {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: clamp(18px, 3cqi, 32px);
+  row-gap: 8px;
+  padding-top: 5px;
+}
+.cross-meter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 8px 12px;
+}
+.cross-meter label,
+.progress-readout label,
+#break-note {
+  font-size: 12.5px;
+  font-weight: 690;
+}
+.cross-meter input,
+.cross-meter select {
+  display: block;
+  width: 100%;
+  min-height: 41px;
+  padding: 5px 9px;
+  margin-top: 4px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid #70685f;
+  font-size: 16px;
+  font-weight: 660;
+}
+.cross-meter input[aria-invalid='true'] {
+  border-color: #a33420;
+  box-shadow: inset 4px 0 #a33420;
+}
+#break-result {
+  grid-column: 1/-1;
+  min-width: 202px;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.28;
+  font-size: 12.5px;
+  gap: 2px;
+}
+#break-result strong {
+  font: 800 24px/1 var(--display);
+}
+.time-balance {
+  color: #176449;
+}
+.time-balance[data-state='0'] {
+  color: #75500b;
+}
+.time-balance[data-state='-1'] {
+  color: #a33420;
+}
+#break-result strong + span {
+  color: var(--ink);
+}
+#time-ruler {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-left: 1px solid #d5d0c6;
+  padding-left: clamp(16px, 3cqi, 32px);
+}
+.progress-readout {
+  color: var(--dim);
+  font-size: 13px;
+}
+#break-ahead {
+  color: var(--ink);
+  font-weight: 690;
+}
+.progress-dial {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font: 800 17px/1.2 var(--display);
+}
+#walk-minute {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  cursor: pointer;
+  appearance: none;
+  background: repeating-linear-gradient(to right, #a7a08a 0 1px, transparent 1px 5%) left 50% / 100%
+    11px no-repeat;
+}
+#walk-minute::-webkit-slider-runnable-track {
+  height: 7px;
+  background: linear-gradient(to right, #f8d833 var(--along), #eeeada var(--along));
+  border: 1.5px solid var(--ink);
+}
+#walk-minute::-moz-range-track {
+  height: 5px;
+  background: linear-gradient(to right, #f8d833 var(--along), #eeeada var(--along));
+  border: 1.5px solid var(--ink);
+}
+#walk-minute::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 26px;
+  margin-top: -11px;
+  border: 3px solid var(--ink);
+  box-shadow: 0 0 0 2px var(--paper);
+  background: #ebd24b;
+}
+#walk-minute::-moz-range-thumb {
+  width: 15px;
+  height: 21px;
+  border-radius: 0;
+  border: 3px solid var(--ink);
+  box-shadow: 0 0 0 2px var(--paper);
+  background: #ebd24b;
+}
+#walk-limit {
+  min-height: 36px;
+  align-self: flex-start;
+  text-align: left;
+}
+#walk-limit:before {
+  content: '↺';
+  font: 700 18px/1 var(--font);
+}
+#walk-limit[aria-pressed='true']:before {
+  content: '✓';
+}
+#break-note {
+  grid-column: 1/-1;
+  font-weight: 470;
+  color: var(--dim);
+}
+.map-lines .walk-left {
+  stroke: #e8e4d8;
+  stroke-width: 6px;
+  stroke-linecap: butt;
+}
+.map-lines .walk-dash {
+  stroke: #a64b34;
+  stroke-width: 4px;
+  stroke-dasharray: 6 6;
+}
+.map-lines .walk-mark text {
+  font: 800 15px var(--display);
+  text-anchor: middle;
+  fill: white;
+}
+.compare-places {
+  font-variant-numeric: tabular-nums;
+}
+.compare-places ol {
+  list-style: none;
+  padding: 0;
+  border-bottom: 1px solid var(--rule);
+  margin: 14px 0;
+}
+.compare-places li {
+  padding: 0;
+  margin: 0;
+}
+.compare-places button {
+  width: 100%;
+  text-align: left;
+  min-height: 62px;
+  border-top: 1px solid var(--rule);
+  justify-content: stretch;
+  padding: 8px;
+  line-height: 1.2;
+}
+.compare-places [aria-current] {
+  background: #f9f2c9;
+  box-shadow: inset 4px 0 #debe18;
+}
+.compare-places button:hover {
+  background: #f7f3e5;
+}
+.compare-places .time-balance {
+  text-align: right;
+  margin-left: auto;
+}
+.compare-places small {
+  display: block;
+  font-size: 12px;
+  font-weight: 530;
+  margin-top: 3px;
+}
+.compare-places a {
+  font-size: 12px;
+}
+.compare-places a .icon {
+  vertical-align: middle;
+  margin-left: 5px;
+}
+@container crossings (max-width:680px) {
+  #cross-instrument {
+    grid-template-columns: 1fr;
+  }
+  .cross-meter {
+    grid-template-columns: 102px 95px minmax(0, 1fr);
+    align-items: center;
+  }
+  #break-result {
+    grid-column: 3;
+    min-width: 0;
+  }
+  #time-ruler {
+    border-left: 0;
+    padding: 9px 0 0;
+    border-top: 1px solid var(--rule);
+  }
+}
+@container crossings (max-width:465px) {
+  .cross-meter {
+    grid-template-columns: 1fr 1fr;
+  }
+  #break-result {
+    grid-column: 1/-1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  #break-result strong {
+    flex-shrink: 0;
+    font-size: 22px;
+  }
+  #break-result strong + span {
+    text-align: right;
+  }
+  .progress-readout {
+    align-items: baseline;
+  }
+  #break-ahead {
+    font-size: 12px;
+  }
+}
+@container crossings (max-width:340px) {
+  .cross-head {
+    gap: 0 8px;
+  }
+  .cross-head h2 {
+    font-size: 19px;
+  }
+  .cross-head button {
+    gap: 5px;
+  }
+  #break-compare {
+    font-size: 12px;
+  }
+  #break-compare svg {
+    display: none;
+  }
+}
+#break-shortcut {
+  display: none;
+  width: 100%;
+  min-height: 42px;
+  line-height: 1.25;
+  font-size: 13px;
+  margin-top: 5px;
+  text-align: left;
+}
+#break-shortcut b {
+  margin-left: auto;
+  text-align: right;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 780px), (max-height: 775px) {
+  #break-shortcut {
+    display: flex;
+  }
+}
+@media (max-width: 780px) {
+  #plot:not(.not-local),
+  .embedded #plot:not(.not-local) {
+    height: auto;
+    grid-template-rows: clamp(370px, 54svh, 500px) auto;
+  }
+  .embedded #plot:not(.not-local) {
+    grid-template-rows: 410px auto;
+  }
+  #crossing {
+    border-bottom: 1px solid #d5d0c6;
+    padding-inline: var(--pad);
+  }
+}
+@media (max-width: 380px) {
+  .compare-places button {
+    font-size: 13px;
+    padding: 8px 5px;
+    gap: 4px;
+  }
+  .compare-places button .icon {
+    display: none;
+  }
+  .compare-places button small {
+    font-size: 11.5px;
+  }
+}
+@media (forced-colors: active) {
+  #walk-minute {
+    appearance: auto;
+  }
+  #walk-minute::-webkit-slider-thumb {
+    appearance: auto;
+  }
+  .compare-places [aria-current] {
+    outline: 1px solid;
+  }
+}

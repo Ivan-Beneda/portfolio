@@ -3,6 +3,7 @@ import { action, tool } from './interface.js';
 import { MAX_STOPS } from './catalogue.js';
 import { itinerary, minutes, departure } from './walking.js';
 import { fit } from './map.js';
+import { paperTransfer } from './transfer.js';
 
 export function schedule(ui, plan, options, { shared = false, saved = true, paper = false } = {}) {
   const { t, get, name, num, distance, address, warning } = ui;
@@ -270,6 +271,7 @@ export function printPage(ui, options, state, data, plan) {
     html +=
       ui.summary(state) +
       deadlineText(ui, options, route, true) +
+      paperTransfer(ui, options, route) +
       printedMap(route, data)(name(route.from), name(route.to)) +
       ui.walkPanel(route, options.pace, data.landmarks);
   } else if (route.kind === 'regional') html += ui.summary(state) + ui.regionalPanel(route, true);

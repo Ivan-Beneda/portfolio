@@ -47,7 +47,9 @@ const shortcuts = {
     'BTC vs ETH',
   ],
   'atlas-obci': [MapPin, '&id=SK031B518042&metric=senior', 'Terchová', 'Terchová'],
-  'kompas-ucm': [Building2, '#room=SMS35', 'Učebňa SMS35', 'Room SMS35'],
+  'kompas-ucm': [Building2, '#from=herdu&to=vjame', 'Stíham presun?', 'Time between classes'],
+  'semester-fpv': [Building2, '&view=transfers', 'Skontrolovať presuny', 'Check transfers'],
+  'kota-terrain': [Box, '&view=tile', 'Otvoriť 3D výrez', 'Open 3D tile'],
   'rozpocet-trnavy': [Banknote, '&year=2025&basis=plan', 'Plán a skutočnosť', '2025 variance'],
 };
 

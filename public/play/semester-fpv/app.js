@@ -18,6 +18,8 @@ import {
 } from './plan.js';
 import { calendar, milestones, occurrences, formatDay, links } from './calendar.js';
 import { h, icon, btn, select, upper, saveFile, link, currentDay } from './ui.js';
+import { defaults, roomCodes, sample, transfers } from './transfers.js';
+import { transferPage, transferNote, slotNote, exampleEditor } from './transfer-view.js';
 
 const $ = (s) => document.querySelector(s),
   root = $('#app'),
@@ -29,6 +31,7 @@ const t = (sk, eng) => (en ? eng : sk);
 const pages = {
   courses: t('Predmety', 'Courses'),
   timetable: t('Týždeň', 'Week'),
+  transfers: t('Presuny', 'Transfers'),
   calendar: t('Termíny', 'Dates'),
 };
 const groups = {
@@ -96,6 +99,40 @@ let plans,
   saving = false,
   temporary = false,
   blocked = false;
+// The example, settings and selected transfer stay in memory only.
+const trip = { ...defaults, demo: true, day: 1, index: 0, example: sample };
+const tripSettings = () => ({ ...trip, lang, parity });
+const tripContext = {
+  t, lang, weeks, weekdays, termSwitch: switchTerm, where: location,
+  name: (block) => upper(plan.items.get(block.code).name),
+};
+function showTransfers(announce = false) {
+  const section = $('#transfers');
+  const settings = tripSettings();
+  section.innerHTML = transferPage(tripContext, settings, inTerm(state, term));
+  trip.index = settings.index;
+  trip.day = settings.day;
+  if (announce) {
+    const status = $('#trip-status');
+    $('#trip-announcer').textContent = status ? status.textContent : $('#transfers .trip-empty h2').textContent;
+  }
+  resize();
+}
+function exampleDraft() {
+  const form = $('#example-form');
+  const b = trip.example.find(slot => slot.id === form?.dataset.id);
+  if (!form || !b || !trip.demo) return;
+  const draft = { ...b, start: time($('#example-start').value), end: time($('#example-end').value),
+    room: $('#example-room').value };
+  const hints = $('#example-hints');
+  if (!roomCodes.includes(draft.room) || !alternatives([], draft)) {
+    hints.textContent = t('Over časy od 6.00 do 22.00. Koniec musí byť po začiatku.',
+      'Check times from 06:00 to 22:00. End must be after start.');
+    return;
+  }
+  hints.innerHTML = slotNote(tripContext, trip.example, draft, tripSettings());
+  return draft;
+}
 function resize() {
   if (window.parent !== window)
     window.parent.postMessage(
@@ -115,7 +152,7 @@ function notice(message) {
 function choose(code, n, selectionMode) {
   plan = plans.get(code) || plans.get(defaultPlan);
   term = isTerm(plan, n) ? n : 1;
-  if (page === 'timetable' && term === 7) term = plan.quota.length;
+  if (['timetable', 'transfers'].includes(page) && term === 7) term = plan.quota.length;
   mode = semesters.includes(selectionMode) ? selectionMode : 'regular';
   state = blank();
   snapshot = null;
@@ -200,6 +237,7 @@ function syncSelection() {
   const caret = active.id === 'query' ? [active.selectionStart, active.selectionEnd] : null;
   render();
   if (modal.open && $('#slotForm')) return reconcileEditor($('#slotForm'), previous);
+  if (modal.open && $('#example-form')) return;
   if (modal.open && $('#proposal')) {
     propose();
     $('#proposal').insertAdjacentHTML('afterbegin', '<p class="note" role="status">' + changedPlan() + '</p>');
@@ -305,6 +343,7 @@ function render() {
     .map(([v, label]) => btn(v, label, v, 'navBtn', '', active(page === v)))
     .join('');
   $('#nav').innerHTML = pageLinks;
+  $('.config').hidden = page === 'transfers' && trip.demo;
   $('#actions').innerHTML =
     btn('print', t('Tlačiť', 'Print'), 'print', 'square') +
     btn('help', t('Ako to funguje', 'Help'), 'info', 'square') +
@@ -335,6 +374,7 @@ function render() {
   }
   if (page === 'courses') subjects();
   if (page === 'timetable') timetable();
+  if (page === 'transfers') showTransfers();
   if (page === 'calendar') dates();
   const storage = blocked
     ? t(
@@ -640,11 +680,7 @@ function available() {
 }
 // Only catalogue entries become links. An arbitrary room name stays plain text.
 // The fragment is interpreted by the guide in the new tab.
-const publicRooms = new Set(
-  'SMS35 UCPC605 UCPC611 PMH233 PMH01 ZMH331 ZMHCH LABH326 SMH16 SMH329 UCPCH328 PMŠ11 SMŠ21 ZMŠ UCPCŠPC1 LABMIKBIO OKO JC11 S102 S104 S106'.split(
-    ' '
-  )
-);
+const publicRooms = new Set(roomCodes);
 function guideUrl(code) {
   const base = location.pathname.startsWith('/play/semester-fpv/')
     ? location.origin
@@ -779,6 +815,7 @@ function timetable() {
         )
         .join('<br>') +
       '</p></div></div>';
+  html += '<div id="week-transfers">' + transferNote(tripContext, blocks, tripSettings()) + '</div>';
   if (!blocks.length) {
     html +=
       '<div class="empty big"><div class="bookDrawing"><i></i><i></i><i></i><i></i><i></i></div><h2>' +
@@ -1264,6 +1301,7 @@ function slotEditor(slot, code) {
       'maxlength="26" autocomplete="off" placeholder="SMS35"'
     ) +
     '<div id="availability" class="availability" aria-live="polite"></div>' +
+    '<div id="slot-transfers" aria-live="polite"></div>' +
     '<div class="feedback" aria-live="polite"></div><div class="dialogActions"><button type="submit" class="primary">' +
     icon('check') +
     t('Uložiť hodinu', 'Save class') +
@@ -1281,8 +1319,12 @@ function checkTime() {
     id: form.dataset.id,
     day: Number($('#day').value), week: $('#week').value,
     start: time($('#start').value), end: time($('#end').value),
+    room: $('#room').value.trim(),
   };
-  const result = alternatives(inTerm(state, term), draft);
+  const blocks = inTerm(state, term);
+  const result = alternatives(blocks, draft);
+  $('#slot-transfers').innerHTML = result && !result.clashes.length
+    ? slotNote(tripContext, blocks, draft, tripSettings()) : '';
   const target = $('#availability');
   target.classList.toggle('taken', !!result?.clashes.length);
   if (!result) {
@@ -1401,9 +1443,16 @@ function help() {
 async function action(key, id) {
   if (Object.hasOwn(pages, key)) {
     if (modal.open) modal.close();
+    const wasTrip = page === 'transfers';
     page = key;
-    if (page === 'timetable' && term === 7) term = plan.quota.length;
+    if (['timetable', 'transfers'].includes(page) && term === 7) term = plan.quota.length;
+    if (page === 'transfers' && !wasTrip) {
+      trip.demo = inTerm(state, term).length === 0;
+      trip.index = 0;
+      trip.day = 1;
+    }
     render();
+    if (wasTrip && page !== 'transfers') $('header').scrollIntoView({ block: 'nearest' });
     return;
   }
   switch (key) {
@@ -1424,11 +1473,55 @@ async function action(key, id) {
       $('#headline h1').focus({ preventScroll: true });
       $('#terms').scrollIntoView({ block: 'nearest' });
       break;
+    case 'tripOpen':
+    case 'tripSource':
+      page = 'transfers';
+      trip.demo = id === 'demo';
+      trip.index = 0;
+      trip.day = 1;
+      render();
+      if (key === 'tripOpen') $('#transfers h1').focus();
+      break;
+    case 'tripWeek':
+      parity = id;
+      trip.index = 0;
+      showTransfers(true);
+      break;
+    case 'tripEdit': {
+      const slot = trip.example.find(block => block.id === id);
+      if (slot && trip.demo) {
+        dialog(t('Hodina v ukážke', 'Example class'), exampleEditor(tripContext, slot));
+        exampleDraft();
+        positionDialog();
+      }
+      break;
+    }
+    case 'tripReset':
+      Object.assign(trip, defaults);
+      if (trip.demo) {
+        trip.example = sample;
+        trip.index = 0;
+        parity = 'odd';
+      }
+      showTransfers(true);
+      break;
+    case 'tripRow':
+      trip.index = Number(id);
+      showTransfers();
+      if (window.matchMedia('(max-width: 860px)').matches) {
+        $('#trip-status')?.focus({ preventScroll: true });
+        $('#trip-detail')?.scrollIntoView({ block: 'start' });
+      } else {
+        const status = $('#trip-status');
+        if (status) $('#trip-announcer').textContent = status.textContent;
+      }
+      break;
     case 'parity': {
       const current = $('#weekChart');
       const opened = [...current.querySelectorAll('details[open]')].map(d => d.dataset.weekday);
       parity = id;
       current.innerHTML = weekChart(inTerm(state, term));
+      $('#week-transfers').innerHTML = transferNote(tripContext, inTerm(state, term), tripSettings());
       for (const n of opened) current.querySelector('[data-weekday="' + n + '"]').open = true;
       resize();
       break;
@@ -1550,7 +1643,9 @@ root.addEventListener('click', (e) => {
   const focusBack = document.activeElement === b;
   action(b.dataset.action, b.dataset.id)
     .then(() => {
-      if (!modal.open && focusBack && !b.isConnected && !['checkTerm', 'jump'].includes(b.dataset.action)) {
+      const focusedTrip = b.dataset.action === 'tripOpen' ||
+        (b.dataset.action === 'tripRow' && document.activeElement?.id === 'trip-status');
+      if (!modal.open && focusBack && !b.isConnected && !focusedTrip && !['checkTerm', 'jump'].includes(b.dataset.action)) {
         const code = b.dataset.id;
         const dest = [...root.querySelectorAll('button[data-action]')].find(
           (o) =>
@@ -1574,7 +1669,8 @@ root.addEventListener('click', (e) => {
     );
 });
 root.addEventListener('input', (e) => {
-  if (['start', 'end', 'week', 'day'].includes(e.target.id)) checkTime();
+  if (['start', 'end', 'week', 'day', 'room'].includes(e.target.id)) checkTime();
+  if (e.target.closest('#example-form')) exampleDraft();
   if (e.target.id === 'query') {
     search = e.target.value;
     entries();
@@ -1582,6 +1678,15 @@ root.addEventListener('input', (e) => {
 });
 root.addEventListener('change', (e) => {
   const { id, value } = e.target;
+  if (['trip-day', 'trip-speed', 'trip-reserve'].includes(id)) {
+    if (id === 'trip-day') {
+      trip.day = Number(value);
+      trip.index = 0;
+    } else if (id === 'trip-speed') trip.pace = Number(value);
+    else trip.reserve = Number(value);
+    showTransfers(true);
+    $('#' + id)?.focus({ preventScroll: true });
+  }
   if (id === 'degree') {
     choose(value, term, mode);
     render();
@@ -1602,6 +1707,20 @@ root.addEventListener('change', (e) => {
   }
 });
 root.addEventListener('submit', (e) => {
+  if (e.target.id === 'example-form') {
+    e.preventDefault();
+    const draft = exampleDraft();
+    if (!draft) return;
+    trip.example = trip.example.map(b => b.id === draft.id ? draft : b);
+    const rows = transfers(trip.example, parity, tripSettings());
+    if (![rows[trip.index]?.a.id, rows[trip.index]?.b.id].includes(draft.id)) {
+      trip.index = Math.max(0, rows.findIndex(row => row.a.id === draft.id || row.b.id === draft.id));
+    }
+    modal.close();
+    showTransfers();
+    $('#trip-status')?.focus();
+    return;
+  }
   if (e.target.id === 'slotForm') {
     e.preventDefault();
     saveSlot(e.target).catch(() => notice(t('Hodinu sa nepodarilo uložiť.', 'Could not save this class.')));

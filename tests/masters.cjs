@@ -118,9 +118,12 @@ for (const [id, english, recording = id] of [
         const { archiveUrl, originals } = require('../lib/films.js');
         const [sha, bytes] = originals[recording];
         const url = archiveUrl(recording, sha);
+        const localMovies = [];
         page.on('pageerror', (e) => errors.push(e.message));
         page.on('request', (req) => {
           if (req.url() === url) calls.push(req);
+          if (req.url().startsWith(base + '/') && /\.mp4$/.test(req.url()))
+            localMovies.push(new URL(req.url()).pathname);
         });
         await page.goto(base + '/?p=' + id + (english ? '&lang=en' : ''), {
           waitUntil: 'domcontentloaded',
@@ -172,9 +175,11 @@ for (const [id, english, recording = id] of [
             english ? 'English gameplay' : 'Hra po slovensky',
           );
           assert.equal(await video.getAttribute('poster'), '/' + recording + '.webp');
-          assert.equal(
-            await video.evaluate((v) => new URL(v.currentSrc).pathname),
-            '/' + recording + '.mp4',
+          // The player swaps in a blob URL so an Edge client can seek. Check
+          // the actual network request before playback and the resulting object.
+          assert.deepEqual(localMovies, ['/' + recording + '.mp4']);
+          assert.ok(
+            await video.evaluate((v) => v.currentSrc.startsWith('blob:') && v.seekable.length > 0),
           );
           assert.equal(
             await page

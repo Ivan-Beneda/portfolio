@@ -1,5 +1,6 @@
 // Small-purpose wayfinding marks, drawn on a common 24-unit grid.
 const paths = {
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2M4 3l-2 2m18-2 2 2"/>',
   search: '<circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/>',
   map: '<path d="M3 5.5 9 3l6 2.5L21 3v15.5L15 21l-6-2.5L3 21ZM9 3v15.5M15 5.5V21"/>',
   route:

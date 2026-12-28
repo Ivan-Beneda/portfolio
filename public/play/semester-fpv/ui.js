@@ -1,6 +1,7 @@
 const paths = {
   courses: 'M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3z M12 6v15',
   timetable: 'M3 4h18v16H3z M3 9h18M8 9v11m6-11v11M3 14h11',
+  transfers: 'M8 5h9a3.5 3.5 0 0 1 0 7H7a3.5 3.5 0 0 0 0 7h12M16 16l3 3-3 3M8 5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0',
   calendar: 'M3 5h18v16H3zM3 10h18M8 3v5m8-5v5M7 14h3m4 0h3m-10 3h3',
   search: 'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5',
   plus: 'M4 12h16M12 4v16',

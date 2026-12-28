@@ -15,6 +15,7 @@ import {
 } from './interface.js';
 import { panels } from './panels.js';
 import { mountMap } from './map.js';
+import { mountTransfer } from './transfer.js';
 import { lookup } from './search.js';
 import { schedule, printPage, deadlineText } from './planner.js';
 
@@ -49,7 +50,7 @@ function editLocal(storage, write) {
 }
 
 async function start() {
-  const [index, data] = await Promise.all([
+  const [index, extract] = await Promise.all([
     resource('./api/kompas', 3800)
       .then(catalogue)
       .catch(() => resource('./places.json').then(catalogue)),
@@ -75,9 +76,25 @@ async function start() {
     to,
     kind: [from, to].some((id) => get(id).kind === 'regional') ? 'regional' : 'unavailable',
   });
+  // A truncated or incompatible map must not take down the room directory.
+  let data = null, route = fallback;
+  if (extract) {
+    try {
+      const local = index.places.filter(p => p.kind !== 'regional');
+      if (Object.keys(extract.anchors).length !== local.length ||
+          !local.every(p => extract.anchors[p.id]?.length >= 3 && extract.anchors[p.id].every(Number.isFinite)) ||
+          extract.bounds?.length !== 4 || !extract.bounds.every(Number.isFinite) ||
+          !extract.layers || !extract.shells || !extract.landmarks ||
+          !Array.isArray(extract.roads) || !extract.roadNames) throw new Error('Bad map extract');
+      route = walkingMap(extract);
+      data = extract;
+    } catch {
+      route = fallback;
+    }
+  }
   let cueIndex = null;
   const settings = {
-    route: data ? walkingMap(data) : fallback, pace: 4.8, avoidSteps: false,
+    route, pace: 4.8, avoidSteps: false,
     arrival: { time: '08:00', reserve: 5, changed: false, open: false },
   };
   const current = () => settings.route(view.from, view.to, settings.avoidSteps);
@@ -151,6 +168,14 @@ async function start() {
         onExpand: () => expandMap(t('Pešia mapa', 'Walking map'), closeLabel),
       })
     : null;
+
+  const transfer = mountTransfer($('crossing'), {
+    ui, settings, map, open,
+    onReserve() {
+      $('arrival-reserve').value = settings.arrival.reserve;
+      $('leave-note').innerHTML = deadlineText(ui, settings, current());
+    },
+  });
 
   function details(id = view.to) {
     const active = id === view.to;
@@ -345,7 +370,8 @@ async function start() {
           '<small class="access-note">' +
           t('Bezbariérovosť nie je overená.', 'Step-free access is unverified.') +
           '</small>';
-      body += arrivalPlanner(r);
+      body += arrivalPlanner(r) +
+        '<button id="break-shortcut" type="button" data-action="break" aria-controls="cross-instrument"></button>';
     } else {
       body =
         '<div class="elsewhere">' +
@@ -431,6 +457,7 @@ async function start() {
     estimate(r);
     destination();
     if (redraw) plot(r);
+    transfer.show(r);
     for (const a of $('mast').querySelectorAll('[hreflang]')) {
       a.href = shareLink(
         location.href,
@@ -664,6 +691,7 @@ async function start() {
     arrival.time = $('arrival-time').value;
     arrival.reserve = Number($('arrival-reserve').value);
     arrival.changed = true;
+    if (e.target.id === 'arrival-reserve') transfer.refresh();
     $('leave-note').innerHTML = deadlineText(ui, settings, current());
   });
 
@@ -678,7 +706,9 @@ async function start() {
       else settings.avoidSteps = checked;
       render(id === 'skip');
       const r = current();
-      announce(minutes(r.distance, settings.pace) + ' min · ' + distance(r.distance));
+      announce(r.kind === 'walk'
+        ? minutes(r.distance, settings.pace) + ' min · ' + distance(r.distance)
+        : t('Bez pešej trasy.', 'No walking route.'));
     } else return;
     $(id)?.focus({ preventScroll: true });
   });
@@ -703,6 +733,16 @@ async function start() {
         break;
       case 'details':
         details();
+        break;
+      case 'break':
+        transfer.expand();
+        break;
+      case 'pick-campus':
+        if (get(place)?.kind === 'campus' && place !== view.from) {
+          leg(view.from, place);
+          transfer.expand();
+          announce(name(view.from) + ' → ' + name(view.to));
+        }
         break;
       case 'from-stop':
         leg(get(place).stop, place);
