@@ -168,7 +168,7 @@ export function readOptions(index, query) {
     to,
     compare,
     area: index.byId.has(area) && index.byId.get(area).kind !== 'local' ? area : 'SK0',
-    view: ['compare', 'list'].includes(v) ? v : 'map',
+    view: ['compare', 'peers', 'list'].includes(v) ? v : 'map',
     en: params.get('lang') === 'en',
   };
 }

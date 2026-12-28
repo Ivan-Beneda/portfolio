@@ -1,11 +1,12 @@
 'use client';
-import { useMemo, useRef, useState } from 'react';
-import { Download, Upload, Flag, MoveRight, Trash2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Download, FileChartColumn, Aperture, Layers2, ArrowDown, ArrowUp } from 'lucide-react';
 import measurements from '../lib/measurements.json';
-import { budgetCSV, scanFrames, runCell, readFrames } from '../lib/stats.ts';
+import { runCell } from '../lib/stats.ts';
 import { download } from './ui.jsx';
 
-const hues = ['#76baff', '#76d3b8', '#ffbb78'];
+import TraceDesk from './TraceDesk.jsx';
+const hues = ['#075d59', '#b44a28', '#3c506f'];
 const inputs = { N: 'Nanite', L: 'LOD', R: 'Source' };
 const pretty = (n) => n.toFixed(3);
 const percent = (n, t) => Math.abs(n).toFixed(1).replace('.', t(',', '.')) + t(' %', '%');
@@ -22,293 +23,60 @@ function scenario(scene, width, metric) {
   return { runs, rows, diff };
 }
 
-function TraceDesk({ t }) {
-  const [fps, target] = useState(60);
-  const [files, update] = useState([null, null]);
-  const [error, tell] = useState('');
-  const [cursor, move] = useState(0);
-  const [slot, pick] = useState(0);
-  const study = files[slot];
-  const series = study?.series;
-  const both = files.every(Boolean);
-  const scans = useMemo(
-    () => files.map((f) => f && scanFrames(f.series.values, fps)),
-    [files, fps],
+// An explanatory sketch for each visibility problem, not an image of the measured level.
+function WireScene({ scene }) {
+  const n = scene === 'S1' ? 13 : scene === 'S3' ? 6 : 4,
+    d = 34 / n;
+  function point(i, j) {
+    const u = i / n - 0.5,
+      v = j / n - 0.5;
+    const h =
+      scene === 'S3' || scene === 'S4'
+        ? 0
+        : 26 * Math.exp(-10 * (u * u + v * v)) * (0.9 + 0.1 * Math.cos(21 * v));
+    return (38 + d * (i - j)).toFixed(2) + ',' + (28 + (i + j - n) * d * 0.42 - h).toFixed(2);
+  }
+  const lines = Array.from({ length: n + 1 }, (_, i) =>
+    Array.from({ length: n + 1 }, (_, j) => point(i, j)),
   );
-  const scan = scans[slot];
-  const epoch = useRef(0);
-  async function importCSV(e) {
-    const files = [...e.target.files];
-    e.target.value = '';
-    if (!files.length) return;
-    const token = ++epoch.current;
-    try {
-      if (files.length > 2 || files.some((f) => f.size > 2000000)) throw Error();
-      const traces = await Promise.all(
-        files.map(async (f) => ({ name: f.name, series: readFrames(await f.text()) })),
-      );
-      if (token !== epoch.current) return;
-      if (traces.some((a) => !a.series)) throw Error();
-      if (traces.length === 2) {
-        update(traces);
-        pick(0);
-        move(scanFrames(traces[0].series.values, fps).peak);
-      } else {
-        update((prev) => prev.map((val, i) => (i === slot ? traces[0] : val)));
-        move(scanFrames(traces[0].series.values, fps).peak);
-      }
-      tell('');
-    } catch {
-      if (token === epoch.current)
-        tell(
-          t(
-            'Použi jeden alebo dva súbory do 2 MB. V každom má byť jeden stĺpec s 2 až 100 000 kladnými časmi v ms.',
-            'Choose one or two files up to 2 MB each. Use a single column of 2 to 100,000 positive durations in milliseconds.',
-          ),
-        );
-    }
-  }
-  function change(index) {
-    epoch.current++;
-    pick(index);
-    move(scans[index]?.peak || 0);
-    tell('');
-  }
-  function trace() {
-    const values = series.values,
-      n = values.length;
-    const scale = Math.max(values[scan.peak], scan.budget) * 1.13;
-    const y = (ms) => 186 - (ms / scale) * 179;
-    const x = (i) => (i / (n - 1)) * 864;
-    const idx = Math.min(cursor, n - 1);
-    const points = scan.bins.map((b) => x(b.peak) + ',' + y(values[b.peak])).join(' ');
-    return (
-      <>
-        <div className="metrics">
-          {[
-            [t('Priemerné FPS', 'Mean FPS'), series.fps],
-            [t('Priemer', 'Mean'), series.mean],
-            ['P50', series.median],
-            ['P99', series.p99],
-            [t('Maximum', 'Peak'), values[scan.peak]],
-          ].map(([label, v], i) => (
-            <div key={label}>
-              {label}
-              <b>
-                {v.toFixed(2)}
-                {i ? ' ms' : ''}
-              </b>
-            </div>
-          ))}
-        </div>
-        <div className="readTrace">
-          <div className="traceLabel">
-            <strong>
-              {t('Snímka', 'Frame')} {idx + 1} / {n}
-            </strong>
-            <span>{pretty(values[idx])} ms</span>
-            <span className="budget">
-              {t('Limit', 'Budget')} {pretty(scan.budget)} ms
-            </span>
-          </div>
-          <svg
-            viewBox="-4 0 872 193"
-            preserveAspectRatio="none"
-            className="trace"
-            onPointerDown={(e) => {
-              const r = e.currentTarget.getBoundingClientRect();
-              const fraction = Math.min(0.999999, Math.max(0, (e.clientX - r.left) / r.width));
-              const at = Math.round((n - 1) * fraction);
-              const bin = scan.bins.find((b) => b.first <= at && b.last >= at);
-              move(bin.peak);
-            }}
-            role="img"
-            aria-label={t('Priebeh času snímok', 'Frame times')}
-          >
-            {[0.25, 0.5, 0.75, 1].map((f) => (
-              <line key={f} x1={0} x2={864} y1={y(scale * f)} y2={y(scale * f)} stroke="#2c3b4e" />
-            ))}
-            <polygon fill="#63cfc51c" points={'0,186 ' + points + ' 864,186'} />
-            <polyline
-              fill="none"
-              stroke="#7ee4d0"
-              strokeWidth="2"
-              vectorEffect="non-scaling-stroke"
-              points={points}
-            />
-            <line
-              x1="0"
-              x2="864"
-              y1={y(scan.budget)}
-              y2={y(scan.budget)}
-              stroke="#ffbb78"
-              strokeDasharray="6 5"
-              vectorEffect="non-scaling-stroke"
-              strokeWidth="1.5"
-            />
-            <line
-              x1={x(idx)}
-              x2={x(idx)}
-              y1="0"
-              y2="188"
-              stroke="#fff"
-              vectorEffect="non-scaling-stroke"
-            />
-            <circle cx={x(idx)} cy={y(values[idx])} r={5} fill="#fff" />
-          </svg>
-          <input
-            aria-label={t('Číslo snímky', 'Frame number')}
-            type="range"
-            min="1"
-            max={n}
-            value={idx + 1}
-            onChange={(e) => move(+e.target.value - 1)}
-          />
-        </div>
-        <div className="traceCommands">
-          <button onClick={() => move(scan.peak)}>
-            <Flag />
-            {t('Najdlhšia snímka', 'Longest frame')} · {scan.peak + 1}
-          </button>
-          {scan.longest > 0 && (
-            <button onClick={() => move(scan.worstStart)}>
-              <MoveRight />
-              {t('Najdlhšia séria nad limitom', 'Longest run over budget')} · {scan.longest}
-            </button>
-          )}
-          <button
-            onClick={() =>
-              download(
-                budgetCSV(values, fps),
-                'frames-' + (slot ? 'B' : 'A') + '-' + fps + 'fps.csv',
-                'text/csv',
-              )
-            }
-          >
-            <Download /> {t('Analýza', 'Analysis')} · CSV
-          </button>
-        </div>
-        <p className="traceHint">
-          <b>
-            {scan.over} / {n} · {percent(scan.rate, t)}
-          </b>{' '}
-          {t(
-            'snímok presiahlo limit. Nad limitom sa nazbieralo ',
-            'of frames exceeded the budget. Total excess time was ',
-          )}
-          {scan.excess.toFixed(2)} ms.{' '}
-          {t(
-            'Graf ukazuje maximum každého intervalu. Posuvníkom prejdeš všetky snímky.',
-            'Each chart interval shows its maximum. The slider still visits every individual frame.',
-          )}
-        </p>
-      </>
-    );
-  }
   return (
-    <div className="benchBody traceBody">
-      <h3>{t('Analýza časov snímok', 'Frame time analysis')}</h3>
-      <p>
-        {t(
-          'Každý riadok je čas jednej snímky v milisekundách. Vyber jeden alebo dva súbory CSV či TXT. Hlavička FrameTime je voliteľná. Merania ostanú v prehliadači.',
-          'Enter one duration per line in milliseconds. Choose one or two CSV or TXT files. The FrameTime header is optional. Measurements stay in your browser.',
-        )}
-      </p>
-      <div className="runSlots">
-        {files.map((f, i) => (
-          <button key={i} aria-pressed={i === slot} onClick={() => change(i)}>
-            <b>{'AB'[i]}</b>
-            <span>{f ? f.name : t('Vybrať meranie', 'Choose capture')}</span>
-            {f && (
-              <small>
-                {f.series.values.length} {t('snímok', 'frames')}
-              </small>
-            )}
-          </button>
-        ))}
-      </div>
-      <div className="traceInputs">
-        <label className="primary">
-          <Upload />
-          {t('Otvoriť súbor', 'Open file')} {'AB'[slot]}
-          <input type="file" className="sr" onChange={importCSV} accept=".csv,.txt" multiple />
-        </label>
-        <button
-          className="secondary"
-          onClick={() =>
-            download(
-              'FrameTime\n16.6\n14.2\n17.1\n13.6\n26.7\n17.3\n14.2\n15.4\n18.1\n',
-              'example.csv',
-              'text/csv',
-            )
-          }
-        >
-          {t('Vzor CSV', 'Example CSV')}
-        </button>
-        {study && (
-          <button
-            className="square"
-            onClick={() => {
-              epoch.current++;
-              update(files.map((f, i) => (i === slot ? null : f)));
-              move(0);
-              tell('');
-            }}
-            aria-label={t('Odobrať meranie', 'Remove capture') + ' ' + 'AB'[slot]}
-          >
-            <Trash2 />
-          </button>
-        )}
-        <label>
-          {t('Cieľ', 'Target')}
-          <select value={fps} onChange={(e) => target(+e.target.value)}>
-            {[24, 30, 60, 90, 120, 144, 165, 240, 360].map((x) => (
-              <option key={x} value={x}>
-                {x} FPS
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-      {error && <p role="alert">{error}</p>}
-      {both && (
-        <div className="pairTrace">
-          <div className="tableWrap">
-            <table>
-              <caption>{t('Porovnanie celých záznamov', 'Whole capture comparison')}</caption>
-              <thead>
-                <tr>
-                  <th scope="col">{t('Meranie', 'Capture')}</th>
-                  <th scope="col">{t('Priemer', 'Mean')}</th>
-                  <th scope="col">P99</th>
-                  <th scope="col">{t('Nad limitom', 'Over budget')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {files.map(({ series: s }, i) => (
-                  <tr key={i}>
-                    <th scope="row">{'AB'[i]}</th>
-                    <td>{s.mean.toFixed(2)} ms</td>
-                    <td>{s.p99.toFixed(2)} ms</td>
-                    <td>{percent(scans[i].rate, t)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p>
-            {t('Rozdiel priemerov', 'Mean difference')} B − A{' '}
-            <b>{(files[1].series.mean - files[0].series.mean).toFixed(3)} ms</b>.{' '}
-            {files[1].series.values.length !== files[0].series.values.length &&
-              t('Počty snímok sa líšia.', 'The frame counts differ.')}
-          </p>
-        </div>
+    <svg
+      viewBox="0 0 76 48"
+      className="sceneWire"
+      fill="none"
+      stroke="currentColor"
+      strokeLinejoin="round"
+      strokeWidth=".72"
+      aria-hidden="true"
+    >
+      {lines.map((l, i) => (
+        <g key={i}>
+          <polyline points={l.join(' ')} />
+          <polyline points={lines.map((x) => x[i]).join(' ')} />
+        </g>
+      ))}
+      {scene === 'S3' && (
+        <g strokeWidth="1.1">
+          <path d="M37 18l1-15 25 10v17Z" fill="#ffca47" />
+          <path d="M10 28V12l29 12v16Z" fill="#f3f4e9" />
+          <path d="M10 12l8-3 29 12-8 3m0 16 8-3V21" fill="#bbd3c4" />
+        </g>
       )}
-      {study && trace()}
-    </div>
+      {scene === 'S4' &&
+        [
+          [8, 7],
+          [37, 3],
+          [24, 18],
+        ].map(([x, y]) => (
+          <g key={x} transform={'translate(' + x + ' ' + y + ')'} strokeWidth="1">
+            <path fill="#f4f4e9" d="M1 22V2l22-1v22Z" />
+            <path fill="#ffca47" d="M4 20Q2 5 19 4Q22 18 4 20Z" />
+            <path d="M3 21 18 6M9 10l-1 6 8-2" />
+          </g>
+        ))}
+    </svg>
   );
 }
-
 function Atlas({ t, scenes, metric, scene, res, setScene, choose }) {
   const cells = Object.keys(scenes).flatMap((s) =>
     [1920, 2560].map((width) => ({ s, width, ...scenario(s, width, metric) })),
@@ -371,7 +139,11 @@ export default function FrameLab({ t }) {
   const [scene, setScene] = useState('S1'),
     [res, choose] = useState(1920),
     [metric, select] = useState('f'),
-    [custom, show] = useState(false);
+    [panel, show] = useState('bench'),
+    [run, pickRun] = useState(null);
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get('study') === 'protisvit') show('sample');
+  }, []);
   const scenes = {
     S1: t('Detailná geometria', 'High detail'),
     S2: 'Low poly',
@@ -389,7 +161,7 @@ export default function FrameLab({ t }) {
     p: t('99. percentil snímky', 'P99 frame time'),
   };
   const { runs, rows, diff } = scenario(scene, res, metric);
-  const max = Math.max(...rows.map((r) => r.high)) * 1.07;
+  const max = Math.ceil(Math.max(...rows.map((r) => r.high)) * 2.08) / 2;
   const pct = percent(diff, t);
   function exportRows() {
     download(
@@ -403,126 +175,213 @@ export default function FrameLab({ t }) {
   }
 
   return (
-    <div className="machine bench">
-      <div className="toolbar">
-        <div className="seg">
-          <button aria-pressed={!custom} onClick={() => show(false)}>
-            Nanite
-          </button>
-          <button aria-pressed={custom} onClick={() => show(true)}>
-            {t('Vlastné dáta', 'My data')}
-          </button>
+    <div className="bench measureDesk">
+      <div className="instrumentBar">
+        <div className="benchStamp" aria-hidden="true">
+          <svg width="48" height="28" viewBox="0 0 48 28">
+            <path
+              d="M1 19h8l5-12 8 18 5-15 4 9h15"
+              stroke="currentColor"
+              fill="none"
+              strokeWidth="3"
+              strokeLinejoin="round"
+            />
+            <path d="M38 3v23" stroke="currentColor" strokeDasharray="1 2" />
+          </svg>
+          F<span>/</span>L
         </div>
-        {!custom && (
-          <>
-            <span className="sampleInfo">UE 5.7.4 · {t('120 behov', '120 runs')}</span>
-            <button className="secondary right" onClick={exportRows}>
-              <Download />
+        <div className="benchModes" role="group" aria-label={t('Pracovisko', 'Workspace')}>
+          {[
+            ['bench', 'Nanite', Layers2],
+            ['sample', 'Protisvit', Aperture],
+            ['custom', t('Vlastné dáta', 'My data'), FileChartColumn],
+          ].map(([id, label, Icon]) => (
+            <button type="button" key={id} aria-pressed={id === panel} onClick={() => show(id)}>
+              <Icon aria-hidden="true" />
+              {label}
+            </button>
+          ))}
+        </div>
+        <span className="deskMark">
+          {panel === 'bench'
+            ? 'UE 5.7.4 · DX12'
+            : panel === 'sample'
+              ? 'UE 5.9.0 · DX12'
+              : t('LOKÁLNE', 'OFFLINE')}
+        </span>
+      </div>
+      {panel === 'bench' && (
+        <div className="benchBody">
+          <div className="benchHero">
+            <WireScene scene={scene} />
+            <div>
+              <small>
+                {t('Porovnanie geometrie', 'Geometry comparison')} · {t('120 behov', '120 runs')}
+              </small>
+              <h4>
+                {scenes[scene]} <span>/ {res === 1920 ? '1080' : '1440'}p</span>
+              </h4>
+            </div>
+            <button type="button" className="csvBench" onClick={exportRows}>
+              <Download aria-hidden="true" />
               CSV
             </button>
-          </>
-        )}
-      </div>
-      {!custom && (
-        <div className="benchBody">
+          </div>
           <div className="benchFilters">
-            <select
-              aria-label={t('Scéna', 'Scene')}
-              value={scene}
-              onChange={(e) => setScene(e.target.value)}
-            >
-              {Object.entries(scenes).map(([k, v]) => (
-                <option key={k} value={k}>
-                  {k} · {v}
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label={t('Rozlíšenie', 'Resolution')}
-              value={res}
-              onChange={(e) => choose(+e.target.value)}
-            >
-              <option value="1920">1920 × 1080</option>
-              <option value="2560">2560 × 1440</option>
-            </select>
-            <select
-              aria-label={t('Metrika', 'Metric')}
-              value={metric}
-              onChange={(e) => select(e.target.value)}
-            >
-              {Object.entries(metrics).map(([k, v]) => (
-                <option key={k} value={k}>
-                  {v}
-                </option>
-              ))}
-            </select>
+            {[
+              [
+                t('Scéna', 'Scene'),
+                scene,
+                Object.entries(scenes).map(([k, v]) => [k, k + ' · ' + v]),
+                setScene,
+              ],
+              [
+                t('Rozlíšenie', 'Resolution'),
+                res,
+                [
+                  [1920, '1920 × 1080'],
+                  [2560, '2560 × 1440'],
+                ],
+                (v) => choose(Number(v)),
+              ],
+              [t('Metrika', 'Metric'), metric, Object.entries(metrics), select],
+            ].map(([label, value, choices, set]) => (
+              <label key={label}>
+                {label}
+                <select aria-label={label} value={value} onChange={(e) => set(e.target.value)}>
+                  {choices.map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
           </div>
           <div className="inspection">
             <section className="runChart" aria-label={t('Porovnanie behov', 'Run comparison')}>
               <div className="metricHeadline">
                 <strong>{metrics[metric]} · ms</strong>
-                <small>{t('Medián a rozpätie 5 behov', 'Median and range of 5 runs')}</small>
-              </div>
-              {rows.map((r, i) => (
-                <div className="runRow" key={r.v}>
-                  <div>
-                    <strong>{variants[r.v]}</strong>
-                    <span>
-                      {pretty(r.low)} – {pretty(r.high)}
-                    </span>
-                    <b>{pretty(r.value)} ms</b>
-                  </div>
-                  <div className="rangeTrack" aria-hidden="true">
-                    <i style={{ width: (r.value / max) * 100 + '%', background: hues[i] }} />
-                    <em
-                      style={{
-                        left: (r.low / max) * 100 + '%',
-                        width: ((r.high - r.low) / max) * 100 + '%',
-                      }}
-                    />
-                    <u style={{ left: (r.value / max) * 100 + '%' }} />
-                  </div>
+                <div
+                  className="runPicks"
+                  role="group"
+                  aria-label={t('Zvýrazniť beh', 'Highlight run')}
+                >
+                  {[null, 0, 1, 2, 3, 4].map((i) => (
+                    <button
+                      key={i ?? 'all'}
+                      type="button"
+                      onClick={() => pickRun(i)}
+                      aria-pressed={run === i}
+                      aria-label={i === null ? t('Medián', 'Median') : t('Beh ', 'Run ') + (i + 1)}
+                    >
+                      {i === null ? t('Medián', 'Median') : i + 1}
+                    </button>
+                  ))}
                 </div>
-              ))}
-              <div className="chartScale">
-                <span>0</span>
-                <span>{pretty(max / 2)}</span>
-                <span>{pretty(max)} ms</span>
+              </div>
+              <div className="measurePaper">
+                {rows.map((r, i) => {
+                  const median = run === null;
+                  const value = median ? r.value : r.values[run];
+                  return (
+                    <div className="runRow" key={r.v} style={{ '--row-ink': hues[i] }}>
+                      <div>
+                        <strong>{variants[r.v]}</strong>
+                        <span>
+                          {pretty(r.low)} – {pretty(r.high)}
+                        </span>
+                        <b>{pretty(value)} ms</b>
+                      </div>
+                      <div className="rangeTrack" aria-hidden="true">
+                        <i style={{ width: (100 * value) / max + '%' }} />
+                        <em
+                          style={{
+                            left: (100 * r.low) / max + '%',
+                            width: (100 * (r.high - r.low)) / max + '%',
+                          }}
+                        />
+                        {r.values.map((ms, j) => (
+                          <span
+                            key={j}
+                            className={j === run ? 'current' : ''}
+                            title={pretty(ms) + ' ms'}
+                            style={{ left: (100 * ms) / max + '%', top: 11 + 19 * j + '%' }}
+                          />
+                        ))}
+                        <u style={{ left: (100 * value) / max + '%' }} />
+                      </div>
+                    </div>
+                  );
+                })}
+                <div className="chartScale">
+                  {[0, 1, 2, 3, 4].map((k) => (
+                    <span key={k}>
+                      {((max * k) / 4).toFixed(2).replace(/\.?0+$/, '') || 0}
+                      {k === 4 ? ' ms' : ''}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div className="benchKey">
+                <span>
+                  <i /> {t('Päť meraní', 'Five runs')}
+                </span>
+                <span>
+                  <b /> {run === null ? t('Medián', 'Median') : t('Beh ', 'Run ') + (run + 1)}
+                </span>
+                <span>{t('Menej je lepšie', 'Lower is better')}</span>
               </div>
             </section>
             <Atlas {...{ t, scenes, metric, scene, res, setScene, choose }} />
           </div>
           <section aria-live="polite" className="reading">
-            <h3>
-              {t(
-                'Nanite má v tejto scéne o ' +
-                  pct +
-                  (diff < 0 ? ' kratší' : ' dlhší') +
-                  ' čas ako klasické LOD.',
-                'Nanite takes ' +
-                  pct +
-                  (diff < 0 ? ' less' : ' more') +
-                  ' time than traditional LODs here.',
-              )}
-            </h3>
-            {scene === 'S1' && res === 1920 && metric !== 'p' && (
-              <p>
+            <div className="readTag">
+              {diff < 0 ? <ArrowDown /> : <ArrowUp />}
+              <span>
+                {t('Mediány', 'Medians')}
+                <br />
+                {scene} · {metric === 'p' ? 'P99' : metric === 'g' ? 'GPU' : t('Snímka', 'Frame')}
+              </span>
+            </div>
+            <div>
+              <h3>
                 {t(
-                  'V tejto konfigurácii sa pri Nanite čas GPU skrátil z 1,551 na 1,274 ms, kým čas celej snímky vzrástol z 2,290 na 3,257 ms. Samotný čas GPU preto nestačí na posúdenie plynulosti hry.',
-                  'Here, Nanite cut GPU time from 1.551 to 1.274 ms while total frame time rose from 2.290 to 3.257 ms. GPU time alone cannot tell you whether the game runs more smoothly.',
+                  'Nanite má v tejto scéne o ' +
+                    pct +
+                    (diff < 0 ? ' kratší' : ' dlhší') +
+                    ' čas ako klasické LOD.',
+                  'Nanite takes ' +
+                    pct +
+                    (diff < 0 ? ' less' : ' more') +
+                    ' time than traditional LODs here.',
                 )}
-              </p>
-            )}
-            <p>
-              {t(
-                'Každý pruh ukazuje medián piatich behov. Nižší čas je lepší. V každom behu sa po 6 000 zahrievacích snímkach meralo ďalších 6 000.',
-                'Each bar shows the median of five runs. Lower is better. Each run measured 6,000 frames after a 6,000-frame warm-up.',
+              </h3>
+              {scene === 'S1' && res === 1920 && metric !== 'p' ? (
+                <p>
+                  {t(
+                    'Čas GPU sa skrátil z 1,551 na 1,274 ms. Celá snímka pritom trvala 3,257 namiesto 2,290 ms. Na posúdenie plynulosti treba sledovať obe hodnoty.',
+                    'GPU time fell from 1.551 to 1.274 ms. The full frame took 3.257 instead of 2.290 ms. Look at both before drawing a conclusion about smoothness.',
+                  )}
+                </p>
+              ) : (
+                <p>
+                  {t(
+                    'V každom behu sa po 6 000 zahrievacích snímkach meralo ďalších 6 000. Porovnanie vychádza z mediánov piatich behov.',
+                    'Each run measured 6,000 frames after a 6,000-frame warm-up. The comparison uses the medians of five runs.',
+                  )}
+                </p>
               )}
-            </p>
+            </div>
           </section>
           <details>
             <summary>{t('Jednotlivé behy a metodika', 'Individual runs and method')}</summary>
-            <div className="tableWrap">
+            <div
+              className="tableWrap"
+              tabIndex={0}
+              role="region"
+              aria-label={t('Výsledky behov', 'Run results')}
+            >
               <table>
                 <thead>
                   <tr>
@@ -551,16 +410,15 @@ export default function FrameLab({ t }) {
             </p>
             <p>
               {t(
-                'Štyri scény, tri geometrické varianty, dve rozlíšenia a päť opakovaní. Profil GeometryVisibleHUDLightGridHZBOff používa TAA, 100 % interné rozlíšenie a vypnutý Lumen aj VSync. Čas snímky a čas GPU sú priemery za beh. P99 sa počíta z časov snímok v každom behu. Výsledky platia pre túto zostavu a nastavenia. Čas enginu nemeria latenciu displeja.',
-                'Four scenes, three geometry variants, two resolutions and five runs. The GeometryVisibleHUDLightGridHZBOff profile uses TAA at 100% resolution with Lumen and VSync off. Frame and GPU times are per-run averages. P99 uses each run’s frame times. Results apply to this setup. Engine frame time does not measure display latency.',
+                'Po 6 000 zahrievacích snímkach nasleduje 6 000 meraných. Štyri scény, tri geometrické varianty, dve rozlíšenia a päť opakovaní. Profil GeometryVisibleHUDLightGridHZBOff používa TAA, 100 % interné rozlíšenie a vypnutý Lumen aj VSync. Čas snímky a čas GPU sú priemery za beh. P99 sa počíta z časov snímok v každom behu. Výsledky platia pre túto zostavu a nastavenia. Čas enginu nemeria latenciu displeja.',
+                'Each run has 6,000 warm-up frames and 6,000 measured frames. Four scenes, three geometry variants, two resolutions and five runs. The GeometryVisibleHUDLightGridHZBOff profile uses TAA at 100% resolution with Lumen and VSync off. Frame and GPU times are per-run averages. P99 uses each run’s frame times. Results apply to this setup. Engine frame time does not measure display latency.',
               )}
             </p>
           </details>
         </div>
       )}
-      <div hidden={!custom}>
-        <TraceDesk t={t} />
-      </div>
+      <TraceDesk t={t} active={panel === 'sample'} sample />
+      <TraceDesk t={t} active={panel === 'custom'} />
     </div>
   );
 }

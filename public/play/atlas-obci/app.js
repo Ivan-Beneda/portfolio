@@ -13,12 +13,15 @@ import {
 } from './model.js';
 import { escape as esc, control as btn, icon, select, trend, escapeArea } from './ui.js';
 import { MapView } from './map.js';
+import { mountPeers } from './peer-view.js';
+import { snapshot, decodeSnapshot } from './snapshot.js';
 const $ = (s) => document.querySelector(s),
   id = (k) => document.getElementById(k);
 const embedded = window.parent !== window;
 let index,
   state,
   geo,
+  peers,
   info,
   language,
   fmt,
@@ -27,6 +30,7 @@ let index,
   page = 0,
   query = '',
   toastTimer,
+  localSnapshot = false,
   found = [],
   marker = -1,
   previousHeight = 0;
@@ -69,7 +73,12 @@ const description = (a) => {
   return list.join(' · ');
 };
 const navText = (k) =>
-  ({ map: t('Mapa', 'Map'), compare: t('Porovnanie', 'Compare'), list: t('Tabuľka', 'Table') })[k];
+  ({
+    map: t('Mapa', 'Map'),
+    compare: t('Porovnanie', 'Compare'),
+    peers: t('Podobné', 'Peers'),
+    list: t('Tabuľka', 'Table'),
+  })[k];
 const pretty = (n, m = state.metric) =>
   n == null
     ? '—'
@@ -112,6 +121,7 @@ function address() {
   const s = u.searchParams;
   for (const k of ['id', 'from', 'to', 'metric', 'view', 'area']) s.set(k, state[k]);
   if (state.compare.length) s.set('compare', state.compare.join(','));
+  if (state.view === 'peers') peers.append(s);
   s.set('lang', state.en ? 'en' : 'sk');
   if (state.view === 'list') {
     if (query) s.set('filter', query);
@@ -161,6 +171,13 @@ function top() {
         btn('copy', t('Kopírovať odkaz', 'Copy link'), 'share', 'icon') +
         btn('language', t('EN', 'SK'), '', 'lang')
     );
+    if (localSnapshot) {
+      id('snapshot-note').hidden = false;
+      id('snapshot-note').textContent = t(
+        'Odpoveď API chýba alebo nesedí. Zobrazujem overený súbor z 12. 12. 2026.',
+        'API response missing or inconsistent. Using the checked local file from 12 December 2026.'
+      );
+    }
     put('glass', icon('search'));
     put('lookupGo', icon('arrow'));
     id('lookupGo').setAttribute('aria-label', t('Vyhľadať', 'Search'));
@@ -186,7 +203,7 @@ function top() {
     ' · ' + t('Údaje k 31. 12.', 'Year-end figures') + ' ' + state.to;
   put(
     'nav',
-    ['map', 'compare', 'list']
+    ['map', 'compare', 'peers', 'list']
       .map((k) => btn(k, navText(k), k, 'navItem', 'aria-pressed="' + (k === state.view) + '"'))
       .join('')
   );
@@ -207,7 +224,12 @@ function top() {
       '<strong>' + state.compare.length + ' / 4</strong> ' + t('vybrané územia', 'areas selected')
     );
   } else {
-    put('scope', select('area', t('Obmedziť výber', 'Limit area'), opts, state.area));
+    put(
+      'scope',
+      state.view === 'peers'
+        ? peers.scopeControl()
+        : select('area', t('Obmedziť výber', 'Limit area'), opts, state.area)
+    );
   }
   put(
     'date',
@@ -300,6 +322,7 @@ function profile() {
       contextRows(a) +
       '<div class="profileLinks">' +
       btn('compare', t('Porovnať', 'Compare'), 'compare', 'primary') +
+      btn('peers', navText('peers'), 'peers', 'flat') +
       btn('csv', 'CSV', 'download', 'flat') +
       '</div>'
   );
@@ -728,10 +751,12 @@ function render() {
   id('explore').hidden = state.view !== 'map';
   id('comparison').hidden = state.view !== 'compare';
   id('directory').hidden = state.view !== 'list';
+  id('peers').hidden = state.view !== 'peers';
   top();
   hideSearch();
   if (state.view === 'map') mapView();
   else if (state.view === 'compare') compareView();
+  else if (state.view === 'peers') peers.show();
   else directoryView();
   if (!embedded && state.view !== 'list') history.replaceState(null, '', address());
   put(
@@ -821,7 +846,13 @@ function activate(k) {
   hideSearch();
   input.blur();
   if (state.view === 'compare') compareAdd(k);
-  else choose(k);
+  else if (state.view === 'peers') {
+    state.id = k;
+    state.area = 'SK0';
+    peers.change();
+    render();
+    id('peer-title').focus({ preventScroll: true });
+  } else choose(k);
 }
 function searchControls() {
   input.onfocus = choices;
@@ -874,11 +905,14 @@ function download() {
     return;
   }
   const data = toCSV(index, current, state.from, state.to);
+  saveCSV(data, current.length === 1 ? current[0].a.id : 'obci');
+}
+function saveCSV(data, name) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([data], { type: 'text/csv;charset=utf-8' }));
   a.download =
     'atlas-' +
-    (current.length === 1 ? current[0].a.id : 'obci') +
+    name +
     '-' +
     state.from +
     '-' +
@@ -913,6 +947,13 @@ function about() {
       t(
         'Rozdiel medzi koncovým a počiatočným počtom delím počiatočným počtom a násobím 100. Pomlčka znamená chýbajúci údaj alebo nulový menovateľ. Farba sa určuje pred zaokrúhlením. Každé pásmo zahŕňa svoju dolnú hranicu a vylučuje hornú. Pri porovnaní sa roky vzťahujú k prvému zvolenému roku.',
         'I divide the difference by the starting population and multiply by 100. A dash means a missing value or zero denominator. Bins use the unrounded figure and include the lower bound only. Comparison curves use the first selected year as their baseline.'
+      ),
+    ],
+    [
+      t('Podobné územia', 'Peer areas'),
+      t(
+        'Skupina obsahuje iné územia podobnej veľkosti ku koncu prvého roka. Svojím výberom nemeníš medián skupiny. Zmenou roka alebo rozpätia sa výber prepočíta. Pri podieloch porovnávame rozdiel v percentuálnych bodoch.',
+        'Peers are other places of similar size at the end of the first year. Highlighting a peer does not change the median. Changing the first year or size band rebuilds the group. Changes in shares are in percentage points.'
       ),
     ],
     [
@@ -999,7 +1040,7 @@ function controls() {
       return;
     }
     const key = b.dataset.do;
-    if (['map', 'compare', 'list'].includes(key)) {
+    if (['map', 'compare', 'peers', 'list'].includes(key)) {
       const inNav = Boolean(b.closest('#nav'));
       showView(key);
       // The selected button was replaced along with the navigation.
@@ -1024,6 +1065,7 @@ function controls() {
         break;
       case 'home':
         state = readOptions(index, '?lang=' + (state.en ? 'en' : 'sk'));
+        peers.reset();
         input.value = query = '';
         page = 0;
         sort = 'count';
@@ -1049,7 +1091,8 @@ function controls() {
         id('about').close();
         break;
       case 'csv':
-        download();
+        if (state.view === 'peers') saveCSV(peers.exportCSV(), 'peers-' + state.id);
+        else download();
         break;
       case 'zoomIn':
         geo?.pan(1.7);
@@ -1100,7 +1143,7 @@ function controls() {
       state.id = state.area;
       page = 0;
       query = '';
-    } else return;
+    } else if (state.view !== 'peers' || !peers.update(k, e.target.value)) return;
     page = 0;
     render();
     if (k === 'area') geo?.focus(state.area, true);
@@ -1110,10 +1153,14 @@ function controls() {
   let previous = innerWidth;
   addEventListener('beforeprint', () => {
     if (state.view === 'map') geo?.print(true);
+    peers.print();
     const link = $('#printNote a');
     if (link) link.href = address();
   });
-  addEventListener('afterprint', () => geo?.print(false));
+  addEventListener('afterprint', () => {
+    geo?.print(false);
+    peers.resume();
+  });
   addEventListener('resize', () => {
     if (innerWidth !== previous && state.view === 'compare') compareView();
     previous = innerWidth;
@@ -1123,14 +1170,16 @@ function controls() {
 async function loadData() {
   const r = await fetch('/api/atlas?all=2025');
   if (!r.ok || !r.headers.get('content-type')?.includes('application/json')) throw Error('api');
-  return r.json();
+  return snapshot(await r.json());
 }
 async function start() {
   const [data, map] = await Promise.all([
     loadData().catch(async () => {
-      const r = await fetch('./atlas.json');
+      const hosted = location.pathname.startsWith('/play/atlas-obci/');
+      const r = await fetch(hosted ? './atlas.bin' : './atlas.json');
       if (!r.ok) throw Error('data');
-      return r.json();
+      localSnapshot = true;
+      return decodeSnapshot(await r.arrayBuffer());
     }),
     fetch('./slovensko.svg')
       .then((r) => (r.ok ? r.text() : ''))
@@ -1158,6 +1207,11 @@ async function start() {
     fallback.id = 'noMap';
     id('mapWindow').append(fallback);
   }
+  peers = mountPeers(id('peers'), {
+    index, t, num, delta, description, label, render, showView, announce,
+    getState: () => state,
+    geo: () => geo,
+  });
   controls();
   render();
   if (state.area !== 'SK0') geo?.focus(state.area, true);
@@ -1170,6 +1224,24 @@ async function start() {
 start().catch((e) => {
   console.error(e.message);
   id('load').hidden = false;
-  id('load').innerHTML = '<button data-do="retry" type="button">Načítať znova · Retry</button>';
+  const en = new URLSearchParams(location.search).get('lang') === 'en';
+  document.documentElement.lang = en ? 'en' : 'sk';
+  const reason = {
+    'gzip-unavailable': [
+      'Prehliadač nevie rozbaliť záložný súbor. Skús novšiu verziu alebo načítaj atlas po obnovení služby.',
+      'This browser cannot unpack the backup. Try a newer browser or retry when the service is back.'
+    ],
+    'secure-unavailable': [
+      'Na overenie záložných údajov otvor Atlas cez HTTPS alebo localhost.',
+      'Open Atlas over HTTPS or localhost to verify the backup.'
+    ]
+  };
+  id('load').innerHTML =
+    '<p>' +
+    (Object.hasOwn(reason, e.message)
+      ? reason[e.message][Number(en)]
+      : en ? 'The data could not be loaded or verified.' : 'Údaje sa nepodarilo načítať alebo overiť.') +
+    '</p><button data-do="retry" type="button">' +
+    (en ? 'Retry' : 'Načítať znova') + '</button>';
   id('load').onclick = () => location.reload();
 });

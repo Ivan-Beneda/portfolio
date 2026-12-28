@@ -1,6 +1,7 @@
 export const shape = {
   map: 'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2z M9 3v16m6-14v16',
   compare: 'M5 19v-7m7 7V4m7 15V8M2 21h20',
+  peers: 'M2 18h20M4 13l5-6 6 4 5-7M4 16h6m4 0h6M2 11l2-2m13-5h3v3',
   list: 'M3 4h18v16H3zM3 9h18M3 14h18M10 9v11',
   download: 'M4 16v4h16v-4M12 3v12m-5-5 5 5 5-5',
   share: 'M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2',

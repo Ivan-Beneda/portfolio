@@ -27,6 +27,7 @@ import {
   formUrl,
 } from './data.js';
 import { brand, icon, initialCamera, projected, frame, clusters, rankedPins, attachMap } from './art.js';
+import { createShift } from './shift-desk.js';
 const root = one('#app');
 const tr = (arr) => t(...arr);
 const idTitle = (i) => points[i][0];
@@ -73,6 +74,7 @@ const tabs = [
   ['Mapa zberu', 'Recycling map', 'place'],
   ['Podnety', 'Reports', 'stack'],
   ['Dispečing', 'Dispatch', 'tools'],
+  ['Zmena', 'Shift', 'flag'],
 ];
 const topicIcons = ['bin', 'tools', 'bin', 'road', 'leaf', 'bulb'];
 const opt = (n, active, s, off = false) =>
@@ -91,7 +93,8 @@ let mat = 4,
   threshold = false,
   search = '',
   city,
-  tab = 0,
+  tab = url.searchParams.get('view') === 'triage' ? 3 : 0,
+  loadingCases = true,
   selected = 4,
   phase = 9,
   issueQuery = '',
@@ -631,7 +634,7 @@ function record(c) {
  ${c.team !== null ? '<div><dt>' + t('Posádka', 'Crew') + '</dt><dd>' + tr(teams[c.team]) + '</dd></div><div><dt>' + t('Výjazd', 'Visit') + '</dt><dd>' + when(c.visit) + '</dd></div>' : ''}
  </dl><div id="next">${nextAction(c)}</div>
  <h3>${t('História podnetu', 'Case history')}</h3>
- <ol class="timeline">${c.log
+ <ol class="timeline" tabindex="0" aria-label="${t('História podnetu', 'Case history')}">${c.log
    .slice()
    .reverse()
    .map(
@@ -644,7 +647,7 @@ function record(c) {
        '</span></li>'
    )
    .join('')}</ol>
- <div class="actions">${btn('follow:' + c.id, icon('watch') + (c.following ? t('Prestať sledovať', 'Unfollow') : t('Sledovať', 'Follow')), 'ghost', false, 'aria-pressed="' + c.following + '"')}${btn('print', t('Tlačiť', 'Print'), 'quiet')}</div></div>`;
+ <div class="actions">${btn('triage:' + c.id, icon('flag') + t('Otvoriť v zmene', 'Open in shift'), 'ghost')}${btn('follow:' + c.id, icon('watch') + (c.following ? t('Prestať sledovať', 'Unfollow') : t('Sledovať', 'Follow')), 'ghost', false, 'aria-pressed="' + c.following + '"')}${btn('print', t('Tlačiť', 'Print'), 'quiet')}</div></div>`;
 }
 // The portfolio expands an embedded document to content height. Centre a
 // native modal in the *visible* slice, including when its frame is taller
@@ -751,8 +754,10 @@ function render() {
     tab === 0
       ? locator()
       : city
-        ? issues()
-        : '<div class="empty">' +
+        ? tab === 3 ? shift.view() : issues()
+        : loadingCases
+          ? '<p class="loading" role="status">' + t('Načítavam podnety…', 'Loading cases…') + '</p>'
+          : '<div class="empty" role="alert">' +
           t(
             'Databáza je dočasne nedostupná. Mapa je stále k dispozícii.',
             'Cases are temporarily unavailable. The map is still available.'
@@ -779,7 +784,7 @@ function render() {
     });
     watchMap = new ResizeObserver(mapPaint);
     watchMap.observe(one('#geo'));
-  } else if (city) {
+  } else if (city && tab !== 3) {
     one('#caseSearch').value = issueQuery;
     drawCases();
   }
@@ -789,6 +794,11 @@ function render() {
       ?.focus({ preventScroll: true });
   if (focus?.id && !one('dialog'))
     document.getElementById(focus.id)?.focus({ preventScroll: true });
+  const control = focus?.dataset?.shift;
+  if (control && tab === 3 && !one('dialog')) {
+    const next = all('[data-shift]').find((node) => node.dataset.shift === control);
+    (next || one('#sh-message:not(:empty)') || one('#sh-case'))?.focus({ preventScroll: true });
+  }
 }
 function choose(id, role = tab || 1) {
   tab = role;
@@ -908,6 +918,8 @@ async function live() {
 }
 const messages = {
   invalid: ['Skontroluj zvolenú možnosť.', 'Check your selection.'],
+  changed: ['Stav sa zmenil. Obnov údaje.', 'State changed. Refresh cases.'],
+  busy: ['Služba je dočasne vyťažená. Obnov údaje.', 'Service is busy. Refresh cases.'],
   duplicate: ['Na mieste už taký podnet existuje.', 'This case is already open.'],
   occupied: ['Termín je obsadený. Zvoľ iný.', 'That slot is occupied. Choose another.'],
   conflict: [
@@ -925,15 +937,38 @@ const messages = {
   crewBusy: ['Posádka ešte pracuje na inom mieste.', 'The crew is still on another job.'],
   closed: ['Ukážka dosiahla koniec. Spusť novú.', 'End of simulation. Start a new demo.'],
 };
+const shift = createShift(root, {
+  active: () => tab === 3,
+  city: () => city,
+  ticket: () => city && current(),
+  select: (id) => { selected = id; team = null; },
+  draw: render,
+  busy: () => api.busy,
+  send: (...args) => api.send(...args),
+  read: () => api.request(),
+  detail: (id, role) => {
+    choose(id, role);
+    one('#record h2')?.focus();
+  },
+  map: (id) => {
+    locatePoint(id);
+    one('#geo')?.focus();
+  },
+});
 const api = desk(
-  (s) => {
+  (s, revision) => {
+    loadingCases = false;
     city = s;
+    shift.receive(revision);
     if (!city.cases.some((c) => c.id === selected)) selected = city.cases.at(-1)?.id ?? 0;
     render();
     if (wizard && one('#wizard')) wizardStep();
   },
   (key, initial) => {
+    loadingCases = false;
+    shift.failure(key, tr(messages[key] || messages.invalid));
     if (initial && !city) render();
+    if (tab === 3 && city) return;
     if (wizard && ['duplicate', 'conflict'].includes(key)) {
       wizard.step = 1;
       wizardStep();
@@ -1019,7 +1054,16 @@ document.addEventListener('click', async (e) => {
     case 'close':
       one('dialog[open]')?.close();
       return;
+    case 'triage':
+      if (!city || !city.cases.some((c) => c.id === k)) return;
+      selected = k;
+      tab = 3;
+      shift.enter();
+      render();
+      one('#sh-case')?.focus();
+      return;
     case 'tab':
+      if (k === 3) shift.enter();
       tab = k;
       render();
       return;

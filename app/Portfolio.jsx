@@ -556,7 +556,8 @@ const topics = {
     'bitcoin krypto crypto ceny kurz mapa volatilita trhy heatmap Kraken trade volume EUR USD UTC CSV',
   tune: 'hudba slučka zvuk music audio',
   pixels: 'kreslenie animácia sprite art',
-  frame: 'profiling benchmark fps nanite gpu',
+  frame:
+    'profiling benchmark fps nanite gpu perfetto csv presentmon protisvit čas snímky merania game thread',
 };
 function ProjectsGallery({ projects, t, en, view, setView }) {
   const [query, search] = useState(''),
@@ -1251,6 +1252,29 @@ function Detail({ p, t, en, map, projects, order, demo, onStep }) {
           )}
           <div className="row">
             {cityProjects.includes(p.id) && <CitySheet id={p.id} t={t} en={en} />}
+            {p.id === 'protisvit' && (
+              <a className="secondary" href={'/?p=frame&study=protisvit' + (en ? '&lang=en' : '')}>
+                <FileText aria-hidden="true" />
+                {t('Porovnať výkon vo Frame Labe', 'Compare timings in Frame Lab')}
+              </a>
+            )}
+            {p.id === 'frame' && (
+              <a className="secondary" href={'/?p=protisvit' + (en ? '&lang=en' : '')}>
+                <Play aria-hidden="true" />
+                {t('Hra Protisvit', 'Protisvit game')}
+              </a>
+            )}
+            {p.id === 'kota-terrain' && (
+              <a
+                className="secondary"
+                target="_blank"
+                rel="noreferrer"
+                href={p.source + '/blob/main/docs/ENGINES.md'}
+              >
+                <FileText aria-hidden="true" />
+                {t('Import do Unity a Unrealu', 'Unity and Unreal import')}
+              </a>
+            )}
             {p.id === 'island-lab' && (
               <a
                 className="secondary"
