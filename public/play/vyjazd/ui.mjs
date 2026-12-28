@@ -63,7 +63,8 @@ export const readyJob = (ctx) => find(ctx.s.jobs, ctx.current);
 export const jobWindow = (j) => range(j.earliest, j.latest);
 export const assignedWindow = (j) => (j.at ? range(j.at, j.at + j.duration) : '—');
 export const byPriority = (a, b) => a.priority - b.priority || a.latest - b.latest || a.id - b.id;
-export const compareJobs = (a, b) => a.date.localeCompare(b.date) || a.at - b.at || byPriority(a, b);
+export const compareJobs = (a, b) =>
+  a.date.localeCompare(b.date) || a.at - b.at || byPriority(a, b);
 export const level = (n) =>
   ['', t('Súrne', 'Urgent'), t('Bežné', 'Standard'), t('Plánované', 'Routine')][n];
 export const status = (k) =>
@@ -105,6 +106,7 @@ export const moveReason = (key) =>
 export const viewLabel = (v) =>
   ({
     plan: t('Dispečing', 'Dispatch'),
+    shift: t('Plánovač', 'Planner'),
     jobs: t('Zásahy', 'Jobs'),
     stock: t('Sklad', 'Stock'),
     crews: t('Posádky', 'Crews'),
@@ -113,6 +115,7 @@ export const viewLabel = (v) =>
 export const eventName = (op) =>
   ({
     plan: t('Priradenie', 'Booking'),
+    shift: t('Plán zmeny', 'Shift booking'),
     release: t('Uvoľnenie termínu', 'Slot released'),
     depart: t('Odchod', 'Departure'),
     begin: t('Príchod', 'Arrival'),
@@ -132,6 +135,7 @@ export const eventName = (op) =>
 // Small, deliberately square mechanical symbols drawn for the four services.
 const symbols = {
   plan: 'M3 4v16h18M7 6h7v4H7zM11 14h10v3H11z',
+  shift: 'M3 4h5v5H3zM16 15h5v5h-5zM10 6h9l-3-3m3 3-3 3M5 11v6h8m-3-3 3 3-3 3',
   jobs: 'M7 5H4v16h16V5h-3M8 3h8v4H8zM8 12h8M8 16h6',
   stock: 'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M8 5l9 4v4',
   crews:
@@ -184,7 +188,8 @@ export function square(cmd, words, glyph, extra = '') {
 }
 export const option = (value, caption, selected, disabled = false) =>
   `<option value="${esc(value)}"${String(value) === String(selected) ? ' selected' : ''}${disabled ? ' disabled' : ''}>${caption}</option>`;
-export const statusText = (j) => `<span class="state state-${j.state}"><i></i>${status(j.state)}</span>`;
+export const statusText = (j) =>
+  `<span class="state state-${j.state}"><i></i>${status(j.state)}</span>`;
 export const priorityText = (j) =>
   `<span class="priority grade-${j.priority}"><b>${j.priority}</b>${level(j.priority)}</span>`;
 export function times(selected, start = 360, end = 1140) {
@@ -269,7 +274,10 @@ export function textFor(ctx, code, d = {}, job = null) {
         'Place the new site at least 30 units away from another.',
       );
     case 'links':
-      return t('Pridaj aspoň jedno spojenie s časom jazdy.', 'Add at least one link with a drive time.');
+      return t(
+        'Pridaj aspoň jedno spojenie s časom jazdy.',
+        'Add at least one link with a drive time.',
+      );
     case 'route':
       return t('Chýba spojenie medzi miestami.', 'There is no link between these sites.');
     case 'text':
@@ -290,6 +298,20 @@ export function textFor(ctx, code, d = {}, job = null) {
       return t(
         'Všetky cvičné knihy sú obsadené. Skús to neskôr.',
         'All sample desks are occupied. Try again later.',
+      );
+    case 'budget':
+      return (
+        t('Nové jazdy presahujú limit.', 'Extra driving exceeds the cap.') +
+        ' ' +
+        d.extra +
+        ' / ' +
+        d.cap +
+        ' min.'
+      );
+    case 'preview':
+      return t(
+        'Údaje návrhu sa nezhodujú. Obnov knihu a skontroluj plán.',
+        'Preview mismatch. Refresh the book and check the plan.',
       );
     case 'stale':
       return t(

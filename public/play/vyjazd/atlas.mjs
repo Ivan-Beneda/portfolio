@@ -137,7 +137,9 @@ function journey(s, leg) {
     .slice(1)
     .map((next, i) => {
       const from = leg.nodes[i];
-      const road = s.roads.find((e) => (e.a === from && e.b === next) || (e.a === next && e.b === from));
+      const road = s.roads.find(
+        (e) => (e.a === from && e.b === next) || (e.a === next && e.b === from),
+      );
       return road ? line(s, road, from) : '';
     })
     .join('');
@@ -198,17 +200,19 @@ function activeLeg(ctx, j, preview) {
   const plan = itinerary(ctx.s, c, shiftJobs(ctx.s, c.id, j.date));
   return { crew: c.id, entry: plan.legs.find((leg) => leg.job === j.id), plan };
 }
-export function mapView(ctx, j, preview, expanded = false) {
+export function mapView(ctx, j, preview, expanded = false, compare = null) {
   const { s, date } = ctx;
   const key = expanded ? 'large' : 'desk';
-  const plan = activeLeg(ctx, j, preview);
+  const plan = compare ? null : activeLeg(ctx, j, preview);
   const leg = plan?.entry;
-  const route = leg ? journey(s, leg) : '';
-  const rest =
-    plan?.plan.legs
-      .filter((l) => l.job !== j.id)
-      .map((l) => journey(s, l))
-      .join('') || '';
+  const trace = (trip) => trip?.legs.map((l) => journey(s, l)).join('') || '';
+  const route = compare ? trace(compare.main) : leg ? journey(s, leg) : '';
+  const rest = compare
+    ? trace(compare.other)
+    : plan?.plan.legs
+        .filter((l) => l.job !== j.id)
+        .map((l) => journey(s, l))
+        .join('') || '';
   const day = s.jobs.filter((o) => o.date === date);
   const jobMarkers = new Map();
   for (const o of day) {
@@ -224,18 +228,32 @@ export function mapView(ctx, j, preview, expanded = false) {
         on = o.id === j?.id;
       const many = day.filter((r) => r.site === o.site);
       const actionId =
-        on && many.length > 1 ? many[(many.findIndex((v) => v.id === o.id) + 1) % many.length].id : o.id;
+        on && many.length > 1
+          ? many[(many.findIndex((v) => v.id === o.id) + 1) % many.length].id
+          : o.id;
+      const fresh = compare?.added.has(o.id),
+        missed = compare?.pending.has(o.id);
+      const mark = fresh ? '+' : missed ? '×' : '';
+      const state = fresh
+        ? compare.saved
+          ? t('Priradené', 'Booked')
+          : t('Návrh', 'Proposed')
+        : missed
+          ? t('Nezaradené', 'Unplaced')
+          : '';
       const marker = `${jobId(o.id)} · ${place(ctx, o.site)} · ${issue(ctx, o)}`;
-      return `<button type="button" class="pin state-${o.state} ${on ? 'is-current' : ''}" style="left:${stop.x / 7.2}%;top:${stop.y / 4.8}%" data-cmd="pin" data-id="${actionId}" title="${marker}" aria-label="${marker}${many.length > 1 ? t(' · ďalší zásah', ' · next job') : ''}" aria-pressed="${on}"><span>${o.state === 'done' && !on ? icon('tick', 13) : z(o.id, 3)}</span></button>`;
+      return `<button type="button" class="pin state-${o.state} ${on ? 'is-current' : ''} ${fresh ? 'fresh' : missed ? 'unplaced' : ''}" style="left:${stop.x / 7.2}%;top:${stop.y / 4.8}%" data-cmd="${compare ? 'shift-pin' : 'pin'}" data-id="${actionId}" title="${marker}" aria-label="${marker}${state ? ' · ' + state : ''}${many.length > 1 ? t(' · ďalší zásah', ' · next job') : ''}" aria-pressed="${on}"><span>${o.state === 'done' && !on ? icon('tick', 13) : mark + z(o.id, 3)}</span></button>`;
     })
     .join('');
   const depot = s.stops[0];
   const helpName = t('Zväčšiť mapu', 'Expand map');
-  const feed = leg
-    ? `<span class="route-lines">${icon('route', 16)} <b>${clock(leg.leave)}</b><span>${place(ctx, leg.from)} ${icon('next', 16)} ${place(ctx, leg.to)}</span></span><strong>${leg.minutes} min</strong>`
-    : `<span>${icon('map', 16)} ${s.book === 'sample' ? t('Modelové mesto Javorov', 'Javorov sample town') : t('Vlastná sieť miest', 'Your network')}</span><span>${t('Schéma', 'Schematic')}</span>`;
-  return `<section class="atlas${expanded ? ' expanded' : ''}" aria-label="${t('Mapa jázd', 'Route map')}">
-  <div class="paper-map">
+  const feed = compare
+    ? compare.foot
+    : leg
+      ? `<span class="route-lines">${icon('route', 16)} <b>${clock(leg.leave)}</b><span>${place(ctx, leg.from)} ${icon('next', 16)} ${place(ctx, leg.to)}</span></span><strong>${leg.minutes} min</strong>`
+      : `<span>${icon('map', 16)} ${s.book === 'sample' ? t('Modelové mesto Javorov', 'Javorov sample town') : t('Vlastná sieť miest', 'Your network')}</span><span>${t('Schéma', 'Schematic')}</span>`;
+  return `<section class="atlas${expanded ? ' expanded' : ''}${compare ? ' route-comparison' : ''}" aria-label="${t('Mapa jázd', 'Route map')}">
+  <div class="paper-map" ${compare && expanded ? `tabindex="0" role="region" aria-label="${helpName}"` : ''}>
    <div class="map-inner">
     <svg viewBox="0 0 720 480" aria-hidden="true" focusable="false">
       ${s.book === 'sample' ? terrain(key) : `<defs><pattern id="grid-${key}" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" stroke="#cad1c8" stroke-width="1.1" fill="none"/></pattern></defs><rect width="720" height="480" fill="url(#grid-${key})"/>`}
@@ -247,8 +265,8 @@ export function mapView(ctx, j, preview, expanded = false) {
     ${!jobMarkers.has(1) ? `<span aria-hidden="true" class="depot" style="left:${depot.x / 7.2}%;top:${depot.y / 4.8}%">${icon('stock', 15)}</span>` : ''}
     ${markers}
    </div>
-   ${expanded ? '' : square('map', helpName, 'zoom')}
+   ${expanded || compare ? '' : square('map', helpName, 'zoom')}
   </div>
-  <div class="map-foot">${feed}</div>
+  <div class="map-foot">${feed}${compare && !expanded ? square('shift-map', helpName, 'zoom') : ''}</div>
  </section>`;
 }

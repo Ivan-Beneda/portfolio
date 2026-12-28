@@ -31,6 +31,7 @@ import {
 import { detail, tentative, scheduleOptions } from './plan.mjs';
 import { routeSheet, eventDescription, replenishmentSheet } from './records.mjs';
 import { mapView } from './atlas.mjs';
+import { checkSheet, rulesSheet, shiftMap } from './shift.mjs';
 
 const field = (name, body, more = '') =>
   `<label class="field ${more}"><span>${name}</span>${body}</label>`;
@@ -146,8 +147,16 @@ function jobForm(ctx, j) {
   const { s } = ctx;
   const own = s.book === 'own';
   const first = ctx.cat.issues[0];
-  const data = { date: ctx.date, priority: 2, earliest: 480, latest: 960, duration: first.duration };
-  const places = s.stops.map((r) => option(r.id, label(r), own ? s.stops[1]?.id || 1 : 12)).join('');
+  const data = {
+    date: ctx.date,
+    priority: 2,
+    earliest: 480,
+    latest: 960,
+    duration: first.duration,
+  };
+  const places = s.stops
+    .map((r) => option(r.id, label(r), own ? s.stops[1]?.id || 1 : 12))
+    .join('');
   const tasks = ctx.cat.issues
     .map((r) => option(r.id, label(r) + ' · ' + skill(ctx, r.skill), first.id))
     .join('');
@@ -198,7 +207,10 @@ function materials(ctx, j, finish) {
          'Enter only what was used. Confirmation posts the issue, releases unused stock and closes this order.',
        )
      : j.state === 'waiting'
-       ? t('Na chýbajúci materiál ťa upozorní dispečing.', 'Dispatch flags shortages before booking.')
+       ? t(
+           'Na chýbajúci materiál ťa upozorní dispečing.',
+           'Dispatch flags shortages before booking.',
+         )
        : t('Po uložení sa prepočítajú rezervácie skladu.', 'Saving recalculates inventory holds.')
  }</p>`,
     finish ? t('Zaúčtovať a uzavrieť', 'Post and finish') : t('Uložiť materiál', 'Save parts'),
@@ -364,6 +376,8 @@ function note(ctx) {
         'Create your first job from Dispatch. Bookings start on quarter hours.',
       )}</li></ol>`;
   return `<div class="guide-body">${flow}
+ <h3>${t('Viac zásahov naraz', 'Several jobs at once')}</h3>
+ <p>${t('V Plánovači porovnaj čas a cenu najviac šiestich čakajúcich zásahov. Limit B sa vzťahuje na jazdu navyše za všetky posádky. Pred potvrdením skontroluj aj nezaradené zásahy.', 'Use Planner to compare timing and materials for up to six waiting jobs. Cap B applies to extra driving across all crews. Check unplaced jobs before confirming.')}</p>
  <h3>${t('Ako sa počíta presun', 'How travel works')}</h3>
  <p>${t(
    'Posádky začínajú aj končia v dielňach. Overuje sa odbornosť, okno práce, prestávka, cesta z predchádzajúceho zásahu aj presun na ďalší. Návrh uprednostní prvý možný termín, potom kratšiu jazdu.',
@@ -415,9 +429,23 @@ function books(ctx) {
 export function dialogContent(ctx, kind, id) {
   const j = find(ctx.s.jobs, id) || readyJob(ctx);
   const current =
-    ctx.s.book === 'sample' ? t('Cvičná zmena', 'Practice shift') : t('Vlastná prevádzka', 'Own desk');
+    ctx.s.book === 'sample'
+      ? t('Cvičná zmena', 'Practice shift')
+      : t('Vlastná prevádzka', 'Own desk');
   let heading, body;
   switch (kind) {
+    case 'shift-check':
+      heading = t('Kontrola plánu', 'Review shift');
+      body = checkSheet(ctx);
+      break;
+    case 'shift-rules':
+      heading = t('Ako porovnať plány', 'Comparing plans');
+      body = rulesSheet();
+      break;
+    case 'shift-map':
+      heading = t('Porovnanie trás', 'Route comparison');
+      body = shiftMap(ctx, true);
+      break;
     case 'replenish':
       heading = t('Čo doplniť do skladu', 'Restock list');
       body = replenishmentSheet(ctx);
@@ -490,7 +518,7 @@ export function dialogContent(ctx, kind, id) {
         draft: ctx.draft?.id === j.id ? ctx.draft : null,
       };
       const events = ctx.s.events
-        .filter((e) => e.job === j.id)
+        .filter((e) => e.job === j.id || e.slots?.some(([key]) => key === j.id))
         .slice(-5)
         .reverse();
       body = `<div class="work-detail"><div>${detail(selected, j, tentative(selected, j), true)}</div>

@@ -60,7 +60,18 @@ test('Each gameplay route offers its own film, matching poster and caption track
       sources.add(name);
       const file = (ext) => new URL('../public/' + name + '.' + ext, import.meta.url);
       const bytes = statSync(file('mp4')).size;
-      assert.ok(bytes > 50000 && bytes < 25 * 1024 * 1024, name);
+      // In the public checkout a recording can be the larger master.
+      // Keep the distribution cap for actual playback editions.
+      const compact = smallEdition('/' + name + '.mp4');
+      const master = originals[name];
+      if (compact && bytes === master?.[1]) {
+        const hash = createHash('sha256').update(readFileSync(file('mp4'))).digest('base64');
+        assert.equal('sha256-' + hash, master[2], name);
+        assert(bytes < 95_000_000, name);
+      } else {
+        assert.ok(bytes > 50000 && bytes < 25 * 1024 * 1024, name);
+      }
+      if (compact) assert(compact.file[1] > 50000 && compact.file[1] < 25 * 1024 * 1024, name);
       assert.equal(readFileSync(file('webp')).toString('ascii', 8, 12), 'WEBP');
       const tracks = ['sk', 'en'].map((lang) => readFileSync(file(lang + '.vtt'), 'utf8'));
       assert.notEqual(tracks[0], tracks[1]);

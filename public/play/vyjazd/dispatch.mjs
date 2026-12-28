@@ -5,6 +5,8 @@ export const CLASS = Object.freeze(['waiting', 'planned', 'travel', 'active', 'd
 export const GRID = Object.freeze({ start: 360, end: 1140, step: 15, rest: 30 });
 export const DEMO_LIMIT = 140;
 export const BOOK_LIMIT = 38;
+export const SHIFT_LIMIT = 6;
+export const MAX_DRIVE = 36 * (GRID.end - GRID.start);
 
 export class Issue extends Error {
   constructor(code, detail = {}) {
@@ -27,7 +29,9 @@ function minute(v, lo = GRID.start, hi = GRID.end) {
 function fields(o, keys) {
   requireThat(o !== null && typeof o === 'object' && !Array.isArray(o));
   const allowed = ['op', ...keys.split(' ')];
-  requireThat(Object.keys(o).length === allowed.length && allowed.every((k) => Object.hasOwn(o, k)));
+  requireThat(
+    Object.keys(o).length === allowed.length && allowed.every((k) => Object.hasOwn(o, k)),
+  );
 }
 export function lookup(rows, id) {
   const found = rows.find((row) => row.id === id);
@@ -166,7 +170,8 @@ export function inventory(s, except = 0) {
   const quantities = new Map(s.items.map((i) => [i.id, { ...i, onHand: 0, held: 0, free: 0 }]));
   for (const m of s.moves) quantities.get(m.item).onHand += m.delta;
   for (const j of s.jobs)
-    if (j.id !== except && reserving(j)) for (const [id, n] of j.parts) quantities.get(id).held += n;
+    if (j.id !== except && reserving(j))
+      for (const [id, n] of j.parts) quantities.get(id).held += n;
   for (const i of quantities.values()) i.free = i.onHand - i.held;
   return quantities;
 }
@@ -301,11 +306,73 @@ export function nextStep(s, j) {
   if (j.state === 'planned') {
     const first = shiftJobs(s, j.crew, j.date).find((o) => o.state !== 'done');
     if (first?.id !== j.id) return { error: 'turn', detail: { job: first.id } };
-    const busy = s.jobs.find((o) => o.crew === j.crew && (o.state === 'travel' || o.state === 'active'));
+    const busy = s.jobs.find(
+      (o) => o.crew === j.crew && (o.state === 'travel' || o.state === 'active'),
+    );
     if (busy) return { error: 'turn', detail: { job: busy.id } };
     return { op: 'depart' };
   }
   return j.state === 'travel' ? { op: 'begin' } : j.state === 'active' ? { op: 'finish' } : null;
+}
+
+// A proposal never contains edits to a live assignment or to the ledger.
+// Validate all legs on the resulting routes, not by inserting jobs one by
+// one. A new stop can make it possible to take a break between two drives.
+export function checkShift(cat, s, cmd) {
+  fields(cmd, 'book base date strategy cap slots extra cost wait');
+  const date = dateWithin(cmd.date, cat);
+  const strategy = integer(cmd.strategy, 1, 2);
+  const cap = integer(cmd.cap, 0, strategy === 2 ? MAX_DRIVE : 0);
+  requireThat(
+    integer(cmd.base, 0, Number.MAX_SAFE_INTEGER) === s.rev && cmd.book === s.book,
+    'preview',
+  );
+  requireThat(Array.isArray(cmd.slots) && cmd.slots.length && cmd.slots.length <= SHIFT_LIMIT);
+  const remaining = inventory(s);
+  const assignments = new Map(),
+    crews = new Map();
+  let extra = 0,
+    costCents = 0,
+    wait = 0;
+  const slots = cmd.slots.map((slot) => {
+    requireThat(Array.isArray(slot) && slot.length === 3);
+    const [id, crew, at] = slot;
+    const j = lookup(s.jobs, integer(id)),
+      c = lookup(s.crews, integer(crew));
+    minute(at);
+    requireThat(!assignments.has(id), 'duplicate');
+    requireThat(j.date === date, 'date');
+    requireThat(j.state === 'waiting', 'locked');
+    const skill = lookup(cat.issues, j.issue).skill;
+    requireThat(c.skills.includes(skill), 'skill', { skill });
+    requireThat(!absent(s, crew, date), 'absent');
+    requireThat(at >= j.earliest && at + j.duration <= j.latest, 'window');
+    if (!crews.has(crew)) crews.set(crew, { c, fixed: shiftJobs(s, crew, date) });
+    const { fixed } = crews.get(crew);
+    requireThat(!fixed.some((o) => locked(o) && o.at + o.duration > at), 'past');
+    for (const [item, n] of j.parts) {
+      const row = remaining.get(item);
+      row.free -= n;
+      requireThat(row.free >= 0, 'stock', { item, need: -row.free });
+    }
+    costCents += cost(s, j);
+    wait += at - j.earliest;
+    assignments.set(id, { ...j, crew, at, state: 'planned' });
+    return [id, crew, at];
+  });
+  const result = { ...s, jobs: s.jobs.map((j) => assignments.get(j.id) ?? j) };
+  for (const { c, fixed } of crews.values()) {
+    const plan = itinerary(result, c, shiftJobs(result, c.id, date));
+    extra += plan.driving - itinerary(s, c, fixed).driving;
+  }
+  requireThat(strategy !== 2 || extra <= cap, 'budget', { extra, cap });
+  requireThat(
+    integer(cmd.extra, 0, MAX_DRIVE) === extra &&
+      integer(cmd.cost, 0, Number.MAX_SAFE_INTEGER) === costCents &&
+      integer(cmd.wait, 0, MAX_DRIVE) === wait,
+    'preview',
+  );
+  return { jobs: result.jobs, entry: { date, strategy, cap, slots, extra, cost: costCents, wait } };
 }
 
 // Public commands have a closed vocabulary. A desktop book additionally
@@ -319,7 +386,11 @@ export function applyDemo(cat, s, cmd, stamp) {
   const event = { rev, op, at: stamp };
   let next = { ...s, rev };
   let moves = [];
-  if (op === 'new') {
+  if (op === 'shift') {
+    const { jobs, entry } = checkShift(cat, s, cmd);
+    next.jobs = jobs;
+    Object.assign(event, entry);
+  } else if (op === 'new') {
     fields(cmd, 'issue site duration earliest latest date priority parts');
     const fieldsOfJob = validWindow(cat, cmd);
     const site = lookup(s.stops, integer(cmd.site)).id;

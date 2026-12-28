@@ -241,3 +241,57 @@ body > *:not(#printed) {
 #printed .print-trip td:nth-child(4) {
   white-space: nowrap;
 }
+
+#printed .shift-paper + .shift-paper {
+  break-before: page;
+}
+#printed .shift-paper .print-trip {
+  break-inside: auto;
+}
+#printed .shift-paper .print-title b {
+  font:
+    11pt/1.3 Plex,
+    sans-serif;
+  text-align: right;
+}
+#printed .shift-paper .loading h3 {
+  break-after: avoid;
+}
+#printed .shift-paper .signatures {
+  break-inside: avoid;
+}
+#printed .shift-paper .loading th {
+  max-width: 46mm;
+}
+
+#printed .selection-print th:first-child,
+#printed .selection-print td:nth-child(3),
+#printed .selection-print td:nth-child(5),
+#printed .selection-print th:nth-child(3),
+#printed .selection-print th:nth-child(5) {
+  white-space: nowrap;
+}
+#printed .selection-print td:nth-child(2) {
+  width: 18%;
+}
+#printed .selection-print td:nth-child(5),
+#printed .selection-print th:nth-child(5) {
+  text-align: right;
+}
+#printed .selection-print,
+#printed .compare-print {
+  font-size: 9pt;
+}
+#printed .compare-print th:not(:first-child),
+#printed .compare-print td {
+  white-space: nowrap;
+  text-align: right;
+}
+#printed .compare-print .picked-plan th {
+  border-left: 2.5pt solid #b24717;
+}
+#printed .compare-print .picked-plan td,
+#printed .compare-print .picked-plan th {
+  font-weight: 650;
+  background: #ebf1ef;
+}

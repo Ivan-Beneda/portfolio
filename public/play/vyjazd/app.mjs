@@ -24,7 +24,8 @@ import {
   linkLine,
   line,
 } from './dialogs.mjs';
-import { report, exportCSV, exportBuyList, download } from './reports.mjs';
+import { editBatch, selectedPlan, planStatus, sealBatch } from './shift.mjs';
+import { report, exportCSV, exportBuyList, exportShift, download } from './reports.mjs';
 import { linkRoster } from './drag.mjs';
 
 const $ = (selector, parent = document) => parent.querySelector(selector);
@@ -110,6 +111,7 @@ new ResizeObserver(resize).observe(app);
 
 function idFor(el = document.activeElement) {
   if (!el) return '';
+  if (el.id && el.matches('[data-shift],#drive-cap')) return '#' + el.id;
   if (el.dataset.input) return `[data-input="${el.dataset.input}"]`;
   if (el.dataset.change) return `[data-change="${el.dataset.change}"]`;
   if (el.dataset.cmd)
@@ -129,7 +131,15 @@ function refreshLayout(target = '', keep = true) {
   const selector = target || idFor(active);
   const caret = active?.matches('input[type=search]') ? active.selectionStart : null;
   if (keep) {
-    for (const cls of ['.slips', '.gantt', '.queue', '.scroll-table', '.inspector', '.mast nav']) {
+    for (const cls of [
+      '.slips',
+      '.gantt',
+      '.queue',
+      '.scroll-table',
+      '.inspector',
+      '.mast nav',
+      '.matrix-list',
+    ]) {
       const el = $(cls, app);
       if (el) saved[cls] = [el.scrollLeft, el.scrollTop];
     }
@@ -304,6 +314,7 @@ function act(command) {
     const previous = mode;
     const target = modal.open ? backTo : idFor();
     closeSheet(false);
+    if (op === 'shift') sealBatch(ctx, state);
     ctx.s = state;
     ctx.draft = null;
     if (op === 'new') {
@@ -331,7 +342,11 @@ function act(command) {
             release: '.assign select',
           }[op]
         : null;
-    refreshLayout(follow || target, op !== 'new');
+    refreshLayout(
+      op === 'shift' ? '.settled [data-cmd=shift-reset]' : follow || target,
+      op !== 'new',
+    );
+    if (op === 'shift') $('.settled')?.scrollIntoView({ block: 'nearest' });
     if (job) bringSlotIntoView();
     if (ctx.view === 'plan' && op === 'new' && !embedded) window.scrollTo(0, 0);
     if (previous?.kind === 'detail' && job && ctx.view !== 'plan') drawSheet('detail', job.id);
@@ -359,7 +374,8 @@ function showReport(command, id) {
   window.print();
 }
 window.addEventListener('beforeprint', () => {
-  if (ctx.s && !printed.firstChild) printed.innerHTML = report(ctx, 'print-day');
+  if (ctx.s && !printed.firstChild)
+    printed.innerHTML = report(ctx, ctx.view === 'shift' ? 'print-shift' : 'print-day');
 });
 window.addEventListener('afterprint', () => printed.replaceChildren());
 const laneClick = linkRoster(app, ctx, selected, act, notify);
@@ -401,6 +417,41 @@ function plot(grid, e) {
   );
   sketch(ctx, form);
 }
+function refreshBatch(action, id, target = '') {
+  if (ctx.view !== 'shift' || ctx.busy) return;
+  editBatch(ctx, action, id);
+  refreshLayout(target);
+  const el = document.activeElement;
+  if (action === 'page' || action === 'reset') {
+    const list = $('.matrix-list');
+    if (list) list.scrollTop = 0;
+  }
+  if (action === 'focus') {
+    const row = $('.matrix-row.on');
+    const list = $('.matrix-list');
+    if (row && list) {
+      const r = row.getBoundingClientRect(),
+        l = list.getBoundingClientRect();
+      if (r.bottom > l.bottom) list.scrollTop += r.bottom - l.bottom;
+      if (r.top < l.top) list.scrollTop -= l.top - r.top;
+    }
+  }
+  const caseFile = $('.case-file');
+  if (caseFile) caseFile.scrollTop = 0;
+  if (target && el && el !== document.body)
+    el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  $('#shift-status').textContent =
+    action === 'focus' || action === 'crew' ? $('.case-file')?.innerText || '' : planStatus(ctx);
+}
+function pendingLimit() {
+  const input = $('#drive-cap');
+  if (!input || ctx.view !== 'shift') return false;
+  return !input.checkValidity() || input.valueAsNumber !== ctx.batch.cap;
+}
+function applyLimit(form) {
+  if (ctx.busy || ctx.view !== 'shift' || !form?.reportValidity()) return;
+  refreshBatch('cap', form.elements.cap.valueAsNumber, '#mode-2');
+}
 document.addEventListener('click', (event) => {
   if (ctx.busy) return;
   const grid = event.target.closest('[data-grid]');
@@ -410,6 +461,60 @@ document.addEventListener('click', (event) => {
   const { cmd, to } = el.dataset,
     id = Number(el.dataset.id || 0);
   switch (cmd) {
+    case 'shift-alert':
+      return refreshBatch('focus', id, '.decision');
+    case 'shift-page':
+      return refreshBatch('page', id, '.matrix-list');
+    case 'shift-clear':
+      return refreshBatch('clear', 0, '[data-cmd=shift-select]');
+    case 'shift-select':
+      return refreshBatch('select', 0, '[data-cmd=shift-clear]');
+    case 'shift-reset':
+      return refreshBatch('reset', 0, '#mode-1');
+    case 'shift-cap':
+      return refreshBatch('cap', id, '#mode-2');
+    case 'shift-focus':
+    case 'shift-step':
+    case 'shift-pin':
+    case 'shift-bar': {
+      const wasOpen = modal.open;
+      if (wasOpen) closeSheet(false);
+      return refreshBatch(
+        'focus',
+        id,
+        wasOpen || cmd === 'shift-step' || (cmd === 'shift-bar' && innerWidth <= 845)
+          ? '.decision'
+          : '',
+      );
+    }
+    case 'shift-crew':
+      return refreshBatch('crew', id, innerWidth <= 845 ? '.decision' : '');
+    case 'shift-map':
+    case 'shift-rules':
+      return drawSheet(cmd);
+    case 'shift-write':
+      if (
+        mode?.kind === 'shift-check' &&
+        ctx.batch?.source === ctx.s &&
+        !ctx.batch.saved &&
+        mode.command
+      )
+        return act(mode.command);
+      return;
+    case 'shift-check':
+    case 'shift-csv':
+    case 'print-shift':
+      if (pendingLimit()) {
+        focus($('#drive-cap'), true);
+        return notify(t('Najprv použi nový limit pre B.', 'Apply the new cap for B first.'), true);
+      }
+      if (cmd === 'shift-csv') return exportShift(ctx);
+      if (cmd === 'print-shift') return showReport(cmd, 0);
+      if (!ctx.batch?.saved && selectedPlan(ctx).command) {
+        drawSheet('shift-check');
+        mode.command = selectedPlan(ctx).command;
+      }
+      return;
     case 'retry':
       return location.reload();
     case 'switch':
@@ -513,7 +618,8 @@ document.addEventListener('click', (event) => {
       ctx.item = id;
       ctx.moreMoves = false;
       refreshLayout();
-      if (innerWidth < 900 && !embedded) $('.stock-layout aside')?.scrollIntoView({ block: 'nearest' });
+      if (innerWidth < 900 && !embedded)
+        $('.stock-layout aside')?.scrollIntoView({ block: 'nearest' });
       return;
     case 'moves':
       ctx.moreMoves = !ctx.moreMoves;
@@ -535,12 +641,14 @@ document.addEventListener('click', (event) => {
 
 document.addEventListener('submit', (e) => {
   e.preventDefault();
+  if (e.target.hasAttribute('data-limit')) return applyLimit(e.target);
   if (!ctx.busy && e.target.checkValidity()) act(asCommand(ctx, e.target));
 });
 document.addEventListener('change', (e) => {
   const el = e.target;
   if (ctx.busy || !el.matches('select,input')) return;
   const { value, form } = el;
+  if (el.dataset.shift) return refreshBatch(el.dataset.shift, Number(el.dataset.id || value));
   switch (el.dataset.change) {
     case 'date':
       if (el.checkValidity()) moveDateTo(value);
@@ -582,6 +690,11 @@ document.addEventListener('change', (e) => {
 document.addEventListener('input', (e) => {
   const el = e.target;
   if (ctx.busy) return;
+  if (el.id === 'drive-cap') {
+    if (ctx.batch) ctx.batch.input = el.value;
+    el.form.classList.toggle('pending', pendingLimit());
+    return;
+  }
   if (el.dataset.input) {
     if (el.dataset.input === 'queue') ctx.search = el.value;
     else {

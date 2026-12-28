@@ -439,8 +439,8 @@ const labels = {
     'The mountain mills have fallen silent. Three story endings shape Ada’s flight home.',
   ],
   priehrada: [
-    'Prievoz po búrke stojí. Odraz strely hliadky, spusti čerpadlá a otvor cestu cez priehradu.',
-    'A storm has stopped the ferry. Deflect patrol fire, restart the pumps and open the crossing.',
+    'Jedným hákom strhni pancier zo žeriava a rozhodni, čo Ema odvezie na druhý breh.',
+    'Use the grappling hook to strip the crane’s armour and decide what Ema takes across the lake.',
   ],
   copperwake: [
     'Pip nesie posledný lúč rána. Plachti medzi hvezdárňami a doruč obálku skôr, než sa údolie prebudí.',
@@ -551,7 +551,7 @@ const topics = {
     'fyzika dráha obežná planéta prestup vesmír physics planet trajectory launch rendezvous Hohmann',
   'island-lab': 'mapy terén 3D',
   'atlas-forge': 'sprites textúry atlas',
-  priehrada: '3D FPS first person shooter strieľačka akcia Spillway Brezová prievoz Godot',
+  priehrada: '3D FPS first person shooter strieľačka akcia Spillway Brezová prievoz Posledná pošta navijak žeriav hák grapple hook mailboat crane Godot',
   meshledger: 'glb gltf asset geometry triangles 3D modely optimalizácia siete CSV CLI',
   'montio-workflow': 'partneri simulácia provízie výplata',
   'ink-trail':
@@ -559,7 +559,7 @@ const topics = {
   rezia:
     'program podujatí replika skúška svetlá zvuk pokyny stage desk crew rehearsal rundown show Windows Go SQLite',
   vyjazd:
-    'servis dispečing sklad plán výjazdy posádky dielňa SQLite Windows stock service crew dispatch',
+    'servis dispečing sklad plán výjazdy posádky dielňa plánovač zmeny trasy materiál SQLite Windows stock service crew dispatch shift planner route driving',
   crates: 'lesná dráha lanovka cable freight puzzle puzzle game',
   dielna: 'cenová ponuka služby pdf zákazky varianty odovzdanie quote handover workshop',
   dvorna: 'reservation booking kalendár prenájom ics ateliér presun termínu photography studio',

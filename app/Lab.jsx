@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import { Film } from './Film.jsx';
 import { footage, originals } from '../lib/films.js';
+import { preferredFilm } from '../lib/collection-media.js';
 
 // Shortcuts open an independent tab so trying a scenario keeps the current
 // session (for example an unfinished game) in the embedded player.
@@ -50,7 +51,7 @@ const shortcuts = {
   switchboard: [Cpu, '&job=3', 'Stratený klon', 'Missing clone'],
   'echo-crossing': [Moon, '&room=13', 'Začať Príliv svetiel', 'Play Tide of Lights'],
   rezia: [MonitorPlay, '&view=crew&team=4', 'Monitor obrazovej réžie', 'Video department monitor'],
-  vyjazd: [Box, '&view=stock', 'Sklad materiálu', 'Materials store'],
+  vyjazd: [Route, '&view=shift', 'Plánovač zmeny', 'Shift planner'],
   vetrisko: [BookOpen, '&story=1', 'Režim príbehu pre novú cestu', 'Story mode for a new journey'],
   meshledger: [Box, '&model=tram', 'Električka 47', 'Tram 47'],
   'harbor-shift': [Moon, '&night=1&shift=9', 'Nočná zmena', 'Night watch'],
@@ -192,6 +193,17 @@ export function Lab({ p, t, en }) {
               {t('Preložiť príbeh', 'Translate a story')}
             </a>
           )}
+          {p.id === 'vyjazd' && (
+            <a
+              className="labShortcut"
+              target="_blank"
+              rel="noopener noreferrer"
+              href={src + '&view=stock'}
+            >
+              <Box aria-hidden="true" />
+              {t('Sklad materiálu', 'Materials store')}
+            </a>
+          )}
           {p.id === 'meshledger' && (
             <a
               className="labShortcut"
@@ -318,7 +330,11 @@ export function Footage({ p, t }) {
   const routes = recordings.map(([, sk, en]) => t(sk, en));
   const hasRoutes = recordings.length > 1;
   const [picked, selectRoute] = useState(
-    ['copperwake', 'protisvit'].includes(p.id) && t(false, true) ? 1 : 0,
+    () => {
+      if (p.id === 'copperwake' && t(false, true)) return 1;
+      const primary = preferredFilm(p, t(false, true));
+      return Math.max(0, recordings.findIndex(([id]) => id === primary));
+    },
   );
   const index = picked < recordings.length ? picked : 0;
   const filename = recordings[index][0];

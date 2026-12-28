@@ -50,7 +50,8 @@ for (const [width, height, lang, still] of [
     await p.goto(new URL('/?p=cabin&lang=' + lang, root).href, { waitUntil: 'domcontentloaded' });
     await p.locator('[data-ready=yes]').waitFor();
     await p.evaluate(() => document.fonts.ready);
-    assert.equal(p.frames().length, 1);
+    // Count project embeds only. The hosting service can insert a blank 1 × 1 frame.
+    assert.equal(await p.locator('[data-ready=yes] iframe').count(), 0);
     assert.deepEqual(seen, []);
     assert.equal(await p.locator('.seasonPhoto').count(), 2);
     assert.equal(await p.locator('.seasonPhoto img').nth(1).getAttribute('src'), '/cabin.webp');
@@ -69,12 +70,8 @@ for (const [width, height, lang, still] of [
       '/play/blue-hour/?lang=' + lang + '&view=trail&time=blue',
     );
     const frame = await (await holder.elementHandle()).contentFrame();
-    const ready = async () =>
-      frame.waitForFunction(
-        () =>
-          document.body?.dataset.ready === 'true' &&
-          document.body.getAttribute('aria-busy') === 'false',
-      );
+    // The hosting service can delay the first navigation past about:blank.
+    const ready = () => frame.locator('body[data-ready=true][aria-busy=false]').waitFor();
     await ready();
     assert.equal(await frame.title(), lang === 'en' ? 'Blue Hour' : 'Modrá hodina');
     assert.equal(await frame.locator('#digits').innerText(), '16:55');
@@ -119,7 +116,7 @@ for (const [width, height, lang, still] of [
     await check();
     if (output) await capture('winter', await holder.screenshot());
     await activate(frame.locator('#next'));
-    await frame.waitForFunction(() => document.body.dataset.view === 'front');
+    await frame.locator('body[data-view=front]').waitFor();
     await ready();
     await activate(frame.locator('#photo'));
     const [x, y] = phone ? [9, 16] : [16, 9];
@@ -165,11 +162,11 @@ for (const [width, height, lang, still] of [
     await activate(exit);
     await button.waitFor();
     await p.waitForFunction(() => document.activeElement?.dataset.start === 'winter');
-    assert.equal(p.frames().length, 1);
+    assert.equal(await p.locator('[data-ready=yes] iframe').count(), 0);
     assert.ok(frame.isDetached());
     await activate(button);
     await p.frameLocator('.cottageLive iframe').locator('body[data-ready=true]').waitFor();
-    assert.equal(p.frames().length, 2);
+    assert.equal(await p.locator('[data-ready=yes] iframe').count(), 1);
     await activate(exit);
     await button.waitFor();
     assert.deepEqual(issues, []);

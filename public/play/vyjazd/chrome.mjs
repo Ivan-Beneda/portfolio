@@ -2,7 +2,8 @@ import { moveDate } from './dispatch.mjs';
 import { t, daystring, dayLimits, viewLabel, button, square, icon } from './ui.mjs';
 import { dispatch } from './plan.mjs';
 import { jobs, stock, crews, history } from './records.mjs';
-export const routes = { plan: dispatch, jobs, crews, stock, history };
+import { shift } from './shift.mjs';
+export const routes = { plan: dispatch, shift, jobs, crews, stock, history };
 function header(ctx) {
   const model = ctx.s.book === 'sample';
   const name = model ? t('Cvičná zmena', 'Practice shift') : t('Vlastná prevádzka', 'Own desk');
@@ -59,6 +60,15 @@ function daybar(ctx) {
   ${detail}
   <span class="push"></span>
   <div class="day-actions">
+    ${
+      ctx.view === 'shift'
+        ? `<span class="shift-tools">
+       ${button('shift-rules', `<span>${t('Pravidlá', 'Rules')}</span>`, 'help', `aria-label="${t('Pravidlá plánovania', 'Planner rules')}"`, 'text-btn')}
+       ${button('print-shift', `<span>${t('Listy A4', 'A4 sheets')}</span>`, 'print', `aria-label="${t('Listy A4 pre posádky', 'A4 sheets for crews')}"`, 'text-btn')}
+       ${button('shift-csv', '<span>CSV</span>', 'export', `aria-label="${t('Rozpis do CSV', 'Schedule CSV')}"`, 'text-btn')}
+    </span>`
+        : ''
+    }
     ${ctx.sandbox ? '' : square('refresh', t('Obnoviť údaje', 'Refresh data'), 'refresh')}
     ${button('new', `<span>${t('Nový zásah', 'New job')}</span>`, 'add', `aria-label="${t('Nový zásah', 'New job')}"`, 'main create-job')}
   </div>

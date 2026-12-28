@@ -74,7 +74,9 @@ function callList(ctx, j) {
   const day = s.jobs.filter((o) => o.date === ctx.date);
   const waiting = day.filter((o) => o.state === 'waiting');
   let rows = (ctx.list === 'all' ? day : waiting).filter((o) =>
-    normal([o.id, o.asset, issue(ctx, o), place(ctx, o.site)].join(' ')).includes(normal(ctx.search)),
+    normal([o.id, o.asset, issue(ctx, o), place(ctx, o.site)].join(' ')).includes(
+      normal(ctx.search),
+    ),
   );
   rows = rows.sort((a, b) =>
     a.state === 'waiting' && b.state !== 'waiting'
@@ -329,10 +331,10 @@ const percent = (n) => Math.round((n / total) * 100000) / 1000 + '%';
 function pos(at, length) {
   return `left:${percent(at - GRID.start)};width:${percent(length)}`;
 }
-function row(ctx, c, j, p) {
+function row(ctx, c, j, p, compare) {
   const { s, date } = ctx;
   const off = absent(s, c.id, date);
-  const selected = c.id === (p?.crew || j?.crew);
+  const selected = c.id === (compare?.crew || p?.crew || j?.crew);
   const jobs = shiftJobs(s, c.id, date);
   const actual = itinerary(s, c, jobs);
   const work = actual.work;
@@ -349,7 +351,18 @@ function row(ctx, c, j, p) {
     .join('');
   const bars = jobs
     .map((o) => {
+      const added = compare?.added.has(o.id);
+      const inbound = actual.legs.find((l) => l.job === o.id);
+      const note =
+        t('Odchod ', 'Leave ') +
+        clock(inbound.leave) +
+        ' · ' +
+        inbound.minutes +
+        ' min · ' +
+        (added && !compare.saved ? t('Návrh', 'Proposed') : status(o.state));
+      const compact = assignedWindow(o) + ' · ' + jobId(o.id) + ' ' + place(ctx, o.site);
       const caption =
+        (added ? (compare.saved ? t('Priradené', 'Booked') : t('Návrh', 'Proposed')) + ' · ' : '') +
         String(o.id) +
         ' ' +
         place(ctx, o.site) +
@@ -359,18 +372,32 @@ function row(ctx, c, j, p) {
         assignedWindow(o) +
         ' · ' +
         status(o.state);
-      return `<button type="button" title="${caption}" aria-label="${caption}" class="bar state-${o.state}${o.id === j?.id ? ' bar-current' : ''}" data-cmd="job" data-id="${o.id}" style="${pos(o.at, o.duration)}" ${o.state === 'planned' ? 'draggable="true"' : ''}>
-    <span>${o.state === 'done' ? icon('tick', 13) : o.state === 'active' ? '<i></i>' : ''}<b>${o.id}</b> <em>${place(ctx, o.site)}</em></span>
+      return `<button type="button" title="${caption}" aria-label="${compare ? compact + ' ' + note + ' · ' + issue(ctx, o) : caption}" class="bar state-${o.state}${added ? ' proposed-bar' : ''}${o.id === j?.id ? ' bar-current' : ''}" data-cmd="${compare ? 'shift-bar' : 'job'}" data-id="${o.id}" style="${pos(o.at, o.duration)}" ${!compare && o.state === 'planned' ? 'draggable="true"' : ''}>
+    <span>${o.state === 'done' ? icon('tick', 13) : o.state === 'active' ? '<i></i>' : ''}<b>${added ? '+' : ''}${o.id}</b> <em>${place(ctx, o.site)}</em></span>
+    ${compare ? `<small class="compact-stop"><b>${compact}</b> ${note}</small>` : ''}
     </button>`;
     })
     .join('');
   let ghost = '';
+  if (compare && !compare.saved) {
+    ghost = compare.companion.slots
+      .filter(([id, crew, at]) => {
+        if (crew !== c.id) return false;
+        const here = jobs.find((o) => o.id === id);
+        return !here || here.at !== at;
+      })
+      .map(
+        ([id, , at]) =>
+          `<span class="peer-time" style="${pos(at, find(s.jobs, id).duration)}" aria-hidden="true"></span>`,
+      )
+      .join('');
+  }
   if (selected && p && (j.crew !== p.crew || p.at !== j.at) && !p.error) {
     ghost = `<div class="ghost" style="${pos(p.at, j.duration)}" aria-hidden="true">${j.id}</div>
      <span class="drive trial-drive" style="${pos(p.entry.leave, p.entry.minutes)}"></span>`;
   }
   return `<div class="line ${selected ? 'matched' : ''}${off ? ' holiday' : ''}">
-  <button type="button" class="crew" title="${tip}" data-cmd="crew" data-id="${c.id}">
+  <button type="button" class="crew" title="${tip}" data-cmd="${compare ? 'shift-crew' : 'crew'}" data-id="${c.id}">
     <span class="crew-code">${z(c.id)}</span><span class="crew-name"><b>${label(c)}</b>
     <small>${off ? t('Voľno', 'Off duty') : range(c.start, c.end)}</small></span><span class="skills">${c.skills.map((k) => icon(k, 17)).join('')}</span></button>
   <div class="lane" data-row="${c.id}">
@@ -378,34 +405,37 @@ function row(ctx, c, j, p) {
      off
        ? `<span class="leave">${t('Voľno', 'Off duty')}</span>`
        : `
-   <div class="lane-select" aria-hidden="true" data-row="${c.id}" data-cmd="lane" title="${guide}"></div>
+   ${compare ? '' : `<div class="lane-select" aria-hidden="true" data-row="${c.id}" data-cmd="lane" title="${guide}"></div>`}
    ${night}${c.rest ? `<span class="rest" style="${pos(c.rest, GRID.rest)}" title="${range(c.rest, c.rest + GRID.rest)}"></span>` : ''}
    ${drives}${bars}${ghost}`
    }
+   ${compare ? `<span class="compact-duty">${off ? t('Voľno', 'Off duty') : `<span>${c.rest ? t('Prestávka ', 'Break ') + range(c.rest, c.rest + GRID.rest) : t('Bez prestávky', 'No break')}</span><b>${jobs.length ? t('Návrat ', 'Return ') + clock(actual.back) : t('Bez jázd', 'No trips')}</b>`}</span>` : ''}
   </div>
-  <span class="crew-work" title="${booked} · ${t('Čistá práca bez jázd', 'Service time excluding drives')}">${off ? '—' : duration(work)}</span>
+  <span class="crew-work" title="${booked} · ${t('Čistá práca bez jázd', 'Service time excluding drives')}">${compare ? `<span class="compact-work">${t('Práca', 'Labour')}</span>` : ''}${off ? '—' : duration(work)}</span>
  </div>`;
 }
-export function timeline(ctx, j, p) {
+export function timeline(ctx, j, p, compare = null) {
   const { s } = ctx;
   let ticks = '';
-  for (let i = GRID.start; i < GRID.end; i += 60) ticks += `<span>${z(i / 60)}<small>:00</small></span>`;
-  const use = !p?.error && p && (p.crew !== j.crew || p.at !== j.at);
-  return `<section class="roster" aria-labelledby="crew-head">
-  <header><h2 id="crew-head">${t('Plán posádok', 'Crew roster')}</h2>
+  for (let i = GRID.start; i < GRID.end; i += 60)
+    ticks += `<span>${z(i / 60)}<small>:00</small></span>`;
+  const use = compare?.added.size || (!p?.error && p && (p.crew !== j.crew || p.at !== j.at));
+  return `<section class="roster${compare ? ' comparison-roster' : ''}" aria-labelledby="crew-head">
+  <header><h2 id="crew-head">${compare ? compare.letter + ' · ' : ''}${t('Plán posádok', 'Crew roster')}</h2>
     <div class="legend">
-      ${use ? `<span><i class="swatch swatch-new"></i>${t('Návrh', 'Proposed')}</span>` : ''}
+      ${use ? `<span><i class="swatch swatch-new"></i>${compare?.saved ? t('Priradené', 'Booked') : t('Návrh', 'Proposed')}</span>` : ''}
+      ${compare && !compare.saved ? `<span><i class="swatch swatch-peer"></i>${t('Iný čas v ', 'Different in ')}${compare.peer}</span>` : ''}
       <span><i class="swatch swatch-here"></i>${t('V teréne', 'In field')}</span>
       <span><i class="swatch swatch-plan"></i>${t('V pláne', 'Booked')}</span>
       <span><i class="swatch swatch-done"></i>${t('Hotovo', 'Complete')}</span>
       <span><i class="swatch swatch-drive"></i>${t('Presun', 'Drive')}</span>
       <span><i class="swatch swatch-rest"></i>${t('Prestávka', 'Break')}</span>
     </div>
-    ${square('print-day', t('Vytlačiť denný plán', 'Print roster'), 'print')}</header>
+    ${square(compare ? 'print-shift' : 'print-day', compare ? t('Listy posádok A4', 'A4 crew sheets') : t('Vytlačiť denný plán', 'Print roster'), 'print')}</header>
    <div class="gantt" role="region" aria-label="${t('Plán od 6.00 do 19.00', 'Schedule from 06:00 to 19:00')}" tabindex="0">
     <div class="grid-sheet">
      <div class="line time-axis"><span>${t('Posádka', 'Crew')}</span><div>${ticks}</div><span>${t('Práca', 'Labour')}</span></div>
-     ${s.crews.map((c) => row(ctx, c, j, p)).join('') || `<p class="blank">${t('Zatiaľ tu nie sú posádky.', 'No crews yet.')}</p>`}
+     ${s.crews.map((c) => row(ctx, c, j, p, compare)).join('') || `<p class="blank">${t('Zatiaľ tu nie sú posádky.', 'No crews yet.')}</p>`}
     </div>
    </div>
   <div class="drag-readout" hidden></div>

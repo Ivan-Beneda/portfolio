@@ -103,6 +103,7 @@ for (const [id, english, recording = id] of [
   ['sachta', true],
   ['protisvit', false],
   ['protisvit', true, 'protisvit-en'],
+  ['priehrada', false, 'priehrada-mail'],
 ]) {
   test(
     recording + ' · smaller copy, rejected original, live switch preserving position',
@@ -168,7 +169,7 @@ for (const [id, english, recording = id] of [
         await video.evaluate((v) => (v.muted = true));
         await click(frame.locator('.filmStart'));
         await isPlaying();
-        if (id === 'protisvit') {
+        if (id === 'protisvit' || id === 'priehrada') {
           assert.equal(
             await video.evaluate(
               (v) => [...v.textTracks].find((k) => k.mode === 'showing')?.language,
@@ -177,7 +178,7 @@ for (const [id, english, recording = id] of [
           );
           assert.equal(
             await frame.locator('.routeFilms button[aria-pressed=true]').innerText(),
-            english ? 'English gameplay' : 'Hra po slovensky',
+            id === 'priehrada' ? 'Posledná pošta' : english ? 'English gameplay' : 'Hra po slovensky',
           );
           assert.equal(await video.getAttribute('poster'), '/' + recording + '.webp');
           // The player swaps in a blob URL so an Edge client can seek. Check

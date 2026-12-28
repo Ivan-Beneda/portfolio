@@ -146,7 +146,8 @@ test('Loan QR carries only samples. Resume, change language, return and reset', 
 test('Cottage delays the external WebGL scene until activated, then unloads it', async () => {
   const p = await pageFor('cabin');
   try {
-    assert.equal(p.frames().length, 1);
+    // Count project embeds only. The hosting service can insert a blank 1 × 1 frame.
+    assert.equal(await p.locator('[data-ready=yes] iframe').count(), 0);
     await p.locator('.launchStudy').click();
     await p.locator('.cottageLive iframe').waitFor();
     const live = p.frameLocator('.cottageLive iframe').frameLocator('iframe[src*="wallpaper"]');
@@ -160,7 +161,7 @@ test('Cottage delays the external WebGL scene until activated, then unloads it',
     ]);
     await p.locator('.launchStudy').waitFor();
     assert.equal(await p.locator('.cottageLive iframe').count(), 0);
-    assert.equal(p.frames().length, 1);
+    assert.equal(await p.locator('[data-ready=yes] iframe').count(), 0);
   } finally {
     await p.close();
   }

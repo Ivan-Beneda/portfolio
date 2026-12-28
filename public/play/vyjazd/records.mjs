@@ -138,7 +138,8 @@ export function movementPanel(ctx, item) {
     .reverse();
   const locks = ctx.s.jobs.filter(
     (j) =>
-      ['travel', 'active', 'planned'].includes(j.state) && j.parts.some((line) => line[0] === item.id),
+      ['travel', 'active', 'planned'].includes(j.state) &&
+      j.parts.some((line) => line[0] === item.id),
   );
   const u = unit(ctx, item.unit);
   const count = ctx.moreMoves ? changes.length : 8;
@@ -265,7 +266,8 @@ export function crewRows(ctx) {
 }
 export function crews(ctx) {
   const rows = crewRows(ctx);
-  const filters = ctx.s.book === 'own' ? button('crew-new', t('Pridať posádku', 'Add crew'), 'add') : '';
+  const filters =
+    ctx.s.book === 'own' ? button('crew-new', t('Pridať posádku', 'Add crew'), 'add') : '';
   const { s } = ctx;
   return `<section class="book-list">${toolbar(ctx, filters, t('Posádka alebo odbornosť', 'Crew or skill'))}
  ${page(
@@ -326,6 +328,18 @@ export function eventDescription(ctx, e) {
   switch (e.op) {
     case 'new':
       return rawSite(e.site) + ' · ' + e.date;
+    case 'shift':
+      return [
+        e.date,
+        e.strategy === 1
+          ? t('A · Skoré termíny', 'A · Early starts')
+          : t('B · Limit jazdy', 'B · Drive cap') + ' ' + e.cap + ' min',
+        '+' + e.extra + ' min',
+        t('Materiál ', 'Materials ') + money(e.cost),
+        e.slots
+          .map(([key, id, at]) => jobId(key) + ' ' + localCrew(ctx, id) + ' ' + clock(at))
+          .join(', '),
+      ].join(' · ');
     case 'plan':
       return (
         (e.oldCrew ? localCrew(ctx, e.oldCrew) + ' ' + clock(e.oldTime) + ' → ' : '') +
@@ -365,7 +379,9 @@ export function eventRows(ctx) {
   return ctx.s.events
     .filter(
       (e) =>
-        (!ctx.historyId || e.job === ctx.historyId) &&
+        (!ctx.historyId ||
+          e.job === ctx.historyId ||
+          e.slots?.some(([key]) => key === ctx.historyId)) &&
         contains(ctx, [e.job ? jobId(e.job) : '', eventName(e.op), eventDescription(ctx, e)]),
     )
     .slice()
@@ -393,7 +409,7 @@ export function history(ctx) {
      (
        e,
      ) => `<tr><td class="mono">${number(e.rev)}</td><td>${stamp(e.at)}</td><th scope="row">${eventName(e.op)}</th>
- <td>${e.job ? button('detail', jobId(e.job), '', `data-id="${e.job}"`, 'text-btn') : '—'}</td>
+ <td>${e.job ? button('detail', jobId(e.job), '', `data-id="${e.job}"`, 'text-btn') : e.slots ? `<span class="shift-event">${e.slots.map(([key]) => button('detail', jobId(key), '', `data-id="${key}"`, 'text-btn')).join(' ')}</span>` : '—'}</td>
  <td>${esc(eventDescription(ctx, e))}</td></tr>`,
    )
    .join('')}</tbody></table></div>`,

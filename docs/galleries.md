@@ -8,7 +8,9 @@ The viewer now accepts a short, single-finger release on the same visible button
 
 ## Looking through the collection
 
-On [Priehrada](https://ivan-beneda.vezen.chatgpt.site/?p=priehrada&lang=en), open **Gallery**, jump to the fourth image and zoom in on the return shot. On [Meshledger](https://ivan-beneda.vezen.chatgpt.site/?p=meshledger&lang=en), compare the geometry under a wheel in the wireframe view. The captions are available in English and Slovak.
+On [Priehrada](https://ivan-beneda.vezen.chatgpt.site/?p=priehrada&lang=en), open **Gallery**, jump to image nine and zoom in on the shot reflected at the crane’s eye. On [Meshledger](https://ivan-beneda.vezen.chatgpt.site/?p=meshledger&lang=en), compare the geometry under a wheel in the wireframe view. The captions are available in English and Slovak.
+
+For [Výjazd](https://ivan-beneda.vezen.chatgpt.site/?p=vyjazd&lang=en), the first three images compare crew routes and start times. All thirteen views were captured again in English, including the two phone layouts and the vertical roster. The [integration test](../tests/dispatch.cjs) follows the actual gallery paths before opening the planner.
 
 ## Controls
 

@@ -27,6 +27,8 @@ import {
 } from './ui.mjs';
 import { jobRows, stockRows, crewRows, eventRows, eventDescription } from './records.mjs';
 
+import { batch, selectedPlan, letter, strategyName, reasonText } from './shift.mjs';
+
 const field = (s, id) => local(find(s, id).label);
 const work = (ctx, j) => field(ctx.cat.issues, j.issue);
 const place = (ctx, id) => field(ctx.s.stops, id);
@@ -109,7 +111,7 @@ export function table(ctx, moves = 0) {
           e.rev,
           stamp(e.at),
           eventName(e.op),
-          e.job ? jobId(e.job) : '',
+          e.job ? jobId(e.job) : e.slots?.map(([id]) => jobId(id)).join(', ') || '',
           eventDescription(ctx, e),
         ]),
       ];
@@ -231,7 +233,7 @@ function top(ctx, label, code, day) {
  <div class="print-title"><h1>${label}</h1><b>${code}</b></div>`;
 }
 function foot(ctx) {
-  return `<footer><span>Výjazd 1.0 / ${t('Revízia', 'Revision')} ${ctx.s.rev}</span>
+  return `<footer><span>Výjazd 1.1 / ${t('Revízia', 'Revision')} ${ctx.s.rev}</span>
  <span>${ctx.s.book === 'sample' ? t('Vymyslené údaje · cvičný výtlačok', 'Fictional data · sample copy') : t('Miestna evidencia', 'Local records')}</span></footer>`;
 }
 function detailBlock(key, value) {
@@ -361,7 +363,220 @@ function roster(ctx, id) {
    'Drive times are estimates for the configured network. Only confirmed bookings appear.',
  )}</p>${foot(ctx)}</article>`;
 }
+function printState(ctx) {
+  return batch(ctx).saved
+    ? t('Potvrdené', 'Confirmed')
+    : t('Náhľad bez rezervácie', 'Preview only, no holds');
+}
+const orderState = (ctx, p, j) =>
+  p.slots.some(([id]) => id === j.id)
+    ? batch(ctx).saved
+      ? t('Priradené', 'Booked now')
+      : t('Návrh', 'Proposed')
+    : status(j.state);
+
+export function shiftTable(ctx) {
+  const p = selectedPlan(ctx),
+    d = batch(ctx);
+  const columns = [
+    t('Stav rozpisu', 'Schedule status'),
+    t('Kniha', 'Book'),
+    t('Revízia', 'Revision'),
+    t('Dátum', 'Date'),
+    t('Plán', 'Plan'),
+    t('Limit jazdy navyše v min', 'Extra drive cap min'),
+    t('Číslo posádky', 'Crew no.'),
+    t('Posádka', 'Crew'),
+    t('Začiatok zmeny', 'Shift start'),
+    t('Koniec zmeny', 'Shift end'),
+    t('Začiatok prestávky', 'Break start'),
+    t('Koniec prestávky', 'Break end'),
+    t('Zásah', 'Job'),
+    t('Stav', 'Status'),
+    t('Priorita', 'Priority'),
+    t('Práca', 'Work'),
+    t('Z miesta', 'From'),
+    t('Na miesto', 'To'),
+    t('Trasa', 'Route'),
+    t('Odchod', 'Leave'),
+    t('Príchod', 'Arrival'),
+    t('Presun v min', 'Drive min'),
+    t('Okno od', 'Window from'),
+    t('Okno do', 'Window to'),
+    t('Začiatok práce', 'Work starts'),
+    t('Koniec práce', 'Work ends'),
+    t('Čakanie od začiatku okna v min', 'Wait from window opening min'),
+    t('Materiál nových termínov v centoch', 'New slot materials in cents'),
+    t('Obmedzenie', 'Constraint'),
+  ];
+  const base = [
+    printState(ctx),
+    ctx.s.book,
+    ctx.s.rev,
+    d.date,
+    letter(d.mode) + ' · ' + strategyName(d.mode),
+    p.strategy === 2 ? p.cap : '',
+  ];
+  const rows = [columns];
+  for (const row of p.routes) {
+    const { crew, plan } = row;
+    const shift = [
+      crew.id,
+      local(crew.label),
+      clock(crew.start),
+      clock(crew.end),
+      crew.rest ? clock(crew.rest) : '',
+      crew.rest ? clock(crew.rest + 30) : '',
+    ];
+    for (const leg of plan.legs) {
+      const j = find(plan.jobs, leg.job);
+      rows.push([
+        ...base,
+        ...shift,
+        j ? jobId(j.id) : '',
+        j ? orderState(ctx, p, j) : t('Návrat', 'Return'),
+        j?.priority || '',
+        j ? work(ctx, j) : '',
+        place(ctx, leg.from),
+        place(ctx, leg.to),
+        leg.nodes.map((id) => place(ctx, id)).join(' / '),
+        clock(leg.leave),
+        clock(leg.leave + leg.minutes),
+        leg.minutes,
+        j ? clock(j.earliest) : '',
+        j ? clock(j.latest) : '',
+        j ? clock(j.at) : '',
+        j ? clock(j.at + j.duration) : '',
+        j ? j.at - j.earliest : '',
+        j && p.slots.some(([key]) => key === j.id) ? cost(ctx.s, j) : '',
+        '',
+      ]);
+    }
+  }
+  for (const j of d.queue) {
+    if (p.slots.some(([key]) => key === j.id)) continue;
+    const reason = p.excluded.get(j.id);
+    const name =
+      {
+        stock: t('Sklad', 'Stock'),
+        shared: t('Spoločná zásoba', 'Shared stock'),
+        skill: t('Odbornosť', 'Skill'),
+        absent: t('Voľno', 'Day off'),
+        time: t('Termín', 'Timing'),
+        cap: t('Limit jazdy', 'Drive cap'),
+        together: t('Limit skupiny', 'Combined cap'),
+        priority: t('Poradie', 'Priority order'),
+      }[reason?.code] || t('Mimo výberu', 'Not selected');
+    const required = reason?.code === 'cap' ? reason.minimum : reason?.all;
+    rows.push([
+      ...base,
+      ...Array(6).fill(''),
+      jobId(j.id),
+      status('waiting'),
+      j.priority,
+      work(ctx, j),
+      '',
+      place(ctx, j.site),
+      '',
+      '',
+      '',
+      '',
+      clock(j.earliest),
+      clock(j.latest),
+      '',
+      '',
+      '',
+      '',
+      name + (Number.isFinite(required) ? ' +' + required + ' min' : ''),
+    ]);
+  }
+  return rows;
+}
+export function exportShift(ctx) {
+  const d = batch(ctx);
+  download(
+    new Blob([csv(shiftTable(ctx))], { type: 'text/csv;charset=utf-8' }),
+    `Vyjazd-${ctx.s.book}-${d.date}-${letter(d.mode)}-${d.saved ? 'confirmed' : 'preview'}-r${ctx.s.rev}.csv`,
+  );
+}
+function comparisonRows(ctx) {
+  const d = batch(ctx);
+  return `<h3>${d.saved ? t('Porovnanie pred potvrdením', 'Comparison before booking') : t('Porovnanie návrhov', 'Proposal comparison')}</h3>
+  <table class="compare-print">
+  ${headings([t('Stratégia', 'Strategy'), t('Nové', 'New'), t('Súrne', 'Urgent'), t('Čakanie', 'Wait'), t('Jazda navyše', 'Extra driving'), t('Materiál', 'Materials')])}
+  <tbody>${d.options
+    .map(
+      (p) => `<tr class="${p.strategy === d.mode ? 'picked-plan' : ''}">
+    <th scope="row">${letter(p.strategy)} · ${strategyName(p.strategy)}${p.strategy === 2 ? ' (+' + p.cap + ' min)' : ''}</th>
+    <td>${p.slots.length}</td><td>${p.rank[0]}</td>
+    <td>${p.wait} min</td><td>+${p.extra} min</td><td>${money(p.cost)}</td>
+   </tr>`,
+    )
+    .join('')}</tbody></table>`;
+}
+function crewRowsForPrint(ctx) {
+  const p = selectedPlan(ctx);
+  const served = p.routes.filter((r) => r.plan.jobs.length);
+  if (!served.length) return '';
+  return `<h3>${t('Rozpis posádok', 'Crew summary')} · ${letter(p.strategy)}</h3>
+  <table class="compare-print">
+   ${headings([t('Posádka', 'Crew'), t('Služba', 'Shift'), t('Prestávka', 'Break'), t('Práca', 'Work'), t('Jazda', 'Driving'), t('Návrat', 'Return')])}
+   <tbody>${served
+     .map(
+       ({ crew, plan }) => `<tr><th scope="row">${z(crew.id)} · ${label(crew)}</th>
+    <td>${range(crew.start, crew.end)}</td><td>${crew.rest ? range(crew.rest, crew.rest + 30) : '—'}</td>
+    <td>${duration(plan.work)}</td><td>${plan.driving} min</td><td>${clock(plan.back)}</td>
+   </tr>`,
+     )
+     .join('')}</tbody></table>`;
+}
+function crewSheets(ctx) {
+  const d = batch(ctx),
+    p = selectedPlan(ctx),
+    sheet = { ...ctx, s: p.after };
+  const tag =
+    letter(d.mode) + ' · ' + strategyName(d.mode) + (d.mode === 2 ? ' (+' + d.cap + ' min)' : '');
+  const title = printState(ctx);
+  const intro = `<article class="shift-paper">${top(ctx, t('Plán zmeny', 'Shift plan'), tag, d.date)}
+ <section class="summary-print"><h2>${title}</h2><p>${t('Nové termíny', 'New slots')} ${p.slots.length} / ${d.ids.length} · ${t('Jazda', 'Driving')} ${d.matrix.baseline} → ${p.driving} min · ${t('Materiál nových termínov', 'New slot materials')} ${money(p.cost)}</p></section>
+ ${comparisonRows(ctx)}
+ <h3>${t('Vybrané zásahy', 'Selected jobs')} · ${letter(d.mode)}</h3>
+ <table class="selection-print">${headings([t('Zásah', 'Job'), t('Miesto', 'Site'), t('Časové okno', 'Window'), t('Posádka a čas / obmedzenie', 'Crew and slot / constraint'), t('Materiál', 'Materials')])}
+ <tbody>${
+   d.queue
+     .filter((j) => d.ids.includes(j.id))
+     .map((j) => {
+       const placed = find(p.after.jobs, j.id);
+       const reason = p.excluded.get(j.id);
+       return `<tr><th scope="row">${jobId(j.id)}</th><td>${esc(place(ctx, j.site))}</td><td>${jobWindow(j)}</td>
+    <td>${reason ? reasonText(ctx, j, reason) : esc(team(ctx, placed.crew)) + ' · ' + assignedWindow(placed)}</td>
+    <td>${reason ? '—' : money(cost(ctx.s, j))}</td></tr>`;
+     })
+     .join('') || `<tr><td colspan="5">${t('Žiadne vybrané zásahy', 'No jobs selected')}</td></tr>`
+ }</tbody></table>
+ ${crewRowsForPrint(ctx)}
+ <h3>${t('Časy a rozsah', 'Scope and timing')}</h3>
+ <p>${t('Mimo výberu', 'Outside selection')} · ${d.queue.length - d.ids.length} · ${t('Čakanie zaradených od začiatku okien', 'Placed jobs, wait from window opening')} · ${p.wait} min</p>
+ <p>${t('Časy jazdy vychádzajú zo zadanej siete. Cena nezahŕňa jazdu ani prácu. Ďalšie listy obsahujú aj pôvodné úlohy posádok.', 'Driving times use the supplied network. Prices exclude driving and labour. Crew sheets include original bookings.')}</p>
+ ${foot(ctx)}</article>`;
+  const pages = p.routes
+    .filter((row) => row.plan.jobs.length)
+    .map(({ crew, plan, added }) => {
+      const fresh = plan.jobs.filter((j) => p.slots.some(([id]) => id === j.id));
+      return `<article class="shift-paper">${top(ctx, t('List posádky', 'Crew sheet'), letter(d.mode) + ' / ' + z(crew.id), d.date)}
+    <section class="summary-print"><h2>${title}</h2>
+    <p>${tag} · ${t('Návrat', 'Return')} ${clock(plan.back)} · ${t('Jazda navyše', 'Extra driving')} +${added} min</p>
+    <p>${t('Nové termíny', 'New slots')} · ${fresh.map((j) => jobId(j.id)).join(', ') || '—'}</p></section>
+    ${route(sheet, crew)}${loadingList(sheet, crew.id)}${foot(ctx)}</article>`;
+    });
+  return intro + pages.join('');
+}
 export function report(ctx, kind, id) {
-  const html = kind === 'print-job' ? sheet(ctx, id) : roster(ctx, kind === 'print-crew' ? id : 0);
+  const html =
+    kind === 'print-shift'
+      ? crewSheets(ctx)
+      : kind === 'print-job'
+        ? sheet(ctx, id)
+        : roster(ctx, kind === 'print-crew' ? id : 0);
   return html.replace(/[\u2011-\u2015]/g, '-');
 }
