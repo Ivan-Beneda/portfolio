@@ -19,12 +19,12 @@ const matches = (cut, filter) =>
   filter === 'all' || (filter === 'games' ? cut.p.type === 1 : cut.p.type !== 1);
 const plainClick = (e) =>
   !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && e.button === 0;
-function still({ p }) {
+function still({ p }, en) {
   const keys = screenshots[p.id].map(([key]) => key);
   const preferred =
     p.companion?.poster?.split('/').at(-1).split('.')[0] ||
     (p.id === 'ember' || p.id === 'luna' ? 'play' : 'cover');
-  return thumbnailUrl(p.id, keys.includes(preferred) ? preferred : keys[0]);
+  return thumbnailUrl(p.id, keys.includes(preferred) ? preferred : keys[0], en);
 }
 
 export function Screening({ programme, cut, onChoose, t, en }) {
@@ -229,7 +229,7 @@ export function Screening({ programme, cut, onChoose, t, en }) {
                 >
                   <span className="filmMini">
                     <img
-                      src={still(item)}
+                      src={still(item, en)}
                       alt=""
                       width="96"
                       height="54"

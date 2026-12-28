@@ -230,7 +230,14 @@ export function Film({ src, label, poster, t, controller, children, master, orig
               ) : (
                 <>
                   <CirclePlay aria-hidden="true" />
-                  {t('Prehrať záznam', 'Play recording')}
+                  {original === 'protisvit' || original === 'protisvit-en' ? (
+                    <strong className="flashNotice">
+                      {t('Prehrať záznam', 'Play recording')}
+                      <small>{t('Obsahuje jasné záblesky', 'Contains bright flashes')}</small>
+                    </strong>
+                  ) : (
+                    t('Prehrať záznam', 'Play recording')
+                  )}
                   {master && (
                     <small>
                       GitHub ·{' '}

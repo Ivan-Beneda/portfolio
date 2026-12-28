@@ -264,7 +264,9 @@ export function Footage({ p, t }) {
   const recordings = footage[p.id] || [[p.id, p.title, p.title]];
   const routes = recordings.map(([, sk, en]) => t(sk, en));
   const hasRoutes = recordings.length > 1;
-  const [picked, selectRoute] = useState(p.id === 'copperwake' && t(false, true) ? 1 : 0);
+  const [picked, selectRoute] = useState(
+    ['copperwake', 'protisvit'].includes(p.id) && t(false, true) ? 1 : 0,
+  );
   const index = picked < recordings.length ? picked : 0;
   const filename = recordings[index][0];
   return (
@@ -314,7 +316,7 @@ export function Footage({ p, t }) {
               src={'/' + filename + '.sk.vtt'}
               srcLang="sk"
               label="Slovenčina"
-              default={index > 0 && t(true, false)}
+              default={(index > 0 || p.id === 'protisvit') && t(true, false)}
             />
             <track
               kind="captions"

@@ -18,7 +18,7 @@ A two-page field guide to open data and UCM links to the Nitra district comparis
 
 The city brief is available in [Slovak](https://ivan-beneda.vezen.chatgpt.site/Ivan-Beneda-Trnava-sk.pdf) and [English](https://ivan-beneda.vezen.chatgpt.site/Ivan-Beneda-Trnava-en.pdf). Open [Trnky](https://ivan-beneda.vezen.chatgpt.site/?p=minitrnava-lab&lang=en) for a 52-second walkthrough with captions, a single-use QR demo and six printable cards. The film uses captures of the simulation, a pointer overlay, a synthesised score and a permanent link to a fresh application in place of the temporary pass.
 
-Browse [games](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=games#projekty), [apps and tools](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=apps#projekty), [web projects](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=web#projekty), [Windows downloads](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=windows#projekty), [projects for Trnava](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=trnava#projekty), [Slovakia](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=slovensko#projekty), [UCM](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=ucm#projekty) or [all 43 projects](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=all#projekty).
+Browse [games](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=games#projekty), [apps and tools](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=apps#projekty), [web projects](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=web#projekty), [Windows downloads](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=windows#projekty), [projects for Trnava](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=trnava#projekty), [Slovakia](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=slovensko#projekty), [UCM](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=ucm#projekty) or [all 47 projects](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=all#projekty).
 
 ## Where to start
 
@@ -31,7 +31,7 @@ Browse [games](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=games#projek
 
 ## Project galleries
 
-Open **Gallery** on any project for a closer look. The 46 galleries contain 330 captures with Slovak and English descriptions. Use the arrow buttons or swipe between images. Select a detail to enlarge it, then drag to pan. Escape returns focus to the control that opened the gallery. [Keyboard shortcuts and publishing checks](docs/galleries.md) cover the full viewer.
+Open **Gallery** on any project for a closer look. The 47 galleries show 339 images in each language. Protisvit has nine separate English captures with the translated in-game interface. The full collection contains 348 images. Use the arrow buttons or swipe between images. Select a detail to enlarge it, then drag to pan. Escape returns focus to the control that opened the gallery. [Keyboard shortcuts and publishing checks](docs/galleries.md) cover the full viewer.
 
 [Game interface design](docs/GAME-INTERFACES.md) covers the different ways the games show objectives, feedback and controls. The [recording menu](lib/films.js) lets visitors choose a campaign or skip a story ending. This repository keeps the full-resolution MP4s. The site includes compact H.264 editions for longer films. For selected recordings the player fetches a pinned copy from this repository only on play. Subtitles, the game and stills remain on the site. [How the patrol and survey films were made](docs/PATROL-AND-SURVEY.md).
 
@@ -40,6 +40,7 @@ Open **Gallery** on any project for a closer look. The 46 galleries contain 330 
 | Project | Try it | Source | Windows |
 | --- | --- | --- | --- |
 | [Vetrisko](https://ivan-beneda.vezen.chatgpt.site/?p=vetrisko&lang=en) | Explore the mills, choose one of three endings and follow the signal to the watch bell. | [Unity 6.7, C#, Blender, UI Toolkit](https://github.com/Ivan-Beneda/vetrisko) | [Release](https://github.com/Ivan-Beneda/vetrisko/releases/latest) |
+| [Protisvit](https://ivan-beneda.vezen.chatgpt.site/?p=protisvit&lang=en) | Catch a shot with a pulse of light or turn a mirror and let it travel. Recover six negatives in a closed gallery. | [Unreal Engine 5.9, C++, Blender](https://github.com/Ivan-Beneda/protisvit) | [Windows 1.0.0](https://github.com/Ivan-Beneda/protisvit/releases/tag/v1.0.0) |
 | [Šachta](https://ivan-beneda.vezen.chatgpt.site/?p=sachta&lang=en) | Rescue three people underground and find the source of a fourth voice. | [Unreal Engine 5.9, C++, Blender](https://github.com/Ivan-Beneda/sachta) | [Release](https://github.com/Ivan-Beneda/sachta/releases/latest) |
 | [Priehrada](https://ivan-beneda.vezen.chatgpt.site/?p=priehrada&lang=en) | Deflect patrol fire and restore power. In Night Watch choose a tool kit and one of two routes. | [Godot 4.7, GDScript, Blender](https://github.com/Ivan-Beneda/priehrada) | [Release](https://github.com/Ivan-Beneda/priehrada/releases/latest) |
 | [Harbor Shift](https://ivan-beneda.vezen.chatgpt.site/?p=harbor-shift&lang=en) | Balance two loads in Counterweight. Each of the three campaigns has twelve puzzles. | [Unreal Engine 5.9, C++, WebAssembly, Blender](https://github.com/Ivan-Beneda/harbor-shift) | [Release](https://github.com/Ivan-Beneda/harbor-shift/releases/latest) |
@@ -125,7 +126,7 @@ npm run test:campaigns
 
 The optional `npm run test:recordings` opens the pinned public videos after a play action. That suite requires an internet connection.
 
-Use `CHANNEL=msedge` when testing with an installed Microsoft Edge browser. The browser test checks game interactions, keyboard controls, level sharing, the language switch, imports, audio, downloads and layout at four viewport widths. Set `PORT` to test a different loopback port. For the project and screening suites, set `QA_BASE` and `BASE_URL` to the local URL with a trailing slash. The integrated browser and API suites write only to the loopback database. The [embed suite](tests/embeds.cjs) opens the 30 independent web builds inside their project pages on desktop and a phone-sized viewport. It checks language, geometry and initial loading in both languages. These checks need WebGL 2 for the 3D games and a connection for the original cottage scene.
+Use `CHANNEL=msedge` when testing with an installed Microsoft Edge browser. The browser test checks game interactions, keyboard controls, level sharing, the language switch, imports, audio, downloads and layout at four viewport widths. Set `PORT` to test a different loopback port. For the project and screening suites, set `QA_BASE` and `BASE_URL` to the local URL with a trailing slash. The integrated browser and API suites write only to the loopback database. The [embed suite](tests/embeds.cjs) opens the 32 independent web builds inside their project pages on desktop and a phone-sized viewport. It checks language, geometry and initial loading in both languages. These checks need WebGL 2 for the 3D games and a connection for the original cottage scene.
 
 The [art pipeline checks](tests/paint.cjs) follow a custom sprite through the editor, exported files and Ember Run. For [Meshledger and Montio](tests/dispatch-tools.cjs) point `QA_BASE` at a running worker. These checks exercise the actual Go module and two sample receipts in independent browser contexts.
 
@@ -143,7 +144,7 @@ The [film notes](docs/FILMS.md) identify each source cut and how to inspect the 
 
 ## Link previews
 
-The [Open Graph](https://ogp.me/) fields and large-image metadata are rendered on the server for every collection and project in Slovak and English. There are 65 distinct 1200 × 630 share images across 108 localized pages. This fits [LinkedIn's image guidance](https://www.linkedin.com/help/linkedin/answer/a521928). The gallery continues to use smaller WebP files.
+The [Open Graph](https://ogp.me/) fields and large-image metadata are rendered on the server for every collection and project in Slovak and English. There are 68 distinct 1200 × 630 share images across 114 localized project and collection pages. This fits [LinkedIn's image guidance](https://www.linkedin.com/help/linkedin/answer/a521928). The gallery continues to use smaller WebP files.
 
 After updating a title, technology list or screenshot, run `node scripts/previews.mjs` in the public repository with Playwright and a browser installed. The [builder](scripts/previews.mjs) renders existing portfolio graphics and bundled fonts with networking disabled. To preview one image outside the public directory use `node scripts/previews.mjs sample-previews view-gamedev-sk.jpg`. Run `npm test` afterwards. The [URL mapping](lib/previews.js) recognises only projects and collections from the catalogue. Unknown collection names use the home preview.
 

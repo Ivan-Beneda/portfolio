@@ -41,20 +41,22 @@ test('Public gallery captures and thumbnails are in the bilingual manifest', () 
         assert.ok(label.trim().length > 8, id + ' ' + name);
         assert.doesNotMatch(label, /[@<>]|https?:|file:|[a-z]:[\\/]|[\r\n]/i);
       }
-      const url = screenshotUrl(id, name);
-      assert.ok(!shots.has(url), url);
-      shots.add(url);
-      image(url);
-      const small = thumbnailUrl(id, name);
-      assert.ok(!thumbs.has(small), small);
-      thumbs.add(small);
-      const thumbBytes = image(small);
-      assert.ok(thumbBytes < 65000, small);
-      if (i < 3) previewBytes += thumbBytes;
+      for (const english of id === 'protisvit' ? [false, true] : [false]) {
+        const url = screenshotUrl(id, name, english);
+        assert.ok(!shots.has(url), url);
+        shots.add(url);
+        image(url);
+        const small = thumbnailUrl(id, name, english);
+        assert.ok(!thumbs.has(small), small);
+        thumbs.add(small);
+        const thumbBytes = image(small);
+        assert.ok(thumbBytes < 65000, small);
+        if (i < 3) previewBytes += thumbBytes;
+      }
     }
     assert.ok(previewBytes < 150000, id + ' oversized preview strip');
   }
-  assert.equal(shots.size, 330);
+  assert.equal(shots.size, 348);
   assert.equal(thumbs.size, shots.size);
   for (const [dir, allowed] of [
     ['screens', shots],

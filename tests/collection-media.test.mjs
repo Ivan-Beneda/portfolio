@@ -57,6 +57,28 @@ test('One primary recording per filmed project with a choice of cuts', () => {
   assert.equal(timecode(0), '0:00');
   assert.equal(timecode(60), '1:00');
 });
+test('Protisvit defaults to the localized Windows footage in both catalogues', () => {
+  for (const [t, id] of [
+    [sk, 'protisvit'],
+    [en, 'protisvit-en'],
+  ]) {
+    const entries = programme(collection(t), t).filter((f) => f.p.id === 'protisvit');
+    assert.deepEqual(
+      entries.filter((f) => f.primary).map((f) => f.id),
+      [id],
+    );
+    assert.deepEqual(
+      entries.map((f) => f.id),
+      ['protisvit', 'protisvit-en'],
+    );
+    for (const entry of entries) {
+      assert.equal(entry.web, false);
+      assert.equal(entry.video, '/' + entry.id + '.mp4');
+      assert.equal(entry.original, entry.id);
+      assert.equal(entry.poster, '/' + entry.id + '.webp');
+    }
+  }
+});
 test('All programme posters, subtitle tracks and durations belong to the released files', () => {
   for (const item of films) {
     const { id, poster, video, length, master, caption } = item;

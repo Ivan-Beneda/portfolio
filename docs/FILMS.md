@@ -81,6 +81,14 @@ Run `node --test tests/cinema.cjs` with `QA_BASE` set to the preview URL. Set `C
 
 These are silent Edge captures with separate Slovak and English captions. The updated per-project recordings are pinned to [their source commit](https://github.com/Ivan-Beneda/portfolio/commit/a38c779cb5b5a24eec2da46015c1d3d5a40a5fa2). The player verifies each file before using it. The game and tools work independently of the recordings.
 
+## Two visits to the Solstice Gallery
+
+The [Slovak](../public/protisvit.mp4) and [English](../public/protisvit-en.mp4) cuts are separate 35.2-second recordings. Each begins at the atrium and passes through the six halls of Protisvit. The HUD, tickets and menus come from the running game. The two sets of nine stills were captured separately too.
+
+Both films start from the [1.0 Windows release](https://github.com/Ivan-Beneda/protisvit/releases/tag/v1.0.0) and use scripted player input with the engine’s stereo mix. The edit uses the same cuts in the two runs. Story cards are optional WebVTT tracks in both languages and the player warns about bright flashes before playback. The original-resolution option fetches a 1920 × 1080 copy pinned to [this commit](https://github.com/Ivan-Beneda/portfolio/commit/f9144b01e59f10d281aadbcee3ec68449379c638). The site starts with a 960 × 540 copy. The recording menu lets the viewer change the language inside the recorded game independently of the caption language.
+
+[Verification and limits](https://github.com/Ivan-Beneda/protisvit/blob/main/Docs/Verification.md) cover the normal launcher, scripted controls, settings, end states and input devices still requiring a physical check. The camera movements were automated. Sound is from the game, with no added music.
+
 ## Design references
 
 The short selection and immediate gameplay follow the portfolio advice from [ScreenSkills](https://www.screenskills.com/starting-your-career/building-your-portfolio/build-your-games-portfolio/) and [Riot Games](https://www.riotgames.com/en/portfolio-and-reel-suggestions). Each project links on to implementation details, following [Epic’s advice for programming candidates](https://www.epicgames.com/site/earlycareers/career-paths?lang=en). These are editorial references. No artwork or game footage from those sources appears in the films.

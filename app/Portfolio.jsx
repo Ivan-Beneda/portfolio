@@ -41,7 +41,7 @@ import { Screening } from './Screening.jsx';
 import {
   artwork,
   cardPath,
-  filmId,
+  preferredFilm,
   filmPath,
   programme,
   timecode,
@@ -84,6 +84,7 @@ const studioSections = [
     label: ['Hry na vyskúšanie', 'Playable games'],
     list: [
       'vetrisko',
+      'protisvit',
       'sachta',
       'copperwake',
       'snowline-47',
@@ -421,10 +422,14 @@ function Card({ p, t, en, eager, selected, order = [] }) {
 }
 
 const showcase = {
-  games: ['vetrisko', 'sachta', 'numerion', 'copperwake', 'priehrada'],
+  games: ['vetrisko', 'protisvit', 'numerion', 'copperwake', 'priehrada'],
   tools: ['montio-workflow', 'minitrnava-lab', 'atlas-obci'],
 };
 const labels = {
+  protisvit: [
+    'Nájdi v galérii šesť negatívov. Jediným zábleskom môžeš zastaviť strelu aj otvoriť cestu cez zrkadlá.',
+    'Find six negatives in a gallery after dark. A single flash can stop a shot or open a path through mirrors.',
+  ],
   sachta: [
     'V bani zostali traja ľudia. Prečo sa vo vysielačke ozýva štvrtý hlas?',
     'Three people are trapped underground. Why is there a fourth voice on the radio?',
@@ -511,6 +516,8 @@ const collect = (p, name) => {
   }
 };
 const topics = {
+  protisvit:
+    '3D FPS príbehová strieľačka puzzle galéria slnovrat projektor záblesk zrkadlo fotografie first person shooter mirrors photography gallery solstice',
   sachta:
     '3D príbehová adventúra baňa vozík Unreal Engine C++ puzzle exploration mine adventure first person fox líška štvrtý hlas fourth voice',
   'snowline-47': '3D vlak tram železnica adventúra rpg príbeh adventure railway story',
@@ -1134,10 +1141,11 @@ function Detail({ p, t, en, map, projects, order, demo, onStep }) {
     <main id="detail-main" className="wrap detail">
       <div className="backStrip">
         <ReturnLink order={order} t={t} en={en} />
-        {filmId(p) && (
-          <a href={filmPath(filmId(p), en)} className="watchThis">
+        {preferredFilm(p, en) && (
+          <a href={filmPath(preferredFilm(p, en), en)} className="watchThis">
             <Clapperboard aria-hidden="true" />
-            {t('Pozrieť video', 'Watch video')} <time>{timecode(duration[filmId(p)])}</time>
+            {t('Pozrieť video', 'Watch video')}{' '}
+            <time>{timecode(duration[preferredFilm(p, en)])}</time>
           </a>
         )}
       </div>
@@ -1376,7 +1384,7 @@ export default function Portfolio({ id, en, map, view, picks, seed, watch }) {
                 key={key}
                 href={
                   key === 'screening'
-                    ? filmPath(playing?.id || (p && filmId(p)) || 'vetrisko', en)
+                    ? filmPath(playing?.id || (p && preferredFilm(p, en)) || 'vetrisko', en)
                     : key === 'gamedev'
                       ? cataloguePath(en, 'gamedev')
                       : (p ||

@@ -1014,6 +1014,17 @@ footer a {
   height: 21px;
   flex-shrink: 0;
 }
+.filmStart .flashNotice {
+  display: grid;
+  gap: 0.1em;
+  text-align: left;
+  font-weight: inherit;
+  line-height: 1.35;
+}
+.filmStart .flashNotice small {
+  color: inherit;
+  font: 600 0.82rem/1.35 var(--sans, sans-serif);
+}
 .filmStart b {
   font-family: var(--mono);
 }

@@ -32,7 +32,7 @@ export function Screens({ p, t, viewer }) {
             onClick={(e) => viewer.current.open(i, e.currentTarget)}
           >
             <img
-              src={thumbnailUrl(p.id, name)}
+              src={thumbnailUrl(p.id, name, t(false, true))}
               alt={t(sk, en)}
               loading="lazy"
               decoding="async"
@@ -134,7 +134,7 @@ function Viewer({ p, frames, viewer, t }) {
     // A thumbnail can load after the next key press. Keep the requested
     // magnification and centre on the new image once its ratio is known.
     if (ratio < 0) return;
-    anchor.current = ratio ? point ?? centre() : middle;
+    anchor.current = ratio ? (point ?? centre()) : middle;
     zoom(Math.max(1, Math.min(MAX, value)));
   }
   function toggle(e) {
@@ -319,7 +319,7 @@ function Viewer({ p, frames, viewer, t }) {
             >
               <img
                 key={frame[0] + ':' + attempt}
-                src={screenshotUrl(p.id, frame[0])}
+                src={screenshotUrl(p.id, frame[0], t(false, true))}
                 alt={caption}
                 draggable="false"
                 onLoad={(e) =>
@@ -383,7 +383,7 @@ function Viewer({ p, frames, viewer, t }) {
                   onClick={() => select(pos)}
                 >
                   <img
-                    src={thumbnailUrl(p.id, name)}
+                    src={thumbnailUrl(p.id, name, t(false, true))}
                     width="74"
                     height="44"
                     alt=""

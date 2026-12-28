@@ -58,7 +58,7 @@ async function ready(page, id, en = false) {
 async function check(p, id, i, en = false, scale = 1) {
   const [key, sk, english] = screenshots[id][i],
     label = en ? english : sk,
-    src = screenshotUrl(id, key);
+    src = screenshotUrl(id, key, en);
   const img = p.locator('.proofSurface[aria-busy=false] .proofImage img[src="' + src + '"]');
   await img.waitFor();
   await img.evaluate((i) => i.decode());
@@ -132,7 +132,7 @@ for (const en of [false, true])
       const thumbs = page.locator('.proofSample img');
       assert.deepEqual(
         await thumbs.evaluateAll((nodes) => nodes.map((i) => i.getAttribute('src'))),
-        frames.slice(0, 3).map(([k]) => thumbnailUrl(id, k)),
+        frames.slice(0, 3).map(([k]) => thumbnailUrl(id, k, en)),
       );
       await thumbs.evaluateAll((nodes) =>
         Promise.all(
