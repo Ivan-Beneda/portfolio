@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="sk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="referrer" content="no-referrer" />
+    <title>SWITCHBOARD 07</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./panel.css" />
+    <script defer src="./service.js"></script>
+  </head>
+  <body>
+    <main id="app">
+      <header id="head"></header>
+      <div class="bench">
+        <section id="worktop">
+          <div id="surface">
+            <div id="picture" tabindex="0" role="group">
+              <canvas id="model" aria-hidden="true"></canvas>
+              <div id="diagram" aria-hidden="true"></div>
+              <div id="leaders" aria-hidden="true"></div>
+              <div id="loading"></div>
+            </div>
+            <div id="controls"></div>
+          </div>
+          <div id="caps" role="group"></div>
+          <div id="tray"></div>
+        </section>
+        <section id="cabinet">
+          <article id="ticket"></article>
+          <section id="meter"></section>
+        </section>
+      </div>
+      <footer id="footer"></footer>
+      <div id="spoken" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
+      <dialog aria-labelledby="modalTitle" id="modal"></dialog>
+      <noscript>Na simuláciu treba JavaScript. / Enable JavaScript to run this simulation.</noscript>
+    </main>
+  </body>
+</html>

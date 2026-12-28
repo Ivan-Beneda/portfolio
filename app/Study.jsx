@@ -16,6 +16,7 @@ import {
 import { screenshotUrl, screenshots } from '../lib/screens.js';
 import { Share } from './ui.jsx';
 import StarAtlas from './StarAtlas.jsx';
+import { Lab } from './Lab.jsx';
 import { Qr } from './Picks.jsx';
 import {
   attach,
@@ -29,7 +30,8 @@ import {
 } from '../lib/examples.js';
 
 function Viewer({ p, viewer, t, index = 0, display, children }) {
-  const shots = screenshots[p.id];
+  // The assembly exercise below uses only the two original Unity captures.
+  const shots = p.id === 'clockwork' ? screenshots[p.id].slice(0, 2) : screenshots[p.id];
   const [file, sk, en] = shots[index],
     description = t(sk, en);
   function switchTo(n) {
@@ -59,7 +61,16 @@ function Viewer({ p, viewer, t, index = 0, display, children }) {
           className="openStudy"
           aria-label={name}
           aria-haspopup="dialog"
-          onClick={(e) => viewer.current.open(index, e.currentTarget, display)}
+          onClick={(e) =>
+            viewer.current.open(
+              index,
+              e.currentTarget,
+              display &&
+                ((next) => {
+                  if (next >= 0 && next < shots.length) display(next);
+                }),
+            )
+          }
         >
           <img src={screenshotUrl(p.id, file)} alt={description} />
           <span>
@@ -257,6 +268,33 @@ function Journal({ viewer, p, t }) {
   );
 }
 
+function Switchboard({ game, t, en }) {
+  return (
+    <section className="switchboardStudy" aria-labelledby="switch-title">
+      <header>
+        <div>
+          <h2 id="switch-title">{game.title}</h2>
+          <p>
+            {t('Samostatná webová hra s podporou AI', 'Independent AI-assisted browser game')} ·
+            Three.js · Blender
+          </p>
+        </div>
+        <a className="secondary" href={game.source} target="_blank" rel="noreferrer">
+          <Cpu aria-hidden="true" />
+          {t('Kód webovej hry', 'Web game source')}
+        </a>
+      </header>
+      <Lab p={game} t={t} en={en} />
+      <p className="switchboardCaption">
+        {t(
+          'Osem fiktívnych zákaziek. Priebeh a nastavenia ostávajú v tomto prehliadači. Všetky merania prebiehajú na vymyslenej doske SB–07.',
+          'Eight fictional repair orders. Progress and settings stay in this browser. All readings refer to the fictional SB–07 board.',
+        )}
+      </p>
+    </section>
+  );
+}
+
 function Workshop({ viewer, p, t }) {
   const [kind, pick] = useState('m2'),
     [done, advance] = useState([]),
@@ -327,7 +365,7 @@ function Workshop({ viewer, p, t }) {
       <div className="studyNotes">
         <div className="studyKicker">
           <Cpu />
-          {t('Model montáže · 4 kroky', 'Assembly example · 4 steps')}
+          {t('CLOCKWORK · Montáž v 4 krokoch', 'CLOCKWORK · Assembly in 4 steps')}
         </div>
         <h2 id="diskName">{t('Prvý štart', 'First boot')}</h2>
         <p>
@@ -615,6 +653,7 @@ export default function Study({ viewer, p, t, en, seed, order, onStep }) {
   return Component ? (
     <>
       {p.id === 'numerion' && <StarAtlas t={t} en={en} />}
+      {p.id === 'clockwork' && <Switchboard game={p.companion} t={t} en={en} />}
       <Component viewer={viewer} p={p} t={t} en={en} seed={seed} order={order} onStep={onStep} />
     </>
   ) : null;

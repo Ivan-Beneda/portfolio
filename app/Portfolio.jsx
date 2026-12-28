@@ -515,6 +515,8 @@ const topics = {
   tideglass: '3D voda puzzle logická hra',
   vetrisko:
     '3D RPG úlohy dobrodružstvo príbeh inventár crafting adventure combat role playing action quests',
+  clockwork:
+    'switchboard 07 oprava počítača hardvér servis repair workshop 3D blender Three.js BIOS POST NVMe SATA RAM',
   numerion: '3D matematika vzdelávanie škola education hviezdny atlas star atlas',
   'atlas-obci': 'demografia mapy samospráva obyvateľstvo population map',
   'kota-terrain': 'turistika mapy gpx 3D hory',

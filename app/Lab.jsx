@@ -17,6 +17,8 @@ import {
   Box,
   MonitorPlay,
   Scale,
+  Cpu,
+  CircuitBoard,
   BookOpen,
 } from 'lucide-react';
 import { Film } from './Film.jsx';
@@ -25,6 +27,7 @@ import { footage, originals } from '../lib/films.js';
 // Shortcuts open an independent tab so trying a scenario keeps the current
 // session (for example an unfinished game) in the embedded player.
 const shortcuts = {
+  switchboard: [Cpu, '&job=3', 'Stratený klon', 'Missing clone'],
   'echo-crossing': [Moon, '&room=13', 'Začať Príliv svetiel', 'Play Tide of Lights'],
   rezia: [MonitorPlay, '&view=crew&team=4', 'Monitor obrazovej réžie', 'Video department monitor'],
   vyjazd: [Box, '&view=stock', 'Sklad materiálu', 'Materials store'],
@@ -130,6 +133,17 @@ export function Lab({ p, t, en }) {
             <a className="labShortcut" target="_blank" rel="noopener noreferrer" href={src + query}>
               <Icon aria-hidden="true" />
               {t(sk, english)}
+            </a>
+          )}
+          {p.id === 'switchboard' && (
+            <a
+              className="labShortcut"
+              target="_blank"
+              rel="noopener noreferrer"
+              href={src + '&gpu=0'}
+            >
+              <CircuitBoard aria-hidden="true" />
+              {t('Schéma 2D', '2D circuit')}
             </a>
           )}
           {p.id === 'atlas-forge' && (

@@ -64,7 +64,12 @@ test('search, switch category, follow the only result, return with focus', async
     assert.equal(await p.locator('.project').count(), 1);
     assert.ok(!p.url().includes('pdf'));
     await field.press('Escape');
-    assert.equal(await p.locator('.project').count(), 42);
+    const { collection } = await import('../lib/projects.js');
+    const all = collection((sk) => sk).map((project) => project.id);
+    assert.deepEqual(
+      await p.locator('.project').evaluateAll((cards) => cards.map((card) => card.dataset.slug)),
+      all,
+    );
     assert.deepEqual(errors, []);
   } finally {
     await p.close();

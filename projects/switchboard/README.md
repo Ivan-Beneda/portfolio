@@ -1,5 +1,7 @@
 # SWITCHBOARD 07
 
+[Open the workshop](https://ivan-beneda.vezen.chatgpt.site/play/switchboard/?lang=en) · [Open the Slovak edition](https://ivan-beneda.vezen.chatgpt.site/play/switchboard/?lang=sk) · [View the original project and the companion game together](https://ivan-beneda.vezen.chatgpt.site/?p=clockwork&lang=en)
+
 A standalone, AI-assisted workshop game for the browser. Eight fictional repair orders take a small service bench from a loose memory module to a rebuild with several independent faults. The original CLOCKWORK Unity project and its credits remain separate.
 
 Slovenské aj anglické rozhranie. Hra beží lokálne v prehliadači. Pracuje s vymyslenou doskou SB–07 a neovláda skutočný počítač.

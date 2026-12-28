@@ -29,6 +29,7 @@ This is a set of design decisions and review criteria. Versioned screenshots and
 | Flux Four | A move belongs to a column. Mark the winning line by shape, even in a two-colour print. | Replay the consequence of a tactical mistake step by step. |
 | Numerion study | Show the reason for an answer or reward at the step that earned it. | Explain progression separately from the external game. Preserve its original credits. |
 | CLOCKWORK study | Keep the socket and the matching part adjacent. A cable must terminate at its connector. | Show the assembly checklist and incompatibilities in a service manual. |
+| [SWITCHBOARD 07](../projects/switchboard/RESEARCH.md) | Track startup through the labeled test lamps and inspect the socket on a 3D board or a flat wiring diagram. | A printed ticket specifies the repair. A load trace and stamped receipt record whether the board meets it. |
 | miniTrnava simulation | A child needs the next stop, the ticket and the balance after a purchase. | Give station staff and the event desk different views. Sample identities only. |
 
 ## Why
