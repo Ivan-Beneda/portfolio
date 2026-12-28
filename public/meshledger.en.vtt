@@ -1,0 +1,39 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.000
+Rook uses different mesh densities
+for the same wheels and bodywork.
+
+00:00:05.400 --> 00:00:08.850
+Both radio exports have
+13,422 scene triangles.
+
+00:00:09.050 --> 00:00:11.670
+Export A duplicates the image
+used for the side tags.
+
+00:00:11.800 --> 00:00:14.400
+In B, two materials
+share one image.
+
+00:00:14.500 --> 00:00:17.400
+The image links directly
+to the speaker badge.
+
+00:00:17.820 --> 00:00:20.230
+The display measures 512 × 256 pixels.
+
+00:00:20.290 --> 00:00:23.200
+Three levels down, the preview
+uses only 64 × 32 pixels.
+
+00:00:23.380 --> 00:00:27.200
+Swap the files to use the smaller
+export as the baseline.
+
+00:00:27.440 --> 00:00:30.050
+The larger export failed all three checks.
+
+00:00:30.100 --> 00:00:33.200 line:7%
+Estimated RGBA8 storage including mips
+increased by 3.08 MiB.

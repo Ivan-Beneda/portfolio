@@ -1,22 +1,37 @@
 WEBVTT
 
-00:00:00.100 --> 00:00:02.820 line:12%
-Montio · simulácia bez pripojenia.
+00:00:00.000 --> 00:00:04.410
+V prepise je iný kód aj odmena.
+Doklad uvádza MX-1011 a 145 €.
 
-00:00:02.940 --> 00:00:05.920 line:12%
-Prvá žiadosť sa týka predaja Aqua 12.
+00:00:04.520 --> 00:00:09.430
+Predaj sa eviduje ako žiadosť #005.
+Schválenie sa zapíše do denníka.
 
-00:00:06.010 --> 00:00:09.480 line:12%
-Druhá žiadosť patrí k spusteniu toho istého kusu.
+00:00:09.580 --> 00:00:13.040
+Ďalší doklad patrí k spusteniu.
+Druhý predaj by bol duplicitný.
 
-00:00:09.700 --> 00:00:12.420 line:12%
-Po pripojení vidí kontrolór obe žiadosti.
+00:00:13.120 --> 00:00:17.570
+Spustenie má vlastnú odmenu 110 €.
+Žiadosť #006 prejde kontrolou.
 
-00:00:12.550 --> 00:00:16.420 line:12%
-Štyri žiadosti schválené naraz.
+00:00:17.680 --> 00:00:20.640
+Dve schválené žiadosti spolu
+predstavujú odmenu 255 €.
 
-00:00:16.670 --> 00:00:19.580 line:12%
-Jedna odmena ostáva na ďalšiu výplatu.
+00:00:20.750 --> 00:00:23.790
+Po simulovanej výplate M-002
+ostáva k dispozícii 120 €.
 
-00:00:19.750 --> 00:00:23.890 line:12%
-V denníku pribudla simulovaná výplata 470 €.
+00:00:23.880 --> 00:00:27.610
+Súčet sedí. V kópii je #005 dvakrát
+a chýba #006.
+
+00:00:27.720 --> 00:00:31.120
+Po oprave súhlasia obe položky.
+Porovnanie sa uloží do CSV.
+
+00:00:31.240 --> 00:00:34.920
+Druhý export spája žiadosť #006
+s udalosťami až po výplatu.

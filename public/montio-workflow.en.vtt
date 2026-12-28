@@ -1,22 +1,36 @@
 WEBVTT
 
-00:00:00.100 --> 00:00:02.820 line:12%
-Montio · an offline simulation.
+00:00:00.000 --> 00:00:04.410
+The device ID and reward differ.
+The receipt shows MX-1011 and €145.
 
-00:00:02.940 --> 00:00:05.920 line:12%
-The first claim is for an Aqua 12 sale.
+00:00:04.520 --> 00:00:09.430
+The sale becomes claim #005.
+Approval appears in the journal.
 
-00:00:06.010 --> 00:00:09.480 line:12%
-The second claim is for commissioning the same unit.
+00:00:09.580 --> 00:00:13.040
+The next receipt is for commissioning.
+A second sale would be a duplicate.
 
-00:00:09.700 --> 00:00:12.420 line:12%
-Both claims reach the reviewer on reconnect.
+00:00:13.120 --> 00:00:17.570
+Commissioning earns a separate €110.
+Claim #006 goes through review.
 
-00:00:12.550 --> 00:00:16.420 line:12%
-Four claims are approved together.
+00:00:17.680 --> 00:00:20.640
+The two approved claims total €255.
 
-00:00:16.670 --> 00:00:19.580 line:12%
-One reward is left for the next batch.
+00:00:20.750 --> 00:00:23.790
+Simulated payout M-002
+leaves €120 available.
 
-00:00:19.750 --> 00:00:23.890 line:12%
-The log records €470. No money changes hands.
+00:00:23.880 --> 00:00:27.610
+Totals match. The copy lists #005 twice
+and leaves out #006.
+
+00:00:27.720 --> 00:00:31.120
+Both entries now match.
+The comparison exports to CSV.
+
+00:00:31.240 --> 00:00:34.920
+The second CSV follows claim #006
+from filing to payout.

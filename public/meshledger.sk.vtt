@@ -1,0 +1,39 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.000
+Kolesá a karoséria vozidla Rook majú
+v oboch exportoch rôzne husté siete.
+
+00:00:05.400 --> 00:00:08.850
+Oba exporty rádia majú
+13 422 trojuholníkov.
+
+00:00:09.050 --> 00:00:11.670
+Verzia A opakuje obrázok
+na bočných štítkoch.
+
+00:00:11.800 --> 00:00:14.400
+Vo verzii B zdieľajú dva materiály
+jeden obrázok.
+
+00:00:14.500 --> 00:00:17.400
+Z obrázka prejdeme priamo
+na štítok reproduktora.
+
+00:00:17.820 --> 00:00:20.230
+Detail displeja má 512 × 256 pixelov.
+
+00:00:20.290 --> 00:00:23.200
+Na tretej menšej úrovni
+ostane 64 × 32 pixelov.
+
+00:00:23.380 --> 00:00:27.200
+Po výmene poradia slúži menší
+export ako základ porovnania.
+
+00:00:27.440 --> 00:00:30.050
+Väčší export prekročil všetky tri limity.
+
+00:00:30.100 --> 00:00:33.200 line:7%
+Odhad RGBA8 s mipmapami
+stúpol o 3,08 MiB.
