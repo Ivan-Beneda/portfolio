@@ -31,7 +31,7 @@ Browse [games](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=games#projek
 
 ## Project galleries
 
-Open **Gallery** on any project for a closer look. The 46 galleries contain 312 captures with Slovak and English descriptions. Use the arrow buttons or swipe between images. Select a detail to enlarge it, then drag to pan. Escape returns focus to the control that opened the gallery. [Keyboard shortcuts and publishing checks](docs/galleries.md) cover the full viewer.
+Open **Gallery** on any project for a closer look. The 46 galleries contain 330 captures with Slovak and English descriptions. Use the arrow buttons or swipe between images. Select a detail to enlarge it, then drag to pan. Escape returns focus to the control that opened the gallery. [Keyboard shortcuts and publishing checks](docs/galleries.md) cover the full viewer.
 
 [Game interface design](docs/GAME-INTERFACES.md) covers the different ways the games show objectives, feedback and controls. The [recording menu](lib/films.js) lets visitors choose a campaign or skip a story ending. This repository keeps the full-resolution MP4s. The site includes compact H.264 editions for longer films. For selected recordings the player fetches a pinned copy from this repository only on play. Subtitles, the game and stills remain on the site. [How the patrol and survey films were made](docs/PATROL-AND-SURVEY.md).
 
@@ -45,14 +45,14 @@ Open **Gallery** on any project for a closer look. The 46 galleries contain 312 
 | [Harbor Shift](https://ivan-beneda.vezen.chatgpt.site/?p=harbor-shift&lang=en) | Balance two loads in Counterweight. Each of the three campaigns has twelve puzzles. | [Unreal Engine 5.9, C++, WebAssembly, Blender](https://github.com/Ivan-Beneda/harbor-shift) | [Release](https://github.com/Ivan-Beneda/harbor-shift/releases/latest) |
 | [Tideglass](https://ivan-beneda.vezen.chatgpt.site/?p=tideglass&lang=en) | Guide water through 48 islands. Try the counter-rotating flower wheels in Gardens. | [Unity 6, C#, URP](https://github.com/Ivan-Beneda/tideglass) | [Release](https://github.com/Ivan-Beneda/tideglass/releases/latest) |
 | [Skyweave](https://ivan-beneda.vezen.chatgpt.site/?p=skyweave&lang=en) | Deliver 27 parcels on six mountain mail flights, or practise a gate approach. | [Three.js, WebGL, TypeScript](https://github.com/Ivan-Beneda/skyweave) | — |
-| [Montio](https://ivan-beneda.vezen.chatgpt.site/?p=montio-workflow&lang=en) | Track a simulated reward from the serial number through review and a printable payout batch. | [JavaScript, TypeScript, HTTP API](https://github.com/Ivan-Beneda/montio-workflow) | — |
+| [Montio](https://ivan-beneda.vezen.chatgpt.site/?p=montio-workflow&lang=en) | Check six fictional receipts. Find a missing line in a statement whose total still balances. | [JavaScript, TypeScript, HTTP API](https://github.com/Ivan-Beneda/montio-workflow) | — |
 | [Výjazd](https://ivan-beneda.vezen.chatgpt.site/?p=vyjazd&lang=en) | Send the crew to a flooded underpass and trace material use back to inventory. | [Python, SQLite, D1](https://github.com/Ivan-Beneda/vyjazd) | [Release](https://github.com/Ivan-Beneda/vyjazd/releases/latest) |
 | [Réžia](https://ivan-beneda.vezen.chatgpt.site/?p=rezia&lang=en) | Reclaim 30 seconds in a late show and cue lights, audio, video and stage. | [Go, SQLite, D1](https://github.com/Ivan-Beneda/rezia) | [Release](https://github.com/Ivan-Beneda/rezia/releases/latest) |
 | [Dielňa](https://ivan-beneda.vezen.chatgpt.site/?p=dielna&lang=en) | Prepare a quote and combine several orders into a workshop packing list. | [Python, SQLite, PDF](https://github.com/Ivan-Beneda/dielna) | [Release](https://github.com/Ivan-Beneda/dielna/releases/latest) |
 | [Echo Crossing](https://ivan-beneda.vezen.chatgpt.site/?p=echo-crossing&lang=en) | Replay a ghost path and reverse a jump. Nine star rooms extend the twelve-room route to two endings. | [Canvas 2D, TypeScript](https://github.com/Ivan-Beneda/echo-crossing) | — |
 | [Amber Circuit](https://ivan-beneda.vezen.chatgpt.site/?p=amber-circuit&lang=en) | Choose tyres, recover energy and compete across six championship rounds. | [Three.js, WebGL, TypeScript](https://github.com/Ivan-Beneda/amber-circuit) | — |
 | [Atlas Forge](https://ivan-beneda.vezen.chatgpt.site/?p=atlas-forge&lang=en) | Time four clips on a shared sprite sheet. Reopen them on Windows, or import them into Godot and Unity. | [C#, .NET 11, WinForms, Canvas 2D](https://github.com/Ivan-Beneda/atlas-forge) | [Release](https://github.com/Ivan-Beneda/atlas-forge/releases/latest) |
-| [Meshledger](https://ivan-beneda.vezen.chatgpt.site/?p=meshledger&lang=en) | Select a wheel on two GLB exports and see which triangles were removed. Repeat the check in the Windows CLI. | [Go, WebAssembly, Three.js, glTF](https://github.com/Ivan-Beneda/meshledger) | [Release](https://github.com/Ivan-Beneda/meshledger/releases/latest) |
+| [Meshledger](https://ivan-beneda.vezen.chatgpt.site/?p=meshledger&lang=en) | Trace a texture to its surfaces, check the mip levels and enforce the same GLB budgets in the Windows CLI. | [Go, WebAssembly, Three.js, glTF](https://github.com/Ivan-Beneda/meshledger) | [Release](https://github.com/Ivan-Beneda/meshledger/releases/latest) |
 | [Dvorná](https://ivan-beneda.vezen.chatgpt.site/?p=dvorna&lang=en) | Find an available studio, check the floor plan and add a session to your calendar. | [Java 21, SQLite, D1, JavaScript](https://github.com/Ivan-Beneda/dvorna) | — |
 | [Island Lab](https://ivan-beneda.vezen.chatgpt.site/?p=island-lab&lang=en) | Cut a profile through an island, flood it and export its heightfield for Unity. | [Three.js, WebGL, TypeScript, OBJ](https://github.com/Ivan-Beneda/island-lab) | — |
 | [Meadowline](https://ivan-beneda.vezen.chatgpt.site/?p=meadowline&lang=en) | Run nine postal shifts and choose when to add a train to the network. | [Canvas 2D, TypeScript, HTTP API](https://github.com/Ivan-Beneda/meadowline) | — |
@@ -87,7 +87,7 @@ The new browser prototypes, portfolio implementation and illustrations were buil
 | [Crate Trail](https://ivan-beneda.vezen.chatgpt.site/?p=crates&lang=en) | Route two kinds of freight through 32 stops and review a solution | [Board rules and shortest paths](lib/crates.ts) |
 | [Flux Four](https://ivan-beneda.vezen.chatgpt.site/?p=flux&lang=en) | Win a six-club cup or try 24 tactical exercises with a replay | [Minimax and line evaluation](lib/flux.ts) |
 | [Level Kit](https://ivan-beneda.vezen.chatgpt.site/?p=editor&lang=en) | Import XSB, check a solution and share a playable URL | [Editor](app/Boards.jsx) |
-| [Pixel Forge](https://ivan-beneda.vezen.chatgpt.site/?p=pixels&lang=en) | Draw up to eight 16 × 16 frames and export a PNG strip or animated PNG | [Sprite editor](app/Studio.jsx) |
+| [Pixel Forge](https://ivan-beneda.vezen.chatgpt.site/?p=pixels&lang=en) | Bring a hand-drawn pose into Ember Run, export timed APNG or use a self-contained Godot SpriteFrames resource. | [Sprite editor](app/Pixels.jsx) · [Guide](docs/PIXEL-FORGE.md) |
 | [Loop Deck](https://ivan-beneda.vezen.chatgpt.site/?p=tune&lang=en) | Arrange up to four bars and export the same loop as WAV and MIDI | [PCM synthesis and encoding](lib/music.ts) |
 | [Frame Lab](https://ivan-beneda.vezen.chatgpt.site/?p=frame&lang=en) | Compare engine runs and open two local traces against a frame budget | [Analysis](app/FrameLab.jsx) · [Data notes](BENCHMARK.md) |
 
@@ -126,6 +126,8 @@ npm run test:campaigns
 The optional `npm run test:recordings` opens the pinned public videos after a play action. That suite requires an internet connection.
 
 Use `CHANNEL=msedge` when testing with an installed Microsoft Edge browser. The browser test checks game interactions, keyboard controls, level sharing, the language switch, imports, audio, downloads and layout at four viewport widths. Set `PORT` to test a different loopback port. For the project and screening suites, set `QA_BASE` and `BASE_URL` to the local URL with a trailing slash. The integrated browser and API suites write only to the loopback database. The [embed suite](tests/embeds.cjs) opens the 30 independent web builds inside their project pages on desktop and a phone-sized viewport. It checks language, geometry and initial loading in both languages. These checks need WebGL 2 for the 3D games and a connection for the original cottage scene.
+
+The [art pipeline checks](tests/paint.cjs) follow a custom sprite through the editor, exported files and Ember Run. For [Meshledger and Montio](tests/dispatch-tools.cjs) point `QA_BASE` at a running worker. These checks exercise the actual Go module and two sample receipts in independent browser contexts.
 
 ## Screening a game portfolio
 

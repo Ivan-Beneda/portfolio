@@ -115,7 +115,7 @@ test('Saved instruments and character travel between local tools and gameplay', 
     await p.waitForSelector('[data-ready=yes]');
     await p.locator('.workshop a[href*="pixels"]').click();
     await p.waitForSelector('[data-ready=yes]');
-    await by(p, 'Vyskúšať ukážku pohybu').click();
+    await by(p, 'Žeravík').click();
     await by(p, 'Uložiť').click();
     await p.locator('.studioFoot a[href*="ember"]').click();
     await p.waitForSelector('[data-ready=yes]');

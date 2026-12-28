@@ -1,4 +1,5 @@
-import { cpSync, readFileSync } from "node:fs";
+import { cpSync, readFileSync, writeFileSync } from "node:fs";
+import { gzipSync, gunzipSync } from "node:zlib";
 import { resolve } from "node:path";
 import vinext from "vinext";
 import { defineConfig } from "vite";
@@ -55,6 +56,26 @@ export default defineConfig(async () => {
             recursive: true,
             filter: (file) => !same || resolve(file) !== winter,
           });
+          // Only Meshledger's internal loader accepts either plain or gzipped
+          // input. Do not change raw examples in source or any user downloads.
+          const inspector = resolve(root, "play/meshledger");
+          const loader = readFileSync(resolve(inspector, "payload.js"), "utf8");
+          if (loader.includes("new DecompressionStream('gzip')")) {
+            for (const asset of [
+              "engine.wasm",
+              "rook-game.glb", "rook-source.glb",
+              "relay-game.glb", "relay-source.glb",
+            ]) {
+              const plain = readFileSync(resolve(inspector, asset));
+              const compressed = gzipSync(plain, { level: 9 });
+              if (compressed.length >= 0.9 * plain.length) continue;
+              const output = resolve(options.dir, "play/meshledger", asset);
+              writeFileSync(output, compressed);
+              if (!gunzipSync(readFileSync(output)).equals(plain)) {
+                throw new Error("Meshledger asset mismatch: " + asset);
+              }
+            }
+          }
         },
       },
       sites({ portable: !managedLinux }),

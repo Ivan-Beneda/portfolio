@@ -75,7 +75,7 @@ test('Pixel Forge single-click and stepped drag undo, redo, fill, mirror, duplic
 test('Eight-frame strip round trip, APNG is exported independently of guides', async () => {
   const p = await pageFor('pixels', 390);
   try {
-    await by(p, 'Vyskúšať ukážku pohybu').click();
+    await by(p, 'Žeravík').click();
     await by(p, 'Predošlá snímka').click();
     assert.equal(await p.locator('.frames button').count(), 8);
     assert.equal(await by(p, 'Duplikovať').isDisabled(), true);
@@ -85,8 +85,9 @@ test('Eight-frame strip round trip, APNG is exported independently of guides', a
     const png = await fileFor(p, 'PNG');
     assert.equal(png.readUInt32BE(16), 128);
     const input = p.locator('input[type=file]');
-    await input.setInputFiles({ name: 'invalid.png', mimeType: 'image/png', buffer: bytes });
-    await p.locator('.studioFoot [role=status]').filter({ hasText: 'APNG' }).waitFor();
+    await input.setInputFiles({ name: 'loop.png', mimeType: 'image/apng', buffer: bytes });
+    await p.locator('.studioFoot [role=status]').filter({ hasText: 'APNG načítaný' }).waitFor();
+    assert.deepEqual(await fileFor(p, 'APNG'), bytes);
     await by(p, 'Odstrániť snímku').click();
     await input.setInputFiles({ name: 'strip.png', mimeType: 'image/png', buffer: png });
     await p.locator('.studioFoot [role=status]').filter({ hasText: 'palete' }).waitFor();

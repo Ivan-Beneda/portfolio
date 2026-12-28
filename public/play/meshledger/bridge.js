@@ -1,17 +1,12 @@
 import './go-runtime.js';
+import { internalBytes } from './payload.js';
 
 let engine;
 async function boot() {
   const go = new globalThis.Go();
-  const response = await fetch(new URL('./engine.wasm', import.meta.url), {
-    credentials: 'omit',
-    mode: 'same-origin',
-    redirect: 'error',
-    signal: AbortSignal.timeout?.(30000),
-  });
-  if (!response.ok) throw Error('wasm');
+  const bytes = await internalBytes(new URL('./engine.wasm', import.meta.url), 8 << 20);
   // ArrayBuffer also works on static hosts that serve .wasm as binary data.
-  const { instance } = await WebAssembly.instantiate(await response.arrayBuffer(), go.importObject);
+  const { instance } = await WebAssembly.instantiate(bytes, go.importObject);
   const running = go.run(instance);
   if (!globalThis.meshledgerExamine || !globalThis.meshledgerCompare) throw Error('wasm');
   running.catch(() => {
@@ -21,8 +16,9 @@ async function boot() {
 export async function compute(task, input) {
   try {
     await (engine ??= boot());
-  } catch {
+  } catch (error) {
     engine = undefined;
+    if (error.message === 'gzip') throw error;
     throw Error('wasm');
   }
   if (task === 'init') return true;

@@ -1,216 +1,3 @@
-.machine.forge {
-  --accent: #ffd26a;
-  background: #172134;
-  border-color: #3e4c61;
-  border-radius: 11px;
-}
-.forge .toolbar {
-  background: #121c2c;
-  padding: 0.78rem 1rem;
-  gap: 0.5rem;
-}
-.forge .toolbar label {
-  min-height: 41px;
-  padding: 0.62rem 0.9rem;
-  font-size: 0.92rem;
-}
-.forge .toolbar label:focus-within {
-  outline: 2px solid #fff;
-  outline-offset: 3px;
-}
-.forge .toolbar .right {
-  margin-left: auto;
-}
-.forgeMain {
-  display: grid;
-  grid-template-columns: 68px minmax(0, 1fr) clamp(270px, 34%, 385px);
-  border-bottom: 1px solid #35445c;
-}
-.brushStrip {
-  background: #121c2c;
-  display: flex;
-  flex-flow: column;
-  align-items: center;
-  gap: 8px;
-  padding: 1rem 0.5rem;
-  border-right: 1px solid #35445c;
-}
-.brushStrip .square {
-  border-color: transparent;
-  background: transparent;
-  color: #dae3f5;
-  border-radius: 6px;
-  min-height: 42px;
-}
-.brushStrip .square[aria-pressed='true'] {
-  color: #ffe3a1;
-  background: #463725;
-  border-color: #967344;
-}
-.brushStrip .square:nth-child(5) {
-  margin-top: 10px;
-  position: relative;
-}
-.brushStrip .square:nth-child(5)::before {
-  position: absolute;
-  content: '';
-  top: -11px;
-  width: 80%;
-  height: 1px;
-  background: #35445c;
-}
-.sheetSpace {
-  min-width: 0;
-  background: #0e1420;
-  display: grid;
-  align-content: center;
-  padding: 0.7rem clamp(13px, 3vw, 40px);
-  gap: 10px;
-}
-.sheetAxis {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  color: #c6d0e3;
-  gap: 8px;
-  font: 400 0.82rem/1.45 var(--mono);
-  flex-wrap: wrap;
-}
-.sheetAxis b {
-  color: #f6f7fb;
-  font-weight: 600;
-}
-.sheetSpace .sheetAxis,
-.forge .pixelBoard {
-  width: min(100%, 384px);
-  margin-inline: auto;
-}
-.forge .pixelBoard {
-  background: repeating-conic-gradient(#40475b 0 25%, #343a4e 0 50%) 0 0/12.5% 12.5%;
-  box-shadow: 0 0 0 1px #505970;
-}
-.forge .pixelBoard[data-grid='false']::after {
-  display: none;
-}
-.pixelBoard .cursorCell {
-  position: absolute;
-  pointer-events: none;
-  width: 6.25%;
-  height: 6.25%;
-  outline: 2px solid #fff;
-  box-shadow: 0 0 0 4px #0f1226;
-  z-index: 1;
-}
-.colorDesk {
-  border-left: 1px solid #35445c;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: clamp(16px, 2.1vw, 30px);
-}
-.colorDesk .palette {
-  margin: 1rem 0 1.15rem;
-  gap: 8px;
-}
-.colorDesk .palette button {
-  width: 100%;
-  border-radius: 4px;
-  max-width: none;
-  min-height: 24px;
-}
-.colorDesk .palette button:hover {
-  border-color: white;
-}
-.forge button:focus-visible,
-.forge .pixelBoard canvas:focus-visible {
-  outline: 3px solid #b0f4e3;
-  outline-offset: 3px;
-}
-.colorDesk .row {
-  justify-content: start;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-}
-.colorDesk .secondary,
-.sheetTimeline .secondary,
-.colorDesk .subtle {
-  padding: 0.52rem 0.75rem;
-  min-height: 40px;
-  font-size: 0.89rem;
-}
-.colorDesk .subtle {
-  align-self: center;
-  color: #ffdd97;
-  white-space: normal;
-}
-.spritePlay {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(100px, 0.9fr);
-  border-top: 1px solid #435068;
-  margin: 1.2rem 0 0.45rem;
-  padding-top: 1.25rem;
-  gap: 1rem;
-  align-items: center;
-}
-.forge .spritePreview {
-  width: 100%;
-  background: #0e1420;
-  max-width: 145px;
-  border: 1px solid #435068;
-}
-.spritePlay label {
-  display: block;
-  color: #dae3f5;
-  font: 400 0.85rem/1.4 var(--mono);
-}
-.spritePlay input {
-  width: 100%;
-  display: block;
-  height: 30px;
-  margin: 6px 0;
-  accent-color: var(--accent);
-}
-.spritePlay .secondary {
-  width: 100%;
-  padding-inline: 0.35rem;
-}
-.sheetTimeline {
-  display: flex;
-  gap: 0.7rem;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1rem 1.25rem;
-  flex-wrap: wrap;
-}
-.sheetTimeline .frames {
-  gap: 0.65rem;
-  flex-wrap: wrap;
-}
-.sheetTimeline .row {
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  justify-content: start;
-}
-.sheetTimeline .frames button {
-  text-align: left;
-  overflow: hidden;
-  padding: 0 5px 5px;
-  background: #0e1420;
-  border: 1px solid #435068;
-  border-radius: 4px;
-}
-.sheetTimeline .frames button[aria-pressed='true'] {
-  outline-color: var(--accent);
-}
-.sheetTimeline .frames button span {
-  font: 400 0.75rem/1 var(--mono);
-  color: #e1e9fa;
-  padding-left: 2px;
-}
-.sheetTimeline .square {
-  min-height: 40px;
-  width: 40px;
-}
 .studioFoot {
   padding: 0.6rem 1.25rem;
   background: #121c2c;
@@ -239,103 +26,1009 @@
   margin: 0.5rem 0;
   max-width: 78ch;
 }
-@media (max-width: 980px) {
-  .forge .toolbar .right {
-    margin: 0;
-  }
-  .forgeMain {
-    grid-template-columns: 60px minmax(0, 1fr) 271px;
-  }
-  .forge .toolbar button,
-  .forge .toolbar label {
-    font-size: 0.875rem;
-    min-height: 38px;
-    padding: 0.5rem 0.62rem;
-  }
-  .forge .toolbar .square {
-    padding: 0;
-  }
-  .colorDesk .palette {
-    gap: 7px;
-    grid-template-columns: repeat(8, 1fr);
-  }
-  .colorDesk .palette button {
-    min-height: 30px;
-  }
-  .colorDesk .secondary {
-    font-size: 0.83rem;
-    padding: 0.45rem 0.6rem;
-  }
-}
-@media (max-width: 760px) {
-  .forgeMain {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .forge .toolbar {
-    padding: 0.6rem;
-    gap: 0.38rem;
-  }
-  .brushStrip {
-    flex-flow: row wrap;
-    gap: 3px;
-    padding: 0.5rem;
-    justify-content: center;
-    border: 0;
-    border-bottom: 1px solid #35445c;
-  }
-  .brushStrip .square {
-    width: clamp(32px, 10.6vw, 44px);
-    min-height: 40px;
-  }
-  .brushStrip .square:nth-child(5) {
-    margin: 0 0 0 6px;
-  }
-  .brushStrip .square:nth-child(5)::before {
-    inset: auto auto auto -6px;
-    height: 80%;
-    width: 1px;
-  }
-  .sheetSpace {
-    gap: 7px;
-  }
-  .sheetAxis {
-    font-size: 0.76rem;
-  }
-  .colorDesk {
-    padding: 0.95rem;
-    max-width: 440px;
-    width: 100%;
-    justify-self: center;
-    border: 0;
-  }
-  .colorDesk .palette {
-    margin: 0.7rem 0 1rem;
-  }
-  .spritePlay {
-    grid-template-columns: minmax(0, 1fr) 1.4fr;
-    padding-top: 1rem;
-    margin: 1rem 0 0.3rem;
-  }
-  .forge .spritePreview {
-    max-width: 110px;
-  }
-  .sheetTimeline {
-    padding: 1rem;
-  }
-  .sheetTimeline .square {
-    width: 36px;
-    min-height: 38px;
-  }
-  .sheetTimeline .row {
-    gap: 0.35rem;
-  }
-  .sheetTimeline .secondary {
-    font-size: 0.83rem;
-    min-height: 38px;
-    padding: 0.5rem;
-  }
+
+@media (max-width: 740px) {
   .studioFoot {
     padding: 0.5rem 0.9rem;
+  }
+}
+.machine.forge {
+  --housing: #eceae0;
+  --paper: #fbfaf3;
+  --pfink: #192f37;
+  --rule: #a6b0a9;
+  --trim: #b7c5be;
+  --key: #086266;
+  --pfOrange: #ff7541;
+  --desk: #253f48;
+  --accent: var(--key);
+  color: var(--pfink);
+  background: var(--housing);
+  border-radius: 8px;
+  border: 1px solid #d5dad0;
+  box-shadow: 0 6px 0 #738786;
+  container: folio / inline-size;
+  font:
+    600 0.9rem/1.35 Manrope,
+    system-ui,
+    sans-serif;
+}
+.forge :where(button, .pfFiles label) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  line-height: 1.2;
+  font: inherit;
+  font-weight: 760;
+  min-width: 0;
+  min-height: 36px;
+  color: var(--pfink);
+  background: var(--paper);
+  border: 1px solid #97a6a1;
+  border-radius: 4px;
+  box-shadow:
+    inset 0 1px #fff,
+    0 1px 0 #91a29c;
+  cursor: pointer;
+  padding: 6px 10px;
+}
+.forge :where(button, .pfFiles label):hover:not(:disabled) {
+  background-color: #d4ede6;
+  border-color: var(--key);
+}
+.forge :where(button, .pfFiles label):active:not(:disabled) {
+  box-shadow: inset 0 2px #4c5d5e25;
+  transform: translateY(1px);
+}
+.forge button:disabled {
+  opacity: 0.5;
+  box-shadow: none;
+}
+.forge button[aria-pressed='true']:not(.pfChips button, .frames button) {
+  background: var(--key);
+  color: white;
+  box-shadow: inset 0 2px 2px #08464b;
+  border-color: #15373c;
+}
+.forge button:focus-visible,
+.forge label:focus-within,
+.forge input:focus-visible,
+.forge a:focus-visible,
+.forge summary:focus-visible,
+.forge .pixelBoard canvas:focus-visible {
+  outline: 3px solid #143a96;
+  outline-offset: 3px;
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 7px #fff;
+  z-index: 3;
+  position: relative;
+}
+.forge svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  stroke-width: 2.1;
+  vertical-align: middle;
+}
+.forge
+  :where(
+    .pfTitle,
+    .pfHead,
+    .pfBrand,
+    .pfCommands,
+    .pfFiles,
+    .pfOptions,
+    .pfTransport,
+    .pfReadout,
+    .pfReadout span,
+    .pfTimed,
+    .pfTransportHead,
+    .pfStrip,
+    .pfOutput
+  ) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.forge em,
+.forge kbd,
+.pfReadout,
+.pfTimed,
+.pfMonitor span,
+.pfSmall {
+  font: 500 0.78rem/1.3 var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.pfHead {
+  background: #d1d8ce;
+  border-bottom: 1px solid var(--rule);
+  padding: 11px 16px;
+  flex-wrap: wrap;
+}
+.pfBrand {
+  margin-right: auto;
+  gap: 10px;
+}
+.pfBrand i {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 35px;
+  background: var(--pfink);
+  color: #fff3ce;
+  border-radius: 5px;
+  border-bottom: 4px solid var(--pfOrange);
+}
+.pfBrand svg {
+  width: 21px;
+  height: 21px;
+}
+.pfBrand strong {
+  font:
+    400 1.97rem/0.9 Jersey,
+    monospace;
+  letter-spacing: 0.015em;
+}
+.pfBrand small {
+  font: 500 12px var(--mono);
+  margin-left: 0.7rem;
+  vertical-align: 4px;
+}
+.pfCommands {
+  margin-right: 10px;
+}
+.pfCommands button:nth-child(-n + 2) {
+  width: 38px;
+}
+.forge .pfSave,
+.forge .pfOutput button:last-child {
+  background-color: var(--key);
+  color: white;
+  border-color: #12484b;
+  box-shadow:
+    inset 0 1px #ffffff18,
+    0 1px #15373c;
+}
+.forge .pfSave:hover,
+.forge .pfOutput button:last-child:hover {
+  background: #083b49;
+}
+.pfFiles label {
+  position: relative;
+}
+.pfArea {
+  display: grid;
+  grid-template-columns: minmax(180px, 23fr) minmax(0, 47fr) minmax(276px, 30fr);
+  grid-template-areas: 'tools board screen' 'ink board screen' 'edit board screen' 'film film output';
+  grid-template-rows: auto 1fr auto auto;
+}
+.pfArea > * {
+  min-width: 0;
+}
+.pfTitle {
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.pfTitle b {
+  font-size: 0.875rem;
+  letter-spacing: -0.01em;
+}
+.pfTitle em {
+  color: #334e53;
+}
+.pfTools,
+.pfInk,
+.pfToolsFoot,
+.pfScreen,
+.pfSequence,
+.pfDelivery {
+  padding: 14px 16px;
+}
+.pfTools {
+  grid-area: tools;
+}
+.pfInk {
+  grid-area: ink;
+  border-block: 1px solid var(--trim);
+  background: #e4e6dc;
+}
+.pfToolsFoot {
+  grid-area: edit;
+}
+.pfRack,
+.pfChips,
+.pfActions,
+.pfReels {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+.pfRack button {
+  position: relative;
+  padding: 0 4px 5px 0;
+  min-height: 44px;
+}
+.pfRack svg {
+  width: 19px;
+  height: 19px;
+}
+.forge kbd {
+  position: absolute;
+  right: 4px;
+  bottom: 2px;
+  font-size: 10px;
+}
+.pfChips {
+  gap: 9px;
+}
+.forge .pfChips button {
+  position: relative;
+  min-height: 30px;
+  aspect-ratio: 1.17;
+  padding: 0;
+  width: 100%;
+  border: 1px solid #161e2d38;
+  box-shadow:
+    inset 0 0 0 1px #ffffff1f,
+    inset 0 -3px 0 #0001;
+}
+.forge .pfChips button:first-child {
+  background-image: repeating-conic-gradient(#fff 0 25%, #bac3bb 0 50%);
+  background-size: 12px 12px;
+}
+.forge .pfChips button:hover {
+  outline: 2px solid #407178;
+  outline-offset: 1px;
+}
+.forge .pfChips button[aria-pressed='true'] {
+  outline: 2px solid var(--pfink);
+  outline-offset: 2px;
+}
+.pfChips svg {
+  padding: 2px;
+  stroke-width: 3;
+  color: white;
+  border-radius: 50%;
+  background: #142934;
+}
+.pfActions {
+  grid-template-columns: 1fr 1fr;
+}
+.pfActions button {
+  font-size: 0.79rem;
+  gap: 4px;
+  padding-inline: 4px;
+}
+.pfLightbox {
+  grid-area: board;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  background: var(--desk);
+  background-image: radial-gradient(#9ec3bf30 0.8px, transparent 1px);
+  background-size: 9px 9px;
+  color: white;
+  box-shadow: inset 0 0 0 1px #0001;
+}
+.pfOptions,
+.pfReadout {
+  background: #1b333d;
+}
+.pfOptions {
+  justify-content: center;
+  padding: 9px 8px;
+  gap: 6px;
+}
+.forge .pfOptions button {
+  font-size: 0.782rem;
+  color: white;
+  padding: 5px clamp(5px, 0.8cqi, 11px);
+  background: #294951;
+  border: 1px solid #5c797d;
+  box-shadow: none;
+  gap: 5px;
+  flex-grow: 1;
+  max-width: 122px;
+}
+.forge .pfOptions button:hover:not(:disabled) {
+  background: #3a5b66;
+}
+.forge .pfOptions button[aria-pressed='true']:nth-child(n) {
+  background: #f9f8ea;
+  color: #193042;
+  box-shadow: inset 0 -3px var(--pfOrange);
+}
+.forge .pfOptions button:disabled {
+  opacity: 0.74;
+}
+.pfOptions button:nth-child(3)[aria-pressed='true'] svg {
+  color: #b33413;
+}
+.pfOptions button:nth-child(4)[aria-pressed='true'] svg {
+  color: #005d72;
+}
+.pfMat {
+  padding: 20px;
+  display: grid;
+  place-items: center;
+  flex: 1;
+  grid-template-columns: 100%;
+}
+.forge .pixelBoard {
+  width: min(100%, 384px);
+  background: repeating-conic-gradient(#ebece6 0 25%, #d1d7d1 0 50%) 0 0 / 12.5% 12.5%;
+  box-shadow:
+    0 0 0 3px #142c38,
+    0 0 0 4px #637882,
+    0 8px 18px #16272f77;
+}
+.forge .pixelBoard::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: -12px 0 0 -12px;
+  background:
+    repeating-linear-gradient(90deg, #adc2be 0 1px, transparent 1px 6.25%) 12px 0 /
+      calc(100% - 12px) 5px no-repeat,
+    repeating-linear-gradient(#adc2be 0 1px, transparent 1px 6.25%) 0 12px/5px calc(100% - 12px)
+      no-repeat;
+}
+.forge .pixelBoard:after {
+  background-image:
+    linear-gradient(#32556421 1px, transparent 1px),
+    linear-gradient(90deg, #32556421 1px, transparent 1px);
+}
+.forge .pixelBoard[data-grid='false']::after {
+  display: none;
+}
+.forge .pixelBoard[data-tool='pick'] canvas {
+  cursor: copy;
+}
+.pfAxis,
+.pfCursor,
+.pfRect {
+  position: absolute;
+  pointer-events: none;
+  z-index: 4;
+}
+.pfAxis {
+  height: 100%;
+  width: 2px;
+  left: calc(50% - 1px);
+  top: 0;
+  background: repeating-linear-gradient(to bottom, #041f31 0 5px, #ffece0 5px 10px);
+}
+.pfCursor,
+.pfRect {
+  box-shadow:
+    0 0 0 1px white,
+    inset 0 0 0 1px white;
+  border: 2px dashed #002944;
+}
+.pfRect {
+  background: #167c9722;
+}
+.pfCursor {
+  height: 6.25%;
+  width: 6.25%;
+  border: 2px solid #06203a;
+}
+.pfReadout {
+  padding: 4px 14px;
+  min-height: 38px;
+  color: #ebf9f3;
+  flex-wrap: wrap;
+}
+.pfReadout span:last-child {
+  margin-left: auto;
+}
+.forge .pfReadout button {
+  border: 0;
+  box-shadow: none;
+  color: white;
+  background: #2c535c;
+  min-height: 28px;
+  min-width: 30px;
+  padding: 4px;
+}
+.pfScreen {
+  grid-area: screen;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.pfModes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 10px;
+}
+.pfModes button {
+  border-radius: 4px 0 0 4px;
+  font-size: 0.81rem;
+  padding: 5px;
+}
+.pfModes button + button {
+  border-radius: 0 4px 4px 0;
+}
+.pfMonitor {
+  position: relative;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border: 3px solid #213841;
+  border-radius: 5px;
+  background: repeating-conic-gradient(#d5d9d3 0 25%, #e0e5df 0 50%) 0 0 / 16px 16px;
+}
+.pfMonitor canvas {
+  display: block;
+  width: 100%;
+  image-rendering: pixelated;
+}
+.pfMonitor span {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  padding: 2px 4px;
+  background: var(--pfink);
+  color: white;
+}
+.pfTransport {
+  margin: 12px 0 16px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--trim);
+}
+.pfTransport input {
+  min-width: 0;
+  flex: 1;
+  min-height: 28px;
+}
+.forge .pfPlay {
+  color: #132931;
+  background: var(--pfOrange);
+  border-color: #b24e2d;
+  width: 46px;
+}
+.pfReels {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.forge .pfReels button {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.79rem;
+  padding: 7px 3px;
+  line-height: 1.35;
+}
+.pfReels canvas,
+.frames canvas {
+  image-rendering: pixelated;
+}
+.pfSequence {
+  grid-area: film;
+  border-top: 1px solid var(--rule);
+  background: #d1d8ce;
+}
+.pfTransportHead {
+  justify-content: space-between;
+  margin-bottom: 9px;
+  flex-wrap: wrap;
+}
+.pfTransportHead .pfTitle,
+.pfDelivery .pfTitle {
+  margin: 0;
+  min-height: 32px;
+}
+.pfTimed {
+  gap: 8px;
+}
+.forge .pfTimed button {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 3px;
+}
+.pfTimed em {
+  min-width: 54px;
+  text-align: right;
+}
+.pfStrip {
+  gap: 14px;
+}
+.forge .frames {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 5px;
+  flex: 1;
+}
+.forge .frames button,
+.forge .frames i {
+  width: 100%;
+  border-radius: 3px;
+  background: #f1f1ea;
+  border: 1px solid #9aada9;
+  padding: 5px 3px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  justify-content: end;
+  font: 500 0.69rem var(--mono);
+  line-height: 1.4;
+}
+.forge .frames i {
+  min-height: 60px;
+  background: #dde2d9;
+  color: #486260;
+  border-style: dashed;
+  font-style: normal;
+}
+.forge .frames button[aria-pressed='true'] {
+  background: var(--paper);
+  border-color: var(--key);
+  outline: 2px solid var(--key);
+  outline-offset: 0;
+  box-shadow: inset 0 4px var(--pfOrange);
+}
+.forge .frames button span {
+  align-self: stretch;
+  text-align: center;
+}
+.forge .frames button b {
+  padding-left: 3px;
+}
+.forge .frames canvas {
+  width: min(100%, 45px);
+}
+.pfFrameOps {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 5px;
+}
+.forge .pfFrameOps button {
+  padding: 4px 7px;
+  font-size: 0.8rem;
+  min-height: 34px;
+}
+.pfFrameOps button:nth-child(2) {
+  grid-column: span 2;
+}
+.pfDelivery {
+  grid-area: output;
+  border-top: 1px solid var(--rule);
+  border-left: 1px solid var(--rule);
+  background: #d1d8ce;
+}
+.pfOutput {
+  margin-top: 9px;
+}
+.pfOutput button {
+  flex-direction: column;
+  flex: 1;
+  min-height: 72px;
+  padding: 5px;
+}
+.forge .studioFoot {
+  background: #f3f1e8;
+  color: var(--pfink);
+  font-size: 0.85rem;
+  padding: 8px 16px;
+  border-top: 1px solid var(--rule);
+}
+.forge .studioFoot span[role='status']:not(:empty) {
+  color: #12585a;
+}
+.forge .studioFoot summary,
+.forge .studioFoot p {
+  color: var(--pfink);
+}
+.forge .studioFoot a {
+  color: #114d50;
+}
+.pfHint {
+  font-weight: 680;
+}
+
+@container folio (max-width:970px) {
+  .pfTools,
+  .pfInk,
+  .pfToolsFoot,
+  .pfScreen,
+  .pfSequence,
+  .pfDelivery {
+    padding: 12px;
+  }
+  .pfChips,
+  .pfRack,
+  .pfActions,
+  .pfReels {
+    gap: 6px;
+  }
+  .pfOptions button {
+    flex-direction: column;
+  }
+  .pfToolsFoot button {
+    flex-direction: column;
+  }
+  .pfTransportHead .pfTitle > em {
+    display: none;
+  }
+  .pfFrameOps {
+    gap: 4px;
+  }
+  .pfBrand small {
+    display: none;
+  }
+  .pfStrip {
+    gap: 10px;
+  }
+  .pfTimed {
+    gap: 5px;
+  }
+  .pfArea {
+    grid-template-columns: 186px minmax(0, 1fr) 248px;
+  }
+  .forge .pfReels button {
+    font-size: 0.76rem;
+  }
+}
+@container folio (max-width:810px) {
+  .pfArea {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 38%);
+    grid-template-areas: 'board tools' 'board ink' 'board edit' 'film film' 'screen output';
+    grid-template-rows: auto 1fr auto auto auto;
+  }
+  .pfScreen {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 14px;
+    align-items: center;
+  }
+  .pfScreen > .pfModes,
+  .pfScreen > .pfMonitor,
+  .pfScreen > .pfTransport {
+    grid-column: 1;
+  }
+  .pfScreen > .pfTitle {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .pfScreen > .pfReels {
+    grid-column: 2;
+    grid-row: 2/4;
+  }
+  .pfScreen > .pfTransport {
+    margin-bottom: 0;
+    border-bottom: 0;
+  }
+  .pfScreen > .pfTitle em {
+    display: none;
+  }
+  .pfDelivery {
+    border-top: 0;
+  }
+  .pfOutput button {
+    min-height: 62px;
+  }
+  .pfChips {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+  }
+  .forge .pfChips button {
+    aspect-ratio: 1.55;
+  }
+  .pfToolsFoot button {
+    flex-direction: row;
+  }
+  .forge .pfOptions button {
+    flex-direction: row;
+  }
+  .pfScreen button span {
+    font-size: 0.74rem;
+    line-height: 1.2;
+  }
+  .pfTransportHead .pfTitle > em {
+    display: inline;
+  }
+  .pfHead {
+    padding: 10px;
+  }
+  .pfBrand strong {
+    font-size: 1.65rem;
+  }
+  .forge .pfHead button,
+  .pfFiles label {
+    font-size: 0.8rem;
+    padding: 5px 8px;
+  }
+  .pfCommands {
+    margin-right: 3px;
+  }
+}
+@container folio (max-width:705px) {
+  .pfBrand {
+    display: none;
+  }
+  .pfCommands {
+    margin-right: auto;
+  }
+  .pfArea {
+    grid-template-columns: minmax(0, 1fr) 235px;
+  }
+  .forge .pfOptions button {
+    flex-direction: column;
+  }
+  .pfScreen {
+    display: flex;
+  }
+  .pfReels {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .pfScreen > .pfTitle {
+    margin-top: 4px;
+  }
+  .pfDelivery {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-content: center;
+  }
+  .pfOutput {
+    flex-direction: column;
+  }
+  .pfOutput button {
+    flex-direction: row;
+    width: 100%;
+    min-height: 42px;
+  }
+}
+@container folio (max-width:580px) {
+  .pfArea {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'tools' 'board' 'ink' 'edit' 'film' 'screen' 'output';
+    grid-template-rows: auto;
+  }
+  .pfHead {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .pfBrand {
+    display: flex;
+  }
+  .pfBrand i {
+    height: 30px;
+    width: 28px;
+  }
+  .pfBrand svg {
+    width: 18px;
+    height: 18px;
+  }
+  .pfHead .pfFiles {
+    grid-column: 1/-1;
+  }
+  .pfFiles :is(button, label) {
+    flex: 1;
+  }
+  .pfTools,
+  .pfToolsFoot,
+  .pfInk,
+  .pfSequence,
+  .pfScreen,
+  .pfDelivery {
+    padding: 10px;
+  }
+  .pfTools > .pfTitle,
+  .pfToolsFoot > .pfTitle,
+  .pfInk > .pfTitle {
+    display: none;
+  }
+  .pfRack,
+  .pfChips {
+    grid-template-columns: repeat(8, 1fr);
+    gap: 6px;
+  }
+  .pfRack button {
+    padding: 3px;
+    min-height: 40px;
+  }
+  .pfRack svg {
+    width: 18px;
+    height: 18px;
+  }
+  .forge kbd {
+    display: none;
+  }
+  .pfMat {
+    padding: 19px;
+  }
+  .forge .pfOptions button {
+    flex-direction: row;
+    gap: 4px;
+    padding: 4px 2px;
+    min-height: 36px;
+    font-size: 0.73rem;
+  }
+  .pfOptions svg {
+    width: 15px;
+    height: 15px;
+  }
+  .pfOptions {
+    gap: 4px;
+    padding: 7px 8px;
+  }
+  .pfReadout {
+    padding-inline: 10px;
+    font-size: 0.72rem;
+  }
+  .forge .pfChips button {
+    aspect-ratio: 1.17;
+  }
+  .pfInk {
+    padding-bottom: 8px;
+    border-block: none;
+  }
+  .pfToolsFoot {
+    padding-top: 2px;
+  }
+  .pfActions {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .pfActions button {
+    font-size: 0.75rem;
+    min-height: 36px;
+  }
+  .pfStrip {
+    display: block;
+  }
+  .pfFrameOps {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+  }
+  .forge .pfFrameOps button {
+    flex-grow: 1;
+    min-height: 38px;
+  }
+  .pfTransportHead .pfTitle > em {
+    display: none;
+  }
+  .pfTimed > span {
+    display: none;
+  }
+  .pfScreen {
+    padding: 14px;
+    display: grid;
+    grid-template-columns: 1fr;
+    width: min(100%, 410px);
+    margin: auto;
+  }
+  .pfScreen > .pfTitle,
+  .pfScreen > .pfReels {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .pfScreen > .pfModes {
+    margin-bottom: 8px;
+  }
+  .pfScreen > .pfTitle {
+    margin-top: 8px;
+  }
+  .pfScreen .pfTransport {
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .pfOutput {
+    flex-direction: row;
+    margin: 0;
+  }
+  .pfOutput button {
+    flex: 1;
+    padding: 6px;
+    font-size: 0.85rem;
+  }
+  .pfDelivery {
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .pfDelivery .pfTitle {
+    margin-bottom: 6px;
+  }
+  .forge .studioFoot {
+    padding: 8px 12px;
+  }
+}
+@container folio (max-width:400px) {
+  .pfBrand i {
+    display: none;
+  }
+  .pfCommands {
+    gap: 4px;
+  }
+  .pfCommands button:nth-child(-n + 2) {
+    width: 32px;
+  }
+  .pfRack {
+    gap: 3px;
+  }
+  .pfChips {
+    gap: 6px;
+  }
+  .pfActions button,
+  .forge .pfOptions button {
+    flex-direction: column;
+    min-height: 44px;
+    font-size: 0.73rem;
+    line-height: 1.15;
+  }
+  .pfActions {
+    gap: 4px;
+  }
+  .pfTimed {
+    font-size: 0.73rem;
+  }
+  .pfTimed em {
+    min-width: 45px;
+    font-size: 0.72rem;
+  }
+  .forge .frames {
+    gap: 4px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .forge .frames i {
+    min-height: 44px;
+  }
+  .forge .frames canvas {
+    width: 34px;
+  }
+  .pfHead .pfFiles {
+    gap: 4px;
+  }
+  .forge .pfHead .pfFiles :is(button, label) {
+    gap: 4px;
+    padding: 4px 3px;
+    font-size: 0.77rem;
+  }
+  .pfScreen {
+    padding-inline: 10px;
+  }
+  .pfReels {
+    gap: 5px;
+  }
+  .pfReels button {
+    height: 100%;
+    justify-content: start;
+  }
+  .pfReels canvas {
+    width: min(100%, 46px);
+  }
+  .pfTitle b {
+    font-size: 0.8rem;
+  }
+}
+@container folio (max-width:325px) {
+  .pfBrand strong {
+    font-size: 1.36rem;
+  }
+  .pfReadout {
+    font-size: 0.667rem;
+  }
+  .forge .pfFrameOps button {
+    padding: 4px;
+  }
+  .pfTimed em {
+    display: none;
+  }
+  .pfFrameOps,
+  .pfOutput {
+    gap: 4px;
+  }
+  .pfReels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pfOutput button {
+    flex-direction: column;
   }
 }
 /* A drum machine uses bar position and separate banks for melody and percussion. */

@@ -28,7 +28,7 @@ These are excerpts of automated gameplay sessions. The editor discards the origi
 | 0:12 | [Star Atlas](STAR-ATLAS.md) | Three angle measurements reveal Cygnus. The file is keyed to the Numerion project page. It shows the separate web game. |
 | 0:18 | [Trnky](../public/Trnky.mp4) | A fictional city shift ends with an award of 30 tokens. |
 | 0:24 | [Šachta](../public/sachta.mp4) | Align the lock and raise the cabin. |
-| 0:30 | [Montio simulation](../public/montio-workflow.mp4) | A sample claim, a review and a simulated payout. |
+| 0:30 | [Montio simulation](https://github.com/Ivan-Beneda/portfolio/blob/fe1bc59af9a4045f883b5552b9cb108431a25622/public/montio-workflow.mp4) | A sample claim, a review and a simulated payout. |
 | 0:36 | [Výjazd](../public/vyjazd.mp4) | The crew leaves for the underpass. |
 | 0:42 | [Réžia](../public/rezia.mp4) | Four departments confirm and the clock starts. |
 | 0:48 | [Skyweave](../public/skyweave.mp4) | The plane descends from the snowline to a lake. |
@@ -37,7 +37,7 @@ These are excerpts of automated gameplay sessions. The editor discards the origi
 
 The browser sessions use only sample data, with no real customers, children, payments or registration codes. The application recordings are silent. Their caption tracks describe state changes. The longer films use a new instrumental score generated with Sound, edited to 48 and 60 seconds. The titles, final illustration, gameplay, tools and production code were developed with AI assistance. Historical project credits remain on the respective project pages.
 
-The two edits use the [source set at the screening release](https://github.com/Ivan-Beneda/portfolio/tree/fe1bc59af9a4045f883b5552b9cb108431a25622/public). For a frame-accurate rebuild point `REEL_INPUT` at that revision’s public directory. The longer in-game recording on the [Vetrisko project](https://ivan-beneda.vezen.chatgpt.site/?watch=vetrisko&lang=en) was replaced for 1.1.0, after the studio edit. The demonstration in that edit comes from 1.0.0. It does not show the post-game mission.
+The two edits use the [source set at the screening release](https://github.com/Ivan-Beneda/portfolio/tree/fe1bc59af9a4045f883b5552b9cb108431a25622/public). For a frame-accurate rebuild point `REEL_INPUT` at that revision’s public directory. The longer in-game recording on the [Vetrisko project](https://ivan-beneda.vezen.chatgpt.site/?watch=vetrisko&lang=en) was replaced for 1.1.0, after the studio edit. The demonstration in that edit comes from 1.0.0. The [expanded Montio recording](../public/montio-workflow.mp4) follows the receipt checks added after this edit.
 
 The [Kurzovňa day-map recording](https://ivan-beneda.vezen.chatgpt.site/?watch=kurzovna&lang=en) is a silent 28-second UI session. Prices are historical. The [live browser test](../tests/day-map.cjs) verifies that the six-hour window on a 390 px phone and the full 24-hour desktop view both export 192 hourly slots.
 
@@ -72,6 +72,14 @@ node --test tests/collection-media.test.mjs
 On 28 December 2026 the 46-project set had 30 recordings across 24 project pages. At 390 × 844 CSS pixels in fresh Edge profiles with a scale factor of one and reduced motion, reported resource transfers through 740 ms after initial fonts and eager images were ready changed from 2,528,394 to 817,999 bytes. The local 1440 × 940 run went from 2,707,886 to 1,140,915 bytes. These measurements omit the HTML document and cover the initial view only. They are snapshots of a local production build. Different devices, cache state, hosting and the browser's prefetch distance will change the result.
 
 Run `node --test tests/cinema.cjs` with `QA_BASE` set to the preview URL. Set `CINEMA_ALL=1` for the network pass. It plays every recording, compares runtime with its programme entry, checks the active caption language and seeks into an actual cue. The regular pass follows the keyboard, changes filters and orientation, tests cancellation and checks that browsing never loads the game or downloads a movie. [The workbench test](../tests/workbench.cjs) separately exercises the SWITCHBOARD 07 repair loop and storage in isolated profiles.
+
+## Three more recorded workflows
+
+- [Pixel Forge](../public/pixels.mp4) runs for 28 seconds. [The capture script](../scripts/record-pixels.cjs) draws on the second pose, exports a timed animation and launches Ember Run with that character. A clean browser profile starts with the original palette.
+- [Meshledger](../public/meshledger.mp4) runs for 33.25 seconds. The web inspector moves from the wheels of Rook 06 to the printed labels and channel previews on Relay R18. The two GLB pairs ship with the project.
+- [Montio](../public/montio-workflow.mp4) runs for 35 seconds. It starts at the receipt desk and ends with a corrected statement copy. All device codes, actions and amounts belong to the simulation.
+
+These are silent Edge captures with separate Slovak and English captions. The updated per-project recordings are pinned to [their source commit](https://github.com/Ivan-Beneda/portfolio/commit/a38c779cb5b5a24eec2da46015c1d3d5a40a5fa2). The player verifies each file before using it. The game and tools work independently of the recordings.
 
 ## Design references
 
