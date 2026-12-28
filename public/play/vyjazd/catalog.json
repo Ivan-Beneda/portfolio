@@ -1,0 +1,931 @@
+{
+  "version": 1,
+  "demoDate": "2026-06-11",
+  "days": 7,
+  "ports": [
+    360,
+    1140
+  ],
+  "skills": [
+    [
+      "Osvetlenie",
+      "Lighting"
+    ],
+    [
+      "Voda",
+      "Water"
+    ],
+    [
+      "Zeleň",
+      "Grounds"
+    ],
+    [
+      "Komunikácie",
+      "Roads"
+    ]
+  ],
+  "units": [
+    [
+      "ks",
+      "pc"
+    ],
+    [
+      "m",
+      "m"
+    ],
+    [
+      "vrece",
+      "bag"
+    ],
+    [
+      "l",
+      "L"
+    ],
+    [
+      "kg",
+      "kg"
+    ]
+  ],
+  "issues": [
+    {
+      "id": 1,
+      "skill": 1,
+      "label": [
+        "Výmena svietidla",
+        "Light replacement"
+      ],
+      "duration": 60,
+      "parts": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ]
+    },
+    {
+      "id": 2,
+      "skill": 1,
+      "label": [
+        "Výpadok osvetlenia",
+        "Lighting outage"
+      ],
+      "duration": 45,
+      "parts": [
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          1
+        ]
+      ]
+    },
+    {
+      "id": 3,
+      "skill": 2,
+      "label": [
+        "Netesný spoj",
+        "Leaking joint"
+      ],
+      "duration": 75,
+      "parts": [
+        [
+          4,
+          2
+        ]
+      ]
+    },
+    {
+      "id": 4,
+      "skill": 2,
+      "label": [
+        "Odčerpanie vody",
+        "Water removal"
+      ],
+      "duration": 60,
+      "parts": [
+        [
+          5,
+          4
+        ],
+        [
+          6,
+          1
+        ]
+      ]
+    },
+    {
+      "id": 5,
+      "skill": 2,
+      "label": [
+        "Vodomerná šachta",
+        "Water meter pit"
+      ],
+      "duration": 45,
+      "parts": [
+        [
+          4,
+          2
+        ],
+        [
+          12,
+          1
+        ]
+      ]
+    },
+    {
+      "id": 6,
+      "skill": 3,
+      "label": [
+        "Odvoz konárov",
+        "Branch collection"
+      ],
+      "duration": 90,
+      "parts": [
+        [
+          10,
+          3
+        ],
+        [
+          11,
+          2
+        ]
+      ]
+    },
+    {
+      "id": 7,
+      "skill": 3,
+      "label": [
+        "Spadnutý strom",
+        "Fallen tree"
+      ],
+      "duration": 60,
+      "parts": [
+        [
+          10,
+          4
+        ],
+        [
+          11,
+          3
+        ]
+      ]
+    },
+    {
+      "id": 8,
+      "skill": 4,
+      "label": [
+        "Oprava výtlku",
+        "Pothole repair"
+      ],
+      "duration": 75,
+      "parts": [
+        [
+          7,
+          3
+        ],
+        [
+          8,
+          2
+        ]
+      ]
+    },
+    {
+      "id": 9,
+      "skill": 4,
+      "label": [
+        "Oprava lavičky",
+        "Bench repair"
+      ],
+      "duration": 45,
+      "parts": [
+        [
+          9,
+          1
+        ]
+      ]
+    },
+    {
+      "id": 10,
+      "skill": 4,
+      "label": [
+        "Obnova zábradlia",
+        "Railing maintenance"
+      ],
+      "duration": 75,
+      "parts": [
+        [
+          8,
+          5
+        ]
+      ]
+    },
+    {
+      "id": 11,
+      "skill": 2,
+      "label": [
+        "Preplach vpustu",
+        "Drain flushing"
+      ],
+      "duration": 90,
+      "parts": [
+        [
+          4,
+          2
+        ],
+        [
+          5,
+          2
+        ]
+      ]
+    },
+    {
+      "id": 12,
+      "skill": 3,
+      "label": [
+        "Kontrola stromov",
+        "Tree inspection"
+      ],
+      "duration": 45,
+      "parts": []
+    }
+  ],
+  "stops": [
+    {
+      "id": 1,
+      "x": 112,
+      "y": 265,
+      "label": [
+        "Dielne",
+        "Depot"
+      ]
+    },
+    {
+      "id": 2,
+      "x": 125,
+      "y": 93,
+      "label": [
+        "Horné sady",
+        "Upper Park"
+      ]
+    },
+    {
+      "id": 3,
+      "x": 260,
+      "y": 121,
+      "label": [
+        "Učilište",
+        "College"
+      ]
+    },
+    {
+      "id": 4,
+      "x": 477,
+      "y": 86,
+      "label": [
+        "Športová hala",
+        "Sports hall"
+      ]
+    },
+    {
+      "id": 5,
+      "x": 632,
+      "y": 102,
+      "label": [
+        "Tehelňa",
+        "Brickworks"
+      ]
+    },
+    {
+      "id": 6,
+      "x": 627,
+      "y": 299,
+      "label": [
+        "Stanica",
+        "Station"
+      ]
+    },
+    {
+      "id": 7,
+      "x": 491,
+      "y": 255,
+      "label": [
+        "Podjazd",
+        "Underpass"
+      ]
+    },
+    {
+      "id": 8,
+      "x": 281,
+      "y": 241,
+      "label": [
+        "Tržnica",
+        "Market"
+      ]
+    },
+    {
+      "id": 9,
+      "x": 388,
+      "y": 356,
+      "label": [
+        "Nábrežie",
+        "Quay"
+      ]
+    },
+    {
+      "id": 10,
+      "x": 566,
+      "y": 405,
+      "label": [
+        "Lodenica",
+        "Boathouse"
+      ]
+    },
+    {
+      "id": 11,
+      "x": 218,
+      "y": 381,
+      "label": [
+        "Mostná",
+        "Bridge St."
+      ]
+    },
+    {
+      "id": 12,
+      "x": 88,
+      "y": 420,
+      "label": [
+        "Sídlisko Juh",
+        "South Estate"
+      ]
+    },
+    {
+      "id": 13,
+      "x": 347,
+      "y": 60,
+      "label": [
+        "Vodáreň",
+        "Waterworks"
+      ]
+    },
+    {
+      "id": 14,
+      "x": 548,
+      "y": 171,
+      "label": [
+        "Družstevná",
+        "Union St."
+      ]
+    },
+    {
+      "id": 15,
+      "x": 154,
+      "y": 181,
+      "label": [
+        "Poliklinika",
+        "Clinic"
+      ]
+    }
+  ],
+  "roads": [
+    {
+      "a": 1,
+      "b": 15,
+      "time": 4,
+      "bends": "112,198 154,198"
+    },
+    {
+      "a": 1,
+      "b": 8,
+      "time": 7,
+      "bends": "170,265 192,241"
+    },
+    {
+      "a": 1,
+      "b": 11,
+      "time": 7,
+      "bends": "145,321 175,321"
+    },
+    {
+      "a": 1,
+      "b": 12,
+      "time": 8,
+      "bends": "88,326"
+    },
+    {
+      "a": 2,
+      "b": 3,
+      "time": 7,
+      "bends": "194,93 211,121"
+    },
+    {
+      "a": 2,
+      "b": 15,
+      "time": 5,
+      "bends": "125,146 154,146"
+    },
+    {
+      "a": 3,
+      "b": 13,
+      "time": 4,
+      "bends": "260,75 313,75"
+    },
+    {
+      "a": 3,
+      "b": 8,
+      "time": 5,
+      "bends": "260,181 281,181"
+    },
+    {
+      "a": 3,
+      "b": 15,
+      "time": 6,
+      "bends": "260,181"
+    },
+    {
+      "a": 4,
+      "b": 13,
+      "time": 6,
+      "bends": "424,60 439,86"
+    },
+    {
+      "a": 4,
+      "b": 5,
+      "time": 7,
+      "bends": "542,86 553,102"
+    },
+    {
+      "a": 4,
+      "b": 14,
+      "time": 4,
+      "bends": "477,137 516,137"
+    },
+    {
+      "a": 5,
+      "b": 14,
+      "time": 5,
+      "bends": "632,155 577,155"
+    },
+    {
+      "a": 5,
+      "b": 6,
+      "time": 9,
+      "bends": "663,127 663,226 627,263"
+    },
+    {
+      "a": 6,
+      "b": 7,
+      "time": 6,
+      "bends": "565,299 538,255"
+    },
+    {
+      "a": 6,
+      "b": 10,
+      "time": 5,
+      "bends": "627,358"
+    },
+    {
+      "a": 7,
+      "b": 14,
+      "time": 4,
+      "bends": "509,201 548,201"
+    },
+    {
+      "a": 7,
+      "b": 8,
+      "time": 9,
+      "bends": "413,255 376,241"
+    },
+    {
+      "a": 7,
+      "b": 9,
+      "time": 7,
+      "bends": "444,255 410,327"
+    },
+    {
+      "a": 7,
+      "b": 10,
+      "time": 8,
+      "bends": "491,337 515,373"
+    },
+    {
+      "a": 8,
+      "b": 11,
+      "time": 6,
+      "bends": "281,301 244,340"
+    },
+    {
+      "a": 8,
+      "b": 9,
+      "time": 7,
+      "bends": "281,301 360,321"
+    },
+    {
+      "a": 9,
+      "b": 10,
+      "time": 8,
+      "bends": "444,356 471,405"
+    },
+    {
+      "a": 9,
+      "b": 11,
+      "time": 7,
+      "bends": "333,356 299,381"
+    },
+    {
+      "a": 10,
+      "b": 11,
+      "time": 14,
+      "bends": "510,441 366,441 280,406"
+    },
+    {
+      "a": 11,
+      "b": 12,
+      "time": 6,
+      "bends": "169,381 143,420"
+    },
+    {
+      "a": 6,
+      "b": 14,
+      "time": 6,
+      "bends": "627,263 582,216 548,216"
+    }
+  ],
+  "crews": [
+    {
+      "id": 1,
+      "label": [
+        "Elektro",
+        "Electrical"
+      ],
+      "skills": [
+        1
+      ],
+      "start": 360,
+      "end": 900,
+      "rest": 690
+    },
+    {
+      "id": 2,
+      "label": [
+        "Vodári",
+        "Waterworks"
+      ],
+      "skills": [
+        2
+      ],
+      "start": 390,
+      "end": 960,
+      "rest": 705
+    },
+    {
+      "id": 3,
+      "label": [
+        "Záhradníci",
+        "Park team"
+      ],
+      "skills": [
+        3,
+        4
+      ],
+      "start": 420,
+      "end": 960,
+      "rest": 720
+    },
+    {
+      "id": 4,
+      "label": [
+        "Cestári",
+        "Roadworks"
+      ],
+      "skills": [
+        2,
+        4
+      ],
+      "start": 420,
+      "end": 1020,
+      "rest": 705
+    }
+  ],
+  "items": [
+    {
+      "id": 1,
+      "label": [
+        "LED modul 36 W",
+        "LED module 36 W"
+      ],
+      "bin": "E–01",
+      "unit": 1,
+      "price": 2730,
+      "minimum": 3,
+      "opening": 9
+    },
+    {
+      "id": 2,
+      "label": [
+        "Kábel CYKY-J",
+        "CYKY-J cable"
+      ],
+      "bin": "E–03",
+      "unit": 2,
+      "price": 163,
+      "minimum": 20,
+      "opening": 80
+    },
+    {
+      "id": 3,
+      "label": [
+        "Istič 16 A",
+        "Circuit breaker 16 A"
+      ],
+      "bin": "E–04",
+      "unit": 1,
+      "price": 670,
+      "minimum": 2,
+      "opening": 6
+    },
+    {
+      "id": 4,
+      "label": [
+        "Tesniaci krúžok",
+        "Sealing ring"
+      ],
+      "bin": "V–03",
+      "unit": 1,
+      "price": 97,
+      "minimum": 5,
+      "opening": 26
+    },
+    {
+      "id": 5,
+      "label": [
+        "Sacia hadica",
+        "Suction hose"
+      ],
+      "bin": "V–04",
+      "unit": 2,
+      "price": 1220,
+      "minimum": 6,
+      "opening": 14
+    },
+    {
+      "id": 6,
+      "label": [
+        "Filtračný kôš",
+        "Filter basket"
+      ],
+      "bin": "V–05",
+      "unit": 1,
+      "price": 1800,
+      "minimum": 1,
+      "opening": 3
+    },
+    {
+      "id": 7,
+      "label": [
+        "Zmes na výtlky",
+        "Road patch mix"
+      ],
+      "bin": "C–01",
+      "unit": 3,
+      "price": 979,
+      "minimum": 4,
+      "opening": 9
+    },
+    {
+      "id": 8,
+      "label": [
+        "Reflexný pás",
+        "Reflective strip"
+      ],
+      "bin": "C–06",
+      "unit": 2,
+      "price": 263,
+      "minimum": 8,
+      "opening": 26
+    },
+    {
+      "id": 9,
+      "label": [
+        "Latka na lavičku",
+        "Bench slat"
+      ],
+      "bin": "C–07",
+      "unit": 1,
+      "price": 3100,
+      "minimum": 1,
+      "opening": 0
+    },
+    {
+      "id": 10,
+      "label": [
+        "Viazacia páska",
+        "Binding tape"
+      ],
+      "bin": "Z–01",
+      "unit": 2,
+      "price": 63,
+      "minimum": 10,
+      "opening": 38
+    },
+    {
+      "id": 11,
+      "label": [
+        "Vrece na štiepku",
+        "Wood chip bag"
+      ],
+      "bin": "Z–03",
+      "unit": 1,
+      "price": 123,
+      "minimum": 5,
+      "opening": 18
+    },
+    {
+      "id": 12,
+      "label": [
+        "Vodomerná vložka",
+        "Meter insert"
+      ],
+      "bin": "V–08",
+      "unit": 1,
+      "price": 3745,
+      "minimum": 1,
+      "opening": 3
+    }
+  ],
+  "orders": [
+    {
+      "id": 221,
+      "site": 3,
+      "issue": 1,
+      "priority": 3,
+      "earliest": 375,
+      "latest": 525,
+      "state": "done",
+      "crew": 1,
+      "at": 405,
+      "asset": "VO 032"
+    },
+    {
+      "id": 224,
+      "site": 8,
+      "issue": 3,
+      "priority": 2,
+      "earliest": 420,
+      "latest": 600,
+      "state": "done",
+      "crew": 2,
+      "at": 480,
+      "asset": "SV 08"
+    },
+    {
+      "id": 228,
+      "site": 4,
+      "issue": 2,
+      "priority": 1,
+      "earliest": 480,
+      "latest": 630,
+      "state": "active",
+      "crew": 1,
+      "at": 525,
+      "asset": "VO 077"
+    },
+    {
+      "id": 230,
+      "site": 5,
+      "issue": 1,
+      "priority": 2,
+      "earliest": 750,
+      "latest": 885,
+      "state": "planned",
+      "crew": 1,
+      "at": 795,
+      "asset": "VO 106"
+    },
+    {
+      "id": 231,
+      "site": 2,
+      "issue": 6,
+      "priority": 2,
+      "earliest": 465,
+      "latest": 690,
+      "state": "active",
+      "crew": 3,
+      "at": 540,
+      "asset": "ZE 12"
+    },
+    {
+      "id": 234,
+      "site": 11,
+      "issue": 6,
+      "priority": 3,
+      "earliest": 750,
+      "latest": 945,
+      "state": "planned",
+      "crew": 3,
+      "at": 765,
+      "asset": "ZE 45"
+    },
+    {
+      "id": 235,
+      "site": 6,
+      "issue": 8,
+      "priority": 1,
+      "earliest": 540,
+      "latest": 705,
+      "state": "planned",
+      "crew": 4,
+      "at": 585,
+      "asset": "MK 04"
+    },
+    {
+      "id": 237,
+      "site": 10,
+      "issue": 11,
+      "priority": 3,
+      "earliest": 735,
+      "latest": 945,
+      "state": "planned",
+      "crew": 2,
+      "at": 780,
+      "asset": "VP 33"
+    },
+    {
+      "id": 238,
+      "site": 15,
+      "issue": 10,
+      "priority": 2,
+      "earliest": 750,
+      "latest": 990,
+      "state": "planned",
+      "crew": 4,
+      "at": 855,
+      "asset": "MK 53"
+    },
+    {
+      "id": 241,
+      "site": 7,
+      "issue": 4,
+      "priority": 1,
+      "earliest": 570,
+      "latest": 690,
+      "state": "waiting",
+      "crew": 0,
+      "at": 0,
+      "asset": "OP 17"
+    },
+    {
+      "id": 242,
+      "site": 12,
+      "issue": 1,
+      "priority": 2,
+      "earliest": 570,
+      "latest": 885,
+      "state": "waiting",
+      "crew": 0,
+      "at": 0,
+      "asset": "VO 142"
+    },
+    {
+      "id": 243,
+      "site": 13,
+      "issue": 9,
+      "priority": 3,
+      "earliest": 570,
+      "latest": 990,
+      "state": "waiting",
+      "crew": 0,
+      "at": 0,
+      "asset": "LS 13"
+    },
+    {
+      "id": 244,
+      "site": 10,
+      "issue": 7,
+      "priority": 2,
+      "earliest": 600,
+      "latest": 945,
+      "state": "waiting",
+      "crew": 0,
+      "at": 0,
+      "asset": "ZE 27"
+    },
+    {
+      "id": 245,
+      "site": 14,
+      "issue": 2,
+      "priority": 2,
+      "earliest": 570,
+      "latest": 885,
+      "state": "waiting",
+      "crew": 0,
+      "at": 0,
+      "asset": "VO 173"
+    }
+  ]
+}

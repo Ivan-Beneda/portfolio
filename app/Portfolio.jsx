@@ -496,6 +496,9 @@ const topics = {
   meshledger: 'glb gltf asset geometry triangles 3D modely optimalizácia siete CSV CLI',
   'montio-workflow': 'partneri simulácia provízie výplata',
   'ink-trail': 'dialógy príbeh vetvenie story',
+  vyjazd:
+    'servis dispečing sklad plán výjazdy posádky dielňa SQLite Windows stock service crew dispatch',
+  crates: 'lesná dráha lanovka cable freight puzzle puzzle game',
   dielna: 'cenová ponuka služby pdf zákazky',
   dvorna: 'reservation booking kalendár prenájom ics',
   kurzovna: 'bitcoin krypto crypto ceny kurz',

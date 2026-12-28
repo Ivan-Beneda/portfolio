@@ -19,11 +19,28 @@ import {
   FlipHorizontal,
   RotateCw,
   Footprints,
+  Volume2,
+  VolumeX,
+  TicketCheck,
+  Bookmark,
+  BookOpen,
   Scan,
   Check,
   ChevronLast,
   ChevronFirst,
 } from 'lucide-react';
+import { Deck, FreightBanner, dispatchSound, BellKeys, Rules, RailStamp } from './Freight.jsx';
+import {
+  crossings,
+  dispatch,
+  haul,
+  delivered,
+  coordinate,
+  lostGround,
+  replay,
+  checkRoute,
+  approach,
+} from '../lib/funicular.ts';
 import { levels, decode, move, solved, encode, shortest, offsets } from '../lib/crates.ts';
 import {
   trace,
@@ -179,28 +196,116 @@ const levelName = (t, i) =>
   t(i < 8 ? 'Dolný sklad' : 'Horný sklad', i < 8 ? 'Lower yard' : 'Upper yard') +
   ' / ' +
   String(1 + (i % 8)).padStart(2, '0');
-function Corridors({ t, stage, change, win }) {
-  const [medals, earn] = useState([]);
+const depotSigns = [
+  ['Prvá zásielka', 'First delivery'],
+  ['K expedícii', 'To dispatch'],
+  ['Dve rampy', 'Twin ramps'],
+  ['Odlúčené sklady', 'Divided depots'],
+  ['Uprostred dvora', 'The courtyard'],
+  ['Okolo kôlne', 'Round the shed'],
+  ['Do rohov', 'Corner to corner'],
+  ['Vedľa seba', 'Side by side'],
+  ['Na dolnú koľaj', 'The lower track'],
+  ['Južná výhybka', 'South switch'],
+  ['Pod strechu', 'Under the roof'],
+  ['List z doliny', 'A letter home'],
+  ['Susedné brány', 'Next-door gates'],
+  ['Zvyšné drevo', 'Last of the logs'],
+  ['Večerná zmena', 'Evening shift'],
+  ['Posledný vlak', 'Last train'],
+];
+const sheetKey = 'crates.waybills.2';
+const freshBook = () => ({
+  current: 0,
+  selected: [0, 0],
+  prefs: { sound: true, still: false, strong: false },
+  pages: Array.from({ length: levels.length + crossings.length }, () => ({
+    path: '',
+    saved: null,
+    best: '',
+  })),
+});
+function classicTrace(code, path) {
+  let board = decode(code),
+    pushes = 0;
+  if (!board || typeof path !== 'string' || path.length > 4096 || !/^[0-3]*$/.test(path))
+    return null;
+  for (const d of path) {
+    if (solved(board)) return null;
+    const next = move(board, Number(d));
+    if (!next) return null;
+    if (next.boxes !== board.boxes) pushes++;
+    board = next;
+  }
+  return { board, pushes, rings: 0, facing: path ? Number(path.at(-1)) : 2 };
+}
+function loadBook() {
+  const data = get(sheetKey, null),
+    book = freshBook();
+  if (!data) return book;
+  const valid = (i) => Number.isInteger(i) && i >= 0 && i < book.pages.length;
+  if (valid(data.current)) book.current = data.current;
+  for (let i = 0; i < 2; i++) {
+    const n = data.selected?.[i];
+    if (Number.isInteger(n) && n >= 0 && n < 16) book.selected[i] = n;
+  }
+  for (const name of Object.keys(book.prefs)) {
+    if (typeof data.prefs?.[name] === 'boolean') book.prefs[name] = data.prefs[name];
+  }
+  book.pages.forEach((v, i) => {
+    const raw = data.pages?.[i];
+    if (!raw) return;
+    for (const field of ['path', 'saved', 'best']) {
+      const value = raw[field];
+      if (typeof value !== 'string') continue;
+      if (i < levels.length) {
+        const sample = classicTrace(levels[i], value);
+        if (sample && (field !== 'best' || solved(sample.board))) v[field] = value;
+      } else {
+        const j = i - levels.length;
+        const legal = checkRoute(crossings[j], value, field === 'best');
+        if (legal === value) v[field] = value;
+      }
+    }
+  });
+  return book;
+}
+function consignments(rail) {
+  return rail ? [rail.enter.red, rail.enter.blue].filter((i) => i < 49) : [];
+}
+function Corridors({ t, stage, change, win, rail, pages }) {
+  const [former, show] = useState([]);
   useEffect(() => {
-    earn(levels.map((_, i) => Boolean(get('score.crates.' + i, 0)) || (win && i === stage)));
+    show(levels.map((_, i) => Boolean(get('score.crates.' + i, 0))));
   }, [stage, win]);
   return (
     <div className="corridors">
       {[0, 8].map((n) => (
         <div key={n}>
-          <b>{t(n ? 'Horný sklad' : 'Dolný sklad', n ? 'Upper yard' : 'Lower yard')}</b>
+          <b>
+            {rail
+              ? t(n ? 'Horný tok' : 'Dolný tok', n ? 'Upper river' : 'Lower river')
+              : t(n ? 'Horný sklad' : 'Dolný sklad', n ? 'Upper yard' : 'Lower yard')}
+          </b>
           <div>
             {Array.from({ length: 8 }, (_, j) => {
-              const i = n + j;
+              const i = n + j,
+                best = pages[(rail ? 16 : 0) + i].best,
+                complete = !!best || (!rail && former[i]) || (win && i === stage);
+              const name = rail ? t(...crossings[i].title) : levelName(t, i);
               return (
                 <button
+                  type="button"
                   key={i}
                   aria-pressed={i === stage}
-                  aria-label={levelName(t, i) + (medals[i] ? t(' · Hotovo', ' · Solved') : '')}
-                  onClick={() => change(i)}
+                  aria-label={
+                    String(i + 1) + ' · ' + name + (complete ? t(' · Hotovo', ' · Solved') : '')
+                  }
+                  title={name}
+                  onClick={() => change((rail ? 16 : 0) + i)}
                 >
                   {i + 1}
-                  {medals[i] && <Check />}
+                  {complete && <Check />}
                 </button>
               );
             })}
@@ -210,219 +315,724 @@ function Corridors({ t, stage, change, win }) {
     </div>
   );
 }
+
 export function Crates({ t, en, map }) {
-  const [stage, setStage] = useState(0),
-    [custom, setCustom] = useState(map && decode(map) ? map : null);
-  const code = custom || levels[stage];
-  const [path, setPath] = useState(''),
-    [future, restore] = useState(''),
-    [hint, suggest] = useState(''),
-    [attempt, record] = useState(null);
+  const [book, setBook] = useState(freshBook);
+  const [loaded, begin] = useState(false);
+  const [custom, setCustom] = useState(map && decode(map) ? map : null);
+  const [draft, setDraft] = useState({ path: '', saved: null, best: '' });
+  const [future, restore] = useState('');
+  const [hint, suggest] = useState('');
+  const [arrow, guide] = useState(-1);
+  const [attempt, record] = useState(null);
   const [marks, highlight] = useState(false);
-  const rev = useRef(0);
-  const stuck = useMemo(() => deadCells(code), [code]);
-  const minimum = useMemo(() => shortest(decode(code))?.length, [code]);
-  const routeData = useMemo(() => {
-    let b = decode(code),
-      pushes = 0;
-    for (const c of path) {
-      const next = move(b, +c);
-      if (next.boxes !== b.boxes) pushes++;
-      b = next;
-    }
-    return { b, pushes };
-  }, [path, code]);
-  const { b: board, pushes } = routeData,
-    win = solved(board);
-  const trapped = new Set(board.boxes.filter((k) => stuck.has(k)));
-  function put(next, back = '') {
-    rev.current++;
-    suggest('');
-    setPath(next);
-    restore(back);
-    record(null);
-  }
-  function undo() {
-    if (path) put(path.slice(0, -1), path.slice(-1) + future);
-  }
-  function step(d, redo = false) {
-    if (win) return;
-    const next = move(board, d);
-    if (!next) {
-      suggest(t('Tu sa nedá prejsť.', 'That move is blocked.'));
+  const [showing, review] = useState(null);
+  const [running, run] = useState(false);
+  const [off, offline] = useState(false);
+  const [bump, knock] = useState(0);
+  const dialog = useRef(null),
+    rev = useRef(0),
+    house = useRef(null),
+    focusAfter = useRef(false);
+  const { prefs, current } = book;
+  const rail = !custom && current >= levels.length ? crossings[current - levels.length] : null;
+  const stage = custom ? 0 : current % 16;
+  const page = custom ? draft : book.pages[current];
+  const code = custom || (!rail ? levels[stage] : null);
+  const path = showing === null ? page.path : page.best.slice(0, showing);
+  const { board, state, pushes, rings, facing } = useMemo(
+    () => (rail ? replay(rail, path) : classicTrace(code, path)),
+    [path, rail, code],
+  );
+  const win = rail ? delivered(rail, state) : solved(board);
+  const goal = useMemo(() => (rail ? dispatch(rail) : shortest(decode(code))), [code, rail]);
+  const minimum = goal?.length;
+  const porter = rail ? state.porter : board.player;
+  const crates = rail ? [state.red, state.blue].filter((i) => i < 49) : board.boxes;
+  const docks = rail ? rail.docks.filter((i) => i < 49) : board.targets;
+  const lost = useMemo(
+    () =>
+      rail ? consignments(rail).map((_, i) => lostGround(rail, rail.docks[i])) : [deadCells(code)],
+    [rail, code],
+  );
+  const blocked = new Set(crates.filter((i, k) => lost[rail ? k : 0].has(i)));
+  const selectedBox = lost.length === 1 ? 0 : marks === 'blue' ? 1 : 0;
+  const prior = path ? Number(path.at(-1)) : -1;
+  const car =
+    rail && prior >= 4 ? rail.stops[prior - 4].find((i) => crates.includes(i) || porter === i) : -1;
+  const total = book.pages.filter((x) => x.best).length;
+  const group = rail ? 1 : 0;
+  const stars = book.pages.slice(16 * group, 16 * (group + 1)).filter((x) => x.best).length;
+  const dial = arrow >= 0 && arrow < 4 ? porter + offsets[arrow] : null;
+  const sound = (kind) => dispatchSound(prefs.sound, kind);
+
+  useEffect(() => {
+    setBook(loadBook());
+    begin(true);
+    const scope = house.current?.closest('main');
+    const hush = () => {
+      run(false);
+      rev.current++;
+    };
+    scope?.addEventListener('gallery-open', hush);
+    document.addEventListener('visibilitychange', hush);
+    return () => {
+      rev.current++;
+      scope?.removeEventListener('gallery-open', hush);
+      document.removeEventListener('visibilitychange', hush);
+    };
+  }, []);
+  useEffect(() => {
+    if (loaded) offline(!save(sheetKey, book));
+  }, [book, loaded]);
+  useEffect(() => {
+    if (!focusAfter.current) return;
+    focusAfter.current = false;
+    house.current?.querySelector('.tiles button[tabindex="0"]')?.focus({ preventScroll: true });
+  }, [current, custom]);
+  useEffect(() => {
+    if (!running || showing === null) return;
+    if (showing >= page.best.length) {
+      run(false);
       return;
     }
-    const input = path + d;
-    put(input, redo ? future.slice(1) : '');
-    if (solved(next)) {
-      if (!custom && input.length <= 999) record({ inputs: input, score: 1000 - input.length });
-    } else if (next.boxes !== board.boxes && shortest(next) === null)
+    const job = setTimeout(() => {
+      const c = page.best[showing];
+      dispatchSound(prefs.sound, c === '4' ? 'bell1' : c === '5' ? 'bell2' : 'foot');
+      review(showing + 1);
+    }, 420);
+    return () => clearTimeout(job);
+  }, [showing, page.best, running, prefs.sound]);
+  function clear() {
+    rev.current++;
+    suggest('');
+    guide(-1);
+    record(null);
+  }
+  function write(update) {
+    if (custom) setDraft((d) => ({ ...d, ...update }));
+    else
+      setBook((b) => ({
+        ...b,
+        pages: b.pages.map((v, i) => (i === b.current ? { ...v, ...update } : v)),
+      }));
+  }
+  function put(next, back = '', stamp = false) {
+    clear();
+    restore(back);
+    const best = stamp && (!page.best || next.length < page.best.length) ? next : page.best;
+    write({ path: next, best });
+  }
+  function undo() {
+    if (!path || showing !== null) return;
+    sound('rewind');
+    put(path.slice(0, -1), path.slice(-1) + future);
+  }
+  function fail(message) {
+    rev.current++;
+    knock(bump + 1);
+    suggest(message);
+    guide(-1);
+    sound('block');
+  }
+  function step(d, redo = false) {
+    if (win || showing !== null || !loaded) return;
+    if (path.length >= 4096)
+      return fail(
+        t(
+          'Lístok je plný. Vráť niekoľko krokov alebo začni znova.',
+          'Waybill full. Undo a few moves or start again.',
+        ),
+      );
+    const next = rail ? haul(rail, state, d) : d >= 0 && d < 4 ? move(board, d) : null;
+    if (!next) {
+      if (rail && d >= 4 && rail.stops[d - 4]) {
+        const [a, b] = rail.stops[d - 4];
+        return fail(
+          porter === a || crates.includes(a) || porter === b || crates.includes(b)
+            ? t(
+                'Obsadené na oboch stranách. Uvoľni jednu plošinu.',
+                'Both ends occupied. Clear one platform first.',
+              )
+            : t(
+                'Plošiny sú prázdne. Postav sa na jednu alebo tam dotlač debnu.',
+                'Both platforms empty. Stand on one or push a crate onto it.',
+              ),
+        );
+      }
+      return fail(t('Tu sa nedá prejsť.', 'That move is blocked.'));
+    }
+    const input = path + d,
+      done = rail ? delivered(rail, next) : solved(next);
+    const moved = rail
+      ? next.red !== state.red || next.blue !== state.blue
+      : next.boxes !== board.boxes;
+    put(input, redo ? future.slice(1) : '', done);
+    sound(done ? 'dispatch' : d === 4 ? 'bell1' : d === 5 ? 'bell2' : moved ? 'push' : 'foot');
+    if (done) {
+      if (!custom && !rail && input.length <= 999)
+        record({ inputs: input, score: 1000 - input.length });
+    } else if ((moved || d >= 4) && (rail ? dispatch(rail, next) : shortest(next)) === null) {
       suggest(
         t(
           'Z tejto pozície sa už nedá vyhrať. Vráť posledný posun debny.',
           'There is no way out from here. Undo the last push.',
         ),
       );
+    }
   }
   function tap(i) {
-    if (win) return;
-    const d = offsets.indexOf(i - board.player);
+    if (win || showing !== null || !loaded) return;
+    if (rail) {
+      const lane = rail.stops.findIndex((pair) => pair.includes(i));
+      if (lane >= 0 && (porter === i || (crates.includes(i) && !offsets.includes(i - porter))))
+        return step(4 + lane);
+    }
+    const d = offsets.indexOf(i - porter);
     if (d >= 0) return step(d);
-    const way = walk(board, i);
-    if (way) put(path + way);
-    else if (way === null)
-      suggest(
-        t('Vyber voľné pole alebo susednú debnu.', 'Pick a reachable square or an adjacent crate.'),
+    const way = rail ? approach(rail, state, i) : walk(board, i);
+    if (way) {
+      if (path.length + way.length > 4096) return fail(t('Lístok je plný.', 'Waybill full.'));
+      put(path + way);
+      sound('foot');
+    } else if (way === null)
+      fail(
+        t('Vyber voľné pole alebo susednú debnu.', 'Choose an open tile or a neighbouring crate.'),
       );
   }
-  useKeys((e) => {
-    const d = ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'].indexOf(e.code);
-    if (d >= 0) {
-      e.preventDefault();
-      step(d);
+  function startOver() {
+    if (showing === null) {
+      put('');
+      sound('rewind');
     }
-    if (e.code === 'KeyR') put('');
-    if (e.code === 'KeyZ') undo();
-    if (e.code === 'KeyY' && future) step(+future[0], true);
-  });
+  }
   async function ask() {
-    const n = ++rev.current;
+    if (win || showing !== null) return;
+    const id = ++rev.current;
     suggest('…');
-    const p = await solve(encode(board));
-    if (n !== rev.current) return;
+    guide(-1);
+    const route = rail ? dispatch(rail, state) : await solve(encode(board));
+    if (id !== rev.current) return;
+    const next = Number(route?.[0]);
+    guide(route ? next : -1);
     suggest(
-      p === null
+      !route
         ? t('Slepá ulička. Vráť ťah.', 'Dead end. Undo a move.')
-        : dirNames(t)[+p[0]] + ' · ' + t('Zostáva', 'Remaining') + ' ' + p.length,
+        : (next < 4 ? dirNames(t)[next] : t('Zvon ', 'Bell ') + (next === 4 ? 'I' : 'II')) +
+            ' · ' +
+            t('Zostáva', 'Remaining') +
+            ' ' +
+            route.length,
     );
   }
   function change(i) {
-    put('');
+    if (!Number.isInteger(i) || i < 0 || i >= 32 || !loaded) return;
+    focusAfter.current = i !== current || !!custom;
+    clear();
+    sound('stamp');
+    restore('');
     setCustom(null);
-    setStage(i);
+    highlight(false);
+    review(null);
+    run(false);
+    setBook((b) => ({
+      ...b,
+      current: i,
+      selected: i >= 16 ? [b.selected[0], i - 16] : [i, b.selected[1]],
+    }));
   }
+  function bookmark() {
+    if (showing !== null || !loaded) return;
+    write({ saved: path });
+    sound('stamp');
+    guide(-1);
+    rev.current++;
+    suggest(t('Záložka uložená pri ťahu ', 'Bookmark saved at move ') + path.length + '.');
+  }
+  function jump() {
+    if (showing !== null || page.saved === null) return;
+    put(page.saved);
+    sound('rewind');
+  }
+  function examine() {
+    if (showing !== null || !page.best) return;
+    suggest('');
+    rev.current++;
+    guide(-1);
+    review(0);
+    run(true);
+  }
+  function resume() {
+    review(null);
+    run(false);
+  }
+  function openBook() {
+    run(false);
+    dialog.current?.showModal();
+  }
+  useKeys((e) => {
+    if (
+      !loaded ||
+      document.querySelector('dialog[open]') ||
+      e.target.closest?.('video,.playback,details[open]')
+    )
+      return;
+    if (showing !== null) {
+      if (e.code === 'Escape') resume();
+      if (e.code === 'ArrowRight' || e.code === 'ArrowLeft') {
+        e.preventDefault();
+        run(false);
+        review(
+          Math.max(0, Math.min(page.best.length, showing + (e.code === 'ArrowRight' ? 1 : -1))),
+        );
+      }
+      return;
+    }
+    const d = [
+      'ArrowUp',
+      'ArrowRight',
+      'ArrowDown',
+      'ArrowLeft',
+      'KeyW',
+      'KeyD',
+      'KeyS',
+      'KeyA',
+    ].indexOf(e.code);
+    if (d >= 0) {
+      e.preventDefault();
+      step(d % 4);
+      return;
+    }
+    if (e.code === 'KeyR' && !e.repeat) startOver();
+    if (e.code === 'KeyZ') undo();
+    if (e.code === 'KeyY' && future) step(+future[0], true);
+    if (e.code === 'KeyH' && !e.repeat) ask();
+    if (e.code === 'KeyB' && !e.repeat) bookmark();
+    if (
+      rail &&
+      (e.code === 'Digit1' || e.code === 'Digit2') &&
+      !e.repeat &&
+      rail.stops[Number(e.code.at(-1)) - 1]
+    )
+      step(Number(e.code.at(-1)) + 3);
+  });
+  const title = rail
+    ? t(...rail.title)
+    : custom
+      ? t('Vlastná mapa', 'Custom map')
+      : t(...depotSigns[stage]);
+  const done = showing === null && win;
+  const full = !custom && stars === 16;
   return (
-    <div className="machine depot">
-      <div className="toolbar">
-        <select
-          aria-label={t('Úroveň', 'Level')}
-          value={custom ? -1 : stage}
-          onChange={(e) => change(+e.target.value)}
-        >
-          {custom && <option value="-1">{t('Vlastná mapa', 'Custom map')}</option>}
-          {levels.map((_, i) => (
-            <option value={i} key={i}>
-              {t('Úroveň', 'Level')} {i + 1}
-            </option>
-          ))}
-        </select>
-        {!custom && <Record game="crates" stage={stage} attempt={attempt} t={t} />}
-        <a className="secondary right" href={route('editor', en, code)}>
-          <SquarePen />
-          {t('Upraviť mapu', 'Edit map')}
-        </a>
-      </div>
-      <div className="twoPane">
-        <Tiles
-          t={t}
-          code={encode(board)}
-          tap={tap}
-          shade={marks ? stuck : null}
-          blocked={trapped}
-        />
-        <div className="panel">
-          <div className="yardName">
-            {custom ? t('Vlastná mapa', 'Custom map') : levelName(t, stage)}
-          </div>
-          <h3 aria-live="polite">
-            {win ? t('Hotovo!', 'Solved!') : t('Presuň debny', 'Move the crates')}
-          </h3>
-          <p>
-            {win
-              ? path.length === minimum
-                ? t('Vyšlo to najkratšou cestou.', 'You matched the shortest path.')
-                : t('Počet krokov navyše', 'Extra steps') + ' · ' + (path.length - minimum)
-              : t(
-                  'Dotlač debny na zlaté body. Použi šípky alebo ťukni na voľné pole. Posunieš len susednú debnu.',
-                  'Push crates onto the golden spots. Use the arrow keys or tap an open tile to walk. Stand beside a crate to push it.',
-                )}
-          </p>
-          <div className="yardCounts">
-            <span>
-              {t('Ťahy', 'Moves')}
-              <b>{path.length}</b>
-            </span>
-            <span>
-              {t('Posuny', 'Pushes')}
-              <b>{pushes}</b>
-            </span>
-            <span>
-              {t('Minimum', 'Best route')}
-              <b>{minimum ?? '—'}</b>
-            </span>
-          </div>
-          {win && !custom && stage < levels.length - 1 ? (
-            <button className="primary" onClick={() => change(stage + 1)}>
-              {t('Ďalšia úroveň', 'Next level')}
-            </button>
-          ) : (
-            <div className="dpad">
-              {icons.map((Icon, i) => (
-                <button
-                  key={i}
-                  className={'square dir' + i}
-                  aria-label={dirNames(t)[i]}
-                  disabled={win}
-                  onClick={() => step(i)}
-                >
-                  <Icon />
-                </button>
-              ))}
-            </div>
-          )}
-          <div className="row yardButtons">
-            <button className="secondary" disabled={!path} onClick={undo}>
-              <Undo2 />
-              {t('Späť', 'Undo')}
-            </button>
-            <button
-              className="square"
-              disabled={!future}
-              aria-label={t('Obnoviť ťah', 'Redo')}
-              onClick={() => step(+future[0], true)}
-            >
-              <Redo2 />
-            </button>
-            <button className="secondary" onClick={() => put('')}>
-              <RotateCcw />
-              {t('Znova', 'Reset')}
-            </button>
-          </div>
-          {!win && (
-            <div className="row guideRow">
-              <button className="subtle" onClick={ask}>
-                <Lightbulb />
-                {t('Nápoveda', 'Hint')}
-              </button>
-              <button className="subtle" onClick={() => highlight(!marks)} aria-pressed={marks}>
-                <Scan />
-                {t('Slepé polia', 'Dead squares')}
-              </button>
-            </div>
-          )}
-          <div className="notice" role="status">
-            {hint ||
-              (marks && !win
-                ? t(
-                    'Zo šrafovaného poľa nedostaneš debnu na žiadny cieľ.',
-                    'A crate on a hatched tile cannot reach any target.',
-                  )
-                : '')}
+    <section
+      ref={house}
+      className="railService"
+      data-yard={rail ? 'lift' : 'classic'}
+      data-high={prefs.strong}
+      data-still={prefs.still}
+      data-progress={loaded ? 'ready' : 'loading'}
+      aria-label="Crate Trail"
+    >
+      <header className="freightHeader">
+        <FreightBanner t={t} rail={rail} />
+        <div className="routeToggle" role="group" aria-label={t('Vybrať trať', 'Choose line')}>
+          <button
+            type="button"
+            aria-pressed={!rail && !custom}
+            onClick={() => change(book.selected[0])}
+          >
+            <em>01</em>
+            {t('Sklady', 'Depots')}
+          </button>
+          <button type="button" aria-pressed={!!rail} onClick={() => change(16 + book.selected[1])}>
+            <em>02</em>
+            {t('Lanovky', 'Cableways')}
+          </button>
+        </div>
+        <div className="railOptions">
+          <button
+            className="metalKey"
+            aria-pressed={prefs.sound}
+            aria-label={t('Zvuk', 'Sound')}
+            title={t('Zvuk', 'Sound')}
+            onClick={() => {
+              const sound = !prefs.sound;
+              setBook((b) => ({ ...b, prefs: { ...b.prefs, sound } }));
+              if (sound) dispatchSound(true, 'bell1');
+            }}
+          >
+            {prefs.sound ? <Volume2 /> : <VolumeX />}
+          </button>
+          <button
+            className="metalKey"
+            aria-label={t('Pravidlá a nastavenia', 'Rules and settings')}
+            title={t('Pravidlá a nastavenia', 'Rules and settings')}
+            onClick={openBook}
+          >
+            <BookOpen />
+          </button>
+        </div>
+      </header>
+      <div className="platformRow">
+        <div className="depotStage">
+          <Deck
+            t={t}
+            rail={rail}
+            code={rail ? '' : encode(board)}
+            porter={porter}
+            crates={crates}
+            docks={docks}
+            facing={facing}
+            pushing={prior >= 0 && prior < 4 && crates.includes(porter + offsets[prior])}
+            tap={tap}
+            shake={bump}
+            won={win}
+            ferry={car}
+            shade={marks && !win ? lost[selectedBox] : null}
+            blocked={blocked}
+            hint={dial}
+            freeze={!loaded || showing !== null}
+          />
+          <div className="loadingSill">
+            {rail ? (
+              <span className="localManifest">
+                {crates.map((i, k) => (
+                  <span key={k} className="riderPosition">
+                    <strong>{k === 0 ? '△' : '○'}</strong>
+                    {coordinate(i)} → {coordinate(docks[k])}
+                    {i === docks[k] && <Check />}
+                  </span>
+                ))}
+                <span>
+                  {t('Zvon', 'Bell')} × {rings}
+                </span>
+              </span>
+            ) : custom ? (
+              <span>{t('Zostavil hráč', 'Player layout')}</span>
+            ) : (
+              <Record game="crates" stage={stage} attempt={attempt} t={t} />
+            )}
+            {!rail && (
+              <a href={route('editor', en, code)}>
+                <SquarePen />
+                {t('Upraviť mapu', 'Edit map')}
+              </a>
+            )}
           </div>
         </div>
+        <div className="waybill panel">
+          <div className="stationPunch">
+            <select
+              aria-label={t('Úroveň', 'Level')}
+              value={custom ? -1 : current}
+              onChange={(e) => change(+e.target.value)}
+            >
+              {custom && <option value="-1">{t('Vlastná mapa', 'Custom map')}</option>}
+              {levels.map((_, i) => (
+                <option value={i + (rail ? 16 : 0)} key={i}>
+                  {rail
+                    ? t('Jazda ', 'Journey ') + String(i + 1).padStart(2, '0')
+                    : t('Úroveň', 'Level') + ' ' + (i + 1)}
+                </option>
+              ))}
+            </select>
+            {custom ? (
+              <span>CT / X</span>
+            ) : (
+              <span className="punchNumber">
+                <TicketCheck />
+                {String(stars).padStart(2, '0')} / 16
+              </span>
+            )}
+          </div>
+          <div className="flatInfo">
+            <div className="paperTitle">
+              <div>
+                <p className="ticketSeries">
+                  {win
+                    ? title
+                    : t('Nákladný list', 'Waybill') +
+                      ' · ' +
+                      (rail ? 'B' : 'A') +
+                      (custom ? 'x' : String(stage + 1).padStart(2, '0'))}
+                </p>
+                <h3 aria-live="polite">
+                  {showing !== null
+                    ? t('Záznam jazdy', 'Journey log')
+                    : win
+                      ? t('Hotovo!', 'Solved!')
+                      : title}
+                </h3>
+              </div>
+              <RailStamp
+                n={stage}
+                value={
+                  win && path.length === minimum ? '★' : page.best ? String(page.best.length) : ''
+                }
+              />
+            </div>
+            <p className="cargoInstructions">
+              {showing !== null
+                ? t(
+                    'Pozeráš sa na svoju najkratšiu uloženú cestu. Šípkami ju môžeš prechádzať po krokoch.',
+                    'Your shortest saved route. Use the left and right arrows to review it step by step.',
+                  )
+                : win
+                  ? full
+                    ? rail
+                      ? t(
+                          'Oba brehy svietia. Posledné vozíky zložili náklad a vlak odchádza domov.',
+                          'Both banks are lit. The last car has unloaded. The train rolls home.',
+                        )
+                      : t(
+                          'Sklady sú plné. Za riekou už čakajú nákladné lanovky.',
+                          'The depots are full. Take the cableways across the river.',
+                        )
+                    : path.length === minimum
+                      ? t('Vyšlo to najkratšou cestou.', 'You matched the shortest path.')
+                      : t('Počet krokov navyše', 'Extra steps') + ' · ' + (path.length - minimum)
+                  : rail
+                    ? t(...rail.story)
+                    : t(
+                        'Dotlač debny na vyrazené kríže. Kráčaj šípkami alebo ťukni na voľné miesto.',
+                        'Push the crates onto the stamped crosses. Walk with the arrow keys or tap open ground.',
+                      )}
+            </p>
+          </div>
+          <div className="yardCounts">
+            {[
+              [t('Ťahy', 'Moves'), path.length],
+              [t('Posuny', 'Pushes'), pushes],
+              [t('Minimum', 'Best route'), minimum ?? '—'],
+            ].map(([label, n]) => (
+              <span key={label}>
+                {label}
+                <b>{n}</b>
+              </span>
+            ))}
+          </div>
+          {rail && !win && (
+            <BellKeys
+              t={t}
+              rail={rail}
+              state={state}
+              press={step}
+              call={arrow}
+              freeze={showing !== null}
+            />
+          )}
+          {showing !== null ? (
+            <div className="railReview">
+              <input
+                type="range"
+                min="0"
+                max={page.best.length}
+                value={showing}
+                aria-label={t('Prejsť na ťah', 'Go to move')}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    resume();
+                  }
+                }}
+                onChange={(e) => {
+                  run(false);
+                  review(Number(e.target.value));
+                }}
+              />
+              <div>
+                <button
+                  aria-label={t('Predošlý ťah', 'Previous turn')}
+                  disabled={!showing}
+                  onClick={() => {
+                    run(false);
+                    review(showing - 1);
+                  }}
+                >
+                  <ChevronLeft />
+                </button>
+                <button
+                  onClick={() => {
+                    if (showing === page.best.length) review(0);
+                    run(!running);
+                  }}
+                >
+                  {running ? <Pause /> : <Play />}
+                  {showing} / {page.best.length}
+                </button>
+                <button
+                  aria-label={t('Ďalší ťah', 'Next turn')}
+                  disabled={showing === page.best.length}
+                  onClick={() => {
+                    run(false);
+                    review(showing + 1);
+                  }}
+                >
+                  <ChevronRight />
+                </button>
+              </div>
+              <button className="ticketGo" onClick={resume}>
+                {t('Späť do hry', 'Back to game')}
+              </button>
+            </div>
+          ) : (
+            <>
+              {done ? (
+                <div className="sentTray">
+                  {full && (
+                    <span className="postmarked">
+                      {rail
+                        ? t('Trať dokončená', 'Line complete')
+                        : t('Sklady dokončené', 'Depots complete')}{' '}
+                      · {total}/32
+                    </span>
+                  )}
+                  {!custom && (!full || !rail) && (
+                    <button
+                      className="ticketGo"
+                      onClick={() =>
+                        change(
+                          full && !rail
+                            ? 16
+                            : stage < 15
+                              ? current + 1
+                              : group * 16 +
+                                book.pages
+                                  .slice(group * 16, (group + 1) * 16)
+                                  .findIndex((p) => !p.best),
+                        )
+                      }
+                    >
+                      {full && !rail
+                        ? t('Vyraziť na lanovky', 'Start cableways')
+                        : t('Ďalšia úroveň', 'Next level')}
+                      <ChevronRight />
+                    </button>
+                  )}
+                  {page.best && (
+                    <button className="ticketReplay" onClick={examine}>
+                      <Play />
+                      {t('Prehrať najlepšiu cestu', 'Replay best route')}
+                    </button>
+                  )}
+                </div>
+              ) : null}
+              <div className="parcelWheel">
+                {!done && (
+                  <div className="dpad">
+                    {icons.map((Icon, i) => (
+                      <button
+                        type="button"
+                        key={i}
+                        className={'dir' + i}
+                        aria-label={dirNames(t)[i]}
+                        data-signal={arrow === i}
+                        onClick={() => step(i)}
+                      >
+                        <Icon />
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <div className="yardLevers">
+                  <button type="button" disabled={!path} onClick={undo}>
+                    <Undo2 />
+                    {t('Späť', 'Undo')}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!future}
+                    aria-label={t('Obnoviť ťah', 'Redo')}
+                    onClick={() => step(+future[0], true)}
+                  >
+                    <Redo2 />
+                  </button>
+                  <button type="button" onClick={startOver}>
+                    <RotateCcw />
+                    {t('Znova', 'Reset')}
+                  </button>
+                </div>
+              </div>
+              {!done && (
+                <div className="cargoTools">
+                  <button type="button" onClick={ask}>
+                    <Lightbulb />
+                    {t('Nápoveda', 'Hint')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      highlight(
+                        !marks
+                          ? 'red'
+                          : rail && lost.length > 1 && marks === 'red'
+                            ? 'blue'
+                            : false,
+                      );
+                      suggest('');
+                      guide(-1);
+                    }}
+                    aria-pressed={!!marks}
+                  >
+                    <Scan />
+                    {t('Slepé polia', 'Dead squares')}
+                    {marks && lost.length > 1 ? (marks === 'blue' ? ' ○' : ' △') : ''}
+                  </button>
+                </div>
+              )}
+              {rail && !done && (
+                <div className="cargoTools">
+                  <button type="button" onClick={bookmark}>
+                    <Bookmark />
+                    {t('Záložka', 'Bookmark')}
+                  </button>
+                  <button type="button" onClick={jump} disabled={page.saved === null}>
+                    <FolderOpen />
+                    {page.saved !== null
+                      ? t('Ťah ', 'Move ') + page.saved.length
+                      : t('Načítať', 'Restore')}
+                  </button>
+                </div>
+              )}
+              <div className="notice" role="status">
+                {hint ||
+                  (marks && !win
+                    ? lost.length > 1
+                      ? (marks === 'blue' ? t('Kruh', 'Circle') : t('Trojuholník', 'Triangle')) +
+                        t(
+                          ' sa zo šrafovaného poľa nevráti.',
+                          ' cannot return from a striped square.',
+                        )
+                      : t(
+                          'Zo šrafovaného poľa nedostaneš debnu na žiadny cieľ.',
+                          'A crate on a hatched square cannot reach a target.',
+                        )
+                    : null)}
+              </div>
+            </>
+          )}
+          {off && (
+            <p className="paperWarning">
+              {t(
+                'Úložisko je nedostupné. Hráš v tejto karte.',
+                'Storage is unavailable. Progress lasts for this tab.',
+              )}
+            </p>
+          )}
+        </div>
       </div>
-      {!custom && <Corridors t={t} stage={stage} change={change} win={win} />}
-    </div>
+      {!custom && (
+        <Corridors t={t} stage={stage} change={change} win={win} rail={!!rail} pages={book.pages} />
+      )}
+      <Rules
+        t={t}
+        dialog={dialog}
+        rail={rail}
+        prefs={prefs}
+        config={(prefs) => setBook((b) => ({ ...b, prefs }))}
+      />
+    </section>
   );
 }
 export function Editor({ t, en, map }) {

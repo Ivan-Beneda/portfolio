@@ -24,6 +24,7 @@ import { footage, originals } from '../lib/films.js';
 // Shortcuts open an independent tab so trying a scenario keeps the current
 // session (for example an unfinished game) in the embedded player.
 const shortcuts = {
+  vyjazd: [Box, '&view=stock', 'Sklad materiálu', 'Materials store'],
   vetrisko: [BookOpen, '&story=1', 'Režim príbehu pre novú cestu', 'Story mode for a new journey'],
   meshledger: [Box, '&model=tram', 'Električka 47', 'Tram 47'],
   'harbor-shift': [Moon, '&night=1&shift=9', 'Nočná zmena', 'Night watch'],

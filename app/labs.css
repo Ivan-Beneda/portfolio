@@ -1013,6 +1013,9 @@ footer a {
 .playback video {
   aspect-ratio: auto 16 / 9;
 }
+.playback[data-project='crates'] video {
+  aspect-ratio: auto 27 / 20;
+}
 .playback[data-project='tideglass'] video {
   aspect-ratio: auto 16 / 10;
 }

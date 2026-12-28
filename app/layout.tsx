@@ -9,6 +9,7 @@ import './frame.css';
 import './creation.css';
 import './play.css';
 import './tables.css';
+import './freight.css';
 import './screens.css';
 
 export const metadata: Metadata = {
