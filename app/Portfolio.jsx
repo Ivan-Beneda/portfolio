@@ -522,7 +522,7 @@ const topics = {
   'harbor-shift': '3D logická hra puzzle prístav',
   tideglass: '3D voda puzzle logická hra',
   vetrisko:
-    '3D RPG úlohy dobrodružstvo príbeh inventár crafting adventure combat role playing action quests',
+    '3D RPG úlohy dobrodružstvo príbeh inventár crafting adventure combat role playing action quests Otcov signál Father’s Signal zvon bell',
   clockwork:
     'switchboard 07 oprava počítača hardvér servis repair workshop 3D blender Three.js BIOS POST NVMe SATA RAM',
   numerion: '3D matematika vzdelávanie škola education hviezdny atlas star atlas',
@@ -545,7 +545,8 @@ const topics = {
   crates: 'lesná dráha lanovka cable freight puzzle puzzle game',
   dielna: 'cenová ponuka služby pdf zákazky',
   dvorna: 'reservation booking kalendár prenájom ics',
-  kurzovna: 'bitcoin krypto crypto ceny kurz',
+  kurzovna:
+    'bitcoin krypto crypto ceny kurz mapa volatilita trhy heatmap Kraken trade volume EUR USD UTC CSV',
   tune: 'hudba slučka zvuk music audio',
   pixels: 'kreslenie animácia sprite art',
   frame: 'profiling benchmark fps nanite gpu',

@@ -11,6 +11,7 @@ import {
   Moon,
   Film as Frames,
   ChartNoAxesCombined,
+  Grid3X3,
   MapPin,
   Building2,
   Banknote,
@@ -133,6 +134,17 @@ export function Lab({ p, t, en }) {
             <a className="labShortcut" target="_blank" rel="noopener noreferrer" href={src + query}>
               <Icon aria-hidden="true" />
               {t(sk, english)}
+            </a>
+          )}
+          {p.id === 'kurzovna' && (
+            <a
+              className="labShortcut"
+              target="_blank"
+              rel="noopener noreferrer"
+              href={src + '&view=day&currency=EUR'}
+            >
+              <Grid3X3 aria-hidden="true" />
+              {t('Denná mapa', 'Day map')}
             </a>
           )}
           {p.id === 'switchboard' && (

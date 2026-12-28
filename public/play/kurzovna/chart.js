@@ -9,6 +9,7 @@ export function mountChart(canvas, inspect) {
   const ctx = canvas.getContext('2d');
   let config = null,
     index = -1,
+    pin = -1,
     geometry = null;
   const line = (x, y, x2, y2, color, width = 1) => {
     ctx.strokeStyle = color;
@@ -174,9 +175,9 @@ export function mountChart(canvas, inspect) {
   canvas.addEventListener('pointermove', point);
   canvas.addEventListener('pointerdown', point);
   canvas.addEventListener('pointerleave', (e) => {
-    if (e.pointerType === 'mouse') change(-1);
+    if (e.pointerType === 'mouse') change(pin);
   });
-  canvas.addEventListener('blur', () => change(-1));
+  canvas.addEventListener('blur', () => change(pin));
   canvas.addEventListener('keydown', (e) => {
     if (!config) return;
     const n = config.view.rows.length;
@@ -198,9 +199,10 @@ export function mountChart(canvas, inspect) {
   return {
     update(c) {
       config = c;
-      index = -1;
+      pin = c.spotlight ? c.view.rows.findIndex((row) => row[0] === c.spotlight) : -1;
+      index = pin;
       paint();
-      inspect(-1);
+      inspect(index);
     },
     destroy() {
       observer.disconnect();

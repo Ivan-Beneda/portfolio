@@ -10,7 +10,7 @@ The [studio screening](https://ivan-beneda.vezen.chatgpt.site/studio/en/) answer
 | --- | --- | --- |
 | 0:00 | Copperwake. Pip banks left towards the second lantern. | [The Whale Trail](../public/copperwake-whale.mp4) |
 | 0:06 | Tideglass. Preview and water all 25 tiles. | [Orchid Court](../public/tideglass.mp4) |
-| 0:12 | Vetrisko. A cut from the village to an encounter in the pass. | [Wind and brass](../public/vetrisko.mp4) |
+| 0:12 | Vetrisko. A cut from the village to an encounter in the pass. | [Wind and brass](https://github.com/Ivan-Beneda/portfolio/blob/fe1bc59af9a4045f883b5552b9cb108431a25622/public/vetrisko.mp4) |
 | 0:18 | Snowline 47. The last bridge before Dolinky. | [Dawn](../public/snowline-dawn.mp4) |
 | 0:24 | Šachta. Ride the cart and stop the guard. | [The fourth voice](../public/sachta.mp4) |
 | 0:30 | Priehrada. The escorts shield the core. | [Night Watch](../public/priehrada-night.mp4) |
@@ -36,6 +36,12 @@ These are excerpts of automated gameplay sessions. The editor discards the origi
 | 0:56 | Portfolio | Animated closing credits and link. |
 
 The browser sessions use only sample data, with no real customers, children, payments or registration codes. The application recordings are silent. Their caption tracks describe state changes. The longer films use a new instrumental score generated with Sound, edited to 48 and 60 seconds. The titles, final illustration, gameplay, tools and production code were developed with AI assistance. Historical project credits remain on the respective project pages.
+
+The two edits use the [source set at the screening release](https://github.com/Ivan-Beneda/portfolio/tree/fe1bc59af9a4045f883b5552b9cb108431a25622/public). For a frame-accurate rebuild point `REEL_INPUT` at that revision’s public directory. The longer in-game recording on the [Vetrisko project](https://ivan-beneda.vezen.chatgpt.site/?watch=vetrisko&lang=en) was replaced for 1.1.0, after the studio edit. The demonstration in that edit comes from 1.0.0. It does not show the post-game mission.
+
+The [Kurzovňa day-map recording](https://ivan-beneda.vezen.chatgpt.site/?watch=kurzovna&lang=en) is a silent 28-second UI session. Prices are historical. The [live browser test](../tests/day-map.cjs) verifies that the six-hour window on a 390 px phone and the full 24-hour desktop view both export 192 hourly slots.
+
+Nine project-card clips were re-encoded as silent H.264 loops at their original frame rates and durations. FFmpeg resizes each video using Lanczos scaling. Those loops are small hover previews. The gallery and the videos on the screening page use separate assets.
 
 ## Reproduce the checks
 

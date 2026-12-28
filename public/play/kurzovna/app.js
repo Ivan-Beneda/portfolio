@@ -15,6 +15,7 @@ import {
   importEntries,
   chartCsv,
 } from './model.js';
+import { mountMatrix } from './matrix.js';
 import { mountChart } from './chart.js';
 import { matchEnds, pairedWindow, pairCsv } from './compare.js';
 const $ = (s) => document.querySelector(s),
@@ -26,6 +27,8 @@ const t = (a, b) => (sk ? a : b);
 document.documentElement.lang = t('sk', 'en');
 const locale = sk ? 'sk-SK' : 'en-GB';
 const paths = {
+  map: 'M3 4h4v4H3zM10 4h4v4h-4zM17 4h4v4h-4zM3 11h4v4H3zM10 11h4v4h-4zM17 11h4v4h-4zM3 18h4v2H3zM10 18h4v2h-4zM17 18h4v2h-4z',
+  swap: 'M3 8h18m-5-5 5 5-5 5M21 16H3m5-5-5 5 5 5',
   compare: 'M3 19V5m0 14h18M6 14l5-8 4 3 6-5M6 8l5 8 4-4 6 2',
   star: 'M12 2l3 6 7 1-5 5 1.3 7-6.3-3.5L5.7 21 7 14 2 9l7-1z',
   refresh: 'M21 5v6h-6M3 19v-6h6M3 9a9.3 9.3 0 0 1 17.5 0M21 15a9.3 9.3 0 0 1-17.5 0',
@@ -81,10 +84,18 @@ function saved(a) {
 const assets = Object.keys(coins);
 const fav = new Set(assets.filter(saved));
 const digits = (v) => (Math.abs(v) < 0.01 ? 7 : Math.abs(v) < 1 ? 5 : Math.abs(v) < 10 ? 4 : 2);
-const n = (v, d = 2, min = d) =>
-  Number.isFinite(v)
-    ? v.toLocaleString(locale, { minimumFractionDigits: min, maximumFractionDigits: d })
-    : '—';
+// A 24-hour board formats hundreds of values per interaction.
+const formatters = new Map();
+function n(v, d = 2, min = d) {
+  if (!Number.isFinite(v)) return '—';
+  const key = d + '/' + min;
+  if (!formatters.has(key))
+    formatters.set(
+      key,
+      new Intl.NumberFormat(locale, { minimumFractionDigits: min, maximumFractionDigits: d }),
+    );
+  return formatters.get(key).format(v);
+}
 const price = (v) => n(v, digits(v));
 const raw = (n) => (Number.isFinite(n) ? n.toFixed(8).replace(/\.?0+$/, '') : '');
 const percent = (value) => (value === null ? '—' : (value > 0 ? '+' : '') + n(value, 2) + ' %');
@@ -96,15 +107,18 @@ const badge = (a) =>
   '">' +
   { BTC: '₿', ETH: 'Ξ', SOL: '≋', DOGE: 'Ð', DOT: '●', XRP: 'X', ADA: 'A', LTC: 'Ł' }[a] +
   '</span>';
-const stamp = (time, date = true) =>
-  new Date(time * 1000).toLocaleString(locale, {
-    timeZone: 'UTC',
-    hourCycle: 'h23',
-    ...(date ? { day: '2-digit', month: '2-digit', year: 'numeric' } : {}),
-    hour: '2-digit',
-    minute: '2-digit',
-    second: date ? undefined : '2-digit',
-  });
+const clocks = [false, true].map(
+  (date) =>
+    new Intl.DateTimeFormat(locale, {
+      timeZone: 'UTC',
+      hourCycle: 'h23',
+      ...(date ? { day: '2-digit', month: '2-digit', year: 'numeric' } : {}),
+      hour: '2-digit',
+      minute: '2-digit',
+      second: date ? undefined : '2-digit',
+    }),
+);
+const stamp = (time, date = true) => clocks[Number(date)].format(time * 1000);
 const tickTime = (ts) =>
   new Date(ts * 1000).toLocaleString(locale, {
     timeZone: 'UTC',
@@ -120,6 +134,9 @@ let asset = selection('asset', coins, 'BTC'),
   range = selection('range', ranges, '7D');
 let compare = selection('compare', coins, '');
 if (compare === asset) compare = '';
+let daily = params.get('view') === 'day',
+  busyDay = false;
+let spotlight = !daily && compare && range === '7D' ? Number(params.get('hour')) || null : null;
 let loss = compare && params.get('metric') === 'loss',
   peer = null,
   matched = null;
@@ -167,12 +184,17 @@ function download(name, data) {
   setTimeout(() => URL.revokeObjectURL(el.href), 3000);
 }
 function build() {
-  root.innerHTML = `<header><div class="brand">${logo}<b>Kurzovňa</b><span>Kraken / Spot</span></div><div class="trade-clock"><span id="utc-date"></span><time id="utc-clock"></time></div>
+  root.innerHTML = `<header><div class="brand">${logo}<b>Kurzovňa</b><span>Kraken / Spot</span></div>
+ <div id="workspaces" role="group" aria-label="${t('Zobrazenie', 'Workspace')}">
+ ${btn('workspace:chart', icon('line') + t('Trhy', 'Markets'))}
+ ${btn('workspace:day', icon('map') + t('Denná mapa', 'Day map'))}
+ </div><div class="trade-clock"><span id="utc-date"></span><time id="utc-clock"></time></div>
  <div class="options"><label class="auto"><input type="checkbox" id="auto" checked><span></span>${t('Obnova', 'Auto')} 60 s</label>
  <div id="currencies" class="segment" aria-label="${t('Mena', 'Currency')}" role="group"></div>
  ${square('refresh', 'refresh', t('Obnoviť údaje', 'Refresh data'))}
  ${square('about', 'info', t('Metodika a údaje', 'Methods and data'))}</div></header>
  <div id="health" role="status"></div>
+ <section id="matrix" hidden aria-label="${t('Denná mapa', 'Day map')}"></section>
  <div class="desk-summary" id="breadth" hidden></div>
  <div class="workbench"><aside>
   <div class="listTitle"><h2>${t('Trhy', 'Markets')}</h2>${btn('stars', icon('star') + t('Sledované', 'Watchlist'), 'watch', pressed(false))}</div>
@@ -223,9 +245,19 @@ function updateLink() {
     q.set('compare', compare);
     if (loss) q.set('metric', 'loss');
   }
+  if (daily) dayView.route(q);
+  else if (compare && spotlight) q.set('hour', String(spotlight));
   history.replaceState(null, '', '?' + q);
 }
+function workspaces() {
+  $('#matrix').hidden = !daily;
+  $('.workbench').hidden = $('.tools').hidden = daily;
+  $('#breadth').hidden = daily || !market;
+  $('[data-do="workspace:day"]').setAttribute('aria-pressed', daily);
+  $('[data-do="workspace:chart"]').setAttribute('aria-pressed', !daily);
+}
 function tabs() {
+  workspaces();
   paintModes();
   $('#currencies').innerHTML = currencies
     .map((s) => btn('currency:' + s, s, '', pressed(s === currency)))
@@ -329,6 +361,7 @@ function inspectPair(i) {
 function setReference(other) {
   if (other === asset || other === compare || (other && !Object.hasOwn(coins, other))) return;
   compare = other;
+  spotlight = null;
   loss = false;
   getHistory(true);
   updateLink();
@@ -336,6 +369,18 @@ function setReference(other) {
   quotes();
   hero();
   health();
+}
+function locationRail(q, full = false) {
+  if (!q || q.high24 <= q.low24) return '';
+  const position = ((q.price - q.low24) / (q.high24 - q.low24)) * 100;
+  const caption = t(
+    'Posledná cena medzi minimom a maximom za 24 h',
+    'Last price between 24h low and high',
+  );
+  const label = caption + ' · ' + price(q.low24) + ' – ' + price(q.high24) + ' ' + currency;
+  const rail = `<span class="rail" title="${label}" aria-label="${label}" role="img"><i style="left:${Math.min(100, Math.max(0, position))}%"></i></span>`;
+  if (!full) return rail;
+  return `<div class="quote-scale"><div><span>${price(q.low24)}</span><b>24 h</b><span>${price(q.high24)}</span></div>${rail}</div>`;
 }
 function quotes() {
   overview();
@@ -351,7 +396,7 @@ function quotes() {
           delta = q ? change(q.price, q.open) : null;
         return `<div class="quote ${a === asset ? 'selected' : a === compare ? 'benchmark' : ''}">
  ${btn('star:' + a, icon('star'), 'star', pressed(fav.has(a)) + ' aria-label="' + t('Sledovať', 'Watch') + ' ' + a + '"')}
- ${btn('asset:' + a, badge(a) + '<span class="coinName"><b>' + a + '</b><small>' + coins[a][0] + '</small></span><span class="last">' + (q ? price(q.price) : '—') + '</span><span class="percent ' + tone(delta) + '">' + percent(delta) + '</span>', 'row', pressed(a === asset))}</div>`;
+ ${btn('asset:' + a, badge(a) + '<span class="coinName"><b>' + a + '</b><small>' + coins[a][0] + '</small></span><span class="last">' + (q ? price(q.price) : '—') + locationRail(q) + '</span><span class="percent ' + tone(delta) + '">' + percent(delta) + '</span>', 'row', pressed(a === asset))}</div>`;
       })
       .join('') ||
     '<p class="empty">' +
@@ -370,7 +415,11 @@ function quotes() {
     (stale(market, now()) || quoteError ? 'delayed' : '') +
     '"></span>' +
     (market
-      ? t('Prevzaté', 'Fetched') + ' ' + stamp(market.fetched, false) + ' UTC'
+      ? t('Prevzaté', 'Fetched') +
+        ' ' +
+        stamp(market.fetched, false) +
+        ' UTC' +
+        ' <span id="feedAge"></span>'
       : quoteError
         ? t('Zdroj nedostupný', 'Source unavailable')
         : t('Načítavam', 'Loading'));
@@ -381,6 +430,7 @@ function hero() {
   $('#pair').innerHTML =
     `<div class="pairTitle">${badge(asset)}<div><h1>${coins[asset][0]} <small>${asset} / ${currency}</small></h1>
  <p class="bigPrice">${q ? price(q.price) : '—'} <span>${currentSymbol()}</span></p></div></div>
+ ${locationRail(q, true)}
  <div class="daily"><strong class="${tone(d)}">${d !== null ? icon(d >= 0 ? 'up' : 'fall') : ''}${percent(d)}</strong><small>${t('od 00:00 UTC', 'since 00:00 UTC')}</small></div>`;
   if (compare) {
     pairStats();
@@ -423,6 +473,103 @@ function inspect(index) {
 }
 build();
 const chart = mountChart($('#graph'), inspect);
+const dayView = mountMatrix(
+  $('#matrix'),
+  {
+    t,
+    locale,
+    icon,
+    n,
+    price,
+    badge,
+    stamp,
+    now,
+    request,
+    download,
+    notify,
+    onBusy(busy) {
+      busyDay = busy;
+      health();
+    },
+    onState: updateLink,
+    onPair: inspectDay,
+  },
+  {
+    asset,
+    compare,
+    day: params.get('day'),
+    scale: params.get('measure'),
+    time: Number(params.get('hour')),
+  },
+);
+
+function positionPair() {
+  if (!spotlight || !matched) return;
+  const slot = matched.findIndex((r) => r[0] === spotlight);
+  if (slot < 0) {
+    spotlight = null;
+    notify(t('Zadaná hodina už nemá spoločné údaje.', 'No shared data for that hour.'));
+    updateLink();
+    return;
+  }
+  const span = ranges[range][1];
+  stop = Math.max(
+    Math.min(span, matched.length),
+    Math.min(matched.length, slot + Math.floor(span / 2)),
+  );
+}
+function inspectDay(a, b, ts) {
+  const overlap = matchEnds(a, b);
+  if (overlap.length < 2) {
+    notify(
+      t(
+        'Na porovnanie treba aspoň dve spoločné hodiny.',
+        'A comparison needs at least two shared hours.',
+      ),
+    );
+    return;
+  }
+  dayView.cancel();
+  daily = false;
+  historyData = a;
+  peer = b;
+  asset = a.asset;
+  compare = b.asset;
+  loss = false;
+  range = '7D';
+  matched = overlap;
+  count = stop = null;
+  spotlight = ts;
+  positionPair();
+  chartError = false;
+  view = null;
+  tabs();
+  quotes();
+  hero();
+  drawTool();
+  plot();
+  health();
+  updateLink();
+  $('#graph').focus({ preventScroll: true });
+  $('.plotBox').scrollIntoView({ block: 'start' });
+}
+function workspace(value) {
+  if (value === daily) return;
+  daily = value;
+  workspaces();
+  if (daily) {
+    chartSeq++;
+    controllerB?.abort();
+    busyChart = false;
+    dayView.load(currency, [historyData, peer], false);
+  } else {
+    dayView.cancel();
+    if (!historyData || stale(historyData, now()) || (peer && stale(peer, now()))) getHistory();
+    else plot();
+  }
+  health();
+  updateLink();
+}
 
 function plot() {
   const canvas = $('#graph'),
@@ -439,7 +586,17 @@ function plot() {
   $('#pairNote').hidden = !(compare && view);
   $('#stats').hidden = !!(compare && !view);
   if (view) {
-    chart.update({ view, mode, average, price, time: tickTime, paired: !!compare, loss, n });
+    chart.update({
+      view,
+      mode,
+      average,
+      price,
+      time: tickTime,
+      paired: !!compare,
+      loss,
+      n,
+      spotlight,
+    });
     if (compare) pairStats();
     else {
       const step = historyData.interval;
@@ -493,6 +650,13 @@ function plot() {
     );
   all('.exports button').forEach((el) => (el.disabled = !view));
 }
+function tickerAge() {
+  const tag = $('#feedAge');
+  if (tag && market) {
+    const sec = Math.max(0, now() - market.fetched);
+    tag.textContent = '· ' + (sec < 60 ? sec + ' s' : Math.floor(sec / 60) + ' m');
+  }
+}
 function health() {
   const el = $('#health');
   const issues = [];
@@ -502,14 +666,18 @@ function health() {
         ? t('Prehľad cien je neaktuálny.', 'Price list is out of date.')
         : t('Ceny nie sú dostupné.', 'Prices unavailable.'),
     );
-  if (chartError || (historyData && stale(historyData, now())) || (peer && stale(peer, now())))
+  if (
+    !daily &&
+    (chartError || (historyData && stale(historyData, now())) || (peer && stale(peer, now())))
+  )
     issues.push(
       historyData
         ? t('Graf zobrazuje staršie údaje.', 'The chart shows earlier data.')
         : t('Graf nie je dostupný.', 'Chart unavailable.'),
     );
   el.hidden = !issues.length;
-  if (issues.length)
+  if (issues.length && el.dataset.problem !== issues.join(' ')) {
+    el.dataset.problem = issues.join(' ');
     el.innerHTML =
       icon('info') +
       '<span>' +
@@ -518,11 +686,14 @@ function health() {
       t('Skontroluj čas prevzatia.', 'Check retrieval times.') +
       '</span>' +
       btn('refresh', t('Obnoviť', 'Retry'));
-  root.setAttribute('aria-busy', String(busyQuotes || busyChart));
+  }
+  const working = busyQuotes || busyChart || busyDay;
+  root.setAttribute('aria-busy', String(working));
+  tickerAge();
   const signal = $('#feedTime .signal');
   signal?.classList.toggle('delayed', !!(stale(market, now()) || quoteError));
   const b = $('header [data-do=refresh]');
-  b.disabled = busyQuotes || busyChart;
+  b.disabled = working;
   b.classList.toggle('loadingNow', b.disabled);
 }
 async function request(query, signal) {
@@ -617,6 +788,7 @@ async function getHistory(reset = false) {
     historyData = value;
     peer = nextPeer;
     matched = matches;
+    positionPair();
     chartError = false;
   } catch {
     controller.abort();
@@ -631,9 +803,12 @@ async function getHistory(reset = false) {
   }
 }
 async function refresh() {
-  if (busyQuotes || busyChart) return;
+  if (busyQuotes || busyChart || busyDay) return;
   lastUpdate = now();
-  await Promise.all([getQuotes(), getHistory()]);
+  await Promise.all([
+    getQuotes(),
+    daily ? dayView.load(currency, [historyData, peer]) : getHistory(),
+  ]);
 }
 function switchSelection(key, v) {
   const unitChanged = key === 'currency',
@@ -653,7 +828,13 @@ function switchSelection(key, v) {
   if (key === 'range') range = v;
   count = null;
   stop = null;
-  if (unitChanged || symbolChange || historyData?.interval !== ranges[range][0]) getHistory(true);
+  spotlight = null;
+  if (daily && unitChanged) {
+    historyData = peer = matched = view = null;
+    chartError = false;
+    dayView.load(currency);
+  } else if (unitChanged || symbolChange || historyData?.interval !== ranges[range][0])
+    getHistory(true);
   else plot();
   updateLink();
   tabs();
@@ -810,6 +991,8 @@ function explain() {
  <p>${t('Každá sviečka ukazuje otváraciu cenu, maximum, minimum a záverečnú cenu (O, H, L, C). Stĺpce pod grafom ukazujú zobchodované množstvo aktíva (V). Posledný interval sa ešte mení.', 'Each candle shows the open, high, low and close (O, H, L, C). The bars below the chart show volume in units of the asset (V). The last interval is still changing.')}</p>
  <p>${t('SMA 20 je jednoduchý priemer 20 po sebe idúcich záverečných cien vrátane vybranej sviečky. Zmena výberu porovnáva začiatok prvej a koniec poslednej zobrazenej sviečky.', 'SMA 20 averages 20 consecutive closes through the selected bar. Window change compares the first visible open with the last visible close.')}</p>
  <p>${t('Porovnanie používa len spoločné uzavreté intervaly. Záverečná cena prvého z nich má index 100. Pokles je percentuálna vzdialenosť od najvyššej záverečnej ceny dosiahnutej od začiatku výberu. Zmena výrezu zmení aj základ. Medzery ostávajú prázdne.', 'A comparison uses shared completed intervals. The first matching close equals 100. Drawdown is the percentage below the highest close so far in the visible window. Zooming resets this base. Gaps stay empty.')}</p>
+ <p>${t('Denná mapa porovnáva posledných 24 uzavretých hodín alebo vybraný celý deň UTC. Čas udáva začiatok hodiny. Zmena je rozdiel záverečnej a otváracej ceny delený otváracou cenou. Rozpätie porovnáva rozdiel maxima a minima s otváracou cenou. Obchody ukazujú počet transakcií. Šrafovanie značí chýbajúcu hodinu. Znak ≈0 označuje nenulovú hodnotu pod 0,005 %.', 'The day map covers the last 24 closed hours or a complete UTC day. Times show hour starts. Change is close minus open, divided by open. Range is high minus low, divided by open. Trades counts transactions. Hatching marks a missing hour. The ≈0 symbol indicates a nonzero magnitude below 0.005%.')}</p>
+ <p>${t('Cena na úsečke v zozname trhov ukazuje polohu poslednej ceny medzi minimom a maximom za posledných 24 hodín. V mape sa Δ 24 h počíta z prvého otvorenia a posledného uzavretia iba pri úplných údajoch. Pri rovnakom okne môže mať index dvojice iný začiatok, pretože používa prvú spoločnú záverečnú cenu.', 'The line under each market price places the last price between the 24-hour low and high. The map shows Δ 24h from the first open to the last close only with full coverage. The two-market index starts from the first shared close, so its baseline can differ.')}</p>
  <p>${t('Aktívna karta žiada nové údaje každú minútu. Vyrovnávacia pamäť drží ceny 45 sekúnd, grafy podľa intervalu 1, 3 alebo 10 minút. Pri výpadku môže byť označená záložná kópia stará najviac hodinu. Upozornenia preskočia zastarané ceny.', 'An active tab requests updates every minute. Prices are cached for 45 seconds. Charts are cached for 1, 3 or 10 minutes depending on the interval. A flagged fallback can be up to an hour old during an outage. Alerts skip stale prices.')}</p>
  <p>${t('Hviezdičky sa ukladajú v tomto prehliadači. Skúšobné operácie a upozornenia ostávajú do obnovenia stránky iba v tejto karte. Výpočty sú orientačné. Aplikácia neposkytuje investičné odporúčania.', 'Watchlist stars are stored in this browser. Model entries and alerts remain only in this tab until reload. Estimates are illustrative. This app provides no investment advice.')}</p>
  <p><a href="https://docs.kraken.com/api-reference/market-data/get-ticker-information" target="_blank" rel="noopener">Kraken · Ticker ↗</a> &nbsp; <a href="https://docs.kraken.com/api-reference/market-data/get-ohlc-data" target="_blank" rel="noopener">Kraken · OHLC ↗</a></p>`,
@@ -997,6 +1180,10 @@ function table() {
 }
 function adjust(op) {
   if (!view || !historyData) return;
+  if (spotlight) {
+    spotlight = null;
+    updateLink();
+  }
   let rows = view.rows.length;
   const max = (matched || historyData.candles).length,
     step = Math.max(1, Math.floor(rows * 0.65));
@@ -1024,6 +1211,9 @@ document.addEventListener('click', (e) => {
         ?.focus({ preventScroll: true });
   };
   switch (op) {
+    case 'workspace':
+      workspace(v === 'day');
+      break;
     case 'compare':
       setReference(compare ? '' : asset === 'BTC' ? 'ETH' : 'BTC');
       break;
@@ -1183,6 +1373,8 @@ function clock() {
   const d = new Date();
   $('#utc-date').textContent = dateTag.format(d);
   $('#utc-clock').textContent = d.toISOString().slice(11, 19) + ' UTC';
+  if (daily) dayView.clock();
+  else tickerAge();
 }
 function overview() {
   const el = $('#breadth');
@@ -1210,7 +1402,7 @@ function overview() {
       'extreme',
     );
   const head = t('Od polnoci UTC', 'Since 00:00 UTC');
-  el.hidden = false;
+  el.hidden = daily;
   el.innerHTML =
     '<div class="breadth-title">' +
     head +
@@ -1242,6 +1434,7 @@ function overview() {
 function tick() {
   if (document.hidden) return;
   health();
+  if (daily) dayView.clock();
   if (auto && now() - lastUpdate >= 60) refresh();
 }
 document.addEventListener('visibilitychange', tick);
