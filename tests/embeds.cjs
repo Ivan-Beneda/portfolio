@@ -105,3 +105,63 @@ for (const lang of ['sk', 'en']) {
     assert.deepEqual(failed, []);
   });
 }
+
+// The timetable loads after the host. A walkthrough below it must remain
+// under the pointer if data arrives between the press and the release.
+for (const [width, lang] of [
+  [320, 'en'],
+  [768, 'sk'],
+  [1440, 'sk'],
+]) {
+  test('Semester FPV keeps a pending press on the film at ' + width + ' px', async () => {
+    const phone = width < 600;
+    const p = await browser.newPage({
+      viewport: { width, height: phone ? 800 : 912 },
+      reducedMotion: 'reduce',
+      isMobile: phone,
+      hasTouch: phone,
+    });
+    const { promise, resolve } = Promise.withResolvers();
+    try {
+      p.setDefaultTimeout(25000);
+      await p.route('**/play/semester-fpv/plans.json', async (route) => {
+        await promise;
+        await route.continue();
+      });
+      const held = p.waitForRequest('**/play/semester-fpv/plans.json');
+      await Promise.all([
+        held,
+        p.goto(new URL('/?p=semester-fpv&lang=' + lang, base).href, {
+          waitUntil: 'domcontentloaded',
+        }),
+      ]);
+      await p.locator('[data-ready=yes]').waitFor();
+      const panel = p.locator('details.nativeClip > summary');
+      await panel.evaluate(async (el) => {
+        await document.fonts.ready;
+        el.scrollIntoView({ block: 'center', behavior: 'instant' });
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      });
+      const box = await panel.boundingBox();
+      assert.ok(box);
+      await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await p.mouse.down();
+      resolve();
+      await p
+        .frameLocator('.labStage iframe')
+        .locator('body[data-ready=true]')
+        .waitFor({ state: 'attached' });
+      await p.locator('.labStage:not([data-initial])').waitFor();
+      await p.evaluate(
+        () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+      );
+      const after = await panel.boundingBox();
+      await p.mouse.up();
+      assert.ok(after && Math.abs(after.y - box.y) <= 2, JSON.stringify({ box, after }));
+      await p.locator('details.nativeClip[open] .filmStart').waitFor();
+    } finally {
+      resolve();
+      await p.close();
+    }
+  });
+}

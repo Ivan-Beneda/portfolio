@@ -1,5 +1,5 @@
 // Real detail links open a separate experiment without changing the embedded app.
-// These four examples run on local sample data. No feed download or public POST.
+// These examples run on local sample data. No feed download or public POST.
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const { chromium } = require('playwright');
@@ -12,6 +12,22 @@ test.after(async () => {
   await browser?.close();
 });
 const cases = [
+  [
+    'economy-lab',
+    '&view=deadline',
+    '#deadline[data-ready=true]',
+    async (p, act) => {
+      await p.selectOption('#preset', '2');
+      await p.locator('#deadline[data-ready=true]').waitFor();
+      await act('[data-cap="2"]');
+      assert.match(await p.textContent('#cap-title'), /959/);
+      assert.match(await p.textContent('#control-seed'), /428.*988/);
+      assert.equal(await p.getAttribute('#batch-note', 'data-diff'), 'true');
+      await act('[data-witness=buy]');
+      assert.equal(await p.inputValue('#pair'), '1');
+      assert.equal(await p.getAttribute('#trace-plot', 'aria-valuenow'), '60');
+    },
+  ],
   [
     'prestup-bk',
     '&view=delay',

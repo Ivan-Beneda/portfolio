@@ -96,6 +96,12 @@ These silent recordings follow real browser controls. Open the corresponding les
 | [Pathsmith](../public/pathsmith.mp4) | 39 s | Opening a bridge eight ticks sooner reduces the convoy’s terrain cost. The last arrival stays at tick 45. [Replay the C++ experiment](https://github.com/Ivan-Beneda/pathsmith). |
 | [Orbit Workshop](../public/orbit-workshop.mp4) | 36 s | Timing the launch can close the gap at arrival. A second burn also matches velocity. [Model and numerical checks](https://github.com/Ivan-Beneda/orbit-workshop/blob/main/docs/transfer.md). |
 
+## Two design decisions
+
+[Economy Lab](../public/economy-lab.mp4) takes 36 seconds. The browser compares upgrade policies on matched bonus rolls. With two upgrades allowed and round 60 as the deadline, 959 of 1,200 simulated players reach the goal in the first sample. One additional success would meet the chosen 80% target. Change the round or repeat the experiment with the [independent Python runner](https://github.com/Ivan-Beneda/economy-lab). A result depends on the selected seed.
+
+[Level Kit](../public/editor.mp4) takes 34 seconds. The first 25 follow the editor as the playback switches between a floor plan and a model. After downloading the project, the last nine show the same three crates in Godot 4.7.2. The worker takes 24 steps and pushes once per crate. The closing footsteps, wooden slides and single brass strike come from the game. [Recreate both takes](LEVEL-KIT.md#reproduce-the-checks) with the browser and engine scripts.
+
 ## Compact editions and direct links
 
 Thirteen MP4 files use the [public playback mirror](https://github.com/Ivan-Beneda/portfolio/tree/30e7ab85dcc0b32b48b69be0d86e676e50ff4418/public/editions). Twelve of those have a separate, higher-resolution option. Amber Circuit has one edition. The list is deliberately exact. [File checks](../tests/films.test.mjs) compare content lengths and SHA-256 digests, and the production build stops on a mismatch. A hover preview never fetches these files.

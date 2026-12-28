@@ -36,7 +36,7 @@ export function decode(code: string): Board | null {
     if (c === 'o' || c === 'B' || c === 'P') targets.push(i);
     if (c === 'b' || c === 'B') boxes.push(i);
   }
-  if (player < 0 || !boxes.length || boxes.length !== targets.length || boxes.length > 2)
+  if (player < 0 || !boxes.length || boxes.length !== targets.length || boxes.length > 3)
     return null;
   return { map: code, player, boxes, targets };
 }
@@ -73,13 +73,40 @@ export function encode(b: Board) {
     })
     .join('');
 }
-function key(b: Board) {
-  const a = b.boxes[0],
-    z = b.boxes[1] ?? 0;
-  return b.player + 49 * (Math.min(a, z) + 49 * Math.max(a, z));
+// A box may enter a cell only if its pusher can stand one step behind it.
+// Valid levels have a closed border, so every candidate start is in bounds.
+export function reverseDistances(map: string, target: number): number[] {
+  const dist = Array<number>(49).fill(-1);
+  if (!Number.isInteger(target) || !(target >= 0 && target < 49 && map[target] !== 'X'))
+    return dist;
+  const visit = [target];
+  dist[target] = 0;
+  for (let i = 0; i < visit.length; i++) {
+    const end = visit[i];
+    for (const d of offsets) {
+      const start = end - d;
+      if (dist[start] === -1 && map[start] !== 'X' && map[start - d] !== 'X') {
+        dist[start] = dist[end] + 1;
+        visit.push(start);
+      }
+    }
+  }
+  return dist;
 }
-// At most 25 * C(24,2) distinct states. Each legal step costs one move.
+
+function key(b: Board) {
+  const [a, z = 0, c = 0] = b.boxes;
+  const lo = Math.min(a, z, c),
+    hi = Math.max(a, z, c),
+    mid = a + z + c - lo - hi;
+  return ((lo * 49 + mid) * 49 + hi) * 49 + b.player;
+}
+// Up to 25 * C(24,3) = 50,600 positions. Discard crate destinations that
+// cannot reach any target even in the absence of all other crates.
 export function shortest(b: Board): string | null {
+  const reverse = b.targets.map((goal) => reverseDistances(b.map, goal));
+  const live = Array.from({ length: 49 }, (_, k) => reverse.some((row) => row[k] !== -1));
+  if (b.boxes.some((box) => !live[box])) return null;
   const queue = [{ board: b, path: '' }];
   const seen = new Set([key(b)]);
   for (let i = 0; i < queue.length; i++) {
@@ -87,8 +114,10 @@ export function shortest(b: Board): string | null {
     if (solved(board)) return path;
     for (let d = 0; d < 4; d++) {
       const next = move(board, d);
-      if (!next || seen.has(key(next))) continue;
-      seen.add(key(next));
+      if (!next || (next.boxes !== board.boxes && !live[next.player + offsets[d]])) continue;
+      const id = key(next);
+      if (seen.has(id)) continue;
+      seen.add(id);
       queue.push({ board: next, path: path + d });
     }
   }

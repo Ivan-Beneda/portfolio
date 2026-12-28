@@ -1,0 +1,1216 @@
+/* Level Kit. Architect's tracing paper and a cyanotype working surface. */
+.machine.levelKit {
+  --ink: #142e40;
+  --hair: #b6b4a7;
+  --paper: #f8f4e8;
+  --brick: #a0381e;
+  --indigo: #103c59;
+  --cyan: #b4e8f4;
+  --yellow: #ffcf62;
+  --narrow: DepotPress, Impact, sans-serif;
+  --slab: DepotSlab, Georgia, serif;
+  isolation: isolate;
+  container: kit / inline-size;
+  background: var(--paper);
+  color: var(--ink);
+  color-scheme: light;
+  font:
+    600 0.9rem/1.45 Manrope,
+    sans-serif;
+  border: 1px solid #938977;
+  border-radius: 3px;
+}
+.levelKit * {
+  min-width: 0;
+}
+.levelKit :is(button, a, .kitImport, select) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 36px;
+  width: auto;
+  letter-spacing: 0;
+  text-transform: none;
+  text-decoration: none;
+  white-space: normal;
+  font:
+    780 0.86rem/1.27 Manrope,
+    sans-serif;
+  text-align: center;
+  box-shadow: none;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  color: inherit;
+  background: none;
+  padding: 0.46rem 0.68rem;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.levelKit button:not([disabled]),
+.levelKit select,
+.levelKit .kitImport {
+  cursor: pointer;
+}
+.levelKit :is(button:not(:disabled), a, .kitImport):hover {
+  background-color: #dbe4e1;
+  color: #152b3b;
+  transform: none;
+  filter: none;
+}
+.levelKit :is(button, a):disabled {
+  cursor: default;
+  opacity: 0.53;
+}
+.levelKit :is(button, a, select, input, summary):focus-visible,
+.levelKit .kitImport:focus-within {
+  outline: 3px solid #9a371d;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--paper);
+  z-index: 5;
+}
+.levelKit :is(.kitPlate, .kitHeader) :is(button, select, input):focus-visible {
+  outline-color: var(--yellow);
+  box-shadow: 0 0 0 2px var(--ink);
+}
+.levelKit :is(button, a, .kitImport) svg:not(.kitGlyph) {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  stroke-width: 2;
+}
+.levelKit :is(p, h3, h4) {
+  margin: 0;
+  color: inherit;
+  text-wrap: pretty;
+  letter-spacing: normal;
+}
+.levelKit .kitHeader,
+.levelKit .kitTools,
+.levelKit .kitPlateHeader,
+.levelKit .kitTools > div,
+.levelKit .kitExamples,
+.levelKit .kitPlateHeader > div,
+.levelKit .kitHeading,
+.levelKit .kitTotals,
+.levelKit .kitLegend,
+.levelKit .kitSends,
+.levelKit .kitFold summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.levelKit .kitHeader {
+  background-color: #e9e3d1;
+  background-image:
+    linear-gradient(90deg, #82653411 1px, transparent 1px),
+    linear-gradient(#82653411 1px, transparent 1px);
+  background-size: 14px 14px;
+  padding: 13px 22px;
+  gap: 12px 25px;
+  border-bottom: 2px solid var(--ink);
+  color: var(--ink);
+}
+.levelKit .kitWarehouse {
+  display: block;
+  width: 151px;
+  height: auto;
+  color: #273d48;
+}
+.levelKit .kitTitle {
+  flex: 1;
+}
+.levelKit .kitTitle small {
+  display: block;
+  letter-spacing: 0.11em;
+  font: 400 0.72rem/1.25 var(--mono);
+  color: #773422;
+}
+.levelKit .kitTitle h3 {
+  font: 570 clamp(1.42rem, 2.77cqw, 2rem)/1.52 var(--narrow);
+  color: var(--ink);
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+  letter-spacing: 0.004em;
+}
+.levelKit .kitExamples {
+  gap: 9px;
+}
+.levelKit .kitExamples select,
+.levelKit select {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  appearance: auto;
+  cursor: pointer;
+  padding: 4px 7px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid #777862;
+  text-align: start;
+  min-height: 38px;
+  max-width: 192px;
+}
+.levelKit .kitExample {
+  color: var(--paper);
+  background: var(--ink);
+  min-height: 38px;
+}
+.levelKit .kitExample:not(:disabled):hover {
+  background: var(--indigo);
+  color: white;
+}
+.levelKit .kitTools {
+  padding: 8px 14px;
+  justify-content: space-between;
+  gap: 3px 14px;
+  border-bottom: 1px solid var(--hair);
+}
+.levelKit .kitTools > div {
+  gap: 0 2px;
+}
+.levelKit .kitTools > div:nth-child(2) {
+  margin-left: auto;
+}
+.levelKit .kitTools > div + div {
+  border-left: 1px solid var(--hair);
+  padding-left: 12px;
+}
+.levelKit .kitWorkbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
+  align-items: stretch;
+}
+.levelKit .kitPlate {
+  --kit-white: #f3f6e8;
+  background-color: #123f60;
+  background-image:
+    radial-gradient(ellipse at 38% 30%, #2a719433, transparent 78%),
+    linear-gradient(90deg, #c8eaff09 1px, transparent 1px),
+    linear-gradient(#c8eaff09 1px, transparent 1px);
+  background-size:
+    auto,
+    14px 14px,
+    14px 14px;
+  color: var(--kit-white);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 13px clamp(15px, 2.8cqw, 31px) 18px;
+  position: relative;
+  container: plate / inline-size;
+}
+.levelKit .kitPlateHeader {
+  justify-content: space-between;
+  gap: 3px;
+  margin: 0 -4px 7px;
+}
+.levelKit .kitPlateHeader > div {
+  gap: 3px;
+}
+.levelKit .kitPlateHeader button {
+  color: var(--kit-white);
+  padding: 6px 9px;
+  font-size: 0.81rem;
+}
+.levelKit .kitPlateHeader button[aria-pressed='true'] {
+  color: var(--ink);
+  background: #d2ecf2;
+}
+.levelKit .kitPlateHeader button[aria-pressed='true']:hover {
+  background: #fffaf0;
+  color: var(--ink);
+}
+.levelKit .kitPlateHeader button[aria-label] {
+  padding-inline: 6px;
+  min-width: 33px;
+}
+.levelKit .kitPlateHeader button[aria-label] svg {
+  width: 18px;
+  height: 18px;
+}
+.levelKit .kitBoard {
+  display: block;
+  position: relative;
+  width: 100%;
+  max-width: 535px;
+  aspect-ratio: 1/1;
+  margin: auto;
+  flex: none;
+}
+.levelKit .kitAxis {
+  position: absolute;
+  color: #c5e1e9;
+  text-align: center;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  font-family: var(--mono);
+}
+.levelKit .kitAxis b {
+  font-weight: 400;
+  font-size: clamp(10px, 2.8cqw, 14px);
+}
+.levelKit .kitAxisX {
+  top: 0;
+  left: 6.25%;
+  width: 87.5%;
+  height: 6.25%;
+  grid-template-columns: repeat(7, 1fr);
+}
+.levelKit .kitAxisY {
+  top: 6.25%;
+  left: 0;
+  width: 6.25%;
+  height: 87.5%;
+  grid-template-rows: repeat(7, 1fr);
+}
+.levelKit .kitBoard .tiles {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+  position: absolute;
+  inset: 6.25%;
+  width: 87.5%;
+  height: 87.5%;
+  max-width: none;
+  gap: 0;
+  padding: 0;
+  margin: 0;
+  box-shadow: 0 0 0 2px #eaf5ee;
+  border: 0;
+  border-radius: 0;
+  background: #0e3c5a91;
+  touch-action: none;
+}
+.levelKit .kitBoard .tiles .tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: unset;
+  box-shadow: inset 0 0 0 0.5px #b1d9e987;
+  color: #f2f8ee;
+  border-radius: 0;
+  outline-offset: -3px;
+  border: 0;
+  filter: none;
+  background: none;
+  padding: 0;
+  margin: 0;
+  overflow: visible;
+  touch-action: none;
+  opacity: 1;
+  cursor: crosshair;
+  transition: none;
+}
+.levelKit .kitBoard .tiles .tile:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.levelKit .kitBoard .tiles .tile::before,
+.levelKit .kitBoard .tiles .tile::after {
+  display: none;
+  content: none;
+}
+.levelKit .kitBoard .tiles .tile-X {
+  background: #194f6b;
+  color: #b6dce5;
+}
+.levelKit .kitBoard .tiles .tile:not(:disabled):hover {
+  background-color: #528299;
+  box-shadow: inset 0 0 0 2px var(--kit-white);
+}
+.levelKit .kitBoard .tiles button.tile:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 5px var(--ink);
+  z-index: 4;
+}
+.levelKit .kitBoard .tiles button.tile[data-stencil='true'] {
+  background: var(--brick);
+  box-shadow: inset 0 0 0 2px var(--yellow);
+}
+.levelKit .kitGlyph {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: inherit;
+}
+.levelKit .kitPlate .tile-_ .kitGlyph {
+  width: 25%;
+  height: 25%;
+  margin: auto;
+  opacity: 0.5;
+}
+.levelKit .kitBox {
+  color: var(--yellow);
+}
+.levelKit .kitBox .kitInk {
+  stroke: #5a3621;
+}
+.levelKit .kitDock {
+  color: #c3efea;
+}
+.levelKit .kitCoat {
+  stroke: #142e40;
+  fill: #d8542c;
+}
+.levelKit .kitRoute {
+  position: absolute;
+  inset: 6.25%;
+  width: 87.5%;
+  height: 87.5%;
+  pointer-events: none;
+  z-index: 3;
+}
+.levelKit .kitBoard.kitModel {
+  aspect-ratio: 8/7;
+  background: #143d47 url('/freight/classic.webp') center / 100% 100% no-repeat;
+  outline: 1px solid #aeb8a9;
+}
+.levelKit .kitBoard.kitModel .tiles {
+  box-shadow: none;
+  background: none;
+}
+.levelKit .kitBoard.kitModel .tiles .tile {
+  box-shadow: none;
+  background: none;
+}
+.levelKit .kitBoard .tiles .kitSprite {
+  width: 175%;
+  height: 175%;
+  left: -37.5%;
+  bottom: -18%;
+  position: absolute;
+  pointer-events: none;
+  background: transparent url('/freight/pieces.webp') no-repeat;
+  background-size: 600% 600%;
+  filter: drop-shadow(1px 3px 2px #331e125b);
+}
+.levelKit .kitModel :is(.tile-p, .tile-P) .kitSprite {
+  z-index: 2;
+}
+.levelKit .kitBoard .tiles .kitLength,
+.levelKit .kitBoard .tiles .kitIndex,
+.levelKit .kitBoard .tiles .kitCross {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  font: 620 clamp(12px, 4cqw, 22px)/1 var(--narrow);
+  height: 50%;
+  min-width: 50%;
+  border-radius: 2px;
+}
+.levelKit .kitLength {
+  bottom: 0;
+  right: 0;
+  color: #153a4a;
+  background: #c9f1f0;
+}
+.levelKit .kitIndex {
+  top: 0;
+  left: 0;
+  background: #fbe2a5;
+  color: #422911;
+}
+.levelKit .kitCross {
+  right: 0;
+  bottom: 0;
+  color: #fff4e8;
+  background: #aa321f;
+}
+.levelKit .kitLegend {
+  min-height: 40px;
+  justify-content: space-between;
+  gap: 2px 6px;
+  font: 400 0.78rem/1.46 var(--mono);
+  margin-top: -1.6%;
+  padding: 0 2px 8px;
+  color: #d5ecf1;
+}
+.levelKit .kitModel + .kitLegend {
+  margin-top: 12px;
+}
+.levelKit .kitCoach {
+  color: #ebf9fc;
+  padding: 11px 1px 0;
+  border-top: 1px solid #79a8bd;
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+.levelKit .kitPlayer {
+  display: grid;
+  gap: 2px;
+  align-items: center;
+  grid-template-columns: auto auto auto auto minmax(50px, 1fr) auto auto;
+  padding-top: 9px;
+  border-top: 1px solid #79a8bd;
+}
+.levelKit .kitPlayer button {
+  padding: 7px;
+  min-width: 34px;
+  color: #f7fbef;
+}
+.levelKit .kitPlayer button svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.4;
+}
+.levelKit .kitPlayer .kitPlay,
+.levelKit .kitPlayer .kitPlay:hover {
+  background: var(--yellow);
+  color: var(--ink);
+}
+.levelKit .kitPlayer input {
+  display: block;
+  appearance: auto;
+  width: 100%;
+  min-height: 36px;
+  accent-color: var(--yellow);
+  background: none;
+  height: auto;
+  margin: 0;
+}
+.levelKit .kitPlayer > span {
+  display: block;
+  font: 400 0.81rem var(--mono);
+  margin: 0 5px 0 6px;
+}
+.levelKit .kitPlayer select {
+  padding: 4px;
+  min-height: 34px;
+  font-size: 0.87rem;
+  background: #184766;
+  border-color: #94b1bf;
+  color: var(--kit-white);
+  width: 60px;
+}
+.levelKit .kitLegend select {
+  background: #123d56;
+  color: var(--kit-white);
+  border-color: #9bb9cb;
+  padding: 2px 6px;
+  font-size: 0.81rem;
+  min-height: 32px;
+}
+.levelKit .kitPlate .kitReturn {
+  padding: 4px 7px;
+  min-height: 32px;
+  margin: 0;
+  font-size: 0.82rem;
+  color: #fff7d9;
+  border: 1px solid #98becb;
+}
+.levelKit .kitPlate .kitReturn:hover {
+  color: var(--ink);
+}
+
+.levelKit .kitLedger {
+  padding: clamp(18px, 2.4cqw, 26px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 15px;
+}
+.levelKit .kitHeading {
+  justify-content: space-between;
+  gap: 4px 8px;
+  border-top: 2px solid var(--ink);
+  padding: 10px 0;
+}
+.levelKit h4 {
+  font: 740 1.17rem/1.26 var(--slab);
+  color: var(--ink);
+}
+.levelKit .kitHeading small {
+  font: 400 0.76rem/1.34 var(--mono);
+  letter-spacing: -0.02em;
+  color: #3e5260;
+}
+.levelKit .kitPalette {
+  display: grid;
+  padding: 0;
+  margin: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.levelKit .kitPalette button {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  min-height: 69px;
+  gap: 3px;
+  font-size: 0.785rem;
+  padding: 5px 2px 6px;
+  background: #ebe9de;
+  overflow-wrap: anywhere;
+  letter-spacing: -0.015em;
+  border: 1px solid #d2cfbf;
+}
+.levelKit .kitPalette button[aria-pressed='true'] {
+  color: white;
+  background: var(--indigo);
+  border-color: var(--indigo);
+}
+.levelKit .kitPalette .kitGlyph {
+  position: relative;
+  display: block;
+  width: 34px;
+  height: 34px;
+}
+.levelKit .kitPalette .kitDock {
+  color: inherit;
+}
+.levelKit .kitPalette button:nth-child(6) {
+  grid-column: span 2;
+}
+.levelKit .kitPalette button:nth-child(7) {
+  grid-column: 4;
+}
+.levelKit .kitTotals {
+  justify-content: space-between;
+  gap: 5px;
+  font-size: 0.85rem;
+  padding: 10px 0;
+}
+.levelKit .kitTotals b {
+  font: 600 1rem var(--narrow);
+  color: #144669;
+  padding-right: 2px;
+}
+.levelKit .kitTotals [data-error='true'] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--brick);
+}
+.levelKit .kitRun {
+  width: 100%;
+  background: var(--brick);
+  color: #fff8ee;
+  min-height: 44px;
+  font-size: 0.96rem;
+  gap: 10px;
+  justify-content: flex-start;
+  padding-inline: 16px;
+}
+.levelKit .kitRun svg:last-child {
+  margin-left: auto;
+}
+.levelKit .kitRun:not(:disabled):hover {
+  background: #7d2c19;
+  color: white;
+}
+.levelKit .kitRun svg:first-child {
+  width: 21px;
+  height: 21px;
+}
+.levelKit .kitColumn .notice {
+  display: block;
+  min-height: auto;
+  margin: 9px 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #274458;
+  font:
+    620 0.865rem/1.42 Manrope,
+    sans-serif;
+}
+.levelKit .kitTry {
+  background: repeating-linear-gradient(0deg, #7c775d18 0 1px, transparent 1px 24px);
+  border-block: 1px solid #ccc9b8;
+  padding: 22px 0 20px;
+  margin-top: 8px;
+}
+.levelKit .kitTry p,
+.levelKit .kitFindings p,
+.levelKit .kitGuide p,
+.levelKit .kitDistance p {
+  font:
+    610 0.91rem/1.62 Manrope,
+    sans-serif;
+  margin: 9px 0;
+  text-wrap: pretty;
+}
+.levelKit .kitTry button {
+  color: #883721;
+  border: 1px solid var(--brick);
+  background: var(--paper);
+  font-weight: 800;
+  margin-top: 5px;
+}
+.levelKit .kitChoiceList {
+  display: grid;
+  gap: 2px;
+}
+.levelKit .kitChoiceList :is(.kitLabels, button) {
+  display: grid;
+  grid-template-columns: 26px 1.12fr 1fr;
+  gap: 12px;
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 9px;
+  border-radius: 1px;
+  text-align: left;
+  align-items: center;
+  border: 1px solid transparent;
+}
+.levelKit .kitChoiceList .kitLabels {
+  font: 400 0.73rem var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+  padding-block: 0;
+  min-height: 20px;
+}
+.levelKit .kitChoiceList button {
+  font: 400 0.84rem var(--mono);
+  background: #eeeadd;
+  color: #243b47;
+}
+.levelKit .kitChoiceList button[aria-pressed='true'] {
+  border-color: #1b5160;
+  color: #153343;
+  background: #d0e7e4;
+  box-shadow: inset 4px 0 #204a59;
+}
+.levelKit .kitMeter {
+  display: grid;
+  grid-template-columns: minmax(21px, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  font: 550 1.015rem var(--narrow);
+}
+.levelKit .kitMeter i {
+  background: linear-gradient(90deg, #23627a var(--value), #1a394113 var(--value));
+  height: 8px;
+}
+.levelKit .kitMeter.push i {
+  background: linear-gradient(90deg, #a64129 var(--value), #1a394113 var(--value));
+}
+.levelKit .kitFindings p {
+  font-size: 0.84rem;
+  line-height: 1.55;
+  margin: 9px 0;
+}
+.levelKit .kitCode {
+  display: block;
+  overflow-wrap: anywhere;
+  padding: 7px 0 4px;
+  margin-top: 7px;
+  color: #213b48;
+  white-space: pre-wrap;
+  font: 400 clamp(0.84rem, 1.55cqw, 1rem)/1.58 var(--mono);
+  letter-spacing: 0.09em;
+  border-top: 1px dashed #7e8d86;
+}
+.levelKit .kitCode mark {
+  background: #ffcb6a;
+  color: #271c0c;
+  outline: 2px solid #b35a0c;
+}
+.levelKit .kitCode b {
+  color: #963321;
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.levelKit .kitSends {
+  background: #e8e4d7;
+  padding: 12px 22px;
+  gap: 9px;
+  justify-content: flex-start;
+  border-block: 1px solid #b8b2a1;
+}
+.levelKit .kitSends a,
+.levelKit .kitSends button {
+  color: #113c4f;
+  border: 1px solid #667771;
+  background: #faf7ec;
+  font-weight: 760;
+  min-height: 38px;
+  letter-spacing: normal;
+}
+.levelKit .kitSends a,
+.levelKit .kitSends a:hover {
+  color: white;
+  background: #14384e;
+  border-color: #14384e;
+}
+.levelKit .kitSends .kitPack {
+  margin-left: auto;
+  background: #14384e;
+  color: var(--paper);
+  border-color: #14384e;
+}
+.levelKit .kitPack span {
+  font: 400 0.73rem/1 var(--mono);
+  border: 1px solid currentColor;
+  padding: 3px 4px;
+}
+.levelKit .kitFeedback {
+  padding: 10px 18px;
+  font:
+    650 0.88rem/1.5 Manrope,
+    sans-serif;
+  border-bottom: 1px solid var(--hair);
+  color: var(--ink);
+}
+.levelKit .kitFold {
+  border-top: 1px solid var(--hair);
+  background: var(--paper);
+  border-radius: 0;
+  padding: 0;
+  margin: 0;
+  color: var(--ink);
+}
+.levelKit .kitFold summary {
+  display: flex;
+  gap: 7px;
+  padding: 15px 20px;
+  align-items: center;
+  cursor: pointer;
+  list-style: none;
+  font:
+    770 0.91rem/1.36 Manrope,
+    sans-serif;
+  color: var(--ink);
+}
+.levelKit .kitFold summary::before {
+  content: '+';
+  font: 400 1.2rem/1 var(--mono);
+  width: 19px;
+}
+.levelKit .kitFold[open] summary::before {
+  content: '−';
+}
+.levelKit .kitFold summary:focus-visible {
+  outline-offset: -3px;
+}
+.levelKit .kitFold summary::-webkit-details-marker {
+  display: none;
+}
+.levelKit .kitFold summary span {
+  margin-left: auto;
+  font: 400 0.8rem/1.4 var(--mono);
+}
+.levelKit .kitDistance,
+.levelKit .kitGuide {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 26px;
+  padding: 3px 22px 18px;
+}
+.levelKit .kitDistance table {
+  align-self: start;
+  border-spacing: 0;
+  border-collapse: collapse;
+  min-width: 0;
+  width: 100%;
+  font-size: 0.9rem;
+  table-layout: fixed;
+  color: var(--ink);
+}
+.levelKit .kitDistance caption {
+  caption-side: bottom;
+  padding-top: 5px;
+  font: 400 0.78rem var(--mono);
+}
+.levelKit .kitDistance :is(td, th) {
+  border: 1px solid #929282;
+  padding: 3px;
+  text-align: center;
+  font-family: Manrope, sans-serif;
+  color: inherit;
+  background: #fcfbf2;
+}
+.levelKit .kitDistance td {
+  font: 400 0.97rem/1.78 var(--mono);
+}
+.levelKit .kitDistance tr > th:first-child {
+  width: 23%;
+}
+.levelKit .kitDistance td[data-choice='true'] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: bolder;
+  color: #174e4f;
+  background: #d1ede9;
+}
+.levelKit .kitDistance td[data-focus='true'] {
+  box-shadow: inset 0 0 0 2px #14516d;
+}
+.levelKit .kitDistance button {
+  color: var(--indigo);
+  padding: 4px 2px;
+  width: 100%;
+  border: 1px solid currentColor;
+}
+.levelKit .kitDistance button[aria-pressed='true'] {
+  color: var(--paper);
+  background: var(--indigo);
+}
+.levelKit .kitPaste {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: end;
+}
+.levelKit .kitPaste label {
+  display: grid;
+  gap: 6px;
+}
+.levelKit .kitPaste input,
+.levelKit .copyField {
+  background: #fffaf0;
+  color: var(--ink);
+  border: 1px solid #657579;
+  border-radius: 3px;
+  letter-spacing: 0.06em;
+  font: 400 0.97rem var(--mono);
+  padding: 0.52rem 0.7rem;
+  width: 100%;
+}
+.levelKit .kitPaste button {
+  color: white;
+  background: var(--indigo);
+  min-height: 39px;
+}
+@container plate (max-width:433px) {
+  .levelKit .kitPlateHeader {
+    justify-content: center;
+    gap: 5px 12px;
+  }
+  .levelKit .kitPlateHeader button {
+    font-size: 0.78rem;
+    padding-inline: 6px;
+    min-height: 34px;
+  }
+  .levelKit .kitPlayer {
+    grid-template-columns: auto auto auto auto 1fr auto auto;
+    gap: 3px;
+  }
+  .levelKit .kitPlayer input {
+    grid-row: 1;
+    grid-column: 1/-1;
+    padding-inline: 2px;
+  }
+  .levelKit .kitPlayer > span {
+    grid-column: 6;
+    justify-self: end;
+  }
+  .levelKit .kitPlayer select {
+    width: 53px;
+    padding: 2px;
+  }
+  .levelKit .kitLegend {
+    margin: 0;
+    padding-bottom: 7px;
+  }
+}
+@container kit (max-width:950px) {
+  .levelKit .kitWarehouse {
+    width: 108px;
+  }
+  .levelKit .kitHeader {
+    gap: 9px 16px;
+    padding: 14px;
+  }
+  .levelKit .kitLedger {
+    padding: 15px;
+  }
+  .levelKit .kitPlate {
+    padding-inline: 16px;
+  }
+  .levelKit .kitTools {
+    gap: 4px;
+    padding-inline: 10px;
+  }
+  .levelKit .kitPalette button {
+    font-size: 0.75rem;
+  }
+  .levelKit .kitChoiceList :is(.kitLabels, button) {
+    min-height: 36px;
+  }
+}
+@container kit (max-width:776px) {
+  .levelKit .kitFindings {
+    order: -1;
+  }
+  .levelKit .kitFindings .kitChoiceList button {
+    min-height: 38px;
+  }
+
+  .levelKit .kitWorkbench {
+    grid-template-columns: 1fr;
+  }
+  .levelKit .kitHeader {
+    gap: 9px 14px;
+  }
+  .levelKit .kitTitle small {
+    font-size: 0.7rem;
+  }
+  .levelKit .kitWarehouse {
+    width: 112px;
+  }
+  .levelKit .kitExamples {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .levelKit .kitExamples :is(button, select) {
+    max-width: none;
+    width: 100%;
+    font-size: 0.82rem;
+  }
+  .levelKit .kitTools {
+    justify-content: center;
+    gap: 3px 6px;
+  }
+  .levelKit .kitTools > div + div {
+    margin: 0;
+    padding-left: 4px;
+  }
+  .levelKit .kitTools :is(button, label) {
+    padding: 6px;
+    font-size: 0.815rem;
+  }
+  .levelKit .kitPlate {
+    padding: 10px 15px 15px;
+  }
+  .levelKit .kitBoard {
+    max-width: 470px;
+  }
+  .levelKit .kitLedger {
+    gap: 16px;
+  }
+  .levelKit .kitHeading {
+    padding: 8px 0;
+  }
+  .levelKit .kitPalette {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .levelKit .kitPalette button:nth-child(5) {
+    grid-column: span 1;
+  }
+  .levelKit .kitPalette button:nth-child(6) {
+    grid-column: span 2;
+  }
+  .levelKit .kitPalette button:nth-child(7) {
+    grid-column: span 1;
+  }
+  .levelKit .kitSends {
+    padding: 12px 14px;
+    gap: 5px;
+  }
+  .levelKit .kitSends :is(button, a) {
+    font-size: 0.84rem;
+    padding: 6px 9px;
+  }
+  .levelKit .kitDistance,
+  .levelKit .kitGuide {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding: 4px 15px 16px;
+  }
+  .levelKit .kitFold summary {
+    padding: 14px;
+  }
+  .levelKit .kitFold summary span {
+    font-size: 0.77rem;
+  }
+}
+@container kit (max-width:610px) {
+  .levelKit .kitSends {
+    display: grid;
+    grid-template-columns: 0.94fr 1.25fr;
+    gap: 6px;
+  }
+  .levelKit .kitSends .kitPack {
+    margin: 0;
+    padding: 6px;
+  }
+  .levelKit .kitSends :is(button, a) {
+    min-height: 40px;
+  }
+  .levelKit .kitTools > div + div {
+    border: 0;
+    padding: 0;
+  }
+  .levelKit .kitTools {
+    justify-content: space-around;
+    gap: 2px;
+  }
+  .levelKit .kitTools > div:first-child {
+    justify-content: center;
+    width: 100%;
+  }
+  .levelKit .kitTools button,
+  .levelKit .kitTools .kitImport {
+    min-height: 34px;
+    padding: 5px 8px;
+  }
+  .levelKit .kitPalette {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .levelKit .kitPalette button:nth-child(n) {
+    grid-column: span 2;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    justify-content: start;
+    padding: 4px 6px;
+    min-height: 46px;
+  }
+  .levelKit .kitPalette button:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .levelKit .kitPalette .kitGlyph {
+    width: 30px;
+    height: 30px;
+  }
+  .levelKit .kitPaste {
+    grid-template-columns: 1fr;
+  }
+}
+@container kit (max-width:418px) {
+  .levelKit .kitHeader {
+    padding: 9px 11px;
+    gap: 10px;
+  }
+  .levelKit .kitWarehouse {
+    width: 87px;
+  }
+  .levelKit .kitTitle small {
+    font-size: 0.67rem;
+  }
+  .levelKit .kitExamples :is(button, select) {
+    font-size: 0.78rem;
+    gap: 4px;
+    padding: 4px;
+  }
+  .levelKit .kitTools {
+    padding: 4px;
+  }
+  .levelKit .kitTools button,
+  .levelKit .kitTools .kitImport {
+    padding-inline: 5px;
+    font-size: 0.78rem;
+    gap: 4px;
+  }
+  .levelKit .kitPlate {
+    padding: 8px 10px 11px;
+  }
+  .levelKit .kitPlateHeader > div {
+    justify-content: center;
+    gap: 4px;
+  }
+  .levelKit .kitPlateHeader {
+    margin: 0 auto 5px;
+  }
+  .levelKit .kitLedger {
+    padding: 14px 12px;
+  }
+  .levelKit .kitLegend {
+    font-size: 0.74rem;
+    gap: 4px;
+  }
+  .levelKit .kitSends {
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.2fr);
+  }
+  .levelKit .kitSends .kitPack,
+  .levelKit .kitSends :is(button, a) {
+    gap: 4px;
+    padding: 5px;
+    font-size: 0.8rem;
+  }
+  .levelKit .kitDistance :is(td, th, button) {
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+  }
+  .levelKit .kitPalette button:nth-child(n) {
+    display: flex;
+    min-height: 52px;
+    padding: 4px 2px;
+  }
+  .levelKit .kitPalette button:nth-child(n + 4) {
+    grid-column: span 3;
+    flex-direction: row;
+    gap: 6px;
+  }
+  .levelKit .kitHeading small {
+    font-size: 0.71rem;
+  }
+}
+@container kit (max-width:315px) {
+  .levelKit .kitLegend select {
+    max-width: 58%;
+    font-size: 0.76rem;
+  }
+  .levelKit .kitLegend .kitReturn {
+    padding-inline: 4px;
+    font-size: 0.77rem;
+  }
+
+  .levelKit .kitWarehouse {
+    display: none;
+  }
+  .levelKit .kitExample svg {
+    display: none;
+  }
+  .levelKit .kitTools button svg,
+  .levelKit .kitTools label svg {
+    width: 14px;
+    height: 14px;
+  }
+  .levelKit .kitTools button,
+  .levelKit .kitTools .kitImport {
+    padding-inline: 4px;
+    gap: 2px;
+  }
+  .levelKit .kitLedger {
+    padding: 12px 8px;
+  }
+  .levelKit .kitLegend {
+    font-size: 0.69rem;
+  }
+  .levelKit .kitPlayer {
+    gap: 1px;
+  }
+  .levelKit .kitPlayer button {
+    padding: 5px;
+    min-width: 30px;
+  }
+  .levelKit .kitPlayer > span {
+    font-size: 0.76rem;
+    margin-inline: 3px;
+  }
+  .levelKit .kitTotals {
+    font-size: 0.795rem;
+  }
+  .levelKit .kitFold summary span {
+    margin-left: 26px;
+    width: 100%;
+  }
+  .levelKit .kitSends {
+    padding-inline: 7px;
+  }
+  .levelKit .kitPack span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .levelKit * {
+    transition: none !important;
+  }
+}

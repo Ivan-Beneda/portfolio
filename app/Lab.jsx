@@ -38,6 +38,7 @@ const shortcuts = {
   pathsmith: [Route, '&view=convoy', 'Skupina na moste', 'Convoy experiment'],
   'prestup-bk': [Bus, '&view=delay', 'Stihnem prestup?', 'Will I make it?'],
   'orbit-workshop': [Orbit, '&view=transfer', 'Okno odletu', 'Launch window'],
+  'economy-lab': [ChartColumn, '&view=deadline', 'Termín v hre', 'Deadline experiment'],
   'ink-trail': [
     BookOpen,
     '&book=signal&view=parallel',
@@ -79,7 +80,7 @@ export function Lab({ p, t, en }) {
   const frame = useRef(null);
   const src = '/play/' + p.id + '/?lang=' + (en ? 'en' : 'sk');
   const hostFit = p.id === 'vetrisko';
-  const [height, resize] = useState(680),
+  const [height, resize] = useState(null),
     [fullscreen, canExpand] = useState(false);
   const take = (h) => {
     if (typeof h === 'number' && Number.isFinite(h) && h > 0)
@@ -148,11 +149,17 @@ export function Lab({ p, t, en }) {
   }, [src, hostFit]);
   function loaded() {
     if (hostFit) return;
-    const root = frame.current?.contentDocument?.querySelector('#app');
-    if (root) take(root.getBoundingClientRect().height);
+    const doc = frame.current?.contentDocument;
+    // A data-backed application can still be showing a small loading message.
+    // Wait for its own measurement instead of fitting the host to that message.
+    const root = doc?.querySelector('#app');
+    if (root && doc.body?.dataset.ready === 'true') take(root.getBoundingClientRect().height);
   }
   return (
-    <div className={hostFit ? 'labStage fitValley' : 'labStage'}>
+    <div
+      className={hostFit ? 'labStage fitValley' : 'labStage'}
+      data-initial={!hostFit && !height ? p.id : undefined}
+    >
       <div className="labBand">
         <p>{p.guide}</p>
         <div>
@@ -295,7 +302,7 @@ export function Lab({ p, t, en }) {
         ref={frame}
         onLoad={loaded}
         width="100%"
-        height={height}
+        height={height ?? 680}
         title={p.title}
         allow="fullscreen; gamepad; autoplay"
         allowFullScreen

@@ -265,6 +265,29 @@
   width: 17px;
   height: 17px;
 }
+/* The frame is the changing content. Keep a walkthrough or a gallery
+   already in view as the browser's scroll anchor while the app grows. */
+.labStage {
+  overflow-anchor: none;
+}
+/* Match the timetable's own 940px breakpoint, measured inside its embed.
+   These estimates are discarded on the first real measurement. */
+.labStage[data-initial='semester-fpv'] {
+  container-type: inline-size;
+}
+.labStage[data-initial='semester-fpv'] iframe:not(:fullscreen) {
+  height: 1325px;
+}
+@container (max-width: 940px) {
+  .labStage[data-initial='semester-fpv'] iframe:not(:fullscreen) {
+    height: clamp(2200px, 2460px - 40cqw, 2300px);
+  }
+}
+@container (max-width: 385px) {
+  .labStage[data-initial='semester-fpv'] iframe:not(:fullscreen) {
+    height: clamp(2300px, 2990px - 175cqw, 2490px);
+  }
+}
 .labStage iframe,
 .playback video {
   display: block;

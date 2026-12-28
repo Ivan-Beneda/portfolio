@@ -539,6 +539,9 @@ const topics = {
   'mestsky-servis': 'samospráva mesto podnety trnava',
   'rozpocet-trnavy':
     'samospráva financie mesto výdavky trnava rozpočet municipal budget changes spending',
+  'economy-lab':
+    'herná ekonomika nákup bonus šetrenie vyvažovanie hry game balance deadlines upgrade budget simulations',
+  editor: 'návrh úrovní plán debny trasy Godot export ZIP sokoban game level design puzzles LURD',
   'prestup-bk':
     'doprava autobus cestovanie Bratislava IDS BK meškanie spoj bus transit delay timetables',
   pathsmith: 'hľadanie trasy pohyb skupín most konvoj pathfinding agents convoy bridge closure',
