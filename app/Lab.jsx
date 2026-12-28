@@ -23,6 +23,7 @@ import {
   Files,
   Radio,
   BookOpen,
+  Languages,
 } from 'lucide-react';
 import { Film } from './Film.jsx';
 import { footage, originals } from '../lib/films.js';
@@ -30,6 +31,12 @@ import { footage, originals } from '../lib/films.js';
 // Shortcuts open an independent tab so trying a scenario keeps the current
 // session (for example an unfinished game) in the embedded player.
 const shortcuts = {
+  'ink-trail': [
+    BookOpen,
+    '&book=signal&view=parallel',
+    'Jedenásť minút v dvoch jazykoch',
+    'Eleven Minutes in two languages',
+  ],
   'montio-workflow': [Files, '&view=documents', 'Kontrola dokladov', 'Document review'],
   switchboard: [Cpu, '&job=3', 'Stratený klon', 'Missing clone'],
   'echo-crossing': [Moon, '&room=13', 'Začať Príliv svetiel', 'Play Tide of Lights'],
@@ -146,6 +153,17 @@ export function Lab({ p, t, en }) {
             <a className="labShortcut" target="_blank" rel="noopener noreferrer" href={src + query}>
               <Icon aria-hidden="true" />
               {t(sk, english)}
+            </a>
+          )}
+          {p.id === 'ink-trail' && (
+            <a
+              className="labShortcut"
+              target="_blank"
+              rel="noopener noreferrer"
+              href={src + '&view=translate'}
+            >
+              <Languages aria-hidden="true" />
+              {t('Preložiť príbeh', 'Translate a story')}
             </a>
           )}
           {p.id === 'meshledger' && (

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { collection } from '../lib/projects.js';
-import { screenshots, screenshotUrl, thumbnailUrl } from '../lib/screens.js';
+import { screenshots, screenshotUrl, thumbnailUrl, galleryId } from '../lib/screens.js';
 
 function image(url) {
   const b = readFileSync(new URL('../public' + url, import.meta.url));
@@ -41,7 +41,7 @@ test('Public gallery captures and thumbnails are in the bilingual manifest', () 
         assert.ok(label.trim().length > 8, id + ' ' + name);
         assert.doesNotMatch(label, /[@<>]|https?:|file:|[a-z]:[\\/]|[\r\n]/i);
       }
-      for (const english of id === 'protisvit' ? [false, true] : [false]) {
+      for (const english of galleryId(id, true) !== id ? [false, true] : [false]) {
         const url = screenshotUrl(id, name, english);
         assert.ok(!shots.has(url), url);
         shots.add(url);
@@ -56,7 +56,7 @@ test('Public gallery captures and thumbnails are in the bilingual manifest', () 
     }
     assert.ok(previewBytes < 150000, id + ' oversized preview strip');
   }
-  assert.equal(shots.size, 395);
+  assert.equal(shots.size, 422);
   assert.equal(thumbs.size, shots.size);
   for (const [dir, allowed] of [
     ['screens', shots],

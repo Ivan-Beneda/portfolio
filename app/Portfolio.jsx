@@ -544,14 +544,15 @@ const topics = {
   priehrada: '3D FPS first person shooter strieľačka akcia Spillway Brezová prievoz Godot',
   meshledger: 'glb gltf asset geometry triangles 3D modely optimalizácia siete CSV CLI',
   'montio-workflow': 'partneri simulácia provízie výplata',
-  'ink-trail': 'dialógy príbeh vetvenie story',
+  'ink-trail':
+    'dialógy príbeh vetvenie príbehu preklad lokalizácia jedenásť minút story localization translation eleven minutes po mo',
   rezia:
     'program podujatí replika skúška svetlá zvuk pokyny stage desk crew rehearsal rundown show Windows Go SQLite',
   vyjazd:
     'servis dispečing sklad plán výjazdy posádky dielňa SQLite Windows stock service crew dispatch',
   crates: 'lesná dráha lanovka cable freight puzzle puzzle game',
-  dielna: 'cenová ponuka služby pdf zákazky',
-  dvorna: 'reservation booking kalendár prenájom ics',
+  dielna: 'cenová ponuka služby pdf zákazky varianty odovzdanie quote handover workshop',
+  dvorna: 'reservation booking kalendár prenájom ics ateliér presun termínu photography studio',
   kurzovna:
     'bitcoin krypto crypto ceny kurz mapa volatilita trhy heatmap Kraken trade volume EUR USD UTC CSV',
   tune: 'hudba slučka zvuk music audio',

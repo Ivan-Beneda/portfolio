@@ -81,9 +81,13 @@ Run `node --test tests/cinema.cjs` with `QA_BASE` set to the preview URL. Set `C
 
 These are silent Edge captures with separate Slovak and English captions. The updated per-project recordings are pinned to [their source commit](https://github.com/Ivan-Beneda/portfolio/commit/a38c779cb5b5a24eec2da46015c1d3d5a40a5fa2). The player verifies each file before using it. The game and tools work independently of the recordings.
 
+## An appointment, a quote and a translation
+
+Three [silent recordings](https://github.com/Ivan-Beneda/portfolio/tree/bd9bf0867cb5b209aefbcdcde74420590159b170/public) follow an action to its result. [Dvorná](../public/dvorna.mp4) moves an active reservation and keeps its countdown. [Dielňa](../public/dielna.mp4) compares two materials before changing the time and discount on a separate draft. [Ink Trail](../public/ink-trail.mp4) carries two story editions from the browser into the Windows reader. The studio, client details and quotes are fictional. All three have Slovak and English subtitle tracks.
+
 ## Compact editions and direct links
 
-Nine MP4 files use the [public playback mirror](https://github.com/Ivan-Beneda/portfolio/tree/3e92d47a59da447c68411711d5b2411fe3cba198/public/editions). Eight of those have a separate, higher-resolution option. Amber Circuit has one edition. The list is deliberately exact. [File checks](../tests/films.test.mjs) compare content lengths and SHA-256 digests, and the production build stops on a mismatch. A hover preview never fetches these files.
+Thirteen MP4 files use the [public playback mirror](https://github.com/Ivan-Beneda/portfolio/tree/30e7ab85dcc0b32b48b69be0d86e676e50ff4418/public/editions). Twelve of those have a separate, higher-resolution option. Amber Circuit has one edition. The list is deliberately exact. [File checks](../tests/films.test.mjs) compare content lengths and SHA-256 digests, and the production build stops on a mismatch. A hover preview never fetches these files.
 
 The [player](../app/Film.jsx) loads these editions only after a click or a keyboard action, requests no cookies and sends no referral URL. The original MP4 paths remain accessible through an exact-match redirect in the Worker. Neither the gallery nor a visit to a project page starts one of these downloads.
 

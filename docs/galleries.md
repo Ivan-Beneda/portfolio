@@ -23,6 +23,10 @@ The starting scale fits the image to the viewing area. Each step from 1× to 8×
 
 A desktop thumbnail strip gives direct access to every image. Smaller screens reserve that space for the picture and retain the directional buttons. The image counter and current caption share one polite live region. Closing the dialog returns focus to the button that opened it.
 
+### Localized screens
+
+The gallery uses the same keys in both languages. Dvorná, Dielňa and Protisvit have separate sets of real captures. The viewer appends `-en` to the project folder for those English images. [Checks](../tests/field-work.cjs) open each workshop and studio frame through the catalogue in both languages. Descriptive captions follow the visitor's language even when the underlying capture is shared.
+
 ## Adding a capture
 
 1. Reproduce the screen with a clean profile and fictional data. Keep the original framing and check every readable field. Inspect QR destinations and hidden metadata. Leave out personal contact details, local paths, private files, notifications and account or session credentials. Keep original credit lines and record the source.

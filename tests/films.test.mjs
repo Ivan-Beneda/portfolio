@@ -38,7 +38,8 @@ test('The small versions resolve to reviewed files and cannot redirect other URL
     '/../file',
     '//host',
     '',
-    '/sachta.mp4',
+    '/vetrisko.mp4',
+    '/sachta.mp4/extra',
     '/showreel.mp4',
     '/snowline-47.mp4?next=',
   ])

@@ -192,15 +192,24 @@ test('Phone zooms to a selected interval by dragging, and opens settings', async
 test('Capture names, metadata and unsupported columns cannot escape the local session', async (t) => {
   const p = await page(t);
   const sent = [];
-  p.on('request', (req) => {
+  let importing = false;
+  p.context().on('request', (req) => {
+    // Watch for synthetic markers from the start. Only count unrelated writes
+    // once the host's initial requests have settled, before exposing any files.
+    const marker = /benchsecret|mockvenue|privatescene/i;
     if (
-      req.method() !== 'GET' ||
-      /benchsecret|mockvenue|privatescene/i.test(req.url()) ||
-      req.postData()
-    )
-      sent.push(req.method() + ' ' + new URL(req.url()).pathname);
+      marker.test(req.url()) ||
+      marker.test(req.postData() || '') ||
+      marker.test(JSON.stringify(req.headers()))
+    ) {
+      sent.push('example text in ' + req.method());
+    } else if (importing && (req.method() !== 'GET' || req.postData())) {
+      sent.push(req.method() + ' during import');
+    }
   });
   await go(p, 2);
+  await p.waitForLoadState('networkidle');
+  importing = true;
   const file = (str) => ({
     name: 'BenchSecret.csv',
     mimeType: 'text/csv',
@@ -241,4 +250,32 @@ test('Capture names, metadata and unsupported columns cannot escape the local se
   await p.locator('.dropTrash').click();
   assert.equal(await p.locator('.readTrace').count(), 0);
   assert.deepEqual(sent, []);
+});
+
+test('Already open tools can compare and export a profile with the browser offline', async (t) => {
+  const p = await page(t);
+  await go(p, 2);
+  await p.evaluate(() => document.fonts.ready);
+  await p.waitForLoadState('networkidle');
+  await p.context().setOffline(true);
+  assert.equal(await p.evaluate(() => navigator.onLine), false);
+  const input = p.locator('.traceBody input[type=file]');
+  await input.setInputFiles(
+    ['7.5\n17.25', '8.5\n16.75'].map((values, i) => ({
+      name: 'Local-' + i + '.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from('ms\n' + values),
+    })),
+  );
+  await p.locator('.pairTrace').waitFor();
+  const [dl] = await Promise.all([
+    p.waitForEvent('download'),
+    p.locator('.traceCommands button').nth(2).click(),
+  ]);
+  const { traceEvents } = JSON.parse(await readFile(await dl.path(), 'utf8'));
+  assert.deepEqual(
+    traceEvents.filter((e) => e.ph === 'X').map((e) => e.args.frame_ms),
+    [7.5, 17.25, 8.5, 16.75],
+  );
+  assert.equal(await p.evaluate(() => navigator.onLine), false);
 });
