@@ -15,6 +15,10 @@ import {
   MapPin,
   Building2,
   Banknote,
+  Route,
+  Bus,
+  Orbit,
+  ChartColumn,
   Box,
   MonitorPlay,
   Scale,
@@ -31,6 +35,9 @@ import { footage, originals } from '../lib/films.js';
 // Shortcuts open an independent tab so trying a scenario keeps the current
 // session (for example an unfinished game) in the embedded player.
 const shortcuts = {
+  pathsmith: [Route, '&view=convoy', 'Skupina na moste', 'Convoy experiment'],
+  'prestup-bk': [Bus, '&view=delay', 'Stihnem prestup?', 'Will I make it?'],
+  'orbit-workshop': [Orbit, '&view=transfer', 'Okno odletu', 'Launch window'],
   'ink-trail': [
     BookOpen,
     '&book=signal&view=parallel',
@@ -153,6 +160,17 @@ export function Lab({ p, t, en }) {
             <a className="labShortcut" target="_blank" rel="noopener noreferrer" href={src + query}>
               <Icon aria-hidden="true" />
               {t(sk, english)}
+            </a>
+          )}
+          {p.id === 'rozpocet-trnavy' && (
+            <a
+              className="labShortcut"
+              target="_blank"
+              rel="noopener noreferrer"
+              href={src + '&view=changes&year=2025&group=programme&focus=transport'}
+            >
+              <ChartColumn aria-hidden="true" />
+              {t('Rozklad zmien', 'Budget changes')}
             </a>
           )}
           {p.id === 'ink-trail' && (

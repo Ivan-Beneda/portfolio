@@ -25,7 +25,7 @@ A desktop thumbnail strip gives direct access to every image. Smaller screens re
 
 ### Localized screens
 
-The gallery uses the same keys in both languages. Dvorná, Dielňa and Protisvit have separate sets of real captures. The viewer appends `-en` to the project folder for those English images. [Checks](../tests/field-work.cjs) open each workshop and studio frame through the catalogue in both languages. Descriptive captions follow the visitor's language even when the underlying capture is shared.
+The gallery uses the same keys in both languages. Dvorná, Dielňa, Pathsmith and Protisvit have separate sets of real captures. The viewer appends `-en` to the project folder for those English images. [Checks](../tests/field-work.cjs) open each workshop and studio frame through the catalogue in both languages. Descriptive captions follow the visitor's language even when the underlying capture is shared.
 
 ## Adding a capture
 

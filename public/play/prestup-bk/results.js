@@ -1,4 +1,5 @@
 import { readiness, timing } from './changes.js';
+import { delayEntry, delayPanel } from './delay-view.js';
 import { local, wallTimes } from './clock.js';
 import { diagram } from './diagram.js';
 import { icon } from './icons.js';
@@ -82,6 +83,10 @@ function clockNote(result, until) {
 }
 
 export function connections(state) {
+  if (state.recovery?.board) {
+    return delayPanel(state) +
+      `<section class="ride delay-ride" id="ride" aria-label="${t('Cesta z prestupu', 'From the interchange')}" tabindex="-1" ${state.picked < 0 ? 'hidden' : ''}>${state.picked < 0 ? '' : detail(state)}</section>`;
+  }
   const { result, page, picked, query } = state;
   const date = query.date;
   const note = clockNote(result, Math.max(result.firstEnd, ...result.journeys.map((j) => j.arrival)));
@@ -270,6 +275,7 @@ export function detail(state) {
    <button data-action="print">${icon('print')}${t('Tlačiť', 'Print')}</button>
   </div>
  </div>
+ ${delayEntry(journey, state)}
  <div class="detail-grid">
   <ol class="timeline">${timeline}</ol>
   <figure class="geo">

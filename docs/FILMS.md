@@ -85,6 +85,17 @@ These are silent Edge captures with separate Slovak and English captions. The up
 
 Three [silent recordings](https://github.com/Ivan-Beneda/portfolio/tree/bd9bf0867cb5b209aefbcdcde74420590159b170/public) follow an action to its result. [Dvorná](../public/dvorna.mp4) moves an active reservation and keeps its countdown. [Dielňa](../public/dielna.mp4) compares two materials before changing the time and discount on a separate draft. [Ink Trail](../public/ink-trail.mp4) carries two story editions from the browser into the Windows reader. The studio, client details and quotes are fictional. All three have Slovak and English subtitle tracks.
 
+## Four experiments with time and cost
+
+These silent recordings follow real browser controls. Open the corresponding lesson from the project page to change the inputs. The [integration tests](../tests/crossings.cjs) try all four experiments in Slovak and English.
+
+| Film | Duration | What to look for |
+| --- | --- | --- |
+| [Prestup BK](../public/prestup-bk.mp4) | 29 s | How a missed bus changes the time of arrival. The regional examples use timetables for 4 January 2027, including adapted Bratislava schedules from DPB, a. s. under CC BY 4.0. Delays are simulated. [Data and terms](https://github.com/Ivan-Beneda/prestup-bk) |
+| [Rozpočet Trnavy](../public/rozpocet-trnavy.mp4) | 29 s | Eight groups explain the difference between the revised transport budget and actual spending in a [City of Trnava export](https://github.com/Ivan-Beneda/rozpocet-trnavy) from 12 December 2026, adapted under CC BY 4.0. The export covers one organisation. |
+| [Pathsmith](../public/pathsmith.mp4) | 39 s | Opening a bridge eight ticks sooner reduces the convoy’s terrain cost. The last arrival stays at tick 45. [Replay the C++ experiment](https://github.com/Ivan-Beneda/pathsmith). |
+| [Orbit Workshop](../public/orbit-workshop.mp4) | 36 s | Timing the launch can close the gap at arrival. A second burn also matches velocity. [Model and numerical checks](https://github.com/Ivan-Beneda/orbit-workshop/blob/main/docs/transfer.md). |
+
 ## Compact editions and direct links
 
 Thirteen MP4 files use the [public playback mirror](https://github.com/Ivan-Beneda/portfolio/tree/30e7ab85dcc0b32b48b69be0d86e676e50ff4418/public/editions). Twelve of those have a separate, higher-resolution option. Amber Circuit has one edition. The list is deliberately exact. [File checks](../tests/films.test.mjs) compare content lengths and SHA-256 digests, and the production build stops on a mismatch. A hover preview never fetches these files.

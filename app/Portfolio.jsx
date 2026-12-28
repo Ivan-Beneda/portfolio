@@ -537,8 +537,13 @@ const topics = {
   'kota-terrain': 'turistika mapy gpx 3D hory',
   'minitrnava-lab': 'mesto trnava deti žetóny jedlo points lunch',
   'mestsky-servis': 'samospráva mesto podnety trnava',
-  'rozpocet-trnavy': 'samospráva financie mesto výdavky trnava',
-  'prestup-bk': 'doprava autobus vlak cestovanie',
+  'rozpocet-trnavy':
+    'samospráva financie mesto výdavky trnava rozpočet municipal budget changes spending',
+  'prestup-bk':
+    'doprava autobus cestovanie Bratislava IDS BK meškanie spoj bus transit delay timetables',
+  pathsmith: 'hľadanie trasy pohyb skupín most konvoj pathfinding agents convoy bridge closure',
+  'orbit-workshop':
+    'fyzika dráha obežná planéta prestup vesmír physics planet trajectory launch rendezvous Hohmann',
   'island-lab': 'mapy terén 3D',
   'atlas-forge': 'sprites textúry atlas',
   priehrada: '3D FPS first person shooter strieľačka akcia Spillway Brezová prievoz Godot',

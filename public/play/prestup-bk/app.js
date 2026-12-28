@@ -1,4 +1,6 @@
 import { laterQuery, readiness } from './changes.js';
+import { delayBoard, delayCsv, delayQuery, rowAt } from './delay.js';
+import { delayStatus, setDelay } from './delay-view.js';
 import { local, wallTimes } from './clock.js';
 import { indexPlaces } from './places.js';
 import { about, attribution, coverageNotices, shell, sourceBar } from './shell.js';
@@ -27,6 +29,7 @@ const state = {
 };
 let fields, worker, pending, dialog, inline;
 let scrollAfter = false;
+let openDemo = new URLSearchParams(location.search).get('view') === 'delay';
 
 function report() {
   if (window.parent !== window)
@@ -172,6 +175,22 @@ function displayResult(data) {
   state.result = data.result;
   state.page = 0;
   state.picked = 0;
+  if (openDemo) {
+    openDemo = false;
+    const i = state.result.journeys[0]?.legs.findIndex(l => l.change && !l.change.through);
+    if (!state.official && i > 0) return testDelay(i, false);
+  }
+  if (state.recovery?.test) {
+    const board = delayBoard(state.recovery, data.result);
+    state.recovery.board = board;
+    state.result = { ...data.result, journeys: board.journeys };
+    state.picked = rowAt(board, state.recovery.seconds).pick;
+    render();
+    if (scrollAfter) jump($('#delay-heading'));
+    scrollAfter = false;
+    announce(delayStatus(state));
+    return;
+  }
   render();
   const count = state.result.journeys.length;
   announce(
@@ -204,6 +223,36 @@ function route(query, reveal = false, recovery = null) {
   }
   worker.postMessage({ kind: 'plan', token: state.token, query });
 }
+function testDelay(index, reveal = true) {
+  if (!state.result || state.phase || state.recovery) return;
+  const { query, result, picked, page } = state;
+  const saved = {
+    query, result, picked, page, index, test: true, seconds: 0, grace: 0,
+    opened: [...document.querySelectorAll('.middle')].map(node => node.open),
+  };
+  route(delayQuery(saved), reveal, saved);
+}
+
+function adjust(seconds, speak = true) {
+  if (!state.recovery?.board || !Number.isInteger(seconds)) return;
+  if (setDelay(state, seconds)) {
+    const ride = $('#ride');
+    ride.hidden = state.picked < 0;
+    ride.innerHTML = ride.hidden ? '' : detail(state);
+  }
+  if (speak) announce(delayStatus(state));
+}
+
+function exportIntervals() {
+  const csv = delayCsv(state.recovery.board, state.view, lang === 'en', state.recovery.grace);
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'prestup-bk-' + state.recovery.query.date + '-' + lang + '.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
 function continueFrom(index, extra = 0) {
   if (!state.result || state.phase || !readiness.includes(extra)) return;
   const { query, result, picked, page } = state;
@@ -217,13 +266,13 @@ function continueFrom(index, extra = 0) {
 }
 function restoreJourney() {
   if (!state.recovery) return;
-  const { query, result, picked, page, index, opened } = state.recovery;
+  const { query, result, picked, page, index, opened, test } = state.recovery;
   Object.assign(state, { query, result, picked, page, recovery: null });
   state.token++;
   notices();
   render();
   document.querySelectorAll('.middle').forEach((node, i) => { node.open = opened[i]; });
-  const button = $('[data-later="' + index + '"]');
+  const button = $('[' + (test ? 'data-test-delay' : 'data-later') + '="' + index + '"]');
   button?.focus({ preventScroll: true });
   button?.scrollIntoView({ block: 'center' });
   announce($('#ride-title').textContent);
@@ -460,11 +509,25 @@ function language(next) {
   }
   $('[data-lang="' + lang + '"]').focus({ preventScroll: true });
 }
+app.addEventListener('input', (event) => {
+  if (event.target.id === 'delay-range') adjust(event.target.valueAsNumber, false);
+});
+app.addEventListener('change', (event) => {
+  if (event.target.id === 'delay-range') announce(delayStatus(state));
+  if (event.target.id === 'delay-goal') {
+    state.recovery.grace = Number(event.target.value);
+    adjust(state.recovery.seconds);
+  }
+});
 app.addEventListener('click', (event) => {
   const button = event.target.closest('button');
   if (!button || button.disabled) return;
   const data = button.dataset;
   if (data.lang) return language(data.lang);
+  if (data.testDelay !== undefined) return testDelay(Number(data.testDelay));
+  if (data.window !== undefined) return adjust(Number(data.window));
+  if (data.delayTo !== undefined) return adjust(Number(data.delayTo));
+  if (data.shift !== undefined) return adjust(state.recovery.seconds + Number(data.shift));
   if (data.later !== undefined) return continueFrom(Number(data.later));
   if (data.readyIn !== undefined) return continueFrom(null, Number(data.readyIn));
   if (data.pick !== undefined) return pick(Number(data.pick));
@@ -527,6 +590,12 @@ app.addEventListener('click', (event) => {
     case 'next-window':
       moveWindow(1);
       break;
+    case 'delay-csv':
+      exportIntervals();
+      break;
+    case 'delay-detail':
+      jump($('#ride'));
+      break;
     case 'print':
       window.print();
       break;
@@ -534,7 +603,8 @@ app.addEventListener('click', (event) => {
       restoreJourney();
       break;
     case 'back-results':
-      jump($('[data-pick="' + state.picked + '"]') ?? $('#connections'));
+      jump(state.recovery?.board ? $('#delay-heading') :
+        $('[data-pick="' + state.picked + '"]') ?? $('#connections'));
       break;
   }
 });

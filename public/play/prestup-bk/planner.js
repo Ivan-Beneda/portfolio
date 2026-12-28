@@ -1,5 +1,6 @@
 import { serviceRuns, shift, wallTimes, zero } from './clock.js';
 import { connection } from './places.js';
+import { winners } from './delay.js';
 
 export const windowHours = 6;
 const maxDuration = 4 * 3600;
@@ -227,7 +228,7 @@ function describe(network, event) {
   return { departure: event.dep, arrival: event.arrival, changes: event.changes, legs };
 }
 
-export function plan(network, { from, to, date, time, changes = 2, minutes = 3, instant, board, notBefore }) {
+export function plan(network, { from, to, date, time, changes = 2, minutes = 3, instant, board, notBefore, sweep }) {
   if (
     !Number.isInteger(from) ||
     !Number.isInteger(to) ||
@@ -255,11 +256,13 @@ export function plan(network, { from, to, date, time, changes = 2, minutes = 3, 
   const chains = instances(network, date, start, end);
   const candidates = scan(network, chains, from, to, start, firstEnd, end, minutes * 60, changes + 1, board);
   const results = pareto(candidates);
+  if (sweep !== undefined && board === undefined) throw Error('boarding-point');
+  const shown = sweep === undefined ? results.slice(0, 60) : winners(results, start, sweep);
   return {
     start,
     firstEnd,
     repeatedHour: instants.length > 1,
     total: results.length,
-    journeys: results.slice(0, 60).map((event) => describe(network, event)),
+    journeys: shown.map((event) => describe(network, event)),
   };
 }
