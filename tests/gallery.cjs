@@ -315,6 +315,56 @@ test('Mobile tap, horizontal swipe, scroll inside zoom and landscape', async (t)
   await p.locator('.proofViewer').waitFor({ state: 'hidden' });
   assert.ok(await trigger.evaluate((b) => b === document.activeElement));
 });
+test('Fast taps still activate one control when a fling suppresses the browser click', async (t) => {
+  const page = await pageFor(t, 390, 844, true);
+  const cdp = await page.context().newCDPSession(page);
+  const id = 'vetrisko';
+  const trigger = await ready(page, id);
+  await trigger.tap();
+  await check(page, id, 0);
+  const scale = page.locator('.proofScale');
+  await scale.tap();
+  await check(page, id, 0, false, 2);
+  const control = await scale.boundingBox();
+  // Reproduce the dropped compatibility click even on a slow browser where
+  // scrolling happens to settle before the automation can tap the button.
+  await page.evaluate(() => {
+    window.controlCount = 0;
+    document.addEventListener(
+      'click',
+      (e) => {
+        if (!e.target.closest('.proofTop button, .proofButtons button, .proofRail button')) return;
+        if (e.isTrusted && e.detail > 0) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+        } else window.controlCount++;
+      },
+      true,
+    );
+  });
+  const drag = (type, x) =>
+    cdp.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: type === 'touchEnd' ? [] : [{ x, y: 385, id: 1 }],
+    });
+  await drag('touchStart', 303);
+  for (const x of [261, 219, 177]) await drag('touchMove', x);
+  await drag('touchEnd', 0);
+  await page.touchscreen.tap(control.x + control.width / 2, control.y + control.height / 2);
+  await check(page, id, 0);
+  await page.locator('.proofButtons button').last().tap();
+  await check(page, id, 1);
+  await page.setViewportSize({ width: 1180, height: 820 });
+  await check(page, id, 1);
+  await page.locator('.proofRail button').nth(2).tap();
+  await check(page, id, 2);
+  assert.equal(await page.evaluate(() => window.controlCount), 3);
+  await page.locator('.proofClose').tap();
+  await page.locator('.proofViewer').waitFor({ state: 'hidden' });
+  assert.equal(await page.evaluate(() => window.controlCount), 4);
+  assert.ok(await trigger.evaluate((b) => b === document.activeElement));
+});
+
 test('A damaged transfer can be retried and does not block navigation', async (t) => {
   const p = await pageFor(t, 360, 760);
   const id = 'harbor-shift';

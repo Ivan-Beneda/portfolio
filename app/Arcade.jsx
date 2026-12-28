@@ -18,7 +18,8 @@ import {
 import { sites } from '../lib/arcade.ts';
 import { sectionAt, approach } from '../lib/training.ts';
 import { validFrames } from '../lib/pixels.ts';
-import { arrange, rate, readSong } from '../lib/music.ts';
+import { layers, readSong } from '../lib/music.ts';
+import { intensity, playLayers } from '../lib/loop-mix.ts';
 import { attach } from './runs.js';
 import { Sound, Record, activate, route, get, save } from './ui.jsx';
 
@@ -65,36 +66,36 @@ function debrief(t, s) {
   };
   return advice[approach(s).reason];
 }
-function useLoop(active, song, frame) {
-  const offset = useRef(0);
-  offset.current = frame;
+function useLoop(active, song, frame, state) {
+  const playhead = useRef(null),
+    transport = useRef(null),
+    last = useRef({ frame, state });
+  last.current = { frame, state };
   useEffect(() => {
-    if (!active || !song) return;
+    if (!active || !song) {
+      if (!last.current.frame) playhead.current = null;
+      return;
+    }
     const ac = activate();
     if (!ac) return;
-    const pcm = arrange(song),
-      buffer = ac.createBuffer(1, pcm.length, rate);
-    buffer.copyToChannel(pcm, 0);
-    const source = ac.createBufferSource(),
-      gain = ac.createGain();
-    const at = ac.currentTime;
-    gain.gain.setValueAtTime(0, at);
-    gain.gain.linearRampToValueAtTime(0.42, at + 0.18);
-    source.buffer = buffer;
-    source.loop = true;
-    source.connect(gain);
-    gain.connect(ac.destination);
-    source.start(at, (offset.current / 60) % buffer.duration);
+    const paused = playhead.current;
+    const seek =
+      last.current.frame > 0 &&
+      paused?.song === song &&
+      Math.abs(paused.frame - last.current.frame) <= 4
+        ? paused.position
+        : last.current.frame / 60;
+    const node = playLayers(ac, layers(song), seek, last.current.state, 0.42);
+    transport.current = node;
     return () => {
-      gain.gain.cancelScheduledValues(ac.currentTime);
-      gain.gain.setTargetAtTime(0, ac.currentTime, 0.015);
-      source.onended = () => {
-        source.disconnect();
-        gain.disconnect();
-      };
-      source.stop(ac.currentTime + 0.12);
+      playhead.current = { song, frame: last.current.frame, position: node.position() };
+      node.stop();
+      if (transport.current === node) transport.current = null;
     };
   }, [active, song]);
+  useEffect(() => {
+    transport.current?.setScene(state);
+  }, [state]);
 }
 function Review({ t, hud, play, watch, seek, restart, fly }) {
   const { frame, total, key } = hud;
@@ -152,6 +153,7 @@ function FieldGame({ game, t, en }) {
   const [sprite, setSprite] = useState(null),
     [song, setSong] = useState(null),
     [music, listen] = useState(false),
+    [adaptive, dynamics] = useState(false),
     [useDrawing, toggleArt] = useState(false);
   const [big, setBig] = useState(false),
     [available, allow] = useState(false);
@@ -227,7 +229,8 @@ function FieldGame({ game, t, en }) {
       </label>
     );
   }
-  useLoop(run && sound && music, song, hud?.frame || 0);
+  const scene = adaptive ? intensity(fly, s) : 3;
+  useLoop(run && sound && music, song, hud?.frame || 0, scene);
   useEffect(() => {
     function read() {
       const value = get('pixels', null);
@@ -554,6 +557,45 @@ function FieldGame({ game, t, en }) {
           {t('Zlož si hudbu', 'Write a soundtrack')}
         </a>
       )}
+      {song && music && sound && (
+        <>
+          <button
+            className="gameLayers"
+            aria-pressed={adaptive}
+            onClick={() => dynamics(!adaptive)}
+          >
+            {t('Vrstvy podľa hry', 'Adaptive layers')}
+            <span aria-hidden="true" className="gameBars" data-mix={scene}>
+              {[0, 1, 2, 3].map((i) => (
+                <i key={i} data-active={scene >= i} />
+              ))}
+            </span>
+          </button>
+          {adaptive && (
+            <p className="gameLayerNote">
+              {fly
+                ? campaign
+                  ? t(
+                      'Každý signál pridá vrstvu. Pri záverečnom zostupe sa pridá činel.',
+                      'Each signal adds a layer. The hat joins on final approach.',
+                    )
+                  : t(
+                      'Pri zostupe sa postupne pridajú bubon, vyššie tóny a činel.',
+                      'The kick, high notes and hat join as you descend.',
+                    )
+                : campaign
+                  ? t(
+                      'Každý zapálený lampáš pridá jednu zvukovú vrstvu.',
+                      'Each lit lantern adds a layer.',
+                    )
+                  : t(
+                      'Každá štvrtina behu pridá zvukovú vrstvu.',
+                      'Each quarter of the run brings in another layer.',
+                    )}
+            </p>
+          )}
+        </>
+      )}
     </div>
   );
   const View = fly ? Landing : Trail;
@@ -563,6 +605,7 @@ function FieldGame({ game, t, en }) {
       className={'dispatch ' + (fly ? 'orbital' : 'summit')}
       data-mode={mode}
       data-kind={kind}
+      data-layers={music && sound ? scene + 1 : undefined}
     >
       <View
         {...{

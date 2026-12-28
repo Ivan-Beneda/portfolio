@@ -130,6 +130,52 @@ function Viewer({ p, frames, viewer, t }) {
     observer.observe(area, { box: 'border-box' });
     return () => observer.disconnect();
   }, [index, scale, ratio]);
+  // A fling inside a zoomed photo can consume the next native button click.
+  // Handle a stationary finger release only on the gallery controls. Leave
+  // scrolling, mouse clicks, keyboard activation and the image to their owners.
+  useLayoutEffect(() => {
+    const panel = dialog.current;
+    let press = null;
+    const cancel = () => {
+      press = null;
+    };
+    const start = (e) => {
+      const button = e.target.closest('.proofTop button, .proofButtons button, .proofRail button');
+      const point = e.touches[0];
+      press =
+        button && e.touches.length === 1
+          ? { button, finger: point.identifier, x: point.clientX, y: point.clientY }
+          : null;
+    };
+    const matches = (point) =>
+      press &&
+      point &&
+      press.finger === point.identifier &&
+      Math.hypot(point.clientX - press.x, point.clientY - press.y) < 9;
+    const move = (e) => {
+      if (e.touches.length !== 1 || !matches(e.touches[0])) cancel();
+    };
+    const end = (e) => {
+      const point = e.changedTouches[0];
+      const button = matches(point) && press.button;
+      cancel();
+      if (!button || e.touches.length || e.changedTouches.length !== 1 || !e.cancelable) return;
+      if (!button.contains(document.elementFromPoint(point.clientX, point.clientY))) return;
+      e.preventDefault();
+      button.focus({ preventScroll: true });
+      button.click();
+    };
+    panel.addEventListener('touchstart', start, { passive: true });
+    panel.addEventListener('touchmove', move, { passive: true });
+    panel.addEventListener('touchcancel', cancel, { passive: true });
+    panel.addEventListener('touchend', end, { passive: false });
+    return () => {
+      panel.removeEventListener('touchstart', start);
+      panel.removeEventListener('touchmove', move);
+      panel.removeEventListener('touchcancel', cancel);
+      panel.removeEventListener('touchend', end);
+    };
+  }, []);
   function resize(value, point) {
     // A thumbnail can load after the next key press. Keep the requested
     // magnification and centre on the new image once its ratio is known.

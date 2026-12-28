@@ -1,0 +1,10 @@
+config_version=5
+
+[application]
+config/name="Loop Deck Readback"
+
+[audio]
+driver/mix_rate=44100
+
+[rendering]
+renderer/rendering_method="gl_compatibility"

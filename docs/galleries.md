@@ -1,5 +1,13 @@
 # Project galleries
 
+## Tapping during a moving close-up
+
+In a phone-sized Edge session, a quick horizontal pan could keep moving after the finger lifted. The next tap reached the fit button as a touch sequence, but the browser sometimes omitted its click. On 28 December 2026 this reproduced on 16 of 19 attempts where the zoomed image was ready. The desktop keyboard and mouse paths worked.
+
+The viewer now accepts a short, single-finger release on the same visible button and cancels that tap's default action before activating the button. A drag, a second finger or a cancelled contact hands control back to the browser. The image surface retains its own zoom and pan gestures. [Gallery tests](../tests/gallery.cjs) simulate the missing click and verify the scale control, arrows, thumbnail rail and close action once each. The design follows the [Touch Events event sequence](https://www.w3.org/TR/touch-events/) and [pointer cancellation guidance](https://www.w3.org/WAI/WCAG22/Understanding/pointer-cancellation.html). The mobile tests use browser touch emulation.
+
+## Looking through the collection
+
 On [Priehrada](https://ivan-beneda.vezen.chatgpt.site/?p=priehrada&lang=en), open **Gallery**, jump to the fourth image and zoom in on the return shot. On [Meshledger](https://ivan-beneda.vezen.chatgpt.site/?p=meshledger&lang=en), compare the geometry under a wheel in the wireframe view. The captions are available in English and Slovak.
 
 ## Controls
@@ -25,7 +33,7 @@ A desktop thumbnail strip gives direct access to every image. Smaller screens re
 
 ### Localized screens
 
-The gallery uses the same keys in both languages. Dvorná, Dielňa, Pathsmith and Protisvit have separate sets of real captures. The viewer appends `-en` to the project folder for those English images. [Checks](../tests/field-work.cjs) open each workshop and studio frame through the catalogue in both languages. Descriptive captions follow the visitor's language even when the underlying capture is shared.
+The gallery uses the same keys in both languages. Dvorná, Dielňa, Loop Deck, Pathsmith and Protisvit have separate sets of real captures. The viewer appends `-en` to the project folder for those English images. [Checks](../tests/field-work.cjs) open each workshop and studio frame through the catalogue in both languages. Descriptive captions follow the visitor's language even when the underlying capture is shared.
 
 ## Adding a capture
 

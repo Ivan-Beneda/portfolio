@@ -18,7 +18,7 @@ export function validPattern(m: string[]) {
   return (
     Array.isArray(m) &&
     m.length === 8 &&
-    m.every((s) => typeof s === 'string' && /^[01]{16}$/.test(s))
+    Array.from(m).every((s) => typeof s === 'string' && /^[01]{16}$/.test(s))
   );
 }
 export const mutedNone = '00000000';
@@ -33,7 +33,7 @@ export function validSong(x: unknown): x is Song {
     Array.isArray(s.bars) &&
     s.bars.length > 0 &&
     s.bars.length <= 4 &&
-    s.bars.every(validPattern) &&
+    Array.from(s.bars).every(validPattern) &&
     Number.isInteger(s.bpm) &&
     s.bpm >= 60 &&
     s.bpm <= 180 &&
@@ -134,18 +134,98 @@ export function voice(row: number, kit: number) {
   samples.set(id, data);
   return data;
 }
-export function arrange(song: Song) {
+// The same four buses drive the sequencer, the two games and the PCM exports.
+// Keep the backing voices first, then add a kick, lead and closed hat.
+export const buses = ['bed', 'kick', 'lead', 'hat'] as const;
+export const busForRow = [2, 2, 2, 0, 0, 0, 3, 1] as const;
+export const scenes = [
+  [1, 0, 0, 0],
+  [1, 1, 0, 0],
+  [1, 1, 1, 0],
+  [1, 1, 1, 1],
+] as const;
+export type Layers = {
+  mix: Float32Array;
+  stems: Float32Array[];
+  peaks: number[];
+  peak: number;
+  trim: number;
+  grid: number[];
+};
+
+// A common gain keeps the relative balance when a stem is faded.
+// The largest absolute subset at any sample is the sum of the positive
+// samples or the magnitude of the sum of the negative samples, whichever
+// is larger. Leave a few integer units for rounding and 1 dB of headroom.
+export function layers(song: Song): Layers {
   const grid = stepsInSeconds(song).map((t) => Math.round(t * rate));
-  const pcm = new Float32Array(grid[grid.length - 1]);
+  const size = grid[grid.length - 1];
+  const stems = buses.map(() => new Float32Array(size));
   for (const { step, r } of hits(song)) {
     const note = voice(r, song.kit),
-      at = grid[step];
-    // Release tails wrap around the end of the last bar on both playback and export.
-    for (let i = 0; i < note.length; i++) pcm[(at + i) % pcm.length] += note[i];
+      at = grid[step],
+      output = stems[busForRow[r]];
+    for (let i = 0; i < note.length; i++) output[(at + i) % size] += note[i];
   }
-  for (let i = 0; i < pcm.length; i++) pcm[i] = Math.tanh(pcm[i]);
-  return pcm;
+  let bound = 0;
+  for (let i = 0; i < size; i++) {
+    let hi = 0,
+      lo = 0;
+    for (let b = 0; b < stems.length; b++) {
+      const sample = stems[b][i];
+      if (sample > 0) hi += sample;
+      else lo -= sample;
+    }
+    bound = Math.max(bound, hi, lo);
+  }
+  const ceiling = Math.floor(32767 * Math.pow(10, -1 / 20)) - stems.length;
+  const gain = bound === 0 ? 32767 : Math.min(32767, ceiling / bound);
+  const mix = new Float32Array(size),
+    peaks = buses.map(() => 0);
+  let peak = 0;
+  for (let i = 0; i < size; i++) {
+    let sum = 0;
+    for (let b = 0; b < stems.length; b++) {
+      const q = Math.round(stems[b][i] * gain);
+      stems[b][i] = q / 32767;
+      sum += q;
+      peaks[b] = Math.max(peaks[b], Math.abs(q));
+    }
+    // Quantise tracks once before summing so adding signed WAV samples
+    // produces the full mix byte for byte without a limiter on the bus.
+    mix[i] = sum / 32767;
+    peak = Math.max(peak, Math.abs(sum));
+  }
+  return {
+    mix,
+    stems,
+    peaks: peaks.map((v) => v / 32767),
+    peak: peak / 32767,
+    trim: gain / 32767,
+    grid,
+  };
 }
+export function arrange(song: Song) {
+  return layers(song).mix;
+}
+
+export function editSteps(
+  rows: string[],
+  selected: number,
+  operation: 'left' | 'right' | 'reverse' | 'empty',
+) {
+  if (!validPattern(rows) || !Number.isInteger(selected) || selected < 0 || selected > 7)
+    throw Error('Invalid row');
+  return rows.map((s, r) => {
+    if (r !== selected) return s;
+    if (operation === 'left') return s.slice(1) + s[0];
+    if (operation === 'right') return s[15] + s.slice(0, 15);
+    if (operation === 'reverse') return s.split('').reverse().join('');
+    if (operation === 'empty') return blank[0];
+    throw Error('Invalid transform');
+  });
+}
+
 export function render(pattern: string[], tempo: number) {
   return arrange({ ...initial, bars: [pattern], bpm: tempo });
 }

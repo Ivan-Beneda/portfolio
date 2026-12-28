@@ -1,0 +1,16 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "1.0",
+  "FriendlyName": "Loop Deck",
+  "Description": "Blend four aligned PCM layers from a Loop Deck export.",
+  "Category": "Audio",
+  "CanContainContent": false,
+  "Modules": [
+    {
+      "Name": "LoopDeck",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ]
+}

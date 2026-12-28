@@ -1,0 +1,31 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.9",
+  "Category": "Tools",
+  "Description": "Offline playback checks for the Loop Deck audio component.",
+  "Modules": [
+    {
+      "Name": "LoopMonitor",
+      "Type": "Editor",
+      "LoadingPhase": "Default"
+    }
+  ],
+  "Plugins": [
+    {
+      "Name": "LoopDeck",
+      "Enabled": true
+    },
+    {
+      "Name": "AndroidFileServer",
+      "Enabled": false
+    },
+    {
+      "Name": "OpenImageDenoise",
+      "Enabled": false
+    },
+    {
+      "Name": "NNEDenoiser",
+      "Enabled": false
+    }
+  ]
+}

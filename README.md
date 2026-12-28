@@ -23,7 +23,7 @@ Browse [games](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=games#projek
 ## Where to start
 
 - [Numerion](https://ivan-beneda.vezen.chatgpt.site/?p=numerion&lang=en) is a maths adventure in Unity. [C# code and tests, 30 November 2026](https://github.com/UCM-MS/Amogus67-Numerion/commit/b837448bc91d2d6e1741629cbfbd188fbbc2d052) cover the tutorial and field journal.
-- [Vetrisko](https://ivan-beneda.vezen.chatgpt.site/?p=vetrisko&lang=en) begins near a stalled windmill. Find three seals at the lift, bells and wind vane. [Build and test notes](https://github.com/Ivan-Beneda/vetrisko/blob/main/docs/REVIEW.md) describe the three endings, equipment, local saves and recovery tests. [Father’s Signal](https://github.com/Ivan-Beneda/vetrisko/blob/v1.1.0/docs/RETURN.md) continues each route at a water wheel where eight litres have to be divided between three vessels.
+- [Vetrisko](https://ivan-beneda.vezen.chatgpt.site/?p=vetrisko&lang=en) begins near a stalled windmill. Find three seals at the lift, bells and wind vane. [Build and test notes](https://github.com/Ivan-Beneda/vetrisko/blob/main/docs/REVIEW.md) describe the three endings, equipment, local saves and recovery tests. [Father’s Signal](https://github.com/Ivan-Beneda/vetrisko/blob/v1.1.0/docs/RETURN.md) continues each route at a water wheel where eight litres have to be divided between three vessels. [A map home](https://github.com/Ivan-Beneda/vetrisko/blob/v1.2.0/docs/FLIGHT.md) takes Ada back across the same valley by glider. The decision at the tower determines her first flight.
 - [Star Atlas](docs/STAR-ATLAS.md) is a standalone SVG game linked from the Numerion project page. Solve 27 challenges and use three measurements to plot a final heading.
 - [SWITCHBOARD 07](projects/switchboard/README.md) is a separate browser game on the CLOCKWORK page. Diagnose eight repair orders by watching startup lamps, tracing cables and comparing a load test with the ticket. [Start an order](https://ivan-beneda.vezen.chatgpt.site/play/switchboard/?lang=en) or [use the circuit diagram](https://ivan-beneda.vezen.chatgpt.site/play/switchboard/?lang=en&gpu=0).
 - [Level Kit](https://ivan-beneda.vezen.chatgpt.site/?p=editor&lang=en) can check and share a custom [Crate Trail](https://ivan-beneda.vezen.chatgpt.site/?p=crates&lang=en) map. [Open this blocked puzzle](https://ivan-beneda.vezen.chatgpt.site/?p=editor&lang=en&map=XXXXXXXX___XoXX____XXX___b_XXp____XX_____XXXXXXXX). Select **Validate map**, replace the wall just below the target with **Floor**, then validate again. The shortest solution takes eight moves.
@@ -32,15 +32,15 @@ Browse [games](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=games#projek
 
 ## Project galleries
 
-Open **Gallery** on any project for a closer look. The 48 galleries show 455 images in each language. Dvorná, Dielňa, Pathsmith and Protisvit have separate English captures of their interfaces. The full collection contains 485 images. Use the arrow buttons or swipe between images. Select a detail to enlarge it, then drag to pan. Escape returns focus to the control that opened the gallery. [Keyboard shortcuts and publishing checks](docs/galleries.md) cover the full viewer.
+Open **Gallery** on any project for a closer look. The 48 galleries show 469 images in each language. Dvorná, Dielňa, Loop Deck, Pathsmith and Protisvit have separate English captures of their interfaces. The full collection contains 507 images. Use the arrow buttons or swipe between images. Select a detail to enlarge it, then drag to pan. Escape returns focus to the control that opened the gallery. [Keyboard shortcuts and publishing checks](docs/galleries.md) cover the full viewer.
 
-[Game interface design](docs/GAME-INTERFACES.md) covers the different ways the games show objectives, feedback and controls. The [recording menu](lib/films.js) has 52 recordings across 45 projects. Choose a campaign or skip a story ending. This repository keeps the full-resolution MP4s. The site includes compact H.264 editions for longer films. For selected recordings the player fetches a pinned copy from this repository only on play. The [smaller editions](public/editions/) include twelve alternate playback copies and the short Amber Circuit recording. Subtitles, the game and stills remain on the site. [How the patrol and survey films were made](docs/PATROL-AND-SURVEY.md).
+[Game interface design](docs/GAME-INTERFACES.md) covers the different ways the games show objectives, feedback and controls. The [recording menu](lib/films.js) has 54 recordings across 46 projects. Choose a campaign or skip a story ending. This repository keeps the full-resolution MP4s. The site includes compact H.264 editions for longer films. For selected recordings the player fetches a pinned copy from this repository only on play. The [smaller editions](public/editions/) include twelve alternate playback copies and the short Amber Circuit recording. Subtitles, the game and stills remain on the site. [How the patrol and survey films were made](docs/PATROL-AND-SURVEY.md).
 
 ## Standalone projects
 
 | Project | Try it | Source | Windows |
 | --- | --- | --- | --- |
-| [Vetrisko](https://ivan-beneda.vezen.chatgpt.site/?p=vetrisko&lang=en) | Explore the mills, choose one of three endings and follow the signal to the watch bell. | [Unity 6.7, C#, Blender, UI Toolkit](https://github.com/Ivan-Beneda/vetrisko) | [Release](https://github.com/Ivan-Beneda/vetrisko/releases/latest) |
+| [Vetrisko](https://ivan-beneda.vezen.chatgpt.site/?p=vetrisko&lang=en) | Track a missing miller, use the watch bell and guide a canvas wing home on one of three routes. | [Unity 6.7, C#, Blender, UI Toolkit](https://github.com/Ivan-Beneda/vetrisko) | [Release](https://github.com/Ivan-Beneda/vetrisko/releases/latest) |
 | [Protisvit](https://ivan-beneda.vezen.chatgpt.site/?p=protisvit&lang=en) | Catch a shot with a pulse of light or turn a mirror and let it travel. Recover six negatives in a closed gallery. | [Unreal Engine 5.9, C++, Blender](https://github.com/Ivan-Beneda/protisvit) | [Windows 1.0.0](https://github.com/Ivan-Beneda/protisvit/releases/tag/v1.0.0) |
 | [Šachta](https://ivan-beneda.vezen.chatgpt.site/?p=sachta&lang=en) | Rescue three people underground and find the source of a fourth voice. | [Unreal Engine 5.9, C++, Blender](https://github.com/Ivan-Beneda/sachta) | [Release](https://github.com/Ivan-Beneda/sachta/releases/latest) |
 | [Priehrada](https://ivan-beneda.vezen.chatgpt.site/?p=priehrada&lang=en) | Deflect patrol fire and restore power. In Night Watch choose a tool kit and one of two routes. | [Godot 4.7, GDScript, Blender](https://github.com/Ivan-Beneda/priehrada) | [Release](https://github.com/Ivan-Beneda/priehrada/releases/latest) |
@@ -91,7 +91,7 @@ The new browser prototypes, portfolio implementation and illustrations were buil
 | [Flux Four](https://ivan-beneda.vezen.chatgpt.site/?p=flux&lang=en) | Win a six-club cup or try 24 tactical exercises with a replay | [Minimax and line evaluation](lib/flux.ts) |
 | [Level Kit](https://ivan-beneda.vezen.chatgpt.site/?p=editor&lang=en) | Compare routes, test a recording and export a playable Godot room | [Editor, solver and Godot 4.7](docs/LEVEL-KIT.md) |
 | [Pixel Forge](https://ivan-beneda.vezen.chatgpt.site/?p=pixels&lang=en) | Bring a hand-drawn pose into Ember Run, export timed APNG or use a self-contained Godot SpriteFrames resource. | [Sprite editor](app/Pixels.jsx) · [Guide](docs/PIXEL-FORGE.md) |
-| [Loop Deck](https://ivan-beneda.vezen.chatgpt.site/?p=tune&lang=en) | Arrange up to four bars and export the same loop as WAV and MIDI | [PCM synthesis and encoding](lib/music.ts) |
+| [Loop Deck](https://ivan-beneda.vezen.chatgpt.site/?p=tune&lang=en) | Hear a loop grow with each lantern in Ember Run. Export four aligned stems and use them in three game engines. | [Unity, Unreal and Godot players](docs/LOOP-DECK.md) |
 | [Frame Lab](https://ivan-beneda.vezen.chatgpt.site/?p=frame&lang=en) | Link an Unreal spike to a game image. Open two local CSV files or export a Perfetto selection. | [Analysis](app/FrameLab.jsx) · [Nanite data](BENCHMARK.md) · [Timing study](docs/FRAME-LAB.md) |
 
 The catalogue also contains [CLOCKWORK](https://ivan-beneda.vezen.chatgpt.site/?p=clockwork&lang=en) (Unity Windows screenshots, builds 0.16 and 0.24), [PožičajMi](https://ivan-beneda.vezen.chatgpt.site/?p=loans&lang=en) (Flutter and SQLite prototype screenshots), [Mountain Cottage](https://horska-chalupa-zlaty-vecer.nimblerook.chatgpt.site) (WebGL) and [Numerion](https://lumen-kroniky-poznania.vezen.chatgpt.site). Their original source trees are separate from this repository.
@@ -124,6 +124,7 @@ npm run test:browser
 npm run test:projects
 npm run test:studio
 npm run test:campaigns
+node --test tests/stems.cjs
 ```
 
 The optional `npm run test:recordings` opens the pinned public videos after a play action. That suite requires an internet connection.

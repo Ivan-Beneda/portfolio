@@ -435,8 +435,8 @@ const labels = {
     'Three people are trapped underground. Why is there a fourth voice on the radio?',
   ],
   vetrisko: [
-    'V horách zastali mlyny. Adine rozhodnutia ovplyvnia osud dvoch osád v 3D RPG s tromi koncami.',
-    'The mountain mills have stopped. Ada’s choices shape the fate of two settlements in a 3D RPG with three endings.',
+    'V horskom údolí stíchli mlyny. Tri príbehové konce určia, kadiaľ Ada poletí domov.',
+    'The mountain mills have fallen silent. Three story endings shape Ada’s flight home.',
   ],
   priehrada: [
     'Prievoz po búrke stojí. Odraz strely hliadky, spusti čerpadlá a otvor cestu cez priehradu.',
@@ -531,7 +531,7 @@ const topics = {
   'harbor-shift': '3D logická hra puzzle prístav',
   tideglass: '3D voda puzzle logická hra',
   vetrisko:
-    '3D RPG úlohy dobrodružstvo príbeh inventár crafting adventure combat role playing action quests Otcov signál Father’s Signal zvon bell',
+    '3D RPG úlohy dobrodružstvo príbeh inventár crafting adventure combat role playing action quests Otcov signál Father’s Signal zvon bell Mapa návratu A map home krídlo let plachtenie glider flight',
   clockwork:
     'switchboard 07 oprava počítača hardvér servis repair workshop 3D blender Three.js BIOS POST NVMe SATA RAM',
   numerion: '3D matematika vzdelávanie škola education hviezdny atlas star atlas',
@@ -565,7 +565,7 @@ const topics = {
   dvorna: 'reservation booking kalendár prenájom ics ateliér presun termínu photography studio',
   kurzovna:
     'bitcoin krypto crypto ceny kurz mapa volatilita trhy heatmap Kraken trade volume EUR USD UTC CSV',
-  tune: 'hudba slučka zvuk music audio',
+  tune: 'hudba slučka zvuk music audio mix stopy vrstvy stems adaptívna adaptive ZIP WAV MIDI Unity Unreal Godot',
   pixels: 'kreslenie animácia sprite art',
   frame:
     'profiling benchmark fps nanite gpu perfetto csv presentmon protisvit čas snímky merania game thread',

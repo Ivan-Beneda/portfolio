@@ -127,8 +127,8 @@
       document.body.classList.toggle('host-fit', hostFit);
       const describe = (local, translated) => sk ? local : translated;
       const help = $('#controls');
-      help.dataset.sk = 'Enter potvrdí výber. WASD ovláda Adu, šípky otáčajú kameru, F znamená rozhovor a Z útok. I otvorí výbavu, J denník, M mapu, P pauzu a F1 nápovedu. Page Up a Page Down posúvajú text. Na dotykovej obrazovke potiahni vľavo pre pohyb a vpravo pre rozhľad.';
-      help.dataset.en = 'Enter confirms. Move Ada with WASD, turn the camera with the arrows, press F to talk or Z to attack. I opens equipment, J the journal, M the map, P pauses, F1 opens help. Page Up and Page Down scroll the text. On touchscreens drag left to move or right to look.';
+      help.dataset.sk = 'Enter potvrdí výber. WASD ovláda Adu, šípky otáčajú kameru, F znamená rozhovor a Z útok. I otvorí výbavu, J denník, M mapu, P pauzu a F1 nápovedu. Page Up a Page Down posúvajú text. Na dotykovej obrazovke potiahni vľavo pre pohyb a vpravo pre rozhľad. Pri lete vyber dráhu cez A, S, D alebo dotykom. R alebo medzerník spustí poryv.';
+      help.dataset.en = 'Enter confirms. Move Ada with WASD, turn the camera with the arrows, press F to talk or Z to attack. I opens equipment, J the journal, M the map, P pauses, F1 opens help. Page Up and Page Down scroll the text. On touchscreens drag left to move or right to look. In flight, select a lane with A, S, D or a tap. R or Space triggers a gust.';
       help.textContent = describe(help.dataset.sk, help.dataset.en);
       const line = $('#line');
       line.textContent = describe('Cesta do Hája', 'The road to the Grove');
@@ -168,7 +168,7 @@
             codeUrl: './Browser.wasm.unityweb',
             frameworkUrl: './Browser.framework.js.unityweb',
             streamingAssetsUrl: 'StreamingAssets',
-            companyName: 'Ivan Beneda', productName: 'Vetrisko', productVersion: '1.1.0',
+            companyName: 'Ivan Beneda', productName: 'Vetrisko', productVersion: '1.2.0',
             devicePixelRatio: dpr, matchWebGLToCanvasSize: true, autoSyncPersistentDataPath: true,
             showBanner: (message, type) => type === 'error' ? fail(message) : console.warn(message)
           }, value => {

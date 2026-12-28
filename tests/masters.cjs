@@ -97,6 +97,7 @@ for (const [i, id] of Object.keys(masters).entries()) {
   });
 }
 for (const [id, english, recording = id] of [
+  ['vetrisko', false],
   ['tideglass', false],
   ['sachta', true],
   ['protisvit', false],
