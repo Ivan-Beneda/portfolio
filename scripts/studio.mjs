@@ -1,5 +1,5 @@
 // Rebuild the static, bilingual film pages in the public portfolio.
-// The only optional argument is an alternate output directory for a build check.
+// Syntax: node scripts/studio.mjs [output folder] [folder with the new MP4]
 import { mkdir, readFile, writeFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../public/studio/', import.meta.url));
 const dest = process.argv[2] ? path.resolve(process.argv[2]) : root;
 const film = 'ivan-beneda-games.mp4';
-const size = (await stat(path.join(root, film))).size;
+const size = (await stat(path.join(process.argv[3] || root, film))).size;
 const site = 'https://ivan-beneda.vezen.chatgpt.site/';
 const shots = [
   [
@@ -15,105 +15,98 @@ const shots = [
     'copperwake',
     'Copperwake',
     'Unreal Engine 5.9 · C++',
-    'Pip preletí zlatým kruhom a zloží krídla.',
-    'Pip flies through a golden ring and folds his wings.',
+    'Pip sa odrazí nad oblakmi a cestou za veľrybou zažne dva lampáše.',
+    'Pip leaps above the clouds, lighting two lanterns as he follows the whale.',
   ],
   [
     6,
-    'numerion',
-    'Numerion',
-    'Unity · C#',
-    'Postava prechádza námestím k akadémii a jej hodinám.',
-    'A character crosses the square towards the academy clock.',
-  ],
-  [
-    12,
-    'solstice-drift',
-    'Solstice Drift',
-    'Three.js · WebGL',
-    'Pilot uhýba pred prekážkou a preletí cez bránu v kaňone.',
-    'The pilot steers around an obstacle and through the canyon gate.',
-  ],
-  [
-    18,
     'tideglass',
     'Tideglass',
     'Unity 6 · C#',
-    'Dve otočenia prepoja kanály. Voda sa dostane na každý ostrov.',
-    'Two turns connect the canals. Water reaches every island.',
+    'V Dvore orchideí sa po skúške otočia posledné kanály. Voda zaplní všetkých 25 polí.',
+    'After a trial run in Orchid Court, one last turn sends water to all 25 tiles.',
   ],
   [
-    24,
-    'bellwood',
-    'Bellwood',
-    'TypeScript · Canvas 2D',
-    'Mila sa vracia k starej mame. Môže sa opýtať na zvonicu alebo na mamu.',
-    'Mila returns to her grandmother. She can ask about the bell tower or her mother.',
+    12,
+    'vetrisko',
+    'Vetrisko',
+    'Unity 6 · UI Toolkit',
+    'Z dediny vedie cesta do priesmyku. Červené čiary ukážu, kam vyrazí mosadzný jeleň.',
+    'The village road leads to the pass. Red lines mark where a brass stag is about to charge.',
   ],
   [
-    30,
-    'harbor-shift',
-    'Harbor Shift',
-    'Unreal Engine 5.8 · C++',
-    'Žeriav najskôr odloží náklad bokom. Na zoradenie stačia tri ťahy.',
-    'The crane sets a container aside. Three moves solve the shift.',
-  ],
-  [
-    36,
+    18,
     'snowline-47',
     'Snowline 47',
     'Godot 4.7 · GDScript',
-    'Električka vezie poštu. Ela ponúkne výber medzi listami a krehkým balíkom.',
-    'The tram carries the post. Ela offers a choice between letters and a fragile parcel.',
+    'Linka 47 prejde za svitania po moste a zastaví v Dolinkách.',
+    'At dawn, tram 47 crosses a bridge and pulls into Dolinky.',
+  ],
+  [
+    24,
+    'sachta',
+    'Šachta',
+    'Unreal Engine 5.9 · C++',
+    'Podzemný vozík vbehne do tunela. Pri východe čaká mechanický strážca.',
+    'A mine cart rattles through a tunnel. A mechanical guard waits at the other end.',
+  ],
+  [
+    30,
+    'priehrada',
+    'Priehrada',
+    'Godot 4.7 · GDScript',
+    'Hliadka mieri na stroje okolo Strážcu. Ručička na zbrani sleduje teplotu.',
+    'The patrol targets the Guardian’s escorts. A needle on the weapon tracks its temperature.',
+  ],
+  [
+    36,
+    'bellwood',
+    'Bellwood',
+    'Canvas 2D · TypeScript',
+    'Mila zbiera hviezdy na brode. Na ďalšom javisku prepína medzi dňom a nocou.',
+    'Mila collects stars at the ford. On the next stage she switches between day and night.',
+  ],
+  [
+    40,
+    'solstice-drift',
+    'Solstice Drift',
+    'Three.js · WebGL',
+    'V tieni zatmenia Meridian prerazí obranu jadra.',
+    'Under the eclipse, Meridian breaks through the core’s defences.',
   ],
 ];
 const dialogue = [
-  [0.12, 2.85, '[Hudba] Pip sa odrazí z plošiny.', '[Music] Pip leaps from a platform.'],
+  [0.1, 2.95, '[Hudba] Pip zažne prvý lampáš.', '[Music] Pip lights the first lantern.'],
+  [3.05, 5.91, 'Za druhým sa stočí doľava.', 'He banks left towards the second.'],
+  [6.1, 8.94, 'Skúška zavlaží dvadsať polí.', 'A trial run waters twenty tiles.'],
+  [9.05, 11.92, 'Po otočení je voda na všetkých 25.', 'One turn brings water to all 25.'],
+  [12.05, 13.97, 'Z dediny do priesmyku.', 'From village to mountain pass.'],
   [
-    2.95,
-    5.86,
-    'Preletí zlatým kruhom a zloží krídla.',
-    'He glides through a ring and folds his wings.',
+    14.06,
+    17.92,
+    'Červené čiary varujú pred útokom jeleňa.',
+    'Red lines warn of the stag’s charge.',
   ],
-  [6.1, 8.88, 'Numerion. Cesta na námestie.', 'Numerion. A path leads to the square.'],
+  [18.12, 20.87, 'Električka 47 prechádza cez most.', 'Tram 47 crosses the bridge.'],
+  [20.99, 23.86, 'V Dolinkách už svitá.', 'Day breaks over Dolinky.'],
+  [24.08, 27.7, 'Z kabíny vozíka vidno koľaje v bani.', 'Rails run ahead of the mine cart.'],
+  [27.82, 29.88, 'Strážca v ceste.', 'A guard blocks the way.'],
+  [30.08, 32.85, 'Nad dvorom sa vznáša Strážca.', 'The Guardian hovers over the yard.'],
+  [32.95, 35.9, 'Sprievodné stroje kryjú jeho jadro.', 'Escorts shield its core.'],
+  [36.06, 38.44, 'Mila zbiera hviezdy na brode.', 'Mila gathers stars at the ford.'],
+  [38.5, 39.96, 'Padá súmrak.', 'Dusk falls.'],
   [
-    8.94,
-    11.86,
-    'Za fontánou vidno hodiny akadémie.',
-    'The academy clock rises behind the fountain.',
-  ],
-  [12.1, 14.88, 'Lietadlo letí nízko nad vodou.', 'The plane flies low over the water.'],
-  [15, 17.92, 'Medzi bralami sa otáča brána.', 'A gate rotates between the cliffs.'],
-  [
-    18.12,
-    20.78,
-    'Prvý kanál privedie vodu na päť ostrovov.',
-    'The first canal brings water to five islands.',
-  ],
-  [20.9, 23.91, 'Druhé otočenie prepojí zvyšné štyri.', 'A second turn connects the last four.'],
-  [24.08, 26.49, 'Mila beží za starou mamou.', 'Mila runs back to her grandmother.'],
-  [
-    26.58,
-    29.89,
-    'Opýta sa na zvonicu alebo na mamu?',
-    'Will she ask about the bell tower or her mother?',
+    40.06,
+    44.38,
+    'Meridian pod zatmením prestrelí ochranu jadra.',
+    'Beneath the eclipse, Meridian shoots through the core’s shield.',
   ],
   [
-    30.11,
-    32.86,
-    'Žeriav presúva kontajnery medzi mólami.',
-    'The crane moves containers between piers.',
+    44.57,
+    47.79,
+    '[Hudba doznieva] Ivan Beneda · Portfólio hier',
+    '[Music fades] Ivan Beneda · Games portfolio',
   ],
-  [32.95, 35.9, 'Na dokončenie zmeny stačia tri ťahy.', 'Three moves complete the shift.'],
-  [
-    36.08,
-    39.88,
-    'Linka 47 vezie list cez zasnežený les.',
-    'Line 47 carries a letter through a snowy forest.',
-  ],
-  [40.02, 41.96, 'Dva listy alebo balík?', 'Two letters or a parcel?'],
-  [42.07, 43.91, 'Zastávka Hvezdáreň.', 'The Observatory stop.'],
-  [44.21, 47.73, '[Hudba doznieva] Ivan Beneda.', '[Music fades] Ivan Beneda.'],
 ];
 
 const paths = {
@@ -144,7 +137,7 @@ const vtt = (en) =>
         stamp(start) +
         ' --> ' +
         stamp(end) +
-        ((start >= 24 && start < 30) || (start >= 40 && start < 42) ? ' line:11%' : ' line:72%') +
+        ((start >= 6 && start < 12) || (start >= 36 && start < 40) ? ' line:12%' : ' line:70%') +
         '\n' +
         (en ? eng : sk),
     )
@@ -168,10 +161,10 @@ function render(en) {
   const dir = t('', '../'),
     home = dir + '../';
   const langUrl = t('en/index.html', '../index.html');
-  const title = t('Sedem hier za 48 sekúnd', 'Seven games in 48 seconds');
+  const title = t('Osem hier za 48 sekúnd', 'Eight games in 48 seconds');
   const desc = t(
-    'Od námestia v Numerione po horskú električku v Snowline 47. Zostrih siedmich hier s odkazmi na hry, 3D modely a technické poznámky.',
-    'From the town square in Numerion to a mountain tram in Snowline 47. A short film with links to seven games, 3D models and technical notes.',
+    'Preleť s Pipom ponad oblaky, vyskúšaj podzemnú dráhu a nájdi cestu k jadru. Osem krátkych ukážok s odkazmi na hry, modely a zdrojové súbory.',
+    'Glide above the clouds, ride a mine cart and break through a core’s shield. Eight gameplay clips with links to the games, models and source code.',
   );
   const url = site + 'studio/' + t('', 'en/');
   const art = site + 'og/view-gamedev-' + lang + '.jpg';
@@ -251,7 +244,7 @@ function render(en) {
     <div class="screening">
       <section id="film" aria-label="${t('Herný zostrih', 'Gameplay reel')}">
         <div class="stage">
-          <video width="1280" height="800" controls playsinline preload="none" poster="${home}copperwake.webp" aria-label="${title}" src="${file}">
+          <video width="1280" height="800" controls playsinline preload="none" poster="${dir}poster.webp" aria-label="${title}" src="${file}">
             <track kind="captions" label="${t('Slovenčina', 'English')}" srclang="${lang}" src="${dir}film.${lang}.vtt">
             <track kind="captions" label="${t('English', 'Slovenčina')}" srclang="${t('en', 'sk')}" src="${dir}film.${t('en', 'sk')}.vtt">
             <a href="${file}">${t('Otvoriť video', 'Open video')}</a>
@@ -272,10 +265,10 @@ function render(en) {
     <div class="more">
       <details>
         <summary>${t('Obsah videa a odkazy', 'Film description and links')} ${icon('more')}</summary>
-        <p>${t('Zábery z hier sprevádza hudba bez hovoreného slova. Zostrih končí pri táboráku v horách.', 'Music accompanies gameplay without narration. The film ends by a campfire in the mountains.')}</p>
+        <p>${t('Herné zábery sprevádza hudba bez hovoreného slova. Na konci nájdeš adresu portfólia a odkaz na GitHub.', 'An instrumental score accompanies the gameplay. The film ends with the portfolio address and a GitHub link.')}</p>
         <ol>${transcript}</ol>
       </details>
-      <p>${t('Nové prototypy označené vo videu vznikli s pomocou AI.', 'The new prototypes labelled in the film were created with AI assistance.')}</p>
+      <p>${t('Hry a zostrih vznikli s pomocou AI. Hudbu vytvoril nástroj Sound.', 'The games and editing were AI-assisted. The instrumental score was generated with Sound.')}</p>
     </div>
     <footer>
       <a href="${esc(collection)}#projekty">${t('Všetky hry a nástroje', 'All games and tools')} ${icon('arrow')}</a>

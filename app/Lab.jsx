@@ -32,7 +32,7 @@ const shortcuts = {
   meshledger: [Box, '&model=tram', 'Električka 47', 'Tram 47'],
   'harbor-shift': [Moon, '&night=1&shift=9', 'Nočná zmena', 'Night watch'],
   tideglass: [Waves, '&mode=tide', 'Príliv', 'High tide'],
-  'atlas-forge': [Frames, '&mode=animation', 'Animácia', 'Animation'],
+  'atlas-forge': [Frames, '&mode=clips', 'Klipy robota Rivet', 'Rivet animation clips'],
   kurzovna: [
     ChartNoAxesCombined,
     '&asset=BTC&compare=ETH&range=7D&metric=loss',
@@ -130,6 +130,17 @@ export function Lab({ p, t, en }) {
             <a className="labShortcut" target="_blank" rel="noopener noreferrer" href={src + query}>
               <Icon aria-hidden="true" />
               {t(sk, english)}
+            </a>
+          )}
+          {p.id === 'atlas-forge' && (
+            <a
+              className="labShortcut"
+              target="_blank"
+              rel="noopener noreferrer"
+              href={src + '&mode=animation'}
+            >
+              <Frames aria-hidden="true" />
+              {t('Animácia', 'Animation')}
             </a>
           )}
           {p.id === 'tideglass' && (
@@ -249,9 +260,11 @@ export function Footage({ p, t }) {
         poster={p.companion?.poster || '/' + filename + '.webp'}
         label={
           (p.companion?.title || p.title) +
-          (p.webFilm
-            ? t(' · záznam hry v prehliadači', ' · browser gameplay')
-            : t(' · záznam z hry vo Windows', ' · Windows gameplay'))
+          (p.webFilm && p.type !== 1
+            ? t(' · ukážka práce v aplikácii', ' · application walkthrough')
+            : p.webFilm
+              ? t(' · záznam hry v prehliadači', ' · browser gameplay')
+              : t(' · záznam z hry vo Windows', ' · Windows gameplay'))
         }
       >
         {p.captions && (
@@ -275,7 +288,7 @@ export function Footage({ p, t }) {
       </Film>
       <div>
         <p>
-          {p.companion?.title || p.title} · {p.companion?.tech || p.tech[0]} ·{' '}
+          {p.companion?.title || p.title} · {p.filmTech || p.companion?.tech || p.tech[0]} ·{' '}
           {p.webFilm ? t('Web', 'Browser') : 'Windows'}
           {hasRoutes && ' · ' + routes[index]}
         </p>

@@ -170,7 +170,7 @@ function Reel({ t, town = false, en = false }) {
             <h3 id={label}>
               {town
                 ? t('Trnky · Deň v detskom meste', 'Trnky · A day in the city')
-                : t('Ivan Beneda · Archívny zostrih', 'Ivan Beneda · Archive reel')}
+                : t('Ivan Beneda · Hry a aplikácie', 'Ivan Beneda · Games and apps')}
             </h3>
             <button
               type="button"
@@ -185,14 +185,14 @@ function Reel({ t, town = false, en = false }) {
             controller={controller}
             t={t}
             src={film}
-            poster={town ? '/Trnky-poster.webp' : '/hero.webp'}
+            poster={town ? '/Trnky-poster.webp' : '/showreel.webp'}
             label={
               town
                 ? t('Ukážka hry Trnky', 'Trnky walkthrough')
                 : t('Ukážky hier a nástrojov', 'Games and tools showcase')
             }
           >
-            {town && (
+            {town ? (
               <>
                 <track
                   kind="subtitles"
@@ -203,6 +203,17 @@ function Reel({ t, town = false, en = false }) {
                 />
                 <track kind="subtitles" srcLang="sk" label="Slovenčina" src="/Trnky-sk.vtt" />
               </>
+            ) : (
+              <>
+                <track kind="captions" srcLang="sk" label="Slovenčina" src="/showreel.sk.vtt" />
+                <track
+                  kind="captions"
+                  srcLang="en"
+                  label="English"
+                  src="/showreel.en.vtt"
+                  default={en}
+                />
+              </>
             )}
           </Film>
           <details>
@@ -211,30 +222,47 @@ function Reel({ t, town = false, en = false }) {
               {town
                 ? townNarrative(t)
                 : t(
-                    'Zábery zo starších verzií s hudbou bez komentára. Žeriav premiestňuje kontajnery, voda pretečie posledným kanálom a po návšteve akadémie nasleduje montáž počítača. Po meraniach výkonu uvidíš preteky, let, železnicu, príbeh s voľbami a dve aplikácie pre malé prevádzky.',
-                    'Earlier builds with music and no narration. A crane moves containers, water flows through a canal and a tour of the academy leads to a PC assembly demo. Performance charts, a race, a glider flight and a railway follow. The final scenes show an interactive story and two business apps.',
+                    'V jednej minúte uvidíš preteky, časovanie animácie, záchranu v bani aj prácu dispečera a réžie. Hviezdny atlas je samostatná hra. Trnky a Montio sú simulácie s vymyslenými údajmi. Projekty a zostrih vznikli s pomocou AI. Hudbu vytvoril nástroj Sound.',
+                    'A race, a sprite editor, a mine rescue and two control desks in one minute. Star Atlas is a standalone game. Trnky and Montio are simulations with fictional data. The projects and editing were AI-assisted. Sound generated the instrumental score.',
                   )}
             </p>
             <div className="reelIndex">
               {(town
                 ? townChapters(t)
                 : [
-                    [0, 'Harbor Shift'],
-                    [8, 'Tideglass'],
-                    [14, 'Numerion'],
-                    [20, 'CLOCKWORK'],
-                    [24, 'Frame Lab'],
-                    [30, 'Amber Circuit'],
-                    [36, 'Skyweave'],
-                    [42, 'Meadowline'],
-                    [46, 'Ink Trail'],
-                    [52, 'Dielňa · Montio'],
+                    [0, 'Amber Circuit', 'amber-circuit'],
+                    [6, 'Atlas Forge', 'atlas-forge'],
+                    [12, t('Hviezdny atlas', 'Star Atlas'), 'numerion'],
+                    [18, 'Trnky', 'minitrnava-lab'],
+                    [24, 'Šachta', 'sachta'],
+                    [30, 'Montio', 'montio-workflow'],
+                    [36, 'Výjazd', 'vyjazd'],
+                    [42, 'Réžia', 'rezia'],
+                    [48, 'Skyweave', 'skyweave'],
+                    [52, 'Copperwake', 'copperwake'],
                   ]
-              ).map(([time, title]) => (
-                <button key={time} type="button" onClick={() => seek(time)}>
-                  <time>{'0:' + String(time).padStart(2, '0')}</time>
-                  {title}
-                </button>
+              ).map(([time, title, id]) => (
+                <div key={time} className="reelScene">
+                  <button
+                    type="button"
+                    onClick={() => seek(time)}
+                    aria-label={
+                      t('Prehrať', 'Play') + ' ' + title + ' · 0:' + String(time).padStart(2, '0')
+                    }
+                  >
+                    <time>{'0:' + String(time).padStart(2, '0')}</time>
+                    {title}
+                  </button>
+                  {!town && id && (
+                    <a
+                      href={route(id, en)}
+                      aria-label={t('Otvoriť projekt', 'Open project') + ' · ' + title}
+                      title={t('Otvoriť projekt', 'Open project') + ' · ' + title}
+                    >
+                      <ArrowUpRight aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
               ))}
             </div>
           </details>
@@ -857,7 +885,7 @@ function ProjectsGallery({ projects, t, en, view, setView }) {
             <div className="row">
               <a className="secondary" href={en ? '/studio/en/' : '/studio/'}>
                 <CirclePlay aria-hidden="true" />
-                {t('7 hier · 48 s', '7 games · 48s')}
+                {t('8 hier · 48 s', '8 games · 48s')}
               </a>
               <a className="secondary" href="#modely">
                 <Box aria-hidden="true" />
@@ -1143,10 +1171,12 @@ function Detail({ p, t, en, map, projects, order, demo, onStep }) {
             <CirclePlay aria-hidden="true" />
             {p.companion
               ? t('Záznam webovej hry · ', 'Browser game recording · ') + p.companion.title
-              : p.webFilm
-                ? t('Záznam hry v prehliadači', 'Browser gameplay recording')
-                : t('Záznam z hry pre Windows', 'Windows gameplay recording')}{' '}
-            <span>{p.companion?.tech || p.tech[0]}</span>
+              : p.webFilm && p.type !== 1
+                ? t('Ukážka práce v aplikácii', 'Application walkthrough')
+                : p.webFilm
+                  ? t('Záznam hry v prehliadači', 'Browser gameplay recording')
+                  : t('Záznam z hry pre Windows', 'Windows gameplay recording')}{' '}
+            <span>{p.filmTech || p.companion?.tech || p.tech[0]}</span>
             <ChevronDown aria-hidden="true" />
           </summary>
           <Footage p={p} t={t} />
@@ -1437,7 +1467,7 @@ export default function Portfolio({ id, en, map, view, picks, seed }) {
                     {t('Pozrieť projekty', 'View projects')}
                     <ArrowDown aria-hidden="true" />
                   </a>
-                  <Reel t={t} />
+                  <Reel t={t} en={en} />
                 </div>
               </div>
               <div className="crossingCredit">

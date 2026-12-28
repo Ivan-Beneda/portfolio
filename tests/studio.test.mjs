@@ -8,13 +8,15 @@ const asset = (path) => new URL('studio/' + path, root);
 const text = (path) => readFileSync(asset(path), 'utf8');
 const ids = [
   'copperwake',
-  'numerion',
-  'solstice-drift',
   'tideglass',
-  'bellwood',
-  'harbor-shift',
+  'vetrisko',
   'snowline-47',
+  'sachta',
+  'priehrada',
+  'bellwood',
+  'solstice-drift',
 ];
+const starts = [0, 6, 12, 18, 24, 30, 36, 40];
 const base = 'https://ivan-beneda.vezen.chatgpt.site/';
 
 test('The screening can be read from HTML and each chapter points to a catalogued game', () => {
@@ -43,7 +45,7 @@ test('The screening can be read from HTML and each chapter points to a catalogue
       const game = games.find((p) => p.id === expected);
       assert.ok(game);
       assert.equal(href, base + '?p=' + expected + (en ? '&amp;lang=en' : ''));
-      assert.equal(Number(time), index * 6);
+      assert.equal(Number(time), starts[index]);
       assert.ok(html.includes('data-name="' + game.title + '"'));
     }
     for (const [, ref] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {

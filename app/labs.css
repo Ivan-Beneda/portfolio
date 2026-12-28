@@ -1030,6 +1030,18 @@ footer a {
 .playback video {
   aspect-ratio: auto 16 / 9;
 }
+.playback[data-project='atlas-forge'] video {
+  aspect-ratio: auto 1504 / 854;
+}
+.playback[data-project='vyjazd'] video {
+  aspect-ratio: auto 1536 / 1076;
+}
+.playback[data-project='montio-workflow'] video {
+  aspect-ratio: auto 1552 / 1120;
+}
+.playback[data-project='rezia'] video {
+  aspect-ratio: auto 8 / 5;
+}
 .playback[data-project='crates'] video {
   aspect-ratio: auto 27 / 20;
 }

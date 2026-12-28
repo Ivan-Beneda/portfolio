@@ -1,0 +1,52 @@
+# Two cuts for two questions
+
+Updated 28 December 2026.
+
+The [studio screening](https://ivan-beneda.vezen.chatgpt.site/studio/en/) answers “how does it play?”. Select a game to see its input and result, then follow the project link to the playable edition or Windows build. The [home page](https://ivan-beneda.vezen.chatgpt.site/?lang=en) pairs games with practical tools. Its **Showreel** button opens a 60-second film. Under **Chapters**, the timestamp seeks and the adjacent arrow opens the corresponding project.
+
+## What appears in the studio film
+
+| Start | Game and recorded action | Source recording |
+| --- | --- | --- |
+| 0:00 | Copperwake. Pip banks left towards the second lantern. | [The Whale Trail](../public/copperwake-whale.mp4) |
+| 0:06 | Tideglass. Preview and water all 25 tiles. | [Orchid Court](../public/tideglass.mp4) |
+| 0:12 | Vetrisko. A cut from the village to an encounter in the pass. | [Wind and brass](../public/vetrisko.mp4) |
+| 0:18 | Snowline 47. The last bridge before Dolinky. | [Dawn](../public/snowline-dawn.mp4) |
+| 0:24 | Šachta. Ride the cart and stop the guard. | [The fourth voice](../public/sachta.mp4) |
+| 0:30 | Priehrada. The escorts shield the core. | [Night Watch](../public/priehrada-night.mp4) |
+| 0:36 | Bellwood. Collect stars and change the light. | [Paper theatre](../public/bellwood.mp4) |
+| 0:40 | Solstice Drift. Break through under an eclipse. | [Meridian](../public/solstice-drift.mp4) |
+
+These are excerpts of automated gameplay sessions. The editor discards the original game soundtracks. Chapter labels and the progress rule sit below the frame to preserve the HUD. At 44.5 seconds a separately drawn cableway animation replaces the final clip. Neither the closing animation nor the QR is part of a game.
+
+## The one-minute edit
+
+| Start | Source | Action |
+| --- | --- | --- |
+| 0:00 | [Amber Circuit](../public/amber-circuit.mp4) | Overtake on the opening straight. |
+| 0:06 | [Atlas Forge](../public/atlas-forge.mp4) | Hold a spark for one extra tick and switch to a walk. |
+| 0:12 | [Star Atlas](STAR-ATLAS.md) | Three angle measurements reveal Cygnus. The file is keyed to the Numerion project page. It shows the separate web game. |
+| 0:18 | [Trnky](../public/Trnky.mp4) | A fictional city shift ends with an award of 30 tokens. |
+| 0:24 | [Šachta](../public/sachta.mp4) | Align the lock and raise the cabin. |
+| 0:30 | [Montio simulation](../public/montio-workflow.mp4) | A sample claim, a review and a simulated payout. |
+| 0:36 | [Výjazd](../public/vyjazd.mp4) | The crew leaves for the underpass. |
+| 0:42 | [Réžia](../public/rezia.mp4) | Four departments confirm and the clock starts. |
+| 0:48 | [Skyweave](../public/skyweave.mp4) | The plane descends from the snowline to a lake. |
+| 0:52 | [Copperwake](../public/copperwake-whale.mp4) | Pip lights the third lantern. |
+| 0:56 | Portfolio | Animated closing credits and link. |
+
+The browser sessions use only sample data, with no real customers, children, payments or registration codes. The application recordings are silent. Their caption tracks describe state changes. The longer films use a new instrumental score generated with Sound, edited to 48 and 60 seconds. The titles, final illustration, gameplay, tools and production code were developed with AI assistance. Historical project credits remain on the respective project pages.
+
+## Reproduce the checks
+
+1. Serve the production build on loopback with the local migrations applied. Run `node --test tests/reels.cjs` and `node tests/studio.cjs`. Set `PORT=8793` for the screening test if that is the server port. The catalogue test checks all ten chapter links and both caption tracks at 320, 390, 844 and 1440 CSS pixels. Use `CHANNEL=msedge` with an installed Edge browser. A simulated touch viewport does not establish physical-device support.
+2. Run `node scripts/record-workflows.cjs NEW_FOLDER` against the local production server on port 8793 to capture fresh workflow sessions in Edge. The tool refuses nonlocal HTTP requests. It uses ordinary controls, logs their timing and reads state from the interface. Atlas Forge uses a 30 Hz browser clock. For the server-backed demos a wall clock and 12 Hz capture avoid accelerating the browser relative to the server. Export the sequential JPEGs with the frame rate in each capture log, convert to 30 fps and discard audio. Keep captures and working files outside version control.
+3. For an optional recut use FFmpeg with libx264, Node 24, and the optional package `@napi-rs/canvas` 1.2.1. From this repository, run `node scripts/film-edit.cjs studio NEW_FOLDER SCORE.wav` or change `studio` to `portfolio`. Supply a 60-second WAV you have permission to use. The original source WAV and generation metadata are excluded from this repository. The films use [Manrope and IBM Plex Mono](../public/fonts) under their included OFL terms, the portfolio mark, and [uqr](../public/play/minitrnava-lab/uqr-LICENSE.txt) for the public URLs. Each render goes into an empty output folder. The optional fourth argument `proof` renders only the titles and closing artwork.
+4. To inspect the two render folders, install optional `jsqr` and run `node scripts/inspect-films.cjs STUDIO_FOLDER PORTFOLIO_FOLDER`. It locates chapter changes from consecutive pictures and decodes each QR at several sizes. The reviewed versions passed at widths from 320 to 1280 pixels. This check uses decoded video frames, not a physical camera.
+5. The screening page is bilingual HTML built by [studio.mjs](../scripts/studio.mjs). Both language pages and their caption tracks share the same edit points. The mobile cut uses the same 1,440 frames as the main cut. The offline archive embeds both caption tracks so they can be opened from disk.
+
+## Design references
+
+The short selection and immediate gameplay follow the portfolio advice from [ScreenSkills](https://www.screenskills.com/starting-your-career/building-your-portfolio/build-your-games-portfolio/) and [Riot Games](https://www.riotgames.com/en/portfolio-and-reel-suggestions). Each project links on to implementation details, following [Epic’s advice for programming candidates](https://www.epicgames.com/site/earlycareers/career-paths?lang=en). These are editorial references. No artwork or game footage from those sources appears in the films.
+
+The player keeps its keyboard focus inside the modal and returns focus on close, following the [WAI dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/). [W3C guidance on visual description](https://www.w3.org/WAI/media/av/description/) informed the scene text. The player uses a poster and waits for an explicit play action before downloading a clip, consistent with [web.dev on video loading](https://web.dev/articles/lazy-loading-video).

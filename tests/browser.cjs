@@ -144,9 +144,17 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
     await page.waitForFunction(
       () => document.querySelector('dialog[open] video')?.currentTime >= 31,
     );
-    await page.locator('.reelIndex button').filter({ hasText: 'Ink Trail' }).click();
+    assert.equal(await page.locator('.reelScene a').count(), 10);
+    await show.evaluate((v) => {
+      for (const track of v.textTracks) track.mode = 'hidden';
+    });
+    await page.waitForFunction(() => {
+      const t = document.querySelector('dialog[open] video').textTracks;
+      return t.length === 2 && [...t].every((c) => c.cues?.length === 19);
+    });
+    await page.locator('.reelIndex button').filter({ hasText: 'Skyweave' }).click();
     await page.waitForFunction(
-      () => document.querySelector('dialog[open] video').currentTime >= 46,
+      () => document.querySelector('dialog[open] video').currentTime >= 48,
     );
     await click('Zavrieť');
     await click('Zapnúť zvuk električky');
@@ -256,7 +264,7 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
     await page.locator('.studioLinks a[href="/studio/"]').click();
     await page.locator('video[src*="ivan-beneda-games.mp4"]').waitFor();
     await page.locator('.list button.chapter').first().waitFor();
-    assert.equal(await page.locator('.list button.chapter').count(), 7);
+    assert.equal(await page.locator('.list button.chapter').count(), 8);
     await page.goBack({ waitUntil: 'domcontentloaded' });
     await page.locator('.studioLinks').waitFor();
     await page.locator('.findButton').click();

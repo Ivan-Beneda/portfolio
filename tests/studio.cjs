@@ -15,13 +15,15 @@ const home = offline
     ) + '/';
 const chapters = [
   'copperwake',
-  'numerion',
-  'solstice-drift',
   'tideglass',
-  'bellwood',
-  'harbor-shift',
+  'vetrisko',
   'snowline-47',
+  'sachta',
+  'priehrada',
+  'bellwood',
+  'solstice-drift',
 ];
+const starts = [0, 6, 12, 18, 24, 30, 36, 40];
 const hash = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const entry = (lang) =>
   home +
@@ -58,7 +60,7 @@ const origin = new URL(home).origin;
       await p.locator('.launch').waitFor();
       await p.evaluate(() => document.fonts.ready);
       assert.equal(await p.locator('html').getAttribute('lang'), lang);
-      assert.equal(await rows.count(), 7);
+      assert.equal(await rows.count(), chapters.length);
       const open = p.locator('a.open');
       const play = async (index) => {
         await p.waitForFunction((t) => {
@@ -70,7 +72,7 @@ const origin = new URL(home).origin;
             v.currentTime < t + 3 &&
             !v.seeking
           );
-        }, index * 6);
+        }, starts[index]);
         assert.equal(await rows.nth(index).getAttribute('aria-current'), 'true');
         assert.equal(
           new URL(await open.getAttribute('href')).searchParams.get('p'),
@@ -82,7 +84,7 @@ const origin = new URL(home).origin;
       assert.equal(requests.length, 0);
       if (touch) {
         await rows.last().tap();
-        await play(6);
+        await play(chapters.length - 1);
         const box = await film.boundingBox();
         assert(box.y >= -1 && box.y + box.height < 801);
       } else {
@@ -91,7 +93,7 @@ const origin = new URL(home).origin;
       }
       const metrics = await film.evaluate((v) => [v.duration, v.videoWidth, v.videoHeight]);
       assert(Math.abs(metrics[0] - 48) < 0.05);
-      assert.deepEqual(metrics.slice(1), touch && !offline ? [832, 520] : [1280, 800]);
+      assert.deepEqual(metrics.slice(1), touch && !offline ? [960, 600] : [1280, 800]);
       if (!offline) {
         assert.equal(requests.length, 1);
         assert.equal(requests[0].endsWith('compact.mp4'), touch);
@@ -110,7 +112,7 @@ const origin = new URL(home).origin;
         [lang, 16],
         [lang === 'sk' ? 'en' : 'sk', 16],
       ]);
-      for (const i of [1, 6, 4, 0, 3, 5, 2]) {
+      for (const i of [1, 6, 4, 7, 0, 3, 5, 2]) {
         if (touch) await rows.nth(i).tap();
         else await rows.nth(i).press('Enter');
         await play(i);
@@ -119,7 +121,7 @@ const origin = new URL(home).origin;
       await film.evaluate((v) => {
         v.currentTime = 6.4;
       });
-      await p.waitForFunction(() => document.querySelector('a.open').href.includes('p=numerion'));
+      await p.waitForFunction(() => document.querySelector('a.open').href.includes('p=tideglass'));
       if (!touch) {
         await p.evaluate(() => {
           const a = document.querySelectorAll('button.chapter');
@@ -138,7 +140,7 @@ const origin = new URL(home).origin;
         }
       }
       await p.locator('summary').click();
-      assert.equal(await p.locator('details[open] li a').count(), 7);
+      assert.equal(await p.locator('details[open] li a').count(), chapters.length);
       await p.locator('.lang').click();
       const next = lang === 'sk' ? 'en' : 'sk';
       await p.locator('html[lang=' + next + '] .launch').waitFor();
@@ -155,7 +157,7 @@ const origin = new URL(home).origin;
       console.log(
         lang,
         width,
-        'all seven chapters, direct seek, captions, replay and language switch passed',
+        'all eight chapters, direct seek, captions, replay and language switch passed',
       );
     }
     if (!offline && !process.env.QA_BASE) {
@@ -186,15 +188,15 @@ const origin = new URL(home).origin;
         return v.currentTime >= 6 && v.currentTime < 9 && !v.paused;
       });
       assert.equal(count, 2);
-      assert.equal(await retry.locator('.now h2').textContent(), 'Numerion');
+      assert.equal(await retry.locator('.now h2').textContent(), 'Tideglass');
       await retry.close();
       console.log('Retry after a rejected download and rapid chapter selection passed');
     }
     const doc = await b.newPage({ javaScriptEnabled: false });
     await doc.goto(entry('sk'), { waitUntil: 'load' });
-    assert.equal(await doc.locator('.list a.chapter').count(), 7);
+    assert.equal(await doc.locator('.list a.chapter').count(), chapters.length);
     assert.equal(await doc.locator('video[controls]').count(), 1);
-    assert.equal(await doc.locator('h1').innerText(), 'Sedem hier za 48 sekúnd');
+    assert.equal(await doc.locator('h1').innerText(), 'Osem hier za 48 sekúnd');
     assert.deepEqual(problems, []);
     console.log('Native controls and project links work without JavaScript');
   } finally {

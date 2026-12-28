@@ -9,8 +9,8 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 PUBLIC = Path(__file__).resolve().parents[1] / 'public'
 ROOT = PUBLIC / 'studio'
 ARCHIVE_DIR = 'film/'
-NAMES = ['copperwake', 'numerion', 'solstice-drift', 'tideglass',
-         'bellwood', 'harbor-shift', 'snowline-47']
+NAMES = ['copperwake', 'tideglass', 'vetrisko', 'snowline-47',
+         'sachta', 'priehrada', 'bellwood', 'solstice-drift']
 
 
 def payload():
@@ -21,7 +21,7 @@ def payload():
         assert target not in files
         files[target] = source.read_bytes()
 
-    for item in ['ivan-beneda-games.mp4', 'player.js', 'film.sk.vtt', 'film.en.vtt']:
+    for item in ['ivan-beneda-games.mp4', 'poster.webp', 'player.js', 'film.sk.vtt', 'film.en.vtt']:
         add(ROOT / item)
     css = (ROOT / 'studio.css').read_text('utf-8').replace('../fonts/', 'fonts/')
     files[ARCHIVE_DIR + 'studio.css'] = css.encode()
