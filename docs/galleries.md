@@ -35,7 +35,9 @@ A desktop thumbnail strip gives direct access to every image. Smaller screens re
 
 ### Localized screens
 
-The gallery uses the same keys in both languages. Dvorná, Dielňa, Loop Deck, Pathsmith and Protisvit have separate sets of real captures. The viewer appends `-en` to the project folder for those English images. [Checks](../tests/field-work.cjs) open each workshop and studio frame through the catalogue in both languages. Descriptive captions follow the visitor's language even when the underlying capture is shared.
+The gallery uses the same keys in both languages. Dvorná, Dielňa, Kolobeh, Loop Deck, Pathsmith, Protisvit and Výjazd have separate sets of real captures. The viewer appends `-en` to the project folder for those English images. [Checks](../tests/field-work.cjs) open each workshop and studio frame through the catalogue in both languages. Descriptive captions follow the visitor's language even when the underlying capture is shared.
+
+[Kolobeh](KOLOBEH.md) shows a scheduling decision in nine views per language. The phone view comes from an actual narrow browser window. The final image is a rendering of the one-page handover record printed from the app. A separate [width check](../scripts/check-kolobeh-widths.cjs) covers both the two-column overview and the narrow layout with separate availability and handover views.
 
 ### Mountain Cottage
 

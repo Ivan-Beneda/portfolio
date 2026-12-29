@@ -516,6 +516,8 @@ const collect = (p, name) => {
   }
 };
 const topics = {
+  kolobeh:
+    'výpožička rozpis skupina termín plánovanie kolízia kalkulačka kniha nabíjačka kalendár tlač iCalendar ICS handover sharing study scheduling optimisation availability rota calculator print',
   vydajna:
     'kamera médiá technika dielňa výpožička rezervácia servis tlač inventár odovzdanie QR kalendár inventory check-in lending service equipment camera checkout iCalendar Windows',
   protisvit:

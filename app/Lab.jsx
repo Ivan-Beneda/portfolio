@@ -36,6 +36,7 @@ import { preferredFilm } from '../lib/collection-media.js';
 // Shortcuts open an independent tab so trying a scenario keeps the current
 // session (for example an unfinished game) in the embedded player.
 const shortcuts = {
+  kolobeh: [BookOpen, '&week=seminar', 'Dve učebnice pre ôsmich', 'Two books for eight people'],
   vydajna: [QrCode, '&demo=return', 'Vrátenie súpravy', 'Return a kit'],
   pathsmith: [Route, '&view=convoy', 'Skupina na moste', 'Convoy experiment'],
   'prestup-bk': [Bus, '&view=delay', 'Stihnem prestup?', 'Will I make it?'],

@@ -1,6 +1,6 @@
 # Two cuts for two questions
 
-Updated 28 December 2026.
+Updated 29 December 2026.
 
 The [studio screening](https://ivan-beneda.vezen.chatgpt.site/studio/en/) answers “how does it play?”. Select a game to see its input and result, then follow the project link to the playable edition or Windows build. The [home page](https://ivan-beneda.vezen.chatgpt.site/?lang=en) pairs games with practical tools. Its **Showreel** button opens a 60-second film. Under **Chapters**, the timestamp seeks and the adjacent arrow opens the corresponding project.
 
@@ -125,6 +125,10 @@ From the repository root with Edge available, set `QA_BASE` to the URL of a loca
 [The Last Mailboat](https://ivan-beneda.vezen.chatgpt.site/?watch=priehrada-mail&lang=en) follows the patrol from the mail depot to the upper lake. The 38-second edit contains the choice at the lift, the fight against the crane and one of the two endings. Both the [1080p recording](../public/priehrada-mail.mp4) and its [540p edition](../public/editions/priehrada-mail.mp4) run at 30 fps with in-game sound. [Capture notes](https://github.com/Ivan-Beneda/priehrada/blob/main/docs/MEDIA.md) cover scripted input in Godot and the separate SK and EN tracks. The old links for [day patrol](https://ivan-beneda.vezen.chatgpt.site/?watch=priehrada) and [Night Watch](https://ivan-beneda.vezen.chatgpt.site/?watch=priehrada-night) still open those recordings.
 
 [The shift planner](https://ivan-beneda.vezen.chatgpt.site/?watch=vyjazd&lang=en) is a silent 36.6-second recording from Výjazd 1.1 at 1280 × 720, 30 fps. The dispatcher compares four jobs against three and increases the driving cap to 76 minutes. The resulting stock hold is visible at the end. [Reproduce the example](https://github.com/Ivan-Beneda/vyjazd/blob/v1.1.0/docs/PLANNER.md) in the fictional Javorov shift. The older 60-second showreel uses the [original single-job sequence](https://github.com/Ivan-Beneda/portfolio/blob/da8827db55c87612d0695cfed52c9b70bdfc8f74/public/vyjazd.mp4).
+
+## A study group finds a spare day
+
+[Kolobeh](https://ivan-beneda.vezen.chatgpt.site/?watch=kolobeh&lang=en) shows a 36-second keyboard session at 1280 × 950. Follow B from the waiting list through three proposals to a fixed Sunday booking and a six-entry calendar download. After undoing two steps, the recording restores one of them and switches to a second example with two textbooks. The [capture script](../scripts/record-kolobeh.cjs) uses the running app with scripted input. The [original silent video](../public/kolobeh.mp4) comes with [Slovak](../public/kolobeh.sk.vtt) and [English](../public/kolobeh.en.vtt) captions. The [planner notes](KOLOBEH.md) cover the scheduling rules, the handover sheet and a separate calendar readback.
 
 ## Compact editions and direct links
 

@@ -33,9 +33,9 @@ Browse [games](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=games#projek
 
 ## Project galleries
 
-Open **Gallery** on any project for a closer look. The 48 galleries show 498 images in each language. Dvorná, Dielňa, Loop Deck, Pathsmith, Protisvit and Výjazd also have separate English captures. There are 549 different images in all. Use the arrow buttons or swipe between images. Select a detail to enlarge it, then drag to pan. Escape returns focus to the control that opened the gallery. [Keyboard shortcuts and publishing checks](docs/galleries.md) cover the full viewer.
+Open **Gallery** on any project for a closer look. The 49 galleries show 507 images in each language. Dvorná, Dielňa, Kolobeh, Loop Deck, Pathsmith, Protisvit and Výjazd also have separate English captures. There are 567 different images in all. Use the arrow buttons or swipe between images. Select a detail to enlarge it, then drag to pan. Escape returns focus to the control that opened the gallery. [Keyboard shortcuts and publishing checks](docs/galleries.md) cover the full viewer.
 
-[Game interface design](docs/GAME-INTERFACES.md) covers the different ways the games show objectives, feedback and controls. The [recording menu](lib/films.js) has 56 recordings across 47 projects. Choose a campaign or skip a story ending. This repository keeps the full-resolution MP4s. The site includes compact H.264 editions for longer films. For selected recordings the player fetches a pinned copy from this repository only on play. The [smaller editions](public/editions/) include sixteen alternate playback copies and the short Amber Circuit recording. Subtitles, the game and stills remain on the site. [How the patrol and survey films were made](docs/PATROL-AND-SURVEY.md).
+[Game interface design](docs/GAME-INTERFACES.md) covers the different ways the games show objectives, feedback and controls. The [recording menu](lib/films.js) has 57 recordings across 48 projects. Choose a campaign or skip a story ending. This repository keeps the full-resolution MP4s. The site includes compact H.264 editions for longer films. For selected recordings the player fetches a pinned copy from this repository only on play. The [smaller editions](public/editions/) include sixteen alternate playback copies and the short Amber Circuit recording. Subtitles, the game and stills remain on the site. [How the patrol and survey films were made](docs/PATROL-AND-SURVEY.md).
 
 ## Standalone projects
 
@@ -86,6 +86,7 @@ The new browser prototypes, portfolio implementation and illustrations were buil
 
 | Browser demo | What to try | Source |
 | --- | --- | --- |
+| [Kolobeh](https://ivan-beneda.vezen.chatgpt.site/?p=kolobeh&lang=en) | Plan seven days with one shared calculator. Compare the cost of moving five people with asking one about Sunday. | [Scheduling](public/play/kolobeh/plan.mjs) · [Print and calendar checks](docs/KOLOBEH.md) |
 | [Ember Run](https://ivan-beneda.vezen.chatgpt.site/?p=ember&lang=en) | Find the lamps on seven branching patrols, slide under gates and resume at a flag | [Patrol simulation](lib/campaigns.ts) |
 | [Luna Drift](https://ivan-beneda.vezen.chatgpt.site/?p=luna&lang=en) | Fly six surveys, land at five ranked sites and review your velocity | [Landing physics](lib/arcade.ts) · [Blender](scripts/luna.py) |
 | [Crate Trail](https://ivan-beneda.vezen.chatgpt.site/?p=crates&lang=en) | Route two kinds of freight through 32 stops and review a solution | [Board rules and shortest paths](lib/crates.ts) |
@@ -126,6 +127,7 @@ npm run test:projects
 npm run test:studio
 npm run test:campaigns
 node --test tests/stems.cjs
+node --test tests/kolobeh.cjs
 ```
 
 The optional `npm run test:recordings` opens the pinned public videos after a play action. That suite requires an internet connection.

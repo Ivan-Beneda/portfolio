@@ -67,6 +67,7 @@ const scenes = new Set([
 ]);
 const squares = new Set(['pixels', 'crates', 'flux']);
 const bright = new Set([
+  'kolobeh',
   'meshledger',
   'montio-workflow',
   'dielna',
