@@ -110,6 +110,14 @@ From the repository root with Edge available, set `QA_BASE` to the URL of a loca
 
 [Vetrisko 1.2](https://ivan-beneda.vezen.chatgpt.site/?watch=vetrisko&lang=en) cuts from the market to the pass, then follows Ada back into the valley. [Over the mill](https://ivan-beneda.vezen.chatgpt.site/?watch=vetrisko-landing&lang=en) shows a continuous final approach. Both use frames and stereo sound from the Windows game with scripted input. See the [editing and flight checks](https://github.com/Ivan-Beneda/vetrisko/blob/v1.2.0/docs/FLIGHT.md#files-and-recordings). The original films are 1,440 × 810 and 1,600 × 900. Playback on the site starts at 960 × 540 and can switch to the [pinned source files](https://github.com/Ivan-Beneda/portfolio/tree/ae1a95b14a12e277cdc61efd1deb469df2b03039/public).
 
+## A second light · Vetrisko 1.3.0
+
+A glassblower and a ferry operator each have half of a clasp. In [the new recording](../public/vetrisko-light.mp4), Ada fits both pieces together and goes to the kiln. The light bends across three panes. During the third stage of the fight the camera stays with the action for 291 consecutive frames. The last shot hints at one possible outcome.
+
+The [edit](https://github.com/Ivan-Beneda/vetrisko/blob/v1.3.0/Checks/Footage.py) uses 1,162 frames from the Windows 1.3.0 build at 30 fps with scripted input and its original stereo audio. [Slovak](../public/vetrisko-light.sk.vtt) and [English](../public/vetrisko-light.en.vtt) each have thirteen captions. Eight in each track specify a height to keep the controls legible. The [smaller copy](../public/editions/vetrisko-light.mp4) runs at 960 × 540 and the source at 1440 × 810. A separate [five-second preview](../public/vetrisko-light-loop.mp4) has no audio.
+
+[Play notes and tests](https://github.com/Ivan-Beneda/vetrisko/blob/v1.3.0/docs/LIGHT.md) explain the lamp choice, the earlier saves and both versions of the encounter controls. [Credits](https://github.com/Ivan-Beneda/vetrisko/blob/v1.3.0/CREDITS.md) cover the extensive assistance of OpenAI Codex and the existing OpenAI Sound score. The two flight recordings above retain their original 1.2 footage.
+
 ## Two design decisions
 
 [Economy Lab](../public/economy-lab.mp4) takes 36 seconds. The browser compares upgrade policies on matched bonus rolls. With two upgrades allowed and round 60 as the deadline, 959 of 1,200 simulated players reach the goal in the first sample. One additional success would meet the chosen 80% target. Change the round or repeat the experiment with the [independent Python runner](https://github.com/Ivan-Beneda/economy-lab). A result depends on the selected seed.
