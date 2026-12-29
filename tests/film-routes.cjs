@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 
 test('Switch between gameplay recordings with keyboard and touch, captions and seek', async () => {
   const { footage } = await import('../lib/films.js');
-  const base = process.env.BASE_URL || 'http://127.0.0.1:5173/';
+  const base = process.env.QA_BASE || process.env.BASE_URL || 'http://127.0.0.1:5173/';
   const b = await chromium.launch({ channel: 'msedge' });
   try {
     for (const [id, routes] of Object.entries(footage)) {

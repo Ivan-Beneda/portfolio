@@ -132,7 +132,7 @@ From the repository root with Edge available, set `QA_BASE` to the URL of a loca
 
 ## Compact editions and direct links
 
-Seventeen MP4 files use the [public playback mirror](https://github.com/Ivan-Beneda/portfolio/tree/0ca6635239490e431b127d3cdeb32b5f711a146a/public/editions). Sixteen of those have a separate, higher-resolution option. Amber Circuit has one edition. The list is deliberately exact. [File checks](../tests/films.test.mjs) compare content lengths and SHA-256 digests, and the production build stops on a mismatch. A hover preview never fetches these files.
+Eighteen MP4 files use the [public playback mirror](https://github.com/Ivan-Beneda/portfolio/tree/4f355f06cce0203a8748bf45af3c691ed7ff5ce2/public/editions). Seventeen have a separate, higher-resolution option. The original Amber Circuit film has one edition. The list is deliberately exact. [File checks](../tests/films.test.mjs) compare content lengths and SHA-256 digests, and the production build stops on a mismatch. A hover preview never fetches these files. Existing releases retain their pinned URLs when a new one is added.
 
 The [player](../app/Film.jsx) loads these editions only after a click or a keyboard action, requests no cookies and sends no referral URL. The original MP4 paths remain accessible through an exact-match redirect in the Worker. Neither the gallery nor a visit to a project page starts one of these downloads.
 
