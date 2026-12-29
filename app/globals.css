@@ -961,12 +961,23 @@ footer img {
     inset: 100% 0 auto;
     background: #0e0e1e;
     border-block: 1px solid var(--stroke);
-    padding: 1rem 5%;
+    padding: 0.4rem 5%;
     height: auto;
-    justify-content: space-around;
+    max-height: calc(100dvh - 65px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    justify-content: space-between;
+    gap: 0.5rem;
   }
-  nav a[data-active='true']:after {
-    bottom: -0.5rem;
+  nav.open a {
+    min-height: 46px;
+    padding-inline: 0.4rem;
+  }
+  nav.open a:focus-visible {
+    outline-offset: -2px;
+  }
+  nav.open a[data-active='true']:after {
+    bottom: 1px;
   }
   .heroContent {
     min-height: 0;
@@ -1034,6 +1045,25 @@ footer img {
   .micro {
     font-size: 0.8rem;
     letter-spacing: 0.05em;
+  }
+}
+@media (max-width: 500px) {
+  nav.open {
+    flex-direction: column;
+    gap: 0;
+  }
+  nav.open a {
+    flex-shrink: 0;
+    padding-inline: 0.85rem;
+    font-size: 1rem;
+  }
+  nav.open a + a {
+    border-top: 1px solid var(--stroke);
+  }
+  nav.open a[data-active='true']:after {
+    inset: 12px auto 12px 0;
+    width: 3px;
+    height: auto;
   }
 }
 @media (max-width: 433px) {

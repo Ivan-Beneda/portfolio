@@ -377,7 +377,7 @@ body:has(.picker[open]) {
     font-size: 0.72rem;
   }
 }
-@media (max-width: 343px) {
+@media (max-width: 425px) {
   .selection .galleryHead {
     flex-wrap: wrap;
     row-gap: 0.4rem;

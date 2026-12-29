@@ -10,6 +10,8 @@ The viewer now accepts a short, single-finger release on the same visible button
 
 On [Priehrada](https://ivan-beneda.vezen.chatgpt.site/?p=priehrada&lang=en), open **Gallery**, jump to image nine and zoom in on the shot reflected at the crane’s eye. On [Meshledger](https://ivan-beneda.vezen.chatgpt.site/?p=meshledger&lang=en), compare the geometry under a wheel in the wireframe view. The captions are available in English and Slovak.
 
+In [Vetrisko](https://ivan-beneda.vezen.chatgpt.site/?p=vetrisko&lang=en), views 10 and 11 keep the same narrow browser frame. Once the rib opens, the directions for the light give way to a thumbstick and attack buttons. View 13 compares the two journeys in the field journal. The last four images show the consequences. All 41 images were taken again in 1.3.0. Both languages use the same captures with localized descriptions. The [game notes](https://github.com/Ivan-Beneda/vetrisko/blob/v1.3.0/docs/LIGHT.md) distinguish the Windows portrait layout from touch emulation in the browser.
+
 For [Výjazd](https://ivan-beneda.vezen.chatgpt.site/?p=vyjazd&lang=en), the first three images compare crew routes and start times. All thirteen views were captured again in English, including the two phone layouts and the vertical roster. The [integration test](../tests/dispatch.cjs) follows the actual gallery paths before opening the planner.
 
 [Medzník](https://ivan-beneda.vezen.chatgpt.site/?p=medznik&lang=en) has two sets of sixteen images. Compare the optical view with the next image, the map. The target becomes a search area on the far shore. [Frame Lab](https://ivan-beneda.vezen.chatgpt.site/?p=frame&study=medznik&lang=en) shows the related timing experiment, including the first bearing at A and its immediate successor.
@@ -64,6 +66,14 @@ The two scenes have separate start and enlarge buttons. The October 2026 images 
 3. Run `node scripts/thumbnails.mjs` from the repository root. Inspect the strip at narrow and wide sizes. The first three thumbnails have a combined budget of 150,000 bytes. A single thumbnail must be under 65,000 bytes.
 4. Update the expected capture count in [the asset tests](../tests/screens.test.mjs) when the set changes. They check catalogue coverage, file structure, captions and the thumbnail budget. The asset checks complement a visual review of every screenshot.
 5. If the share card changes, update [its description](../lib/previews.js) and run `node scripts/previews.mjs`. Inspect the result at messaging-app size. Titles and descriptions should make sense when viewed separately from the interactive page.
+
+## Finding your place
+
+With a hardware keyboard on a narrow screen, open **Menu** and press Tab. The page links follow the trigger. Escape closes the list and returns focus to the button. On the catalogue, press the slash key, type **medznik** and press Tab and Enter. Use the first skip link on the detail to bypass the header. Tab once to **Back to projects**. A single activation returns to the selected card with the search intact.
+
+In the 29 December 2026 check the open English menu extended 51 CSS pixels past the edge of a 320 pixel viewport. At widths from 381 to 418 the last letter of **Projects** dropped onto its own line in the studio filter. The menu now stacks the links on narrow screens. The filter can take a line of its own. Moving focus to the main section no longer creates a second history entry for the same project.
+
+See the [disclosure navigation example](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/), [skip link technique](https://www.w3.org/WAI/WCAG22/Techniques/general/G1) and [focus order guidance](https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html). Run the [navigation checks](../tests/nav-focus.cjs) in both languages with `node --test tests/nav-focus.cjs`. They use Edge keyboard input, touch emulation and layout measurements. No physical phone or screen reader was involved.
 
 ## Reproducing the checks
 

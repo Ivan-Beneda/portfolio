@@ -13,8 +13,13 @@
   letter-spacing: -0.045em;
   overflow-wrap: anywhere;
 }
+.selection .galleryHead {
+  flex-wrap: wrap;
+  row-gap: 0.45rem;
+}
 .selection .galleryHead h2 {
-  flex-shrink: 1;
+  flex-shrink: 0;
+  overflow-wrap: normal;
 }
 .detailHeading h1 {
   font-size: clamp(2rem, 4vw, 3.4rem);

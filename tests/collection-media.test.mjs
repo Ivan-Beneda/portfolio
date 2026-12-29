@@ -57,6 +57,26 @@ test('One primary recording per filmed project with a choice of cuts', () => {
   assert.equal(timecode(0), '0:00');
   assert.equal(timecode(60), '1:00');
 });
+test('A second light leads into Vetrisko without replacing either flight', () => {
+  for (const t of [sk, en]) {
+    const cuts = programme(collection(t), t).filter((f) => f.p.id === 'vetrisko');
+    assert.deepEqual(
+      cuts.map((f) => [f.id, f.primary, f.length]),
+      [
+        ['vetrisko', false, 40],
+        ['vetrisko-landing', false, 10],
+        ['vetrisko-light', true, 39],
+      ],
+    );
+    const light = cuts[2];
+    assert.equal(light.route, t('Druhé svetlo', 'A second light'));
+    assert.equal(light.original, 'vetrisko-light');
+    assert.equal(light.poster, artwork(light.p));
+    assert.equal(light.p.clip, '/vetrisko-light-loop.mp4');
+    assert.equal(light.p.embed, true);
+    assert.equal(light.p.size, t('51,7 MB', '51.7 MB'));
+  }
+});
 test('Night Six opens first while the original cup link remains playable', () => {
   for (const t of [sk, en]) {
     const races = programme(collection(t), t).filter((f) => f.p.id === 'amber-circuit');

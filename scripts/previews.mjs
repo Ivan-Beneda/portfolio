@@ -108,11 +108,13 @@ for (const en of [false, true]) {
       art:
         p.id === 'cabin'
           ? ['screens/cabin/moon', 'cabin']
-          : p.id === 'amber-circuit'
-            ? ['amber-endurance']
-            : p.id === 'priehrada'
-              ? ['priehrada-mail']
-              : [['ember', 'luna'].includes(p.id) ? `screens/${p.id}/play` : p.id],
+          : p.id === 'vetrisko'
+            ? ['vetrisko-light']
+            : p.id === 'amber-circuit'
+              ? ['amber-endurance']
+              : p.id === 'priehrada'
+                ? ['priehrada-mail']
+                : [['ember', 'luna'].includes(p.id) ? `screens/${p.id}/play` : p.id],
       mode: scene ? 'scene' : squares.has(p.id) ? 'square' : 'panel',
       theme: bright.has(p.id) ? 'light' : 'dark',
       en,
@@ -146,7 +148,7 @@ p{font-size:28px;line-height:1.4;margin:25px 0 0;color:#cfdaee;font-weight:680;m
 .scene .art,.home .art{position:absolute;width:100%;height:100%;inset:0;object-fit:cover}
 .scene .art{transform:scale(1.055)}
 .scene .art[data-img="medznik"]{transform:scale(1.25) translate(9%,-5%)}
-.scene .art[data-img="vetrisko"]{transform:scale(1.175) translate(5%, -2%)}
+.scene .art[data-img="vetrisko-light"]{transform:scale(1.26) translate(6%,-2.5%);object-position:55% 43%}
 .scene .art[data-img="amber-endurance"]{transform:scale(1.26) translate(8%,-5%);object-position:50% 65%}
 .scene .art[data-img="copperwake"]{transform:scale(1.43) translate(11%,-4%)}
 .scene .art[data-img="harbor-shift"]{transform:scale(1.27)}

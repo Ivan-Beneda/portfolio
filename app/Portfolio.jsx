@@ -440,8 +440,8 @@ const labels = {
     'Three people are trapped underground. Why is there a fourth voice on the radio?',
   ],
   vetrisko: [
-    'V horskom údolí stíchli mlyny. Tri príbehové konce určia, kadiaľ Ada poletí domov.',
-    'The mountain mills have fallen silent. Three story endings shape Ada’s flight home.',
+    'Dve sestry, dve lampy a jediná šošovka. Komu Ada posvieti na cestu domov?',
+    'Two sisters, two lamps and just one lens. Whose way home will Ada light?',
   ],
   priehrada: [
     'Jedným hákom strhni pancier zo žeriava a rozhodni, čo Ema odvezie na druhý breh.',
@@ -540,7 +540,7 @@ const topics = {
   'harbor-shift': '3D logická hra puzzle prístav',
   tideglass: '3D voda puzzle logická hra',
   vetrisko:
-    '3D RPG úlohy dobrodružstvo príbeh inventár crafting adventure combat role playing action quests Otcov signál Father’s Signal zvon bell Mapa návratu A map home krídlo let plachtenie glider flight',
+    '3D RPG úlohy dobrodružstvo príbeh inventár crafting adventure combat role playing action quests Otcov signál Father’s Signal zvon bell Mapa návratu A map home krídlo let plachtenie glider flight Druhé svetlo A second light sklo mlok pec šošovka Ruža Zora glass prism newt lens kiln boss',
   clockwork:
     'switchboard 07 oprava počítača hardvér servis repair workshop 3D blender Three.js BIOS POST NVMe SATA RAM',
   numerion: '3D matematika vzdelávanie škola education hviezdny atlas star atlas',
@@ -1162,7 +1162,7 @@ function Detail({ p, t, en, map, projects, order, demo, onStep, study, onStudy }
     related = projects.find((x) => x.id === p.related);
   const link = p.source || (p.file ? repo + '/blob/main/' + p.file : null);
   return (
-    <main id="detail-main" className="wrap detail">
+    <main id="detail-main" className="wrap detail" tabIndex={-1}>
       <div className="backStrip">
         <ReturnLink order={order} t={t} en={en} />
         {recording && (
@@ -1399,12 +1399,81 @@ export default function Portfolio({ id, en, map, view, picks, seed, watch }) {
     window.addEventListener('scroll', listen, { passive: true });
     return () => window.removeEventListener('scroll', listen);
   }, [en, id, !!playing]);
+  useEffect(() => {
+    if (!menu) return;
+    const mobile = matchMedia('(max-width: 680px)');
+    const collapse = () => {
+      if (!mobile.matches) toggle(false);
+    };
+    mobile.addEventListener('change', collapse);
+    return () => mobile.removeEventListener('change', collapse);
+  }, [menu]);
+  // One set of links. The expanded list belongs immediately after its button
+  // in the keyboard order. Wide screens keep the links before the language switch.
+  const navigation = (
+    <nav
+      id="site-nav"
+      aria-label={t('Hlavná ponuka', 'Main menu')}
+      className={menu ? 'open' : ''}
+    >
+      {[
+        ['uvod', t('Úvod', 'Home')],
+        ['projekty', t('Projekty', 'Projects')],
+        ['screening', t('Videá', 'Videos')],
+        ['gamedev', t('Pre štúdiá', 'For studios')],
+        ['o-mne', t('O mne', 'About')],
+      ].map(([key, title]) => (
+        <a
+          data-active={
+            playing
+              ? key === 'screening'
+              : active === 'projekty' && section === 'gamedev' && !p
+                ? key === 'gamedev'
+                : active === key
+          }
+          key={key}
+          href={
+            key === 'screening'
+              ? filmPath(playing?.id || (p && preferredFilm(p, en)) || 'vetrisko-light', en)
+              : key === 'gamedev'
+                ? cataloguePath(en, 'gamedev')
+                : (p ||
+                  playing ||
+                  order.length ||
+                  (key === 'projekty' && section === 'gamedev')
+                    ? home
+                    : '') +
+                  '#' +
+                  key
+          }
+          onClick={() => toggle(false)}
+        >
+          {title}
+        </a>
+      ))}
+    </nav>
+  );
   return (
     <div lang={en ? 'en' : 'sk'} data-ready={ready ? 'yes' : 'no'}>
-      <a className="skipMain" href={playing ? '#screening' : p ? '#detail-main' : '#projekty'}>
+      <a
+        className="skipMain"
+        href={playing ? '#screening' : p ? '#detail-main' : '#projekty'}
+        onClick={(event) => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          const destination = document.getElementById(event.currentTarget.hash.slice(1));
+          if (!destination) return;
+          // The skip is a focus move within this document. It must not consume
+          // Back, which restores the previously filtered catalogue and card.
+          event.preventDefault();
+          destination.focus({ preventScroll: true });
+          destination.scrollIntoView({ block: 'start', behavior: 'instant' });
+        }}
+      >
         {playing
           ? t('Prejsť na video', 'Skip to video')
-          : t('Preskočiť na projekt', 'Skip to projects')}
+          : p
+            ? t('Preskočiť na projekt', 'Skip to project')
+            : t('Prejsť na projekty', 'Skip to projects')}
       </a>
       <header
         id="uvod"
@@ -1423,47 +1492,7 @@ export default function Portfolio({ id, en, map, view, picks, seed, watch }) {
             <img width="38" height="32" src="/favicon.svg" alt="" />
             Ivan Beneda
           </a>
-          <nav
-            id="site-nav"
-            aria-label={t('Hlavná ponuka', 'Main menu')}
-            className={menu ? 'open' : ''}
-          >
-            {[
-              ['uvod', t('Úvod', 'Home')],
-              ['projekty', t('Projekty', 'Projects')],
-              ['screening', t('Videá', 'Videos')],
-              ['gamedev', t('Pre štúdiá', 'For studios')],
-              ['o-mne', t('O mne', 'About')],
-            ].map(([key, title]) => (
-              <a
-                data-active={
-                  playing
-                    ? key === 'screening'
-                    : active === 'projekty' && section === 'gamedev' && !p
-                      ? key === 'gamedev'
-                      : active === key
-                }
-                key={key}
-                href={
-                  key === 'screening'
-                    ? filmPath(playing?.id || (p && preferredFilm(p, en)) || 'vetrisko', en)
-                    : key === 'gamedev'
-                      ? cataloguePath(en, 'gamedev')
-                      : (p ||
-                        playing ||
-                        order.length ||
-                        (key === 'projekty' && section === 'gamedev')
-                          ? home
-                          : '') +
-                        '#' +
-                        key
-                }
-                onClick={() => toggle(false)}
-              >
-                {title}
-              </a>
-            ))}
-          </nav>
+          {!menu && navigation}
           <div className="row topTools">
             <a
               className="lang"
@@ -1498,11 +1527,16 @@ export default function Portfolio({ id, en, map, view, picks, seed, watch }) {
               aria-expanded={menu}
               aria-label="Menu"
               aria-controls="site-nav"
-              onClick={() => toggle(!menu)}
+              type="button"
+              onClick={(event) => {
+                event.currentTarget.focus({ preventScroll: true });
+                toggle(!menu);
+              }}
             >
               {menu ? <X /> : <Menu />}
             </button>
           </div>
+          {menu && navigation}
         </div>
       </header>
       {playing ? (

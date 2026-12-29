@@ -85,7 +85,7 @@ export function Screening({ programme, cut, onChoose, t, en }) {
     links[n].focus();
   }
   return (
-    <main className="wrap cinema" id="screening">
+    <main className="wrap cinema" id="screening" tabIndex={-1}>
       <section className="cutStage" ref={deck} tabIndex={-1} aria-labelledby="film-title">
         <div className="cutHeader">
           <div>

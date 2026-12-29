@@ -98,7 +98,8 @@ for (const [i, id] of Object.keys(masters).entries()) {
   });
 }
 for (const [id, english, recording = id] of [
-  ['vetrisko', false],
+  ['vetrisko', false, 'vetrisko-light'],
+  ['vetrisko', true, 'vetrisko-light'],
   ['tideglass', false],
   ['sachta', true],
   ['medznik', false],
@@ -109,7 +110,7 @@ for (const [id, english, recording = id] of [
   ['amber-circuit', true, 'amber-endurance'],
 ]) {
   test(
-    recording + ' · smaller copy, rejected original, live switch preserving position',
+    recording + (english ? ' · EN' : ' · SK') + ' · smaller copy, rejected original, live switch preserving position',
     async () => {
       const page = await browser.newPage({
         viewport: english ? { width: 320, height: 680 } : { width: 1280, height: 840 },
@@ -172,7 +173,7 @@ for (const [id, english, recording = id] of [
         await video.evaluate((v) => (v.muted = true));
         await click(frame.locator('.filmStart'));
         await isPlaying();
-        if (id === 'protisvit' || id === 'priehrada' || id === 'medznik') {
+        if (['protisvit', 'priehrada', 'medznik', 'vetrisko'].includes(id)) {
           assert.equal(
             await video.evaluate(
               (v) => [...v.textTracks].find((k) => k.mode === 'showing')?.language,
@@ -181,7 +182,9 @@ for (const [id, english, recording = id] of [
           );
           assert.equal(
             await frame.locator('.routeFilms button[aria-pressed=true]').innerText(),
-            id === 'priehrada' ? 'Posledná pošta' : english ? 'English gameplay' : 'Hra po slovensky',
+            id === 'vetrisko'
+              ? english ? 'A second light' : 'Druhé svetlo'
+              : id === 'priehrada' ? 'Posledná pošta' : english ? 'English gameplay' : 'Hra po slovensky',
           );
           assert.equal(await video.getAttribute('poster'), '/' + recording + '.webp');
           // The player swaps in a blob URL so an Edge client can seek. Check
