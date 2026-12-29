@@ -482,7 +482,7 @@ body:has(.picker[open]) {
     grid-template-columns: 49mm 1fr;
     gap: 5mm;
     align-items: center;
-    min-height: 34mm;
+    min-height: 35.5mm;
     padding: 2.7mm 0;
     break-inside: avoid;
     border-bottom: 1px solid var(--stroke);
@@ -494,7 +494,7 @@ body:has(.picker[open]) {
     border-radius: 1mm;
     print-color-adjust: exact;
   }
-  .folio .gallery .cover > img {
+  .folio .gallery .cover img {
     opacity: 1 !important;
     visibility: visible !important;
   }
@@ -513,18 +513,23 @@ body:has(.picker[open]) {
     letter-spacing: -0.02em;
     color: #142140;
   }
+  .folio .gallery .cardCapture {
+    font: 500 8.5pt/1.3 var(--mono);
+    color: #583f18;
+    margin: 0 0 0.8mm;
+  }
   .folio .gallery .cardCopy p {
     color: #212d3e;
     max-width: none;
     font:
-      500 9pt/1.36 Manrope,
+      500 9.75pt/1.34 Manrope,
       Arial,
       sans-serif;
     margin: 0 0 1.3mm;
   }
   .folio .gallery .tech span {
     color: #3f506b;
-    font: 400 7.7pt/1.2 var(--mono);
+    font: 400 8.2pt/1.22 var(--mono);
     white-space: nowrap;
   }
   .folio .gallery .tech svg {
@@ -534,7 +539,7 @@ body:has(.picker[open]) {
     margin: 2mm 0 0;
     padding: 0;
     font:
-      500 8.4pt/1.45 Manrope,
+      500 9pt/1.4 Manrope,
       Arial,
       sans-serif;
     border: 0;

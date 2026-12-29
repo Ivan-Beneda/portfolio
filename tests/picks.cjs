@@ -85,11 +85,21 @@ test('choose, remove, reorder, edit, open a project, switch language and return'
     await ready(p, '/');
     await p.locator('.pickLaunch').click();
     const d = p.locator('.picker');
+    await d.locator('input').fill('switchboard 07');
+    const capture = d.locator('.pickRows button');
+    assert.equal(await capture.count(), 1);
+    assert.match(await capture.innerText(), /CLOCKWORK[\s\S]*SWITCHBOARD 07/);
+    assert.equal(await capture.locator('img').getAttribute('src'), '/cards/clockwork.webp');
     await d.locator('input').fill('unity');
     await d.getByRole('button', { name: 'Pridať · Numerion', exact: true }).click();
     for (const name of ['Tideglass', 'Frame Lab', 'Snowline 47', 'Harbor Shift', 'Copperwake'])
       await d.getByRole('button', { name: 'Pridať · ' + name, exact: true }).click();
     assert.equal(await d.locator('li').count(), 6);
+    assert.ok(
+      await d
+        .locator('li img')
+        .evaluateAll((imgs) => imgs.every((img) => img.getAttribute('src').startsWith('/cards/'))),
+    );
     if (dir) {
       await fs.mkdir(dir, { recursive: true });
       await p.screenshot({ path: path.join(dir, 'dialog.png') });

@@ -159,6 +159,8 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
     await click('Zavrieť');
     await click('Zapnúť zvuk električky');
     await click('Stlmiť električku');
+    const expectedGroups = [3, 12, 7];
+    const studioCount = expectedGroups.reduce((total, size) => total + size, 0);
     for (const [name, n] of [
       ['Hry', 22],
       ['Aplikácie', 25],
@@ -167,7 +169,7 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
       ['Trnava', 3],
       ['Slovensko', 8],
       ['UCM', 2],
-      ['Vývoj hier', 21],
+      ['Vývoj hier', studioCount],
       ['Všetko', 50],
       ['Výber', 8],
     ]) {
@@ -250,13 +252,16 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
     assert.equal(await page.locator('.project').count(), 3);
     await go('?view=gamedev#projekty');
     assert.equal(await page.title(), 'Vývoj hier · Ivan Beneda');
-    const expectedGroups = [3, 11, 7];
     const groupSize = async () =>
       page
         .locator('.studioGroup')
         .evaluateAll((groups) => groups.map((g) => g.querySelectorAll('.project').length));
     assert.deepEqual(await groupSize(), expectedGroups);
-    assert.equal(await page.locator('.studioGroup .project').count(), 21);
+    assert.equal(await page.locator('.studioGroup .project').count(), studioCount);
+    assert.equal(
+      await page.locator('.studioGroup').nth(1).locator('.project[href*="p=amber-circuit"]').count(),
+      1,
+    );
     assert.equal(await page.locator('.studioGroup .project[href*="p=numerion"]').count(), 1);
     assert.equal(
       await page.locator('.studioGroup').nth(1).locator('.project[href*="p=medznik"]').count(),
@@ -279,7 +284,7 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
     await go('?lang=en&view=gamedev#projekty');
     assert.equal(await page.title(), 'Game development · Ivan Beneda');
     assert.deepEqual(await groupSize(), expectedGroups);
-    await expectText(page.locator('.studioLinks'), 'Inside four games');
+    await expectText(page.locator('.studioLinks'), 'Inside five games');
     assert.equal(await page.locator('.studioLinks a[href="/studio/en/"]').count(), 1);
     await go('?view=unknown');
     assert.equal(await page.locator('.project').count(), 8);

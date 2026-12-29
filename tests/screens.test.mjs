@@ -41,7 +41,7 @@ test('Public gallery captures and thumbnails are in the bilingual manifest', () 
         assert.ok(label.trim().length > 8, id + ' ' + name);
         assert.doesNotMatch(label, /[@<>]|https?:|file:|[a-z]:[\\/]|[\r\n]/i);
       }
-      for (const english of galleryId(id, true) !== id ? [false, true] : [false]) {
+      for (const english of galleryId(id, true, name) !== id ? [false, true] : [false]) {
         const url = screenshotUrl(id, name, english);
         assert.ok(!shots.has(url), url);
         shots.add(url);
@@ -56,7 +56,7 @@ test('Public gallery captures and thumbnails are in the bilingual manifest', () 
     }
     assert.ok(previewBytes < 150000, id + ' oversized preview strip');
   }
-  assert.equal(shots.size, 647);
+  assert.equal(shots.size, 678);
   assert.equal(thumbs.size, shots.size);
   for (const [dir, allowed] of [
     ['screens', shots],

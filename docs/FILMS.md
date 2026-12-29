@@ -6,38 +6,43 @@ The [studio screening](https://ivan-beneda.vezen.chatgpt.site/studio/en/) answer
 
 ## What appears in the studio film
 
-| Start | Game and recorded action | Source recording |
-| --- | --- | --- |
-| 0:00 | Copperwake. Pip banks left towards the second lantern. | [The Whale Trail](../public/copperwake-whale.mp4) |
-| 0:06 | Tideglass. Preview and water all 25 tiles. | [Orchid Court](../public/tideglass.mp4) |
-| 0:12 | Vetrisko. A cut from the village to an encounter in the pass. | [Wind and brass](https://github.com/Ivan-Beneda/portfolio/blob/fe1bc59af9a4045f883b5552b9cb108431a25622/public/vetrisko.mp4) |
-| 0:18 | Snowline 47. The last bridge before Dolinky. | [Dawn](../public/snowline-dawn.mp4) |
-| 0:24 | Šachta. Ride the cart and stop the guard. | [The fourth voice](../public/sachta.mp4) |
-| 0:30 | Priehrada. The escorts shield the core. | [Night Watch](../public/priehrada-night.mp4) |
-| 0:36 | Bellwood. Collect stars and change the light. | [Paper theatre](../public/bellwood.mp4) |
-| 0:40 | Solstice Drift. Break through under an eclipse. | [Meridian](../public/solstice-drift.mp4) |
+The 29 December 2026 edit keeps the 48-second running time. Each chapter pairs an action with its result. The source ranges below give the first included time and the first excluded time in seconds. The [edit list](../scripts/film-plan.cjs) gives every offset, caption and poster time.
 
-These are excerpts of automated gameplay sessions. The editor discards the original game soundtracks. Chapter labels and the progress rule sit below the frame to preserve the HUD. At 44.5 seconds a separately drawn cableway animation replaces the final clip. Neither the closing animation nor the QR is part of a game.
+| Start | Source | Range | On screen |
+| --- | --- | --- | --- |
+| 0:00 | [Copperwake](../public/copperwake-whale.mp4) | 2.6–8.6 | Pip lights a lantern, then leaps left off the main course to reach another. |
+| 0:06 | [Tideglass](../public/tideglass.mp4) | 21.7–27.7 | Two turns bring water to both beacons. The replay shows their order. |
+| 0:12 | [Vetrisko 1.3](../public/vetrisko-light.mp4) | 23.5–29.5 | Ada dodges the red wave and aims the light at the left pane in one continuous shot. |
+| 0:18 | [Snowline 47](../public/snowline-switch.mp4) | 3.4–9.4 | At the red switch the tram turns towards the mill. Unloading two batteries lights its windows. |
+| 0:24 | [Medzník](../public/medznik.mp4) | 14.866667–16.066667 and 17.8–22.6 | Find the target across the lake and compare two bearings on the contour map. |
+| 0:30 | [Priehrada 1.3](../public/priehrada-mail.mp4) | 19–25 | A grappling hook strips the crane's jaw. The patrol fires, takes cover behind a crate and swings away. |
+| 0:36 | [Bellwood](../public/bellwood.mp4) | 13.4–15.5 and 17.4–19.3 | Mila collects stars across two paper stages. |
+| 0:40 | [Amber Circuit 2.1](../public/amber-endurance.mp4) | 26.4–30.9 | The crew fits wet tyres. The driver leaves the box in the A79 with the pit limiter on. |
+| 0:44.5 | Closing illustration | — | A cable car crosses the ridge. The QR opens the studio page. |
+
+The clips show automated sessions in the games. The editor keeps the chapter label, engine and progress line below the gameplay area. The cableway and QR are drawn separately for the film.
+
+Medzník uses a cropped, resampled and rescaled section of [DMR 5.0 © ÚGKK SR](https://www.skgeodesy.sk/geoportal/inspire/udaje-stiahnutie/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The fictional valley adds paths, a lake basin and rock formations. The game also adapts the [Qwantani](https://polyhaven.com/a/qwantani_late_afternoon_puresky) and [Kloofendal](https://polyhaven.com/a/kloofendal_misty_morning_puresky) skies from Poly Haven.
 
 ## The one-minute edit
 
-| Start | Source | Action |
-| --- | --- | --- |
-| 0:00 | [Amber Circuit](../public/amber-circuit.mp4) | Overtake on the opening straight. |
-| 0:06 | [Atlas Forge](../public/atlas-forge.mp4) | Hold a spark for one extra tick and switch to a walk. |
-| 0:12 | [Star Atlas](STAR-ATLAS.md) | Three angle measurements reveal Cygnus. The file is keyed to the Numerion project page. It shows the separate web game. |
-| 0:18 | [Trnky](../public/Trnky.mp4) | A fictional city shift ends with an award of 30 tokens. |
-| 0:24 | [Šachta](../public/sachta.mp4) | Align the lock and raise the cabin. |
-| 0:30 | [Montio simulation](https://github.com/Ivan-Beneda/portfolio/blob/fe1bc59af9a4045f883b5552b9cb108431a25622/public/montio-workflow.mp4) | A sample claim, a review and a simulated payout. |
-| 0:36 | [Výjazd](../public/vyjazd.mp4) | The crew leaves for the underpass. |
-| 0:42 | [Réžia](../public/rezia.mp4) | Four departments confirm and the clock starts. |
-| 0:48 | [Skyweave](../public/skyweave.mp4) | The plane descends from the snowline to a lake. |
-| 0:52 | [Copperwake](../public/copperwake-whale.mp4) | Pip lights the third lantern. |
-| 0:56 | Portfolio | Animated closing credits and link. |
+| Start | Source | Range | On screen |
+| --- | --- | --- | --- |
+| 0:00 | [Amber Circuit](../public/amber-endurance.mp4) | 2.3–8.3 | The cockpit instruments show the A79 moving from third to first. |
+| 0:06 | [Atlas Forge](../public/atlas-forge.mp4) | 6.3–12.3 | Onion skinning reveals the welding motion, followed by a six-frame walk cycle. |
+| 0:12 | [Star Atlas](../public/numerion.mp4) | 10.4–16.4 | Balance two stars against 16 kg. This is the [separate web game](STAR-ATLAS.md) on the Numerion project page. |
+| 0:18 | [Trnky](../public/Trnky.mp4) | 19.5–23.5 and 26.125–28.125 | Fox sows four beds. The completed shift earns 30 tokens. |
+| 0:24 | [Šachta](../public/sachta.mp4) | 8.6–14.6 | Stun the guard and line up the rings to raise the cabin. |
+| 0:30 | [Montio simulation](../public/montio-workflow.mp4) | 0.5–6.5 | Compare a sample receipt with its transcription. The correct entries are MX-1011 and €145. |
+| 0:36 | [Výjazd 1.1](../public/vyjazd.mp4) | 11.9–17.9 | Raising the driving allowance from 60 to 76 minutes fits a fourth call into the shift. |
+| 0:42 | [Réžia](../public/rezia.mp4) | 5.4–11.4 | Four teams signal readiness. GO starts the 2:30 countdown. |
+| 0:48 | [Skyweave](../public/skyweave.mp4) | 12.6–16.6 | The mail drops by parachute into the centre of the target. |
+| 0:52 | [Copperwake](../public/copperwake-whale.mp4) | 10.1–14.1 | Pip lights the third lantern and lifts off towards the lighthouse. |
+| 0:56 | Closing illustration | — | The QR opens the portfolio. |
 
-The browser sessions use only sample data, with no real customers, children, payments or registration codes. The application recordings are silent. Their caption tracks describe state changes. The longer films use a new instrumental score generated with Sound, edited to 48 and 60 seconds. The titles, final illustration, gameplay, tools and production code were developed with AI assistance. Historical project credits remain on the respective project pages.
+The application recordings use fictional data. They show no personal details, real payments or registration codes. Each film keeps its original instrumental score generated with OpenAI Sound. The editor copies the mixed AAC track from the previous release unchanged and omits the individual recordings' audio. The project excludes the source WAV and generation metadata. AI assisted with the games, tools, capture, editing and illustration. Credits for each project remain on its own page.
 
-The two edits use the [source set at the screening release](https://github.com/Ivan-Beneda/portfolio/tree/fe1bc59af9a4045f883b5552b9cb108431a25622/public). For a frame-accurate rebuild point `REEL_INPUT` at that revision’s public directory. The longer in-game recording on the [Vetrisko project](https://ivan-beneda.vezen.chatgpt.site/?watch=vetrisko&lang=en) was updated for [1.1.0](https://github.com/Ivan-Beneda/portfolio/blob/f04b8c92bb1c1271cb536dd517a2699871fa376f/public/vetrisko.mp4) and again for [1.2.0](../public/vetrisko.mp4), after the studio edit. The demonstration in that edit comes from 1.0.0. The [expanded Montio recording](../public/montio-workflow.mp4) follows the receipt checks added after this edit.
+The [previous edit notes](https://github.com/Ivan-Beneda/portfolio/blob/8107339baaa05f0d435595c509d4b29e6c85a95b/docs/FILMS.md) preserve the earlier chapter list and source links, including the original Vetrisko encounter and Montio workflow. All sixteen full-length input recordings for this edit are in the [recording set](https://github.com/Ivan-Beneda/portfolio/tree/1015ff3b12a619fca9a63930575358a3ecaaabba/public), including [Medzník](https://github.com/Ivan-Beneda/portfolio/blob/f540464e8bbb18406eb6cdbb8712a59757d0a510/public/medznik.mp4) and [Vetrisko 1.3](https://github.com/Ivan-Beneda/portfolio/blob/1015ff3b12a619fca9a63930575358a3ecaaabba/public/vetrisko-light.mp4). The Vetrisko source has 1,162 frames at 1440 × 810. Its SHA-256 is `d574aaf31f7e1986d178ea1440a0ddb5cda9c2f544f9f3126da13e0ef743dda5`. The editor takes frames 705 through 884, counting from zero.
 
 The [Kurzovňa day-map recording](https://ivan-beneda.vezen.chatgpt.site/?watch=kurzovna&lang=en) is a silent 28-second UI session. Prices are historical. The [live browser test](../tests/day-map.cjs) verifies that the six-hour window on a 390 px phone and the full 24-hour desktop view both export 192 hourly slots.
 
@@ -47,9 +52,9 @@ Nine project-card clips were re-encoded as silent H.264 loops at their original 
 
 1. Serve the production build on loopback with the local migrations applied. Run `node --test tests/reels.cjs` and `node tests/studio.cjs`. Set `PORT=8793` for the screening test if that is the server port. The catalogue test checks all ten chapter links and both caption tracks at 320, 390, 844 and 1440 CSS pixels. Use `CHANNEL=msedge` with an installed Edge browser. A simulated touch viewport does not establish physical-device support.
 2. Run `node scripts/record-workflows.cjs NEW_FOLDER` against the local production server on port 8793 to capture fresh workflow sessions in Edge. The tool refuses nonlocal HTTP requests. It uses ordinary controls, logs their timing and reads state from the interface. Atlas Forge uses a 30 Hz browser clock. For the server-backed demos a wall clock and 12 Hz capture avoid accelerating the browser relative to the server. Export the sequential JPEGs with the frame rate in each capture log, convert to 30 fps and discard audio. Keep captures and working files outside version control.
-3. For an optional recut use FFmpeg with libx264, Node 24, and the optional package `@napi-rs/canvas` 1.2.1. From this repository, run `node scripts/film-edit.cjs studio NEW_FOLDER SCORE.wav` or change `studio` to `portfolio`. Supply a 60-second WAV you have permission to use. The original source WAV and generation metadata are excluded from this repository. The films use [Manrope and IBM Plex Mono](../public/fonts) under their included OFL terms, the portfolio mark, and [uqr](../public/play/minitrnava-lab/uqr-LICENSE.txt) for the public URLs. Each render goes into an empty output folder. The optional fourth argument `proof` renders only the titles and closing artwork.
-4. To inspect the two render folders, install optional `jsqr` and run `node scripts/inspect-films.cjs STUDIO_FOLDER PORTFOLIO_FOLDER`. It locates chapter changes from consecutive pictures and decodes each QR at several sizes. The reviewed versions passed at widths from 320 to 1280 pixels. This check uses decoded video frames, not a physical camera.
-5. The screening page is bilingual HTML built by [studio.mjs](../scripts/studio.mjs). Both language pages and their caption tracks share the same edit points. The mobile cut uses the same 1,440 frames as the main cut. The offline archive embeds both caption tracks so they can be opened from disk.
+3. For an optional recut use Node 24, FFmpeg with libx264, FFprobe, `@napi-rs/canvas` 1.2.1, `sharp` and `jsqr`. Set `REEL_INPUT` to the full public source directory described above. An optional `REEL_APPS` folder can supply updated source MP4 files by the same names. The editor uses [Manrope and IBM Plex Mono](../public/fonts) under their included OFL terms, the portfolio mark and [uqr](../public/play/minitrnava-lab/uqr-LICENSE.txt). Use a local copy of the `8107339` public directory for `PRIOR_PUBLIC` including `studio/ivan-beneda-games.mp4`, `studio/compact.mp4` and `showreel.mp4`. The editor checks the previous films by SHA-256 before copying their scores. Run `node scripts/film-edit.cjs studio STUDIO_OUT PRIOR_PUBLIC` and `node scripts/film-edit.cjs portfolio PORTFOLIO_OUT PRIOR_PUBLIC` with two separate empty output folders. Append `proof` to draw only the chapter strips and closing illustration.
+4. Set `FILM_PRIOR_PUBLIC` to the same previous release folder and run `node scripts/inspect-films.cjs STUDIO_OUT PORTFOLIO_OUT`. This checks keyframes, actual changes to the chapter strips, frame counts, MP4 layout, audio and QR contents. The compact and full studio cuts share 1,440 frames. The portfolio cut has 1,800. Audio is compared both as AAC and as decoded PCM. The QR tests read decoded frames at widths from 320 to 1280 pixels. Physical cameras may behave differently.
+5. In a fresh `NEW_PUBLIC` folder, place `showreel.mp4` at the root and both studio MP4 files under `studio/`. Generate the two caption pairs with `node scripts/film-plan.cjs NEW_PUBLIC`, the two screening pages with `node scripts/studio.mjs NEW_PUBLIC/studio NEW_PUBLIC/studio` and the poster frames and previews with `node scripts/film-stills.cjs NEW_PUBLIC NEW_PUBLIC`. Retain the existing styles, player, fonts and linked project files. After integrating the files into the catalogue run `node --test tests/film-plan.test.cjs tests/studio.test.mjs`. The screening archive embeds both caption languages for local playback.
 
 ## Watch a project without starting its engine
 
@@ -59,9 +64,20 @@ The language switch keeps the take. Both caption files are available and the pag
 
 The implementation follows [W3C guidance on media player controls](https://www.w3.org/WAI/media/av/player/) and [web.dev on video loading](https://web.dev/articles/lazy-loading-video). We checked [reflow at 320 CSS pixels](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) and the [size and spacing of interactive targets](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html). Those checks and automated scans do not replace testing with a physical phone or assistive technology.
 
+### Before the first click
+
+The [card player](../app/Lab.jsx) waits for 280 ms of hover or 420 ms of keyboard focus. Leaving the link cancels the pending preview. The player respects reduced motion, reduced data when the browser exposes that setting and the device's ability to hover. The [project selector](../lib/collection-media.js) keeps Protisvit and Šachta still. Those two films carry a warning about flashes before playback. No flash-frequency certification is implied. See the [W3C explanation of flash thresholds](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html).
+
+When a project has localized stills, the English card stays still unless an English preview is available. The [Medzník loop](../public/medznik-en-loop.mp4) comes from its English route. The two five-second H.264 loops below have no audio. The interface comes from the game.
+
+| English preview | Source in the running game | Output |
+| --- | --- | --- |
+| [Priehrada](../public/priehrada-en-loop.mp4) | [The Last Mailboat replay](https://github.com/Ivan-Beneda/priehrada/blob/v1.3.0/Game/tests/post_replay.gd) in Godot 4.7.2, `--en --quiet`, ticks 4539 through 4837 at intervals of two | 150 frames at 960 × 540 and 30 fps |
+| [Copperwake](../public/copperwake-en-loop.mp4) | [English Unreal recording](../public/copperwake-all.mp4), frames 145 to 294 counting from zero at 30 fps, resampled with the FFmpeg fps filter and Lanczos scaling | 120 frames at 640 × 360 and 24 fps |
+
 ### Catalogue images
 
-The title cards use a smaller WebP made from the corresponding capture. Large high-density displays can request the original. The detail gallery is unchanged. The introductory landscape still loads first. This applies [responsive image selection](https://web.dev/articles/serve-responsive-images) and [browser lazy loading](https://web.dev/articles/browser-level-image-lazy-loading). Run the following after any cover change with Node 24 and sharp 0.35.4 available.
+The title cards use a smaller WebP made from the corresponding capture. Large high-density displays can request the original. The detail gallery is unchanged. The introductory landscape still loads first. This applies [responsive image selection](https://web.dev/articles/serve-responsive-images) and [browser lazy loading](https://web.dev/articles/browser-level-image-lazy-loading). Run the following after any cover change with Node 24 and sharp 0.35.4 available. The verification pass compares 50 main covers and eleven additional English versions with their source images. Append `--english` to restrict either command to the additional versions.
 
 ```sh
 node scripts/catalogue-cards.cjs --write
@@ -132,7 +148,7 @@ The [edit](https://github.com/Ivan-Beneda/vetrisko/blob/v1.3.0/Checks/Footage.py
 
 [The Last Mailboat](https://ivan-beneda.vezen.chatgpt.site/?watch=priehrada-mail&lang=en) follows the patrol from the mail depot to the upper lake. The 38-second edit contains the choice at the lift, the fight against the crane and one of the two endings. Both the [1080p recording](../public/priehrada-mail.mp4) and its [540p edition](../public/editions/priehrada-mail.mp4) run at 30 fps with in-game sound. [Capture notes](https://github.com/Ivan-Beneda/priehrada/blob/main/docs/MEDIA.md) cover scripted input in Godot and the separate SK and EN tracks. The old links for [day patrol](https://ivan-beneda.vezen.chatgpt.site/?watch=priehrada) and [Night Watch](https://ivan-beneda.vezen.chatgpt.site/?watch=priehrada-night) still open those recordings.
 
-[The shift planner](https://ivan-beneda.vezen.chatgpt.site/?watch=vyjazd&lang=en) is a silent 36.6-second recording from Výjazd 1.1 at 1280 × 720, 30 fps. The dispatcher compares four jobs against three and increases the driving cap to 76 minutes. The resulting stock hold is visible at the end. [Reproduce the example](https://github.com/Ivan-Beneda/vyjazd/blob/v1.1.0/docs/PLANNER.md) in the fictional Javorov shift. The older 60-second showreel uses the [original single-job sequence](https://github.com/Ivan-Beneda/portfolio/blob/da8827db55c87612d0695cfed52c9b70bdfc8f74/public/vyjazd.mp4).
+[The shift planner](https://ivan-beneda.vezen.chatgpt.site/?watch=vyjazd&lang=en) is a silent 36.6-second recording from Výjazd 1.1 at 1280 × 720, 30 fps. The dispatcher compares four jobs against three and increases the driving cap to 76 minutes. The resulting stock hold is visible at the end. [Reproduce the example](https://github.com/Ivan-Beneda/vyjazd/blob/v1.1.0/docs/PLANNER.md) in the fictional Javorov shift. The [previous edit](https://github.com/Ivan-Beneda/portfolio/blob/8107339baaa05f0d435595c509d4b29e6c85a95b/public/showreel.mp4) used the [original single-job sequence](https://github.com/Ivan-Beneda/portfolio/blob/da8827db55c87612d0695cfed52c9b70bdfc8f74/public/vyjazd.mp4). At 0:36 the new edit shows the change in driving allowance and the extra call.
 
 ## A study group finds a spare day
 

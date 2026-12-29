@@ -35,12 +35,14 @@ import { loanLink, loanSnapshot } from '../lib/examples.js';
 import { fold as foldText, parsePicks, pickPath } from '../lib/picks.js';
 import { PickButton, Folio } from './Picks.jsx';
 import { Lab, WindowsRelease, Footage, CoverFilm } from './Lab.jsx';
+import { FirstSteps } from './FirstSteps.jsx';
 import FrameLab from './FrameLab.jsx';
 import { Film } from './Film.jsx';
 import { Screening } from './Screening.jsx';
 import {
   artwork,
   cardPath,
+  previewClip,
   preferredFilm,
   filmPath,
   programme,
@@ -92,6 +94,7 @@ const studioSections = [
       'priehrada',
       'tideglass',
       'harbor-shift',
+      'amber-circuit',
       'solstice-drift',
       'bellwood',
     ],
@@ -146,6 +149,7 @@ function CitySheet({ id, en, t }) {
 }
 
 function Reel({ t, town = false, en = false }) {
+  const [opened, activate] = useState(false);
   const film = town ? '/Trnky.mp4' : '/showreel.mp4',
     label = town ? 'town-heading' : 'reel-heading';
   const box = useRef(null),
@@ -156,6 +160,7 @@ function Reel({ t, town = false, en = false }) {
   }
   function open() {
     window.dispatchEvent(new Event('play-reel'));
+    activate(true);
     box.current.showModal();
     seek(0);
   }
@@ -194,36 +199,37 @@ function Reel({ t, town = false, en = false }) {
             controller={controller}
             t={t}
             src={film}
-            poster={town ? '/Trnky-poster.webp' : '/showreel.webp'}
+            poster={opened ? (town ? '/Trnky-poster.webp' : '/showreel.webp') : undefined}
             label={
               town
                 ? t('Ukážka hry Trnky', 'Trnky walkthrough')
                 : t('Ukážky hier a nástrojov', 'Games and tools showcase')
             }
           >
-            {town ? (
-              <>
-                <track
-                  kind="subtitles"
-                  srcLang="en"
-                  label="English"
-                  src="/Trnky-en.vtt"
-                  default={en}
-                />
-                <track kind="subtitles" srcLang="sk" label="Slovenčina" src="/Trnky-sk.vtt" />
-              </>
-            ) : (
-              <>
-                <track kind="captions" srcLang="sk" label="Slovenčina" src="/showreel.sk.vtt" />
-                <track
-                  kind="captions"
-                  srcLang="en"
-                  label="English"
-                  src="/showreel.en.vtt"
-                  default={en}
-                />
-              </>
-            )}
+            {opened &&
+              (town ? (
+                <>
+                  <track
+                    kind="subtitles"
+                    srcLang="en"
+                    label="English"
+                    src="/Trnky-en.vtt"
+                    default={en}
+                  />
+                  <track kind="subtitles" srcLang="sk" label="Slovenčina" src="/Trnky-sk.vtt" />
+                </>
+              ) : (
+                <>
+                  <track kind="captions" srcLang="sk" label="Slovenčina" src="/showreel.sk.vtt" />
+                  <track
+                    kind="captions"
+                    srcLang="en"
+                    label="English"
+                    src="/showreel.en.vtt"
+                    default={en}
+                  />
+                </>
+              ))}
           </Film>
           <details>
             <summary>{t('Kapitoly a obsah videa', 'Chapters and video description')}</summary>
@@ -372,7 +378,9 @@ function Card({ p, t, en, eager, selected, order = [] }) {
         ? Globe
         : Images;
   const desc = selected && labels[p.id] ? t(...labels[p.id]) : p.desc;
-  const src = cardPath(p);
+  const src = cardPath(p, en);
+  const large = artwork(p, en);
+  const clip = previewClip(p, en);
   return (
     <a
       className="project"
@@ -381,8 +389,8 @@ function Card({ p, t, en, eager, selected, order = [] }) {
     >
       <div className={'cover thumb-' + p.id}>
         <picture>
-          {src !== artwork(p) && (
-            <source media="(min-width: 1080px) and (min-resolution: 1.5dppx)" srcSet={artwork(p)} />
+          {src !== large && (
+            <source media="(min-width: 1080px) and (min-resolution: 1.5dppx)" srcSet={large} />
           )}
           <img
             src={src}
@@ -394,8 +402,7 @@ function Card({ p, t, en, eager, selected, order = [] }) {
             fetchPriority={eager ? 'auto' : 'low'}
           />
         </picture>
-        {p.video && <CoverFilm key={p.clip || p.video} p={p} />}
-        {p.id === 'minitrnava-lab' && <CoverFilm p={p} source="/minitrnava-lab-loop.mp4" />}
+        {clip && <CoverFilm key={clip} p={p} source={clip} />}
       </div>
       <div className="cardCopy">
         <div className="cardLabel">
@@ -405,6 +412,11 @@ function Card({ p, t, en, eager, selected, order = [] }) {
             {title}
           </span>
         </div>
+        {p.companion && (
+          <span className="cardCapture">
+            {t('Na zábere', 'On screen')} · {p.companion.title}
+          </span>
+        )}
         <p id={'summary-' + p.id}>{desc}</p>
         <div className="tech">
           {p.download && (
@@ -581,6 +593,125 @@ const topics = {
   frame:
     'profiling benchmark fps nanite gpu perfetto csv presentmon protisvit medzník medznik frame pacing čas snímky merania game thread',
 };
+function StudioEntry({ en, t, games }) {
+  const links = [
+    ['Portfolio', t('Prehľad hier', 'Game portfolio')],
+    ['Game-Dev', t('Ako fungujú hry', 'Inside five games')],
+  ];
+  return (
+    <div className="studioLinks">
+      <div className="studioFeature">
+        <a className="studioPlay" href={en ? '/studio/en/' : '/studio/'}>
+          <img alt="" width="1200" height="675" src="/studio/poster.webp" fetchPriority="high" />
+          <span>
+            <Play fill="currentColor" aria-hidden="true" />
+            <strong>Ivan Beneda</strong>
+            <span>{t('8 hier · 48 s', '8 games · 48s')}</span>
+            <span className="sr">{t('Otvoriť zostrih', 'Open game reel')}</span>
+          </span>
+        </a>
+        <div className="studioNotes">
+          {games.map((p) => {
+            const field = p.id === 'medznik';
+            const film = preferredFilm(p, en);
+            return (
+              <article key={p.id} aria-labelledby={'sample-' + p.id}>
+                <header>
+                  <h4 id={'sample-' + p.id}>
+                    <a href={route(p.id, en)} data-sample={p.id}>
+                      {p.title}
+                    </a>
+                  </h4>
+                  <span>{p.tech.slice(0, 2).join(' · ')}</span>
+                </header>
+                <p>
+                  {field
+                    ? t(
+                        'Z dvoch meraní urči na mape polohu strateného bodu.',
+                        'Take two bearings and plot a missing survey marker.',
+                      )
+                    : t(
+                        'Nasmeruj lúč v peci a rozhodni, ktorej sestre dáš šošovku.',
+                        'Steer a beam in the kiln and choose which sister gets the lens.',
+                      )}
+                </p>
+                <div className="sampleLinks">
+                  <a
+                    className="sampleBuild"
+                    href={field ? p.download : route(p.id, en)}
+                    data-sample={field ? undefined : p.id + '-play'}
+                    target={field ? '_blank' : undefined}
+                    rel={field ? 'noreferrer' : undefined}
+                  >
+                    {field ? <MonitorDown aria-hidden="true" /> : <Gamepad2 aria-hidden="true" />}
+                    {field
+                      ? t('Windows na GitHube', 'Windows on GitHub')
+                      : t('Hrať na webe', 'Play in browser')}
+                  </a>
+                  <a
+                    href={filmPath(film, en)}
+                    aria-label={
+                      p.title + ' · ' + t('Video', 'Video') + ' · ' + duration[film] + t(' s', 's')
+                    }
+                  >
+                    <CirclePlay aria-hidden="true" />
+                    {duration[film]}
+                    {t(' s', 's')}
+                  </a>
+                  <a
+                    href={p.source}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={p.title + ' · ' + t('Zdrojový kód', 'Source code')}
+                  >
+                    <CodeXml aria-hidden="true" />
+                    {t('Kód', 'Code')}
+                  </a>
+                </div>
+              </article>
+            );
+          })}
+          <a
+            data-sample="frame"
+            href={route('frame', en) + '&study=medznik'}
+            className="sampleStudy"
+          >
+            <strong>Frame Lab</strong>
+            <span>{t('Medzník pri dvoch rozlíšeniach', 'Medzník at two resolutions')}</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+      <div className="studioAppendix">
+        <p>
+          {t(
+            'Medzník, Vetrisko a zostrih vznikli s pomocou AI.',
+            'Medzník, Vetrisko and the reel were made with AI assistance.',
+          )}
+        </p>
+        <div className="sampleLinks">
+          <a href="#modely">
+            <Box aria-hidden="true" />
+            {t('3D modely', '3D models')}
+          </a>
+          {links.map(([file, label]) => (
+            <a
+              key={file}
+              target="_blank"
+              rel="noopener noreferrer"
+              type="application/pdf"
+              href={'/Ivan-Beneda-' + file + (en ? '-en.pdf' : '-sk.pdf')}
+            >
+              <FileText aria-hidden="true" />
+              {label} · PDF
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ProjectsGallery({ projects, t, en, view, setView }) {
   const [query, search] = useState(''),
     [looking, look] = useState(false),
@@ -663,11 +794,16 @@ function ProjectsGallery({ projects, t, en, view, setView }) {
       look(!!back.term);
     }
     const id = projects.find((p) => p.id === back.id)?.id;
+    const sample = ['frame', 'medznik', 'vetrisko', 'vetrisko-play'].includes(back.sample)
+      ? back.sample
+      : '';
     const { galleryReturn, ...rest } = history.state;
     history.replaceState(rest, '');
-    if (!id) return;
+    if (!id && !sample) return;
     const timer = setTimeout(() => {
-      const card = head.current?.querySelector('[data-slug="' + id + '"]');
+      const card = head.current?.querySelector(
+        sample ? '[data-sample="' + sample + '"]' : '[data-slug="' + id + '"]',
+      );
       if (!card) return;
       card.focus({ preventScroll: true });
       card.scrollIntoView({ block: 'center', behavior: 'instant' });
@@ -710,10 +846,13 @@ function ProjectsGallery({ projects, t, en, view, setView }) {
       aria-labelledby="galleryTitle"
       ref={head}
       onClickCapture={(e) => {
-        const link = e.target.closest('a.project');
+        const link = e.target.closest('a.project, a[data-sample]');
         if (!link || e.ctrlKey || e.shiftKey || e.metaKey || e.altKey) return;
         history.replaceState(
-          { ...history.state, galleryReturn: { term: query, id: link.dataset.slug } },
+          {
+            ...history.state,
+            galleryReturn: { term: query, id: link.dataset.slug, sample: link.dataset.sample },
+          },
           '',
         );
       }}
@@ -779,6 +918,7 @@ function ProjectsGallery({ projects, t, en, view, setView }) {
           >
             {looking ? <X /> : <Search />}
             <span>{looking ? t('Zavrieť', 'Close') : t('Hľadať', 'Search')}</span>
+            {!looking && <kbd aria-hidden="true">/</kbd>}
           </button>
         </div>
       </div>
@@ -916,42 +1056,7 @@ function ProjectsGallery({ projects, t, en, view, setView }) {
       )}
       {view === 'gamedev' && !q ? (
         <>
-          <div className="townLinks studioLinks">
-            <p>
-              {t(
-                'V Numerione hráč objavuje ostrovy a rieši úlohy. Frame Lab porovná čas GPU s trvaním celej snímky. Nové prototypy a nástroje vznikli s pomocou AI.',
-                'Explore islands and solve puzzles in Numerion. In Frame Lab, compare GPU time with total frame time. The new prototypes and tools were built with AI assistance.',
-              )}
-            </p>
-            <div className="row">
-              <a className="secondary" href={en ? '/studio/en/' : '/studio/'}>
-                <CirclePlay aria-hidden="true" />
-                {t('8 hier · 48 s', '8 games · 48s')}
-              </a>
-              <a className="secondary" href="#modely">
-                <Box aria-hidden="true" />
-                {t('3D modely', '3D models')}
-              </a>
-              <a
-                className="secondary"
-                target="_blank"
-                rel="noopener noreferrer"
-                type="application/pdf"
-                href={en ? '/Ivan-Beneda-Portfolio-en.pdf' : '/Ivan-Beneda-Portfolio-sk.pdf'}
-              >
-                <FileText /> {t('Prehľad hier', 'Game portfolio')} · PDF
-              </a>
-              <a
-                className="secondary"
-                target="_blank"
-                rel="noopener noreferrer"
-                type="application/pdf"
-                href={en ? '/Ivan-Beneda-Game-Dev-en.pdf' : '/Ivan-Beneda-Game-Dev-sk.pdf'}
-              >
-                <FileText /> {t('Ako fungujú hry', 'Inside four games')} · PDF
-              </a>
-            </div>
-          </div>
+          <StudioEntry en={en} t={t} games={chosen(['medznik', 'vetrisko'])} />
           {studioSections.map((section, i) => (
             <div className="studioGroup" key={section.list[0]}>
               <div className="toolsHeading">
@@ -1214,6 +1319,7 @@ function Detail({ p, t, en, map, projects, order, demo, onStep, study, onStudy }
           )}
         </div>
       </div>
+      {!p.embed && p.type === 1 && <FirstSteps p={p} t={t} en={en} />}
       {p.embed ? (
         <Lab key={p.id + en} p={p} t={t} en={en} />
       ) : p.video && !Component && !p.companion ? (

@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { Share } from './ui.jsx';
+import { cardPath } from '../lib/collection-media.js';
 import { fold, limit, pickPath, shiftPick } from '../lib/picks.js';
 
 function Picker({ projects, initial, t, en, close }) {
@@ -25,7 +26,9 @@ function Picker({ projects, initial, t, en, close }) {
     (p) =>
       !picked.includes(p.id) &&
       terms.every((term) =>
-        fold([p.title, p.desc, p.id, ...p.tech, p.size ? 'Windows' : ''].join(' ')).includes(term),
+        fold(
+          [p.title, p.companion?.title, p.desc, p.id, ...p.tech, p.size ? 'Windows' : ''].join(' '),
+        ).includes(term),
       ),
   );
   useEffect(() => {
@@ -80,7 +83,7 @@ function Picker({ projects, initial, t, en, close }) {
             {items.map((p, i) => (
               <li key={p.id} data-pick-index={i} tabIndex={-1}>
                 <span className="pickIndex">{i + 1}.</span>
-                <img src={'/' + p.id + '.webp'} alt="" width="58" height="33" />
+                <img src={cardPath(p, en)} alt="" width="58" height="33" />
                 <strong>{p.title}</strong>
                 <button
                   disabled={i === 0}
@@ -134,6 +137,7 @@ function Picker({ projects, initial, t, en, close }) {
               <button
                 key={p.id}
                 aria-label={t('Pridať', 'Add') + ' · ' + p.title}
+                aria-describedby={p.companion ? 'pick-view-' + p.id : undefined}
                 onClick={() => {
                   choose([...picked, p.id]);
                   find('');
@@ -145,9 +149,14 @@ function Picker({ projects, initial, t, en, close }) {
                   box.current.querySelector('.pickRows').scrollTop = 0;
                 }}
               >
-                <img src={'/' + p.id + '.webp'} width="68" height="40" alt="" loading="lazy" />
+                <img src={cardPath(p, en)} width="68" height="40" alt="" loading="lazy" />
                 <span>
                   <strong>{p.title}</strong>
+                  {p.companion && (
+                    <small id={'pick-view-' + p.id}>
+                      {t('Na zábere', 'On screen')} · {p.companion.title}
+                    </small>
+                  )}
                   <small>{p.tech.slice(0, 3).join(' · ')}</small>
                 </span>
                 <Plus />
@@ -277,8 +286,8 @@ export function Folio({ t, en, order, projects, children }) {
       <div className="gallery">{children}</div>
       <p className="sheetNote">
         {t(
-          'Nové prototypy vznikli s pomocou AI. Informácie o pôvode ukážok, použitých dátach a zostaveniach nájdeš pri jednotlivých projektoch.',
-          'New prototypes were built with AI assistance. Open each project for its background, data sources and builds.',
+          'Portfólio vzniklo s podporou AI. Odkazy vedú k ukážkam, zdrojom a poznámkam o vývoji jednotlivých projektov.',
+          'This portfolio was developed with AI assistance. Follow the links for demos, sources and development notes.',
         )}
       </p>
     </main>

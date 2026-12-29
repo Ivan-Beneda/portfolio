@@ -1,5 +1,6 @@
 // Resize actual project captures for the listings. Original gallery files are always read-only.
 // node scripts/catalogue-cards.cjs --write     or    node scripts/catalogue-cards.cjs
+// --english restricts both verification and writes to the extra English covers.
 // Run with Node 24 and sharp. Pass a root path as CATALOGUE_ROOT for an isolated release check.
 const path = require('node:path');
 const assert = require('node:assert/strict');
@@ -24,15 +25,20 @@ async function main() {
     optimized = 0,
     changed = 0;
   if (build) await fs.mkdir(path.join(base, 'cards'), { recursive: true });
+  const jobs = [];
   for (const project of catalogue) {
-    const id = project.id;
+    if (!process.argv.includes('--english')) jobs.push([project, false]);
+    if (cardPath(project, true) !== cardPath(project)) jobs.push([project, true]);
+  }
+  for (const [project, en] of jobs) {
+    const id = project.id + (en ? '-en' : '');
     assert(/^[a-z0-9-]+$/.test(id) && !ids.has(id));
     ids.add(id);
-    const file = artwork(project);
+    const file = artwork(project, en);
     assert(/^\/(?:screens\/[a-z0-9-]+\/)?[a-z0-9-]+\.webp$/.test(file));
     const input = await fs.readFile(path.join(base, file));
     original += input.length;
-    const target = cardPath(project);
+    const target = cardPath(project, en);
     if (target === file) {
       optimized += input.length;
       continue;
@@ -40,13 +46,13 @@ async function main() {
     assert.equal(target, '/cards/' + id + '.webp');
     const dest = path.join(base, target);
     const prev = await read(dest);
-    const first = id === 'vetrisko' || id === 'sachta' || id === 'medznik';
+    const first = ['vetrisko', 'sachta', 'medznik'].includes(project.id);
     const width = first ? 768 : 600;
     const pic = sharp(input);
     const meta = await pic.metadata();
     const out = await pic
       .resize({ width, withoutEnlargement: true })
-      .webp({ quality: first ? 88 : 82, effort: 6, smartSubsample: true })
+      .webp({ quality: first ? 88 : en ? 85 : 82, effort: 6, smartSubsample: true })
       .toBuffer();
     if (!prev?.equals(out)) {
       if (!build) throw Error('Refresh ' + target);
@@ -61,7 +67,7 @@ async function main() {
     assert(Math.abs(probe.height - (meta.height * probe.width) / meta.width) < 1);
     optimized += test.length;
   }
-  console.log({ projects: ids.size, changed, original, optimized, sharp: sharp.versions.sharp });
+  console.log({ covers: ids.size, changed, original, optimized, sharp: sharp.versions.sharp });
 }
 main().catch((e) => {
   console.error(e);

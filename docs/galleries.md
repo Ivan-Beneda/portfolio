@@ -39,7 +39,7 @@ A desktop thumbnail strip gives direct access to every image. Smaller screens re
 
 ### The image archive
 
-The first three full-size images of every project and all thumbnails travel with the website. For 177 other full-size views the [build](../vite.config.ts) verifies the byte length and SHA-256 digest before leaving the file out of the deployment. Every original also remains in this repository. Together those 177 images account for 35,145,534 bytes before packaging.
+The first three full-size images of every project and all thumbnails travel with the website. For 173 other full-size views the [build](../vite.config.ts) verifies the byte length and SHA-256 digest before leaving the file out of the deployment. Every original also remains in this repository. Together those 173 images account for 34,410,538 bytes before packaging.
 
 The [Worker](../worker/gallery.js) accepts exact image paths from a [list pinned to one commit](../lib/mirrored-captures.js). It fetches the image without forwarding the viewer’s query, cookies or headers, rejects redirects and checks the length and digest again before serving WebP. The viewer can display the local thumbnail while waiting or after an error. Replacing a listed image requires a new verified entry or a return to the local build.
 
@@ -47,7 +47,11 @@ The [archive checks](../tests/gallery-mirror.test.mjs) cover damaged data, a fai
 
 ### Localized screens
 
-The gallery uses the same keys in both languages. Amber Circuit, Dvorná, Dielňa, Kolobeh, Loop Deck, Medzník, Pathsmith, Protisvit and Výjazd have separate sets of real captures. The viewer appends `-en` to the project folder for those English images. [Checks](../tests/field-work.cjs) open each workshop and studio frame through the catalogue in both languages. Descriptive captions follow the visitor's language even when the underlying capture is shared.
+The gallery uses the same keys in both languages. Amber Circuit, Copperwake, Dvorná, Dielňa, Kolobeh, Loop Deck, Medzník, Pathsmith, Priehrada, Protisvit and Výjazd have separate English captures. The viewer normally appends `-en` to the project folder. Cover images can also live at the root. [Checks](../tests/field-work.cjs) open each workshop and studio frame through the catalogue in both languages. Descriptive captions follow the visitor's language even when the underlying capture is shared.
+
+[Priehrada](https://ivan-beneda.vezen.chatgpt.site/?p=priehrada&lang=en) has 22 views per language. The English set comes from [Godot 4.7.2 running version 1.3.0](https://github.com/Ivan-Beneda/priehrada/tree/v1.3.0). On 29 December 2026 four images with English controls in the Slovak sequence were replaced with captures from the Slovak run. Those four full-size views are now served locally. The winch, anchor line, crane and postal stamp are distinct stages in the route.
+
+[Copperwake](https://ivan-beneda.vezen.chatgpt.site/?p=copperwake&lang=en) has eleven views per language from the [Unreal 5.9 Windows build](https://github.com/Ivan-Beneda/copperwake/tree/v1.2.0). The ring flight and helmet close-up have no text and use the same file. The other nine English images show the same stops as the Slovak sequence, with the game's own English interface. The player reached the stops in separate runs, so the flight counters need not match.
 
 [Amber Circuit](https://ivan-beneda.vezen.chatgpt.site/?p=amber-circuit&lang=en) opens inside the A79. The next images show the 79 gate and the crew at work. Compare the 12-litre order on the pit wall with the completed service, then inspect the same bay on the overhead map. All 19 images have separate English and Slovak captures. [Browser checks](../tests/night-six.cjs) open each image, enlarge the pit stop, return to the garage and start a race.
 

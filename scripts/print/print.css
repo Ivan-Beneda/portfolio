@@ -1,0 +1,672 @@
+/* A printable A4 spread. The web preview uses the same content and figure links. */
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+* {
+  box-sizing: border-box;
+}
+:root {
+  font-family: Manrope, sans-serif;
+  font-weight: 510;
+  color: #171c24;
+  font-size: 10.65pt;
+  line-height: 1.415;
+}
+body,
+main,
+article,
+h1,
+h2,
+h3,
+p,
+aside,
+figure,
+figcaption,
+nav {
+  margin: 0;
+  padding: 0;
+}
+body {
+  background: #e5e4e0;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+article {
+  width: 210mm;
+  height: 296.8mm;
+  margin: auto;
+  position: relative;
+  break-after: page;
+  padding: 10.8mm 13mm 10.1mm;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  --ink: #193352;
+  --accent: #932e20;
+  --line: #c9c5be;
+  --paper: #f6f1e7;
+}
+article:last-child {
+  break-after: auto;
+}
+article.apps {
+  --ink: #104838;
+  --accent: #136052;
+  --line: #b7cfc2;
+  --paper: #eef4ee;
+}
+h1,
+h2,
+h3 {
+  font-family: Newsreader, Georgia, serif;
+  letter-spacing: -0.03em;
+  font-weight: 615;
+  text-wrap: balance;
+  color: var(--ink);
+}
+h1 {
+  font-size: 35pt;
+  line-height: 0.98;
+}
+h2 {
+  font-size: 19.2pt;
+  line-height: 1;
+}
+h3 {
+  font-size: 16pt;
+  line-height: 1;
+}
+a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-underline-offset: 0.4mm;
+  text-decoration-thickness: 0.22mm;
+  text-decoration-color: var(--accent);
+}
+a:focus-visible {
+  outline: 1mm solid currentColor;
+  outline-offset: 0.6mm;
+}
+.pic {
+  display: block;
+  width: 100%;
+  text-decoration: none;
+}
+.pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.qr {
+  display: flex;
+  gap: 0.45mm;
+  flex-direction: column;
+  align-items: center;
+  font-size: 8.45pt;
+  font-weight: 775;
+  color: var(--ink);
+  white-space: nowrap;
+  line-height: 1.5;
+}
+.qr svg {
+  width: 23mm;
+  height: 23mm;
+}
+.nameplate {
+  display: flex;
+  align-items: baseline;
+  gap: 4mm;
+  min-height: 8.3mm;
+  border-bottom: 0.48mm solid var(--ink);
+  padding-bottom: 1.75mm;
+  color: var(--ink);
+  font-size: 8.5pt;
+  font-weight: 720;
+}
+.nameplate span {
+  margin-right: auto;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  font-size: 8.48pt;
+  font-weight: 820;
+}
+.nameplate a {
+  text-decoration: none;
+  letter-spacing: 0;
+}
+.intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5.5mm 1.1mm 4.7mm 0;
+  gap: 7mm;
+}
+.intro h1 {
+  margin-top: 1mm;
+}
+.intro p {
+  max-width: 145mm;
+  font-size: 10.85pt;
+  line-height: 1.38;
+  color: #2e3c44;
+  margin-top: 1.1mm;
+}
+.intro .qr {
+  align-self: flex-start;
+  margin-top: -1.4mm;
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  color: var(--accent);
+  gap: 1mm 4.1mm;
+  align-items: baseline;
+  font-size: 9.1pt;
+  font-weight: 775;
+  padding-bottom: 0.8mm;
+}
+nav a {
+  white-space: nowrap;
+}
+.feature,
+.item {
+  display: grid;
+  align-items: center;
+  position: relative;
+}
+.feature {
+  grid-template-columns: 92mm 1fr;
+  gap: 5.4mm;
+  padding: 4.7mm 4.7mm 4.7mm 3.9mm;
+  background: var(--paper);
+}
+.feature h2 {
+  font-size: 22.3pt;
+  margin: 0.7mm 0 0;
+}
+.feature .pic {
+  height: 51.75mm;
+}
+.feature p {
+  margin: 1.25mm 0 2.45mm;
+  line-height: 1.38;
+}
+.feature .kicker {
+  margin-bottom: 1.3mm;
+}
+.kicker {
+  font-size: 8.05pt;
+  font-weight: 800;
+  letter-spacing: 0.063em;
+  text-transform: uppercase;
+  color: var(--accent);
+  line-height: 1.28;
+  margin-bottom: 1.2mm;
+}
+.item {
+  grid-template-columns: 58mm 1fr;
+  gap: 5mm;
+  min-height: 41.15mm;
+  padding: 4.05mm 0;
+  border-bottom: 0.2mm solid var(--line);
+}
+.item .pic {
+  height: 32.7mm;
+}
+.item .copy {
+  min-width: 0;
+}
+.item h2 {
+  display: inline-block;
+  font-size: 19.6pt;
+}
+.item p {
+  margin: 0.65mm 0 1.65mm;
+  line-height: 1.37;
+}
+.subhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2mm;
+}
+.subhead .kicker {
+  font-size: 8.25pt;
+  letter-spacing: 0.05em;
+  text-align: right;
+}
+.apps .pic,
+.regions .pic,
+.campus .pic,
+.city .pic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+:is(.apps, .regions, .campus, .city) .pic img {
+  display: block;
+  max-height: 100%;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  outline: 0.2mm solid #aeb9bd;
+}
+article.apps {
+  font-size: 10.9pt;
+}
+article.city,
+article.regions,
+article.campus {
+  font-size: 11.35pt;
+}
+article.wings {
+  font-size: 11.2pt;
+}
+article.forks {
+  font-size: 10.9pt;
+}
+.apps .feature .pic {
+  height: 51.75mm;
+}
+.related {
+  padding: 3mm 0 0;
+}
+.related h3 {
+  font:
+    755 9pt/1.3 Manrope,
+    sans-serif;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  margin-bottom: 1.3mm;
+}
+.related nav {
+  font-size: 9.25pt;
+  line-height: 1.45;
+  gap: 1.25mm 4mm;
+}
+footer {
+  margin-top: auto;
+  border-top: 0.38mm solid var(--ink);
+  padding-top: 2.15mm;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 5mm;
+  line-height: 1.4;
+  color: #36414a;
+  font-size: 8.6pt;
+}
+footer a {
+  font-weight: 770;
+  color: var(--ink);
+  white-space: nowrap;
+}
+footer > div {
+  text-align: right;
+}
+footer p {
+  max-width: 128mm;
+}
+@media screen {
+  article {
+    margin: 8mm auto;
+  }
+}
+p,
+dd {
+  text-wrap: pretty;
+}
+
+/* Municipal data uses Trnava's blue and gold without an official seal. */
+article.city {
+  --ink: #21347b;
+  --accent: #21347b;
+  --line: #c6a171;
+  --paper: #f8f2e7;
+}
+.city .nameplate {
+  border-bottom-color: var(--line);
+}
+.city .intro {
+  padding-top: 6mm;
+  padding-bottom: 5.7mm;
+}
+.city .intro h1 {
+  font-size: 30pt;
+}
+.city .intro p {
+  max-width: 142mm;
+  margin-top: 1.75mm;
+}
+.city h2 {
+  font-size: 21.8pt;
+}
+.city nav {
+  gap: 1.1mm 3.5mm;
+  font-size: 9pt;
+}
+.city .kicker {
+  margin-bottom: 2.05mm;
+  font-size: 8.45pt;
+}
+.city section p {
+  margin: 1.9mm 0 2.45mm;
+}
+.town {
+  display: grid;
+  grid-template-columns: 94mm 1fr;
+  gap: 5.2mm;
+  align-items: center;
+}
+.town .pic {
+  height: 62mm;
+}
+.city .intro {
+  padding-bottom: 7mm;
+}
+.ticket {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 5mm;
+  align-items: center;
+  line-height: 1.4;
+  margin: 5.9mm 0 0;
+  background: var(--paper);
+  border-left: 1mm solid var(--line);
+  padding: 3mm 4mm;
+}
+.ticket b {
+  color: var(--ink);
+  font-size: 11.2pt;
+}
+.municipal {
+  display: grid;
+  grid-template-columns: 1fr 72mm;
+  gap: 5.8mm;
+  align-items: center;
+  padding: 5.2mm 0;
+}
+.municipal .pic {
+  height: 48.2mm;
+}
+.audit {
+  border-top: 0.33mm solid var(--line);
+  padding-bottom: 0;
+}
+.ledger {
+  display: grid;
+  gap: 1.3mm;
+  padding: 2.9mm 0 2.9mm 6.3mm;
+  color: var(--ink);
+  border-left: 0.45mm solid var(--line);
+}
+.ledger a {
+  font-size: 9.6pt;
+  font-weight: 720;
+}
+.ledger strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 680;
+  letter-spacing: -0.03em;
+  font-size: 19.2pt;
+  line-height: 1.22;
+}
+.ledger strong + a {
+  margin-top: 2.4mm;
+}
+.city footer,
+.campus footer,
+.regions footer {
+  font-size: 8.95pt;
+}
+.city footer p {
+  max-width: 147mm;
+}
+
+/* Atlas plates and the walking-time exercise share a folio number. */
+article.regions {
+  --ink: #113649;
+  --accent: #125460;
+  --line: #a9c1c6;
+}
+article.campus {
+  --ink: #183f38;
+  --accent: #135343;
+  --line: #acc7be;
+  --paper: #edf4f0;
+}
+.campus nav,
+.regions nav {
+  font-size: 9pt;
+  gap: 1.1mm 3.4mm;
+}
+.region {
+  display: grid;
+  grid-template-columns: 58mm 1fr;
+  gap: 5.1mm;
+  align-items: center;
+  padding: 6.1mm 0;
+  border-top: 0.2mm solid var(--line);
+}
+.region:last-child {
+  padding-bottom: 0;
+}
+.region .pic {
+  height: 38mm;
+}
+.regions .intro,
+.campus .intro {
+  padding-bottom: 6.4mm;
+}
+.region h2 {
+  font-size: 19.8pt;
+}
+.region p,
+.campus section p {
+  margin: 1.05mm 0 2.2mm;
+}
+.regions footer p,
+.campus footer p {
+  max-width: 146mm;
+}
+.campus .intro h1 {
+  font-size: 29.3pt;
+}
+.regions .intro h1 {
+  font-size: 32pt;
+}
+.campus .intro p,
+.regions .intro p {
+  margin-top: 1.9mm;
+}
+.week {
+  display: grid;
+  grid-template-columns: 87mm 1fr;
+  gap: 5mm;
+  align-items: center;
+  border-top: 1.1mm solid var(--accent);
+  padding: 4.7mm 0 4mm;
+}
+.week .pic {
+  height: 56mm;
+}
+.week .kicker {
+  margin-bottom: 2mm;
+}
+.walk {
+  display: grid;
+  grid-template-columns: 1fr 76mm;
+  gap: 6mm;
+  align-items: center;
+  padding: 5.5mm 0 4.3mm;
+  border-top: 0.3mm solid var(--line);
+}
+.walk .pic {
+  height: 49mm;
+}
+.walk h2,
+.week h2 {
+  font-size: 22.3pt;
+}
+.directions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--paper);
+  padding: 4mm 0;
+}
+.directions > div {
+  padding: 1.75mm 6mm;
+}
+.directions > div + div {
+  border-left: 0.45mm solid var(--line);
+}
+.directions a {
+  display: inline-block;
+  font-size: 13.6pt;
+  letter-spacing: 0.055em;
+  font-weight: 810;
+  color: var(--ink);
+  margin-bottom: 1.55mm;
+}
+.study {
+  padding-top: 7.8mm;
+}
+.study h3 {
+  font-size: 18.8pt;
+}
+
+/* A route plate, followed by a field note. */
+article.wings {
+  --ink: #562f1d;
+  --accent: #843422;
+  --paper: #fbf1de;
+  --line: #c8a07b;
+}
+article.forks {
+  --ink: #113d34;
+  --accent: #64411e;
+  --paper: #f0f3e7;
+  --line: #a9baae;
+}
+.wings .intro h1,
+.forks .intro h1 {
+  font-size: 33pt;
+}
+.wings .intro p,
+.forks .intro p {
+  margin-top: 1.55mm;
+}
+.wings section p,
+.islands p,
+.forks section p {
+  margin: 1mm 0 2.4mm;
+}
+.wings .kicker,
+.sight .kicker {
+  margin-bottom: 1.8mm;
+}
+.wings h2,
+.sight h2 {
+  font-size: 22.3pt;
+}
+.wings nav,
+.forks nav {
+  gap: 1.2mm 3.5mm;
+  font-size: 9.05pt;
+}
+.islands {
+  display: grid;
+  grid-template-columns: 106mm 1fr;
+  gap: 5mm;
+  align-items: center;
+}
+.islands .pic {
+  height: 65mm;
+}
+.motion {
+  margin: 5.6mm auto 0;
+  border-top: 0.4mm solid var(--line);
+  border-bottom: 0.4mm solid var(--line);
+  padding: 4.7mm 0;
+}
+.motion dl {
+  display: grid;
+  grid-template-columns: 0.94fr 1.17fr 1fr;
+  background: var(--paper);
+  margin: 3.6mm 0;
+  padding: 4.1mm 0 3.85mm;
+}
+.motion dl div {
+  padding: 0 4.7mm;
+}
+.motion dl div + div {
+  border-left: 0.4mm solid var(--line);
+}
+.motion dt {
+  font-family: Newsreader, Georgia, serif;
+  font-weight: 625;
+  color: var(--ink);
+  font-size: 18pt;
+  line-height: 1.12;
+}
+.motion dd {
+  font-size: 10.55pt;
+  line-height: 1.36;
+  margin: 0.8mm 0 0;
+}
+.rider {
+  display: grid;
+  grid-template-columns: 63mm 1fr;
+  gap: 5mm;
+  align-items: center;
+  margin-top: 5.3mm;
+}
+.rider .pic {
+  height: 40mm;
+}
+.sight {
+  background: var(--paper);
+  display: grid;
+  grid-template-columns: 1fr 88mm;
+  gap: 5mm;
+  align-items: center;
+  padding: 4.7mm 4.1mm;
+}
+.sight .pic {
+  height: 51.5mm;
+}
+.forks .playIn {
+  margin: 6mm 0 0;
+  padding-bottom: 2.4mm;
+  border-bottom: 0.48mm solid var(--ink);
+  font-size: 17pt;
+}
+.branch {
+  display: grid;
+  grid-template-columns: 59.4mm 1fr;
+  gap: 5mm;
+  align-items: center;
+  padding: 4.6mm 0;
+  border-bottom: 0.2mm solid var(--line);
+}
+.branch:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.branch .pic {
+  height: 34mm;
+}
+.forks .branch p {
+  margin: 1mm 0 1.8mm;
+}
+.branch h2 {
+  font-size: 19.2pt;
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+}

@@ -18,10 +18,10 @@ const chapters = [
   'tideglass',
   'vetrisko',
   'snowline-47',
-  'sachta',
+  'medznik',
   'priehrada',
   'bellwood',
-  'solstice-drift',
+  'amber-circuit',
 ];
 const starts = [0, 6, 12, 18, 24, 30, 36, 40];
 const hash = (b) => crypto.createHash('sha256').update(b).digest('hex');
@@ -59,6 +59,21 @@ const origin = new URL(home).origin;
       await p.goto(entry(lang), { waitUntil: 'load' });
       await p.locator('.launch').waitFor();
       await p.evaluate(() => document.fonts.ready);
+      const artwork = await film.evaluate(async (video) => {
+        const image = new Image();
+        image.src = video.poster;
+        await image.decode();
+        const button = document.querySelector('.launch');
+        const fit = getComputedStyle(video).objectFit;
+        return [
+          image.naturalWidth,
+          image.naturalHeight,
+          fit,
+          video.getBoundingClientRect().bottom <= button.getBoundingClientRect().top + 1,
+          button.getBoundingClientRect().height >= 44,
+        ];
+      });
+      assert.deepEqual(artwork, [1200, 675, 'contain', true, true]);
       assert.equal(await p.locator('html').getAttribute('lang'), lang);
       assert.equal(await rows.count(), chapters.length);
       const open = p.locator('a.open');

@@ -31,6 +31,7 @@ import {
   Languages,
 } from 'lucide-react';
 import { Film } from './Film.jsx';
+import { FirstSteps } from './FirstSteps.jsx';
 import { footage, originals } from '../lib/films.js';
 import { preferredFilm } from '../lib/collection-media.js';
 
@@ -51,13 +52,13 @@ const shortcuts = {
     'Eleven Minutes in two languages',
   ],
   'montio-workflow': [Files, '&view=documents', 'Kontrola dokladov', 'Document review'],
-  switchboard: [Cpu, '&job=3', 'Stratený klon', 'Missing clone'],
-  'echo-crossing': [Moon, '&room=13', 'Začať Príliv svetiel', 'Play Tide of Lights'],
+  switchboard: [Cpu, '&job=3', '03 · Stratený klon', '03 · Missing clone'],
+  'echo-crossing': [Moon, '&room=13', '13 · Príliv svetiel', '13 · Lantern tides'],
   rezia: [MonitorPlay, '&view=crew&team=4', 'Monitor obrazovej réžie', 'Video department monitor'],
   vyjazd: [Route, '&view=shift', 'Plánovač zmeny', 'Shift planner'],
   vetrisko: [BookOpen, '&story=1', 'Režim príbehu pre novú cestu', 'Story mode for a new journey'],
   meshledger: [Box, '&model=tram', 'Električka 47', 'Tram 47'],
-  'harbor-shift': [Moon, '&night=1&shift=9', 'Nočná zmena', 'Night watch'],
+  'harbor-shift': [Moon, '&night=1&shift=9', '09 · Nočná zmena', '09 · Night watch'],
   tideglass: [Waves, '&mode=tide', 'Príliv', 'High tide'],
   'atlas-forge': [Frames, '&mode=clips', 'Klipy robota Rivet', 'Rivet animation clips'],
   kurzovna: [
@@ -166,7 +167,11 @@ export function Lab({ p, t, en }) {
       data-initial={!hostFit && !height ? p.id : undefined}
     >
       <div className="labBand">
-        <p>{p.guide}</p>
+        {p.type === 1 ? (
+          <FirstSteps p={p} t={t} en={en} />
+        ) : (
+          <p>{p.guide}</p>
+        )}
         <div>
           {Icon && (
             <a className="labShortcut" target="_blank" rel="noopener noreferrer" href={src + query}>
@@ -291,7 +296,7 @@ export function Lab({ p, t, en }) {
               rel="noopener noreferrer"
               href={src + '&balance=1&shift=1'}
             >
-              <Scale /> {t('Protiváha', 'Counterweight')}
+              <Scale /> {t('01 · Protiváha', '01 · Counterweight')}
             </a>
           )}
           {p.id === 'harbor-shift' && (
@@ -335,7 +340,6 @@ export function Footage({ p, t, study }) {
   const [picked, selectRoute] = useState(
     () => {
       if (p.id === 'frame' && study === 'medznik') return 1;
-      if (p.id === 'copperwake' && t(false, true)) return 1;
       const primary = preferredFilm(p, t(false, true));
       return Math.max(0, recordings.findIndex(([id]) => id === primary));
     },
@@ -451,14 +455,21 @@ export function Footage({ p, t, study }) {
 
 export function WindowsRelease({ p, t }) {
   return (
-    <a className="primary windowsRelease" href={p.download} target="_blank" rel="noreferrer">
-      <Download />
+    <a
+      className="primary windowsRelease"
+      href={p.download}
+      target="_blank"
+      rel="noreferrer"
+      title={t('Otvoriť vydanie pre Windows na GitHube', 'Open the Windows release on GitHub')}
+    >
+      <ExternalLink aria-hidden="true" />
       <span>
         {p.id === 'meshledger' ? 'Windows CLI' : 'Windows'}
         <span className="releaseSize">
           <span aria-hidden="true"> · </span>
           {p.size}
         </span>
+        <span className="releaseSource">{t('Vydanie na GitHube', 'Release on GitHub')}</span>
       </span>
     </a>
   );
@@ -485,22 +496,42 @@ export function CoverFilm({ p, source = p.clip || p.video }) {
   useEffect(() => {
     const v = ref.current,
       link = v.closest('a');
-    const go = () => film(v),
-      stop = () => {
-        v.pause();
-        v.classList.remove('visible');
-      };
+    if (!link || ['protisvit', 'sachta'].includes(p.id)) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let delay;
+    const go = (event) => {
+      if (event.pointerType === 'touch' || motion.matches || document.hidden) return;
+      clearTimeout(delay);
+      delay = setTimeout(
+        () => {
+          if (link.matches(':hover, :focus-visible') && !document.hidden) film(v);
+        },
+        event.type === 'focus' ? 420 : 280,
+      );
+    };
+    const stop = () => {
+      clearTimeout(delay);
+      v.pause();
+      v.classList.remove('visible');
+    };
     link.addEventListener('pointerenter', go);
     link.addEventListener('pointerleave', stop);
     link.addEventListener('focus', go);
     link.addEventListener('blur', stop);
+    document.addEventListener('visibilitychange', stop);
+    window.addEventListener('pagehide', stop);
+    motion.addEventListener('change', stop);
     return () => {
+      stop();
       link.removeEventListener('pointerenter', go);
       link.removeEventListener('pointerleave', stop);
       link.removeEventListener('focus', go);
       link.removeEventListener('blur', stop);
+      document.removeEventListener('visibilitychange', stop);
+      window.removeEventListener('pagehide', stop);
+      motion.removeEventListener('change', stop);
     };
-  }, []);
+  }, [source, p.id]);
   return (
     <video
       className="coverFilm"

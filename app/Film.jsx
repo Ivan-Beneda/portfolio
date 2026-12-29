@@ -233,10 +233,17 @@ export function Film({ src, label, poster, t, controller, children, master, orig
               ) : (
                 <>
                   <CirclePlay aria-hidden="true" />
-                  {original === 'protisvit' || original === 'protisvit-en' ? (
+                  {/^\/(?:protisvit(?:-en)?|sachta)\.mp4$/.test(src) ? (
                     <strong className="flashNotice">
                       {t('Prehrať záznam', 'Play recording')}
-                      <small>{t('Obsahuje jasné záblesky', 'Contains bright flashes')}</small>
+                      <small>
+                        {src === '/sachta.mp4'
+                          ? t(
+                              'Krátke záblesky a výstražné zvuky',
+                              'Brief flashes and warning sounds',
+                            )
+                          : t('Obsahuje jasné záblesky', 'Contains bright flashes')}
+                      </small>
                     </strong>
                   ) : (
                     t('Prehrať záznam', 'Play recording')

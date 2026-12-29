@@ -3,111 +3,14 @@
 import { mkdir, readFile, writeFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import plans from './film-plan.cjs';
 
 const root = fileURLToPath(new URL('../public/studio/', import.meta.url));
 const dest = process.argv[2] ? path.resolve(process.argv[2]) : root;
 const film = 'ivan-beneda-games.mp4';
 const size = (await stat(path.join(process.argv[3] || root, film))).size;
 const site = 'https://ivan-beneda.vezen.chatgpt.site/';
-const shots = [
-  [
-    0,
-    'copperwake',
-    'Copperwake',
-    'Unreal Engine 5.9 · C++',
-    'Pip sa odrazí nad oblakmi a cestou za veľrybou zažne dva lampáše.',
-    'Pip leaps above the clouds, lighting two lanterns as he follows the whale.',
-  ],
-  [
-    6,
-    'tideglass',
-    'Tideglass',
-    'Unity 6 · C#',
-    'V Dvore orchideí sa po skúške otočia posledné kanály. Voda zaplní všetkých 25 polí.',
-    'After a trial run in Orchid Court, one last turn sends water to all 25 tiles.',
-  ],
-  [
-    12,
-    'vetrisko',
-    'Vetrisko',
-    'Unity 6 · UI Toolkit',
-    'Z dediny vedie cesta do priesmyku. Červené čiary ukážu, kam vyrazí mosadzný jeleň.',
-    'The village road leads to the pass. Red lines mark where a brass stag is about to charge.',
-  ],
-  [
-    18,
-    'snowline-47',
-    'Snowline 47',
-    'Godot 4.7 · GDScript',
-    'Linka 47 prejde za svitania po moste a zastaví v Dolinkách.',
-    'At dawn, tram 47 crosses a bridge and pulls into Dolinky.',
-  ],
-  [
-    24,
-    'sachta',
-    'Šachta',
-    'Unreal Engine 5.9 · C++',
-    'Podzemný vozík vbehne do tunela. Pri východe čaká mechanický strážca.',
-    'A mine cart rattles through a tunnel. A mechanical guard waits at the other end.',
-  ],
-  [
-    30,
-    'priehrada',
-    'Priehrada',
-    'Godot 4.7 · GDScript',
-    'Hliadka mieri na stroje okolo Strážcu. Ručička na zbrani sleduje teplotu.',
-    'The patrol targets the Guardian’s escorts. A needle on the weapon tracks its temperature.',
-  ],
-  [
-    36,
-    'bellwood',
-    'Bellwood',
-    'Canvas 2D · TypeScript',
-    'Mila zbiera hviezdy na brode. Na ďalšom javisku prepína medzi dňom a nocou.',
-    'Mila collects stars at the ford. On the next stage she switches between day and night.',
-  ],
-  [
-    40,
-    'solstice-drift',
-    'Solstice Drift',
-    'Three.js · WebGL',
-    'V tieni zatmenia Meridian prerazí obranu jadra.',
-    'Under the eclipse, Meridian breaks through the core’s defences.',
-  ],
-];
-const dialogue = [
-  [0.1, 2.95, '[Hudba] Pip zažne prvý lampáš.', '[Music] Pip lights the first lantern.'],
-  [3.05, 5.91, 'Za druhým sa stočí doľava.', 'He banks left towards the second.'],
-  [6.1, 8.94, 'Skúška zavlaží dvadsať polí.', 'A trial run waters twenty tiles.'],
-  [9.05, 11.92, 'Po otočení je voda na všetkých 25.', 'One turn brings water to all 25.'],
-  [12.05, 13.97, 'Z dediny do priesmyku.', 'From village to mountain pass.'],
-  [
-    14.06,
-    17.92,
-    'Červené čiary varujú pred útokom jeleňa.',
-    'Red lines warn of the stag’s charge.',
-  ],
-  [18.12, 20.87, 'Električka 47 prechádza cez most.', 'Tram 47 crosses the bridge.'],
-  [20.99, 23.86, 'V Dolinkách už svitá.', 'Day breaks over Dolinky.'],
-  [24.08, 27.7, 'Z kabíny vozíka vidno koľaje v bani.', 'Rails run ahead of the mine cart.'],
-  [27.82, 29.88, 'Strážca v ceste.', 'A guard blocks the way.'],
-  [30.08, 32.85, 'Nad dvorom sa vznáša Strážca.', 'The Guardian hovers over the yard.'],
-  [32.95, 35.9, 'Sprievodné stroje kryjú jeho jadro.', 'Escorts shield its core.'],
-  [36.06, 38.44, 'Mila zbiera hviezdy na brode.', 'Mila gathers stars at the ford.'],
-  [38.5, 39.96, 'Padá súmrak.', 'Dusk falls.'],
-  [
-    40.06,
-    44.38,
-    'Meridian pod zatmením prestrelí ochranu jadra.',
-    'Beneath the eclipse, Meridian shoots through the core’s shield.',
-  ],
-  [
-    44.57,
-    47.79,
-    '[Hudba doznieva] Ivan Beneda · Portfólio hier',
-    '[Music fades] Ivan Beneda · Games portfolio',
-  ],
-];
+const { shots, captions: vtt } = plans.timeline('studio');
 
 const paths = {
   play: 'M8 4 21 12 8 20Z',
@@ -128,21 +31,6 @@ const esc = (s) =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
 const clock = (t) => '0:' + String(t).padStart(2, '0');
-const stamp = (t) => '00:00:' + t.toFixed(3).padStart(6, '0');
-const vtt = (en) =>
-  'WEBVTT\n\n' +
-  dialogue
-    .map(
-      ([start, end, sk, eng]) =>
-        stamp(start) +
-        ' --> ' +
-        stamp(end) +
-        ((start >= 6 && start < 12) || (start >= 36 && start < 40) ? ' line:12%' : ' line:70%') +
-        '\n' +
-        (en ? eng : sk),
-    )
-    .join('\n\n') +
-  '\n';
 
 async function save(rel, text) {
   const filename = path.join(dest, rel);
@@ -163,8 +51,8 @@ function render(en) {
   const langUrl = t('en/index.html', '../index.html');
   const title = t('Osem hier za 48 sekúnd', 'Eight games in 48 seconds');
   const desc = t(
-    'Preleť s Pipom ponad oblaky, vyskúšaj podzemnú dráhu a nájdi cestu k jadru. Osem krátkych ukážok s odkazmi na hry, modely a zdrojové súbory.',
-    'Glide above the clouds, ride a mine cart and break through a core’s shield. Eight gameplay clips with links to the games, models and source code.',
+    'S Pipom nad oblaky, s teodolitom k plesu a s A79 do boxov. Osem záberov z hrania s odkazmi na hry, modely a zdrojové súbory.',
+    'Fly with Pip, survey a mountain lake and take the A79 into the pits. Eight gameplay clips with links to games, models and source code.',
   );
   const url = site + 'studio/' + t('', 'en/');
   const art = site + 'og/view-gamedev-' + lang + '.jpg';
@@ -249,7 +137,7 @@ function render(en) {
             <track kind="captions" label="${t('English', 'Slovenčina')}" srclang="${t('en', 'sk')}" src="${dir}film.${t('en', 'sk')}.vtt">
             <a href="${file}">${t('Otvoriť video', 'Open video')}</a>
           </video>
-          <button class="launch" type="button" hidden>${icon('play')}${t('Prehrať', 'Play')}<span>0:48</span></button>
+          <button class="launch" type="button" hidden>${icon('play')}${t('Prehrať zostrih', 'Play reel')}<span>0:48</span></button>
         </div>
         <p class="status" role="status"></p>
         <div class="now" hidden>
@@ -268,13 +156,14 @@ function render(en) {
         <p>${t('Herné zábery sprevádza hudba bez hovoreného slova. Na konci nájdeš adresu portfólia a odkaz na GitHub.', 'An instrumental score accompanies the gameplay. The film ends with the portfolio address and a GitHub link.')}</p>
         <ol>${transcript}</ol>
       </details>
+      <p>${t('V Medzníku je upravený výrez terénu z', 'Medzník uses terrain adapted from')} <a href="https://www.skgeodesy.sk/geoportal/inspire/udaje-stiahnutie/">DMR 5.0 © ÚGKK SR</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). ${t('V hre sa mení mierka a tvar brehu. Pribudli chodníky, pleso a skaly.', 'The game changes the scale and the shoreline and adds trails, a lake and rock formations.')}</p>
       <p>${t('Hry a zostrih vznikli s pomocou AI. Hudbu vytvoril nástroj Sound.', 'The games and editing were AI-assisted. The instrumental score was generated with Sound.')}</p>
     </div>
     <footer>
       <a href="${esc(collection)}#projekty">${t('Všetky hry a nástroje', 'All games and tools')} ${icon('arrow')}</a>
       <a href="${esc(collection)}#modely">${icon('box')} ${t('3D modely', '3D models')}</a>
       <a href="${home}Ivan-Beneda-Portfolio-${lang}.pdf" type="application/pdf">${icon('sheet')} ${t('Prehľad hier', 'Game portfolio')} · PDF</a>
-      <a href="${home}Ivan-Beneda-Game-Dev-${lang}.pdf" type="application/pdf">${icon('sheet')} ${t('Ako fungujú hry', 'Inside four games')} · PDF</a>
+      <a href="${home}Ivan-Beneda-Game-Dev-${lang}.pdf" type="application/pdf">${icon('sheet')} ${t('Ako fungujú hry', 'Inside five games')} · PDF</a>
     </footer>
   </main>
 </body>

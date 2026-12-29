@@ -11,10 +11,10 @@ const ids = [
   'tideglass',
   'vetrisko',
   'snowline-47',
-  'sachta',
+  'medznik',
   'priehrada',
   'bellwood',
-  'solstice-drift',
+  'amber-circuit',
 ];
 const starts = [0, 6, 12, 18, 24, 30, 36, 40];
 const base = 'https://ivan-beneda.vezen.chatgpt.site/';
@@ -36,6 +36,8 @@ test('The screening can be read from HTML and each chapter points to a catalogue
     assert.doesNotMatch(html, /mailto:|team project|tímov(?:ý|á|é)/i);
     assert.match(html, /<video [^>]*controls [^>]*preload="none"/);
     assert.doesNotMatch(html, /autoplay/i);
+    assert.ok(html.includes('DMR 5.0 © ÚGKK SR'));
+    assert.ok(html.includes('href="https://creativecommons.org/licenses/by/4.0/"'));
     assert.equal(html.match(/<track kind="captions"/g).length, 2);
     const games = collection((a, b) => (en ? b : a));
     const anchors = [...html.matchAll(/<a class="chapter" href="([^"]+)" data-time="(\d+)"/g)];

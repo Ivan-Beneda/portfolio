@@ -17,68 +17,18 @@ const dest = path.resolve(folder),
   width = 1280,
   height = 800;
 const ff = process.env.FFMPEG || 'ffmpeg';
-const seconds = studio ? 48 : 60;
-const plan = {
-  studio: [
-    [0, 'Copperwake', 'Unreal Engine 5.9   /   C++', '#ffbd6b', [['copperwake-whale', 2.4, 6]]],
-    [6, 'Tideglass', 'Unity 6   /   C#', '#77e8cf', [['tideglass', 6.5, 6]]],
-    [
-      12,
-      'Vetrisko',
-      'Unity 6   /   UI Toolkit',
-      '#ffc481',
-      [
-        ['vetrisko', 2.85, 2],
-        ['vetrisko', 29.32, 4],
-      ],
-    ],
-    [18, 'Snowline 47', 'Godot 4.7   /   GDScript', '#99d4ff', [['snowline-dawn', 17.2, 6]]],
-    [24, 'Šachta', 'Unreal Engine 5.9   /   C++', '#ffad72', [['sachta', 4.26, 6]]],
-    [30, 'Priehrada', 'Godot 4.7   /   GDScript', '#fd8f71', [['priehrada-night', 18.26, 6]]],
-    [36, 'Bellwood', 'Canvas 2D   /   TypeScript', '#ffd78a', [['bellwood', 14.4, 4]]],
-    [40, 'Solstice Drift', 'Three.js   /   WebGL', '#ff9fc6', [['solstice-drift', 18.87, 4.5]]],
-  ],
-  portfolio: [
-    [0, 'Amber Circuit', 'Three.js   /   WebGL', '#fbd676', [['amber-circuit', 1.25, 6]]],
-    [
-      6,
-      'Atlas Forge',
-      'Canvas 2D   /   .NET 11',
-      '#6fede5',
-      [
-        ['atlas-forge', 0.54, 4],
-        ['atlas-forge', 11.24, 2],
-      ],
-    ],
-    [12, 'Hviezdny atlas', 'SVG   /   React', '#efca88', [['numerion', 28.79, 6]]],
-    [18, 'Trnky', 'miniTrnava   /   DEMO', '#bbd58c', [['Trnky', 22.96, 6]]],
-    [24, 'Šachta', 'Unreal Engine 5.9   /   C++', '#ffad72', [['sachta', 8.18, 6]]],
-    [
-      30,
-      'Montio',
-      'HTTP API   /   DEMO',
-      '#a8e580',
-      [
-        ['montio-workflow', 4.18, 2],
-        ['montio-workflow', 12, 2],
-        ['montio-workflow', 20.45, 2],
-      ],
-    ],
-    [
-      36,
-      'Výjazd',
-      'Python   /   SQLite   /   D1',
-      '#ffbc78',
-      [
-        ['vyjazd', 1.15, 4],
-        ['vyjazd', 6, 2],
-      ],
-    ],
-    [42, 'Réžia', 'Go   /   SQLite   /   D1', '#d6f570', [['rezia', 4.95, 6]]],
-    [48, 'Skyweave', 'Three.js   /   WebGL', '#9deaef', [['skyweave', 7.9, 4]]],
-    [52, 'Copperwake', 'Unreal Engine 5.9   /   C++', '#ffbd6b', [['copperwake-whale', 9.17, 4]]],
-  ],
-}[edition];
+const { cut, plan } = require('./film-plan.cjs').timeline(edition);
+const seconds = cut.duration;
+// Exact prior releases. A directory selects those existing AAC tracks without
+// a second audio encode. An explicit licensed WAV remains an optional input.
+const prior = {
+  'studio/ivan-beneda-games.mp4':
+    '8011e5ba1537273656e930b561cfc1f7accd59f54795210c0ee370f2df0ac17a',
+  'studio/compact.mp4': '4b860ecec5a4021cacb0ec857365f722a9783487f81757d0400fb6b15e838a27',
+  'showreel.mp4': '506fcb6da28a2688928b7c80b15df60da75b129bd13de055950df76a8f6b05c0',
+};
+const sha = (file) =>
+  require('node:crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 const url = 'https://ivan-beneda.vezen.chatgpt.site/' + (studio ? 'studio/' : '');
 const logo = fs.readFileSync(path.join(input, 'favicon.svg'), 'utf8');
 const mark = [...logo.matchAll(/<path fill="([^"]*)" d="([^"]*)"/g)].map(([, color, d]) => [
@@ -150,7 +100,14 @@ function title(i) {
   g.fillStyle = '#5b6878';
   g.fillRect(26 + x + w, 28, 2, 28);
   const ew = line(g, engine, x + w + 51, 51, 23, color);
-  assert.ok(x + w + 51 + ew < 1000, name);
+  const endOfLabel = x + w + 51 + ew;
+  assert.ok(endOfLabel < 1000, name);
+  if (cut.scenes[k].id === 'medznik') {
+    // The attribution travels with a downloaded copy, including the mobile cut.
+    const a = line(g, 'DMR 5.0 © ÚGKK SR', 1065, 35, 18, white, 'Plex', 'right');
+    const b = line(g, 'CC BY 4.0 · adapted', 1065, 58, 18, white, 'Plex', 'right');
+    assert.ok(1065 - Math.max(a, b) > endOfLabel + 14, name);
+  }
   line(g, 'AI-assisted', 1241, 50, 21, '#c7d2df', 'Plex', 'right');
   return strip;
 }
@@ -496,7 +453,7 @@ function proof() {
   put('end.png', closing(32).toBuffer('image/png'));
 }
 
-const base = ['-nostdin', '-hide_banner', '-v', 'error', '-xerror', '-n'];
+const base = ['-nostdin', '-hide_banner', '-v', 'error', '-xerror', '-n', '-filter_threads', '1'];
 const lossless = [
   '-an',
   '-map_metadata',
@@ -504,7 +461,7 @@ const lossless = [
   '-c:v',
   'libx264',
   '-threads',
-  '3',
+  '2',
   '-preset',
   'ultrafast',
   '-qp',
@@ -559,7 +516,7 @@ function master() {
   for (const [i, [name, offset, duration]] of footage.entries()) {
     const source = folders.map((d) => path.join(d, name + '.mp4')).find((p) => fs.existsSync(p));
     assert.ok(source, 'Missing recording ' + name);
-    args.push('-threads', '2', '-ss', String(offset), '-t', String(duration + 0.11), '-i', source);
+    args.push('-threads', '1', '-ss', String(offset), '-t', String(duration + 0.11), '-i', source);
     filters.push(
       '[' +
         i +
@@ -573,7 +530,7 @@ function master() {
   }
   const i = footage.length;
   function layer(j, n, tag) {
-    args.push('-i', file(n));
+    args.push('-threads', '1', '-i', file(n));
     filters.push('[' + j + ':v]setsar=1,settb=expr=1/30,setpts=N[' + tag + ']');
   }
   layer(i, 'labels.mkv', 'labels');
@@ -586,7 +543,7 @@ function master() {
   call([
     ...args,
     '-filter_complex_threads',
-    '3',
+    '2',
     '-filter_complex',
     filters.join(';'),
     '-map',
@@ -605,6 +562,10 @@ function verify(n, duration, w, h, audio) {
       '-nostdin',
       '-hide_banner',
       '-xerror',
+      '-threads',
+      '2',
+      '-filter_threads',
+      '1',
       '-i',
       file(n),
       '-progress',
@@ -628,8 +589,13 @@ function compress(n, w, h, video, audio) {
   const log = file('bits-' + w);
   if (fs.existsSync(log + '-0.log') || fs.existsSync(file(n)))
     throw Error('Use an empty render directory.');
-  const picture = ['-i', file('cut.mkv')];
-  const soundBed = ['-i', path.resolve(sound)];
+  const picture = ['-threads', '2', '-i', file('cut.mkv')];
+  const keepAudio = fs.statSync(sound).isDirectory();
+  const source = (studio ? 'studio/' : '') + n;
+  const soundPath = keepAudio ? path.join(path.resolve(sound), source) : path.resolve(sound);
+  if (keepAudio)
+    assert.equal(sha(soundPath), prior[source], 'Expected the original score from ' + source);
+  const soundBed = ['-threads', '1', '-i', soundPath];
   const codec = [
     '-map',
     '0:v:0',
@@ -648,7 +614,7 @@ function compress(n, w, h, video, audio) {
     '-preset',
     'slow',
     '-threads',
-    '5',
+    '3',
     '-g',
     '75',
     '-force_key_frames',
@@ -667,19 +633,23 @@ function compress(n, w, h, video, audio) {
     '2',
     '-map',
     '1:a:0',
-    '-af',
-    'atrim=duration=' +
-      seconds +
-      ',asetpts=PTS-STARTPTS,volume=1.8dB,afade=t=in:st=0:d=0.015,afade=t=out:st=' +
-      (studio ? '47.03:d=0.94' : '59.68:d=0.3'),
-    '-ac',
-    '2',
-    '-ar',
-    '48000',
-    '-c:a',
-    'aac',
-    '-b:a',
-    audio + 'k',
+    ...(keepAudio
+      ? ['-c:a', 'copy']
+      : [
+          '-af',
+          'atrim=duration=' +
+            seconds +
+            ',asetpts=PTS-STARTPTS,volume=1.8dB,afade=t=in:st=0:d=0.015,afade=t=out:st=' +
+            (studio ? '47.03:d=0.94' : '59.68:d=0.3'),
+          '-ac',
+          '2',
+          '-ar',
+          '48000',
+          '-c:a',
+          'aac',
+          '-b:a',
+          audio + 'k',
+        ]),
     '-metadata',
     'title=Ivan Beneda · ' + (studio ? 'Games' : 'Portfolio'),
     '-movflags',
@@ -694,7 +664,8 @@ function compress(n, w, h, video, audio) {
     proof();
     return;
   }
-  assert.ok(fs.statSync(sound).isFile());
+  const score = fs.statSync(sound);
+  assert.ok(score.isDirectory() || (score.isFile() && /[.]wav$/i.test(sound)));
   if (step === 'export') {
     if (fs.readdirSync(dest).length) throw Error('Choose a fresh output directory.');
     await art('labels.mkv', 80, end, title);
@@ -704,7 +675,7 @@ function compress(n, w, h, video, audio) {
   if (studio) {
     compress('ivan-beneda-games.mp4', 1280, 800, 1800, 144);
     compress('compact.mp4', 960, 600, 635, 96);
-  } else compress('showreel.mp4', 1280, 800, 1290, 144);
+  } else compress('showreel.mp4', 1280, 800, 1410, 144);
 })().catch((err) => {
   console.error(err.message);
   process.exitCode = 1;

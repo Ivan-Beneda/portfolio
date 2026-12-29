@@ -7,6 +7,7 @@ import { masters, archiveUrl } from '../lib/films.js';
 import {
   artwork,
   cardPath,
+  previewClip,
   programme,
   filmPath,
   filmId,
@@ -43,6 +44,56 @@ test('The catalogue shows smaller versions of full captures at unchanged project
   }
   assert(previews < source * 0.35);
 });
+test('Eleven localized covers keep the same framing at both display densities', () => {
+  const local = [];
+  for (const p of projects) {
+    const full = artwork(p, true);
+    const small = cardPath(p, true);
+    if (full === artwork(p)) {
+      assert.equal(small, cardPath(p));
+      continue;
+    }
+    assert.equal(small, '/cards/' + p.id + '-en.webp');
+    assert.notDeepEqual(bytes(small), bytes(cardPath(p)));
+    assert.ok(bytes(small).length < bytes(full).length);
+    assert.equal(bytes(small).toString('ascii', 8, 12), 'WEBP');
+    local.push(p.id);
+  }
+  assert.deepEqual(local.sort(), [
+    'amber-circuit',
+    'copperwake',
+    'dielna',
+    'dvorna',
+    'kolobeh',
+    'medznik',
+    'pathsmith',
+    'priehrada',
+    'protisvit',
+    'tune',
+    'vyjazd',
+  ]);
+});
+
+test('Focus previews keep the English interface and use the matching master for Copperwake', () => {
+  const served = [];
+  for (const p of collection(en)) {
+    const src = previewClip(p, true);
+    if (['protisvit', 'sachta'].includes(p.id)) assert.equal(src, '', p.id);
+    if (cardPath(p, true) === cardPath(p) || !src) continue;
+    assert.equal(src, '/' + p.id + '-en-loop.mp4');
+    const track = bytes(src);
+    assert.equal(track.toString('ascii', 4, 8), 'ftyp');
+    assert(!track.includes(Buffer.from('soun')), p.id);
+    served.push(p.id);
+  }
+  assert.deepEqual(served.sort(), ['copperwake', 'medznik', 'priehrada']);
+  const english = programme(collection(en), en).filter((f) => f.primary && f.p.id === 'copperwake');
+  assert.deepEqual(
+    english.map((f) => f.id),
+    ['copperwake-all'],
+  );
+});
+
 test('One primary recording per filmed project with a choice of cuts', () => {
   assert.deepEqual(
     films.filter((f) => f.primary).map((f) => f.p.id),

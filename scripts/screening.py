@@ -10,7 +10,7 @@ PUBLIC = Path(__file__).resolve().parents[1] / 'public'
 ROOT = PUBLIC / 'studio'
 ARCHIVE_DIR = 'film/'
 NAMES = ['copperwake', 'tideglass', 'vetrisko', 'snowline-47',
-         'sachta', 'priehrada', 'bellwood', 'solstice-drift']
+         'medznik', 'priehrada', 'bellwood', 'amber-circuit']
 
 
 def payload():
@@ -57,12 +57,17 @@ def payload():
     for language, page, output in [('sk', 'index.html', 'index.html'),
                                     ('en', 'en/index.html', 'en.html')]:
         html = (ROOT / page).read_text('utf-8')
-        html = re.sub(r'(src|href)="([^"]+)"', offline_link, html)
+        html = re.sub(r'(src|href|poster)="([^"]+)"', offline_link, html)
         txt = ('Video, titulky a PDF sú súčasťou balíka. Hry, 3D modely a GitHub vyžadujú internet.'
                if language == 'sk' else
                'The film, captions and PDFs are included. Games, 3D models and GitHub require internet.')
         html = html.replace('    <footer>', '    <p class="offline">' + txt + '</p>\n    <footer>')
         assert html.count('data:text/vtt;base64,') == 2 and txt in html
+        assert html.count('poster="film/poster.webp"') == 1
+        for ref in re.findall(r'(?:src|href|poster)="([^"]+)"', html):
+            if ref.startswith(('data:text/vtt;base64,', 'https://', '#')):
+                continue
+            assert ref in files or ref in ('index.html', 'en.html'), ref
         assert 'mailto:' not in html and 'https://ivan-beneda.vezen.chatgpt.site/' in html
         files[output] = html.encode()
     return files
