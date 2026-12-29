@@ -199,7 +199,10 @@ if (process.env.CINEMA_ALL === '1')
         '/?p=' +
           row.p.id +
           (en ? '&lang=en' : '') +
-          (row.id === 'frame-pacing' ? '&study=medznik' : ''),
+          ({
+            'frame-pacing': '&study=medznik',
+            'frame-saving': '&study=checkpoint',
+          }[row.id] || ''),
         row.id,
       );
       assert.equal(movies.length, before, row.id);

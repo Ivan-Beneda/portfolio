@@ -43,9 +43,12 @@ for (const en of [false, true]) {
       if (game.companion) assert.ok((await summary.innerText()).includes(game.companion.title), id);
       const iframe = game.embed ? await p.locator('.labStage iframe').elementHandle() : null;
       const before = await p.evaluate(() => history.length);
-      if (en) await summary.tap();
-      else await summary.press('Enter');
-      await guide.locator('ol').waitFor();
+      if (en) {
+        // The host can hydrate before the action labels have their final widths.
+        await p.evaluate(() => document.fonts.ready.then(() => true));
+        await summary.tap();
+      } else await summary.press('Enter');
+      await p.locator('details.gameLead[data-for="' + id + '"] ol').waitFor();
       const copy = await guide.locator('li').allTextContents();
       assert.deepEqual(copy, note.steps.map(plain), id);
       if (note.setup)
@@ -87,3 +90,65 @@ for (const en of [false, true]) {
     t.diagnostic(count + ' titles · ' + steps + ' steps');
   });
 }
+
+// Same point before and after the web fonts arrive. A fresh locator after
+// fonts.ready alone would conceal a line wrap underneath an incoming tap.
+test('A tap on First steps survives a delayed font swap', async (t) => {
+  for (const [id, width, en] of [
+    ['crates', 390, true],
+    ['skyweave', 390, true],
+    ['minitrnava-lab', 320, false],
+    ['medznik', 320, false],
+  ]) {
+    const p = await browser.newPage({
+      viewport: { width, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+      reducedMotion: 'reduce',
+    });
+    let unblock;
+    const pending = new Promise((resolve) => {
+      unblock = resolve;
+    });
+    let fonts = 0;
+    try {
+      await p.route('**/*', async (route) => {
+        const req = route.request();
+        if (req.resourceType() === 'font' && req.frame() === p.mainFrame()) {
+          fonts++;
+          await pending;
+        }
+        await route.continue();
+      });
+      const url = new URL('?p=' + id + (en ? '&lang=en' : ''), base).href;
+      await p.goto(url, { waitUntil: 'domcontentloaded' });
+      await p.locator('[data-ready=yes]').waitFor();
+      const summary = p.locator('details.gameLead summary');
+      await summary.scrollIntoViewIfNeeded();
+      await p.waitForFunction(() => document.fonts.status === 'loading');
+      const box = await summary.boundingBox();
+      const x = box.x + box.width / 2,
+        y = box.y + box.height / 2;
+      unblock();
+      await p.evaluate(async () => {
+        await document.fonts.ready;
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      });
+      assert.ok(fonts > 0);
+      assert.ok(
+        await summary.evaluate(
+          (el, { x, y }) => el.contains(document.elementFromPoint(x, y)),
+          { x, y },
+        ),
+        id + ' kept its original tap target',
+      );
+      await p.touchscreen.tap(x, y);
+      await p.locator('details.gameLead[open] ol').waitFor({ timeout: 5000 });
+      assert.equal(p.url(), url, id);
+      t.diagnostic(id + ' at ' + width + ' px');
+    } finally {
+      unblock();
+      await p.close();
+    }
+  }
+});

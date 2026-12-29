@@ -218,12 +218,13 @@ test('Moving across a card, reduced motion and flash warnings do not start an au
   }
 });
 
-test('Three game previews keep English on hover and point to English high-density sources', async (t) => {
+test('Four game previews keep English on hover and point to English high-density sources', async (t) => {
   const { page: p } = await visit(t, '?lang=en&view=gamedev#projekty', 1440, 'no-preference');
   for (const [id, file] of [
     ['priehrada', '/screens/priehrada-en/mail-drum.webp'],
     ['copperwake', '/copperwake-en.webp'],
     ['medznik', '/medznik-en.webp'],
+    ['vetrisko', '/screens/vetrisko-en/light-cover.webp'],
   ]) {
     const card = p.locator('.project[data-slug="' + id + '"]');
     const img = card.locator('picture img');

@@ -7,6 +7,11 @@ import { download } from './ui.jsx';
 
 import TraceDesk from './TraceDesk.jsx';
 import SurveyTiming from './SurveyTiming.jsx';
+import SaveTiming from './SaveTiming.jsx';
+import MenuTiming from './MenuTiming.jsx';
+import { menuHome, markerId, readMarker } from '../lib/menu-timings.ts';
+import { initialSpot, readSpot, spotId } from '../lib/save-timing.ts';
+import { surveyViews, isSurvey } from '../lib/frame-links.js';
 const hues = ['#075d59', '#b44a28', '#3c506f'];
 const inputs = { N: 'Nanite', L: 'LOD', R: 'Source' };
 const pretty = (n) => n.toFixed(3);
@@ -141,21 +146,36 @@ export default function FrameLab({ t, onStudy }) {
     [res, choose] = useState(1920),
     [metric, select] = useState('f'),
     [panel, show] = useState('bench'),
+    [survey, chooseSurvey] = useState('medznik'),
+    [spot, setSpot] = useState(initialSpot),
+    [marker, setMarker] = useState(menuHome),
     [run, pickRun] = useState(null);
   useEffect(() => {
-    const study = new URLSearchParams(location.search).get('study');
-    if (study === 'medznik' || study === 'protisvit') {
-      show(study === 'medznik' ? 'survey' : 'sample');
-      onStudy?.(study);
-    }
+    const params = new URLSearchParams(location.search);
+    const mode = params.get('study');
+    if (!isSurvey(mode) && mode !== 'protisvit') return;
+    show(isSurvey(mode) ? 'survey' : 'sample');
+    if (isSurvey(mode)) chooseSurvey(mode);
+    const selected = mode === 'checkpoint' ? readSpot(params.get('point')) : initialSpot;
+    const reading = mode === 'pipeline' ? readMarker(params.get('point')) : menuHome;
+    setSpot(selected);
+    setMarker(reading);
+    onStudy?.({ mode, point: mode === 'pipeline' ? markerId(reading) : spotId(selected) });
   }, [onStudy]);
-  function chooseWork(id) {
+  function chooseWork(id, view = survey, selected = spot, reading = marker) {
     show(id);
-    const study = id === 'sample' ? 'protisvit' : id === 'survey' ? 'medznik' : '';
-    onStudy?.(study);
+    chooseSurvey(view);
+    setSpot(selected);
+    setMarker(reading);
+    const mode = id === 'sample' ? 'protisvit' : id === 'survey' ? view : '';
+    const point =
+      mode === 'checkpoint' ? spotId(selected) : mode === 'pipeline' ? markerId(reading) : '';
+    onStudy?.({ mode, point });
     const url = new URL(location.href);
-    if (study) url.searchParams.set('study', study);
+    if (mode) url.searchParams.set('study', mode);
     else url.searchParams.delete('study');
+    if (point) url.searchParams.set('point', point);
+    else url.searchParams.delete('point');
     history.replaceState(history.state, '', url);
   }
   const scenes = {
@@ -211,7 +231,12 @@ export default function FrameLab({ t, onStudy }) {
             ['survey', 'Medzník', Mountain],
             ['custom', t('Vlastné dáta', 'My data'), FileChartColumn],
           ].map(([id, label, Icon]) => (
-            <button type="button" key={id} aria-pressed={id === panel} onClick={() => chooseWork(id)}>
+            <button
+              type="button"
+              key={id}
+              aria-pressed={id === panel}
+              onClick={() => chooseWork(id)}
+            >
               <Icon aria-hidden="true" />
               {label}
             </button>
@@ -433,7 +458,37 @@ export default function FrameLab({ t, onStudy }) {
         </div>
       )}
       <TraceDesk t={t} active={panel === 'sample'} sample />
-      <SurveyTiming t={t} active={panel === 'survey'} />
+      {panel === 'survey' && (
+        <div
+          className="expNav"
+          role="group"
+          aria-label={t('Merania hry Medzník', 'Medzník studies')}
+        >
+          {surveyViews.map(([id, sk, en], index) => (
+            <button
+              type="button"
+              key={id}
+              aria-pressed={id === survey}
+              onClick={() => chooseWork('survey', id)}
+            >
+              <span aria-hidden="true">0{index + 1}</span> {t(sk, en)}
+            </button>
+          ))}
+        </div>
+      )}
+      <SurveyTiming t={t} active={panel === 'survey' && survey === 'medznik'} />
+      <SaveTiming
+        t={t}
+        active={panel === 'survey' && survey === 'checkpoint'}
+        spot={spot}
+        move={(next) => chooseWork('survey', 'checkpoint', next)}
+      />
+      <MenuTiming
+        t={t}
+        active={panel === 'survey' && survey === 'pipeline'}
+        marker={marker}
+        move={(next) => chooseWork('survey', 'pipeline', spot, next)}
+      />
       <TraceDesk t={t} active={panel === 'custom'} />
     </div>
   );

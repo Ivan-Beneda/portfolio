@@ -162,7 +162,16 @@ for (const lang of ['sk', 'en']) {
     const hold = await act('#submit', 'book');
     await f.locator('#reschedule').click();
     await f.locator('[data-h="8"]').click();
-    assert.match(await f.locator('#delta').innerText(), /\+76/);
+    assert.equal(
+      await f.locator('#delta').innerText(),
+      lang === 'en' ? 'Change +€76' : 'Rozdiel +76 €',
+    );
+    await f.locator('#review').waitFor();
+    assert.match(await f.locator('#from-slot .rate').innerText(), /108/);
+    assert.match(await f.locator('#to-slot .rate').innerText(), /184/);
+    assert.match(await f.locator('#move-time').innerText(), /\d\d:\d\d/);
+    assert.equal(await f.locator('#move-time').getAttribute('aria-live'), 'off');
+    assert.match(await f.locator('#submit').getAttribute('aria-describedby'), /deadline/);
     const change = await act('#submit', 'move');
     assert.equal(change.until, hold.until);
     assert.equal(change.hours, 8);

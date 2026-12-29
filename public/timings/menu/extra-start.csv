@@ -1,0 +1,5 @@
+sequence,run,global_shaders,threshold_ms,frame,ms,page_id,input_count,takes_completed,movie_frame,active_requests,compile_jobs,runtime_pso,slow_graphics,slow_compute
+menu,A3,1,20,1,92.50740,0,0,0,0,4536,0,7,0,3
+menu,B3,0,20,1,96.80080,0,0,0,0,308,0,5,0,0
+menu,B4,0,20,1,91.27760,0,0,0,0,1,0,147,0,0
+menu,A4,1,20,1,103.37950,0,0,0,0,40,0,87,0,0

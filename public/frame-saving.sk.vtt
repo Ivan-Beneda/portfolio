@@ -1,0 +1,49 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.000
+Rovnaké E, dve verzie hry.
+52,19 a 33,15 ms.
+
+00:00:03.000 --> 00:00:05.600
+Nasledujúci krok v A1
+trvá len 14,68 ms.
+
+00:00:05.600 --> 00:00:09.000
+Pri druhom pokuse je rozdiel
+pri ukladaní menší.
+
+00:00:09.000 --> 00:00:12.000
+Telefón bez zápisu.
+Oba kroky trvajú asi 33 ms.
+
+00:00:12.000 --> 00:00:15.300
+Všetkých 12 krokov so zápisom
+sa skrátilo.
+
+00:00:15.300 --> 00:00:18.500
+Deväť krokov spolu?
+Stále asi 300 ms pri 30 fps.
+
+00:00:18.500 --> 00:00:21.620
+Iný test. Od uzavretia zápisníka
+po koniec procesu.
+
+00:00:21.620 --> 00:00:25.180
+Najskôr trvalo A vyše minúty.
+Po zmene poradia asi sekundu.
+
+00:00:25.180 --> 00:00:27.720
+Prvý návrat do menu v B1
+trval 159,73 ms.
+
+00:00:27.720 --> 00:00:30.010
+Znova len 33,30 ms.
+Príčinu nevieme.
+
+00:00:30.010 --> 00:00:33.220
+Nové meranie v A3.
+Dva zápisy zabrali 17,17 ms.
+
+00:00:33.220 --> 00:00:36.000
+Aj v B3 sú dva zápisy.
+Celkom 33,32 ms.

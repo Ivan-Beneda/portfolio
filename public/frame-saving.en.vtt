@@ -1,0 +1,49 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.000
+Same key, two builds.
+52.19 and 33.15 ms.
+
+00:00:03.000 --> 00:00:05.600
+The next step in A1
+takes only 14.68 ms.
+
+00:00:05.600 --> 00:00:09.000
+On the second pair the save
+intervals are closer.
+
+00:00:09.000 --> 00:00:12.000
+No save at the phone.
+Both take about 33 ms.
+
+00:00:12.000 --> 00:00:15.300
+All 12 save intervals were shorter
+in 1.0.1.
+
+00:00:15.300 --> 00:00:18.500
+All nine steps?
+Still about 300 ms at 30 fps.
+
+00:00:18.500 --> 00:00:21.620
+New test. From journal close
+to process exit.
+
+00:00:21.620 --> 00:00:25.180
+A took over a minute at first.
+In reverse, a second.
+
+00:00:25.180 --> 00:00:27.720
+First return to the title in B1.
+159.73 ms.
+
+00:00:27.720 --> 00:00:30.010
+A repeat took 33.30 ms.
+Cause unknown.
+
+00:00:30.010 --> 00:00:33.220
+New timers in A3.
+Two save calls took 17.17 ms.
+
+00:00:33.220 --> 00:00:36.000
+B3 saves twice too.
+Whole step, 33.32 ms.

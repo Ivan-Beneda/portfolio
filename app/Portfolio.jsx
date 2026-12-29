@@ -37,6 +37,7 @@ import { PickButton, Folio } from './Picks.jsx';
 import { Lab, WindowsRelease, Footage, CoverFilm } from './Lab.jsx';
 import { FirstSteps } from './FirstSteps.jsx';
 import FrameLab from './FrameLab.jsx';
+import { studyFilm, studySuffix } from '../lib/frame-links.js';
 import { Film } from './Film.jsx';
 import { Screening } from './Screening.jsx';
 import {
@@ -44,6 +45,7 @@ import {
   cardPath,
   previewClip,
   preferredFilm,
+  filmTechnology,
   filmPath,
   programme,
   timecode,
@@ -591,7 +593,7 @@ const topics = {
     'Modrá hodina Blue Hour horská chalupa Zlatý večer cottage cabin zima sneh wallpaper tapeta architektúra archviz architecture 3D Blender Three.js WebGL PNG',
   pixels: 'kreslenie animácia sprite art',
   frame:
-    'profiling benchmark fps nanite gpu perfetto csv presentmon protisvit medzník medznik frame pacing čas snímky merania game thread',
+    'profiling benchmark fps nanite gpu perfetto csv presentmon protisvit medzník medznik frame pacing čas snímky merania game thread ukladanie uloženie checkpoint save časovanie menu PSO shader exit shutdown',
 };
 function StudioEntry({ en, t, games }) {
   const links = [
@@ -1260,8 +1262,8 @@ function ReturnLink({ order, t, en }) {
   );
 }
 
-function Detail({ p, t, en, map, projects, order, demo, onStep, study, onStudy }) {
-  const recording = p.id === 'frame' && study === 'medznik' ? 'frame-pacing' : preferredFilm(p, en);
+function Detail({ p, t, en, map, projects, order, demo, onStep, study, point, onStudy }) {
+  const recording = (p.id === 'frame' && studyFilm(study)) || preferredFilm(p, en);
   const viewer = useRef(null);
   const Component = available[p.id],
     related = projects.find((x) => x.id === p.related);
@@ -1287,15 +1289,16 @@ function Detail({ p, t, en, map, projects, order, demo, onStep, study, onStudy }
           <GalleryButton id={p.id} viewer={viewer} t={t} />
           {p.id === 'minitrnava-lab' && <Reel town en={en} t={t} />}
           <Share
+            key={p.id === 'frame' ? studySuffix(study, point) : p.id}
             t={t}
             path={
               p.id === 'loans'
                 ? loanLink(loanSnapshot(demo), en)
                 : p.id === 'frame' && study
-                  ? route(p.id, en) + '&study=' + study
-                : order.length
-                  ? route(p.id, en, decode(map) ? map : null)
-                  : undefined
+                  ? route(p.id, en) + studySuffix(study, point)
+                  : order.length
+                    ? route(p.id, en, decode(map) ? map : null)
+                    : undefined
             }
           />
           {p.download && <WindowsRelease p={p} t={t} />}
@@ -1342,7 +1345,7 @@ function Detail({ p, t, en, map, projects, order, demo, onStep, study, onStudy }
                   : p.webFilm
                     ? t('Záznam hry v prehliadači', 'Browser gameplay recording')
                     : t('Záznam z hry pre Windows', 'Windows gameplay recording')}{' '}
-            <span>{recording === 'frame-pacing' ? 'UE 5.9 · DX12' : p.filmTech || p.companion?.tech || p.tech[0]}</span>
+            <span>{filmTechnology(p, recording)}</span>
             <ChevronDown aria-hidden="true" />
           </summary>
           <Footage p={p} t={t} key={study} study={study} />
@@ -1469,7 +1472,7 @@ function Detail({ p, t, en, map, projects, order, demo, onStep, study, onStudy }
 export default function Portfolio({ id, en, map, view, picks, seed, watch }) {
   const [watchId, cue] = useState(watch);
   const [demo, recordDemo] = useState(seed);
-  const [study, setStudy] = useState('');
+  const [{mode:study,point}, setStudy] = useState({mode:'',point:''});
   const [section, setSection] = useState(views.includes(view) ? view : '');
   const [ready, setReady] = useState(false),
     [menu, toggle] = useState(false),
@@ -1609,7 +1612,7 @@ export default function Portfolio({ id, en, map, view, picks, seed, watch }) {
                     ? (p.id === 'loans'
                         ? loanLink(loanSnapshot(demo), !en)
                         : route(p.id, !en, decode(map) ? map : null)) +
-                      (p.id === 'frame' && study ? '&study=' + study : '') +
+                      (p.id === 'frame' ? studySuffix(study, point) : '') +
                       (order.length ? '&list=' + order.join(',') : '')
                     : order.length
                       ? pickPath(order, !en)
@@ -1650,6 +1653,7 @@ export default function Portfolio({ id, en, map, view, picks, seed, watch }) {
       ) : p ? (
         <Detail
           study={study}
+          point={point}
           onStudy={setStudy}
           p={p}
           t={t}

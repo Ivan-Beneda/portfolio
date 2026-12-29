@@ -596,6 +596,38 @@
   .detailHeading .row .windowsRelease {
     white-space: nowrap;
   }
+  /* A font swap must not move First steps out from under a finger. */
+  .detailHeading:has(+ .gameLead, + .labStage .gameLead) .row {
+    grid-auto-rows: minmax(3.5rem, auto);
+  }
+  .detailHeading:has(+ .gameLead, + .labStage .gameLead) .micro {
+    font-size-adjust: ch-width 0.6;
+  }
+  .detailHeading:has(+ .gameLead, + .labStage .gameLead)
+    .row:has(> .proofJump:first-child + button.subtle + a.secondary:last-child) {
+    display: grid;
+    grid-template-columns: auto minmax(min-content, 1fr) minmax(min-content, 1.15fr);
+    width: min(100%, 27rem);
+    gap: 0.25rem;
+  }
+  .detailHeading:has(+ .gameLead, + .labStage .gameLead) {
+    container: game-heading / inline-size;
+  }
+  @container game-heading (max-width: 19rem) {
+    .detailHeading:has(+ .gameLead, + .labStage .gameLead)
+      .row:has(> .proofJump:first-child + button.subtle + a.secondary:last-child) {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+    }
+    .detailHeading:has(+ .gameLead, + .labStage .gameLead)
+      .row:has(> .proofJump:first-child + button.subtle + a.secondary:last-child) > a.secondary {
+      grid-column: 1 / -1;
+    }
+  }
+  @container game-heading (width < 18rem) {
+    .detailHeading:has(.reel) h1 {
+      max-inline-size: 8em;
+    }
+  }
 }
 @media (max-width: 445px) {
   .detailHeading .releaseSize {
@@ -609,6 +641,9 @@
   }
 }
 @media (max-width: 344px) {
+  .detailHeading:has(.reel) h1 {
+    font-size: 1.85rem;
+  }
   .detailHeading .row > :is(.primary, .secondary, .subtle) {
     font-size: 0.82rem;
     gap: 0.35rem;

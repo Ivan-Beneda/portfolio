@@ -10,11 +10,11 @@ The viewer now accepts a short, single-finger release on the same visible button
 
 On [Priehrada](https://ivan-beneda.vezen.chatgpt.site/?p=priehrada&lang=en), open **Gallery**, jump to image nine and zoom in on the shot reflected at the crane’s eye. On [Meshledger](https://ivan-beneda.vezen.chatgpt.site/?p=meshledger&lang=en), compare the geometry under a wheel in the wireframe view. The captions are available in English and Slovak.
 
-In [Vetrisko](https://ivan-beneda.vezen.chatgpt.site/?p=vetrisko&lang=en), views 10 and 11 keep the same narrow browser frame. Once the rib opens, the directions for the light give way to a thumbstick and attack buttons. View 13 compares the two journeys in the field journal. The last four images show the consequences. All 41 images were taken again in 1.3.0. Both languages use the same captures with localized descriptions. The [game notes](https://github.com/Ivan-Beneda/vetrisko/blob/v1.3.0/docs/LIGHT.md) distinguish the Windows portrait layout from touch emulation in the browser.
+In [Vetrisko](https://ivan-beneda.vezen.chatgpt.site/?p=vetrisko&lang=en), views 10 and 11 keep the same narrow browser frame. Once the rib opens, the directions for the light give way to a thumbstick and attack buttons. View 13 compares the two journeys in the field journal. The last four images show the consequences. All 41 images were taken again in 1.3.0. All 41 pairs now show the chosen language in the game. The 32 landscape pairs come from Windows. Four portrait pairs use Windows at 768 × 1280 and the other five use touch emulation in Edge at 390 × 844. The [game notes](https://github.com/Ivan-Beneda/vetrisko/blob/v1.3.0/docs/LIGHT.md) distinguish the Windows portrait layout from touch emulation in the browser.
 
 For [Výjazd](https://ivan-beneda.vezen.chatgpt.site/?p=vyjazd&lang=en), the first three images compare crew routes and start times. All thirteen views were captured again in English, including the two phone layouts and the vertical roster. The [integration test](../tests/dispatch.cjs) follows the actual gallery paths before opening the planner.
 
-[Medzník](https://ivan-beneda.vezen.chatgpt.site/?p=medznik&lang=en) has two sets of sixteen images. Compare the optical view with the next image, the map. The target becomes a search area on the far shore. [Frame Lab](https://ivan-beneda.vezen.chatgpt.site/?p=frame&study=medznik&lang=en) shows the related timing experiment, including the first bearing at A and its immediate successor.
+[Medzník](https://ivan-beneda.vezen.chatgpt.site/?p=medznik&lang=en) has 21 views in each language. Compare the optical view with the next image, the map. The target becomes a search area on the far shore. The last five come from [Windows 1.0.1](https://github.com/Ivan-Beneda/medznik/releases/tag/v1.0.1). Find the blue winch at 259.63°, check the intersection on the map, open the testimony, climb to station C in winter and return to the field phone for the decision. [Frame Lab](https://ivan-beneda.vezen.chatgpt.site/?p=frame&study=medznik&lang=en) shows the related timing experiment, including the first bearing at A and its immediate successor.
 
 ## Controls
 
@@ -39,7 +39,7 @@ A desktop thumbnail strip gives direct access to every image. Smaller screens re
 
 ### The image archive
 
-The first three full-size images of every project and all thumbnails travel with the website. For 173 other full-size views the [build](../vite.config.ts) verifies the byte length and SHA-256 digest before leaving the file out of the deployment. Every original also remains in this repository. Together those 173 images account for 34,410,538 bytes before packaging.
+The first three full-size images of every project and all thumbnails travel with the website. For 270 other full-size views the [build](../vite.config.ts) verifies the byte length and SHA-256 digest before leaving the file out of the deployment. Every original also remains in this repository. Together those 270 images account for 55,910,930 bytes before packaging.
 
 The [Worker](../worker/gallery.js) accepts exact image paths from a [list pinned to one commit](../lib/mirrored-captures.js). It fetches the image without forwarding the viewer’s query, cookies or headers, rejects redirects and checks the length and digest again before serving WebP. The viewer can display the local thumbnail while waiting or after an error. Replacing a listed image requires a new verified entry or a return to the local build.
 
@@ -47,7 +47,7 @@ The [archive checks](../tests/gallery-mirror.test.mjs) cover damaged data, a fai
 
 ### Localized screens
 
-The gallery uses the same keys in both languages. Amber Circuit, Copperwake, Dvorná, Dielňa, Kolobeh, Loop Deck, Medzník, Pathsmith, Priehrada, Protisvit and Výjazd have separate English captures. The viewer normally appends `-en` to the project folder. Cover images can also live at the root. [Checks](../tests/field-work.cjs) open each workshop and studio frame through the catalogue in both languages. Descriptive captions follow the visitor's language even when the underlying capture is shared.
+The gallery uses the same keys in both languages. Amber Circuit, Copperwake, Dvorná, Dielňa, Frame Lab, Kolobeh, Loop Deck, Medzník, Pathsmith, Priehrada, Protisvit, Vetrisko and Výjazd have separate English captures. The viewer normally appends `-en` to the project folder. Cover images can also live at the root. [Checks](../tests/field-work.cjs) open each workshop and studio frame through the catalogue in both languages. Descriptive captions follow the visitor's language even when the underlying capture is shared.
 
 [Priehrada](https://ivan-beneda.vezen.chatgpt.site/?p=priehrada&lang=en) has 22 views per language. The English set comes from [Godot 4.7.2 running version 1.3.0](https://github.com/Ivan-Beneda/priehrada/tree/v1.3.0). On 29 December 2026 four images with English controls in the Slovak sequence were replaced with captures from the Slovak run. Those four full-size views are now served locally. The winch, anchor line, crane and postal stamp are distinct stages in the route.
 

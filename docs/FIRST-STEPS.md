@@ -22,6 +22,14 @@ The [studio selection](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=game
 
 [Microsoft’s objective guidance](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/109) informed the visible goal and the example of successful input. The [W3C disclosure pattern](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/) and [label in name guidance](https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html) informed the keyboard and spoken-label checks. The selection follows [ScreenSkills guidance on presenting games work](https://www.screenskills.com/starting-your-career/building-your-portfolio/build-your-games-portfolio/). See [film notes](FILMS.md) for recording methods, previews and warnings about flashes.
 
+### When a button moves or the game loses focus
+
+On an English phone layout, tapping the guide for Crate Trail used to be a race with the font download. A line wrapped as the finger landed. The [mobile layout](../app/labs.css) keeps the control in its own space. [A regression test](../tests/first-steps.cjs) holds back the font, measures the target once, releases the font and taps the original coordinates. It checks Crate Trail and Skyweave at 390 px, then miniTrnava and Medzník at 320 px.
+
+A player may reach the guide with a gamepad button already held. [Priehrada](https://github.com/Ivan-Beneda/priehrada/blob/60739b79fb9754799be433a9b2835f97fe04d36a/tests/web-focus.test.mjs) and [Snowline 47](https://github.com/Ivan-Beneda/snowline-47/blob/64cc01ab94d0938d5167b66c921fa6cbae8072bc/tests/web-focus.test.mjs) wait for the game canvas to regain focus and for the controller to return to neutral. Tests used simulated gamepads, keyboard, touch emulation and a real Edge response with the gamepad permission disabled. Their Windows downloads are unchanged.
+
+[Solstice Drift](https://github.com/Ivan-Beneda/solstice-drift/blob/ee83b6ec6b8f077df3f862eb6a6372e95f32c315/docs/testing.md) keeps the guide usable if WebGL 2 cannot start. In the embedded copy the visitor can reach the flight recording. Opening the recording leaves the play decision to the visitor. If graphics return during a flight, the game waits for the pilot to resume.
+
 ## Reproduce the review
 
 Start the [local site](../README.md#running-locally). Set `QA_BASE` to `http://127.0.0.1:5173/` for development or `http://127.0.0.1:8793/` for the built Worker. Use Node 24, Playwright and Edge. Install `axe-core` in the test environment for the last command. Pass a new directory outside the repository.

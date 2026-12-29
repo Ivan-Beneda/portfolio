@@ -54,7 +54,7 @@ On the same scripted run, a move to wets produced 4:36.03 in first place. Interm
 
 First find the red roof across the lake. On the way back it becomes a reference point for the opposite bank. The track to the door does the work of a signpost. When the door is behind you, a pool of lamplight leads to the green case.
 
-The [Windows game](https://github.com/Ivan-Beneda/medznik/releases/tag/v1.0.0) gives each tool a different job. At A, press E to plant the tripod, zoom towards the orange signal, hold Shift for fine adjustment and press E again. An accepted reading has to hit the panel with a clear line of sight. A single bearing leaves a whole line on the chart. Sight the signal from B, open the map with M and press F to compare the intersection with the two plans. The search circle is an aid for the fictional survey.
+The [Windows game](https://github.com/Ivan-Beneda/medznik/releases/tag/v1.0.1) gives each tool a different job. At A, press E to plant the tripod, zoom towards the orange signal, hold Shift for fine adjustment and press E again. An accepted reading has to hit the panel with a clear line of sight. A single bearing leaves a whole line on the chart. Sight the signal from B, open the map with M and press F to compare the intersection with the two plans. The search circle is an aid for the fictional survey.
 
 | Looking through the eyepiece | Reading the plotted bearings |
 | --- | --- |
@@ -62,7 +62,9 @@ The [Windows game](https://github.com/Ivan-Beneda/medznik/releases/tag/v1.0.0) g
 
 The Unreal Canvas pass scales text with the smaller of the two screen factors and measures advances before laying out a page. The field phone, control dial, sample tubes and removable marker have separate controls. A report can lead to any of four outcomes depending on the evidence. The following winter changes the target and requires a third reading.
 
-[See the change of season](https://ivan-beneda.vezen.chatgpt.site/?watch=medznik-en&lang=en) or [compare the timing of the first measurement](https://ivan-beneda.vezen.chatgpt.site/?p=frame&study=medznik&lang=en). The survey uses modified [DMR 5.0 © ÚGKK SR](https://www.skgeodesy.sk/geoportal/inspire/udaje-stiahnutie/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Sources and design decisions](https://github.com/Ivan-Beneda/medznik/blob/v1.0.0/Docs/FieldNotes.md) document the terrain changes, the reference instruments and the use of AI. [Test notes](https://github.com/Ivan-Beneda/medznik/blob/v1.0.0/Docs/Tests.md) distinguish scripted runs from inspections of the game image.
+[See the change of season](https://ivan-beneda.vezen.chatgpt.site/?watch=medznik-en&lang=en) or [compare the timing of the first measurement](https://ivan-beneda.vezen.chatgpt.site/?p=frame&study=medznik&lang=en). The survey uses modified [DMR 5.0 © ÚGKK SR](https://www.skgeodesy.sk/geoportal/inspire/udaje-stiahnutie/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Sources and design decisions](https://github.com/Ivan-Beneda/medznik/blob/v1.0.1/Docs/FieldNotes.md) document the terrain changes, the reference instruments and the use of AI. [Test notes](https://github.com/Ivan-Beneda/medznik/blob/v1.0.1/Docs/Tests.md) distinguish scripted runs from inspections of the game image.
+
+In [1.0.1](https://github.com/Ivan-Beneda/medznik/blob/v1.0.1/Docs/Saves.md) a pending save has a visible indicator. The player can retry a failed write before leaving. Follow the [blue winch](../public/screens/medznik-en/winch.webp) from the sight to the [intersection on the map](../public/screens/medznik-en/inset.webp). The [release comparison](https://ivan-beneda.vezen.chatgpt.site/?p=frame&study=checkpoint&lang=en) shows why the time of one input is only part of the story.
 
 ### When the newt opens a rib
 

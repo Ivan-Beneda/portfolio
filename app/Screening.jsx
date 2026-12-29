@@ -10,6 +10,7 @@ import {
   Subtitles,
 } from 'lucide-react';
 import { filmPath, timecode } from '../lib/collection-media.js';
+import { activityForFilm } from '../lib/frame-links.js';
 import { screenshots, thumbnailUrl } from '../lib/screens.js';
 import { Film } from './Film.jsx';
 import { route, Share } from './ui.jsx';
@@ -163,7 +164,7 @@ export function Screening({ programme, cut, onChoose, t, en }) {
           </div>
         )}
         <div className="cutActions">
-          <a className="primary" href={route(cut.p.id, en) + (cut.id === 'frame-pacing' ? '&study=medznik' : '')}>
+          <a className="primary" href={route(cut.p.id, en) + activityForFilm(cut.id)}>
             <MonitorPlay aria-hidden="true" />
             {t('Otvoriť projekt', 'Open project')}
           </a>

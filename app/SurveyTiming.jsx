@@ -5,17 +5,16 @@ import {
   paceSummary,
   paceScale,
   paceCeiling,
-  readSurvey,
   pairSurvey,
   compareCsv,
   sharedSpikes,
   otherSpike,
 } from '../lib/survey-timing.ts';
 import { banks, shots } from '../lib/survey-shots.js';
+import { readBank } from '../lib/survey-load.js';
 import { thumbnailUrl } from '../lib/screens.js';
 import './survey.css';
 
-const counts = shots.map((s) => s[0]);
 const labels = (take, t) =>
   take
     ? String(take).padStart(2, '0') + '  ' + t(shots[take - 1][1], shots[take - 1][2])
@@ -24,18 +23,6 @@ const fixed = (n, t, places = 2) => (n + 1e-10).toFixed(places).replace('.', t('
 const names = (i, t) => (i ? t('Vysoká', 'High') : t('Stredná', 'Medium'));
 const sizes = ['1024 × 576', '1440 × 810'];
 const purpose = 'https://github.com/Ivan-Beneda/medznik/blob/main/Docs/Timing.md';
-
-async function readBank({ url, sha }, signal) {
-  const res = await fetch(url, { signal, credentials: 'omit', redirect: 'error' });
-  if (!res.ok) throw new Error('Missing local asset');
-  const bytes = await res.arrayBuffer();
-  if (bytes.byteLength > 96000) throw new Error('Unexpected survey length');
-  const id = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), (b) =>
-    b.toString(16).padStart(2, '0'),
-  ).join('');
-  if (id !== sha) throw new Error('Unexpected survey revision');
-  return readSurvey(new TextDecoder().decode(bytes), counts);
-}
 
 // Two small multiples. Match by take and observation and break the line at every cut.
 function lines(rows, { bottom, top }) {

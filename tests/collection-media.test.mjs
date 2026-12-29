@@ -44,7 +44,7 @@ test('The catalogue shows smaller versions of full captures at unchanged project
   }
   assert(previews < source * 0.35);
 });
-test('Eleven localized covers keep the same framing at both display densities', () => {
+test('Thirteen localized covers keep the same framing at both display densities', () => {
   const local = [];
   for (const p of projects) {
     const full = artwork(p, true);
@@ -64,12 +64,14 @@ test('Eleven localized covers keep the same framing at both display densities', 
     'copperwake',
     'dielna',
     'dvorna',
+    'frame',
     'kolobeh',
     'medznik',
     'pathsmith',
     'priehrada',
     'protisvit',
     'tune',
+    'vetrisko',
     'vyjazd',
   ]);
 });
@@ -86,7 +88,7 @@ test('Focus previews keep the English interface and use the matching master for 
     assert(!track.includes(Buffer.from('soun')), p.id);
     served.push(p.id);
   }
-  assert.deepEqual(served.sort(), ['copperwake', 'medznik', 'priehrada']);
+  assert.deepEqual(served.sort(), ['copperwake', 'medznik', 'priehrada', 'vetrisko']);
   const english = programme(collection(en), en).filter((f) => f.primary && f.p.id === 'copperwake');
   assert.deepEqual(
     english.map((f) => f.id),
@@ -94,6 +96,20 @@ test('Focus previews keep the English interface and use the matching master for 
   );
 });
 
+test('The localized studio conflict leads into the two real backends', () => {
+  for (const [t, id, fixture] of [
+    [sk, 'dvorna-change', 'D1'],
+    [en, 'dvorna-change-en', 'Java 21 · SQLite'],
+  ]) {
+    const cuts = programme(collection(t), t).filter((entry) => entry.p.id === 'dvorna');
+    assert.deepEqual(cuts.map((c) => c.length), [36, 23, 22]);
+    const feature = cuts.find((c) => c.primary);
+    assert.equal(feature.id, id);
+    assert.equal(feature.tech, fixture);
+    assert.equal(feature.web, true);
+    assert.equal(feature.master, null);
+  }
+});
 test('One primary recording per filmed project with a choice of cuts', () => {
   assert.deepEqual(
     films.filter((f) => f.primary).map((f) => f.p.id),

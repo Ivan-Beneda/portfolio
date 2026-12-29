@@ -1,0 +1,708 @@
+/* Medzník in Frame Lab. The two chart axes use the original units throughout. */
+.measureDesk .expNav {
+  display: flex;
+  flex-wrap: wrap;
+  padding-inline: var(--bench-pad);
+  border-bottom: 1px solid var(--rule);
+  background: var(--wash);
+  gap: 0 12px;
+}
+.measureDesk .expNav button {
+  min-height: 46px;
+  padding: 10px 12px;
+  border: none;
+  position: relative;
+  border-radius: 0;
+  color: var(--mute);
+}
+.measureDesk .expNav button span {
+  font: 500 0.78rem var(--readout);
+}
+.measureDesk .expNav button:hover {
+  background: #d2ded3;
+  color: var(--ink);
+}
+.measureDesk .expNav button[aria-pressed='true'] {
+  background: var(--paper);
+  color: var(--ink);
+}
+.expNav button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  border-bottom: 4px solid var(--teal);
+}
+.cpTools,
+.cpPairs,
+.cpShortcuts,
+.cpControl,
+.cpHead,
+.cpHead dl,
+.cpHead dt {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.cpTools {
+  gap: 1.15rem;
+  align-items: flex-end;
+  padding-block: 1.05rem 1.25rem;
+}
+.cpTools > label {
+  flex: 1 1 330px;
+  max-width: 28rem;
+}
+.cpTools button {
+  min-height: 42px;
+}
+.cpPairs,
+.cpShortcuts {
+  flex-shrink: 0;
+  gap: 0;
+}
+.measureDesk :is(.cpPairs, .cpShortcuts) button {
+  border-radius: 0;
+  min-height: 42px;
+  padding-inline: 1rem;
+}
+.measureDesk :is(.cpPairs, .cpShortcuts) button + button {
+  margin-left: -1px;
+}
+.measureDesk :is(.cpPairs, .cpShortcuts) button[aria-pressed='true'] {
+  background: var(--teal);
+  color: white;
+  border-color: var(--teal);
+  position: relative;
+  z-index: 1;
+}
+.measureDesk .cpDownload {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.cpDesk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(220px, 24.5cqi, 340px);
+  align-items: start;
+  gap: clamp(20px, 2.4cqi, 38px);
+}
+.measureDesk .cpStudy h5 {
+  letter-spacing: -0.02em;
+  font:
+    800 clamp(1.05rem, 2cqi, 1.48rem)/1.2 Manrope,
+    Arial,
+    sans-serif;
+  margin: 0;
+}
+.cpInstrument {
+  background: #102f2d;
+  color: #fff;
+  --copper: #ffba7d;
+  --lake: #79e3d8;
+  --chalk: #cfe1dd;
+  --grid: #44635c;
+  --edge: clamp(15px, 2.3cqi, 26px);
+  font-family: var(--readout);
+}
+.cpHead {
+  padding: 1.15rem var(--edge);
+  justify-content: space-between;
+  align-items: end;
+  border-bottom: 1px solid var(--grid);
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.measureDesk .cpHead small {
+  color: var(--chalk);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  display: block;
+  margin-bottom: 0.28rem;
+}
+.measureDesk .cpHead h5 {
+  color: white;
+}
+.cpHead dl {
+  align-items: end;
+  gap: clamp(12px, 1.65cqi, 26px);
+  flex-wrap: wrap;
+}
+.cpHead dt {
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+.cpHead dd {
+  font: 600 clamp(1.1rem, 2.3cqi, 1.6rem)/1.1 var(--readout);
+  margin: 0.28rem 0 0;
+}
+.cpHead dd span {
+  font: 500 0.83rem var(--readout);
+}
+.cpHead .cpPoint dt {
+  color: var(--chalk);
+}
+.cpHead .cpPoint dd {
+  color: var(--gold);
+  font-size: 1rem;
+}
+.cpa {
+  --cp-fg: var(--copper);
+}
+.cpb {
+  --cp-fg: var(--lake);
+}
+.cpHead dt i,
+.cpInk i {
+  display: block;
+  background: var(--cp-fg);
+}
+.cpHead dt i {
+  width: 11px;
+  height: 12px;
+}
+.cpHead .cpa i,
+.cpInk .cpa {
+  background-image: repeating-linear-gradient(130deg, transparent 0 4px, #71320766 4px 6px);
+}
+.cpPlot {
+  --bar-foot: 35px;
+  --bar-height: clamp(146px, 18cqi, 224px);
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  padding: 22px var(--edge) 11px;
+}
+.cpField {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  position: relative;
+}
+.cpLines,
+.cpAxis {
+  pointer-events: none;
+  height: var(--bar-height);
+}
+.cpAxis {
+  position: relative;
+}
+.cpAxis > span {
+  display: block;
+  position: absolute;
+  right: 8px;
+  font: 500 0.76rem/1 var(--readout);
+  transform: translateY(50%);
+  color: var(--chalk);
+}
+.cpLines {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+}
+.cpLines > i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid #edfffa37;
+}
+.cpLines > i.cpRate {
+  border-top: 2px dashed #e2efed;
+  filter: drop-shadow(0 1px 0 #102f2d);
+}
+.measureDesk label.cpBar {
+  position: relative;
+  display: grid;
+  grid-template-rows: var(--bar-height) var(--bar-foot);
+  cursor: pointer;
+  gap: 0;
+  padding: 0;
+  margin: 0;
+  color: var(--chalk);
+  text-align: center;
+}
+.cpBar input[type='radio'] {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  z-index: 3;
+}
+.cpBar .cpInk {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: clamp(1px, 0.27cqi, 4px);
+}
+.cpInk i {
+  width: clamp(4px, 27%, 26px);
+}
+.cpBar b {
+  font: 600 0.9rem/var (--bar-foot) var(--readout);
+  letter-spacing: 0;
+}
+.cpBar[data-key='use'] b {
+  color: var(--gold);
+}
+.cpBar:hover {
+  background: #234540;
+}
+.cpBar:has(:checked) {
+  background: #31504d;
+}
+.cpBar:has(:checked) b {
+  color: #132d28;
+  background: var(--gold);
+}
+.measureDesk label.cpBar:has(:focus-visible) {
+  z-index: 4;
+  outline: 3px solid white;
+  outline-offset: 2px;
+}
+.cpControl {
+  justify-content: space-between;
+  border-top: 1px solid var(--grid);
+  padding: 12px var(--edge);
+  gap: 1rem;
+}
+.measureDesk .cpControl p {
+  font:
+    500 0.83rem/1.48 Manrope,
+    Arial,
+    sans-serif;
+  color: var(--chalk);
+  text-align: center;
+  max-width: 32rem;
+}
+.measureDesk .cpControl button {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  flex-shrink: 0;
+  color: white;
+  border-color: #95b9ac;
+}
+.measureDesk .cpControl button:hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--paper);
+}
+.measureDesk .cpControl button:focus-visible {
+  outline-color: white;
+}
+.measureDesk .cpLook figcaption {
+  font: 500 0.72rem/1.45 var(--readout);
+  color: var(--mute);
+  margin: 0.48rem 0 1.12rem;
+}
+.cpLook img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  display: block;
+}
+.measureDesk .cpLook p {
+  font-size: 0.91rem;
+  color: var(--mute);
+  margin-block: 0.6rem 1rem;
+}
+.measureDesk .cpLook .cpTry {
+  margin: 1.17rem 0 0.35rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+}
+.measureDesk .cpShortcuts button {
+  flex: 1;
+  padding-inline: 0.35rem;
+}
+.measureDesk .cpLook .cpJump {
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  text-align: left;
+  color: var(--teal);
+}
+.cpJump svg {
+  flex-shrink: 0;
+}
+
+.measureDesk .cpElapsed {
+  --copper: var(--rust);
+  --lake: var(--teal);
+  padding-block: 1.05rem 1rem;
+}
+.cpElapsed figcaption {
+  font-weight: 800;
+  font-size: 1rem;
+  margin-bottom: 0.72rem;
+}
+.cpTimeline {
+  margin-bottom: 0.5rem;
+  display: grid;
+  grid-template-columns: 1.45rem 1fr 6rem;
+  align-items: center;
+  gap: 0.52rem;
+  font: 500 0.9rem/1.26 var(--readout);
+}
+.cpTimeline > span {
+  text-align: right;
+}
+.cpTimeline > div {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  background: var(--wash);
+  height: 19px;
+}
+.cpTimeline i {
+  background: var(--cp-fg);
+  height: 100%;
+  position: relative;
+  border-right: 1px solid var(--paper);
+  flex-shrink: 0;
+}
+.cpTimeline i[data-current='yes']::after {
+  content: '';
+  display: block;
+  position: absolute;
+  inset: auto 0 0;
+  border-bottom: 6px solid var(--ink);
+  box-shadow: 0 -1px 0 white;
+}
+.measureDesk .cpElapsed p {
+  margin-top: 0.7rem;
+  color: var(--mute);
+  font-size: 0.84rem;
+  max-width: 42rem;
+}
+.cpFold {
+  border-block: 1px solid var(--rule);
+}
+.cpFold summary {
+  font-weight: 800;
+  font-size: 0.92rem;
+  padding: 0.89rem 0;
+  cursor: pointer;
+}
+.measureDesk .cpSummary {
+  margin-top: 1.6rem;
+  padding: 1.6rem 0 0.45rem;
+  border-top: 2px solid var(--ink);
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 1.35fr);
+  column-gap: clamp(24px, 4cqi, 64px);
+  row-gap: 0.9rem;
+  align-items: start;
+}
+.measureDesk .cpSummary .cpTable {
+  grid-column: 2;
+  grid-row: 1/5;
+}
+.measureDesk .cpSummary p {
+  font-size: 0.95rem;
+  max-width: 47rem;
+  line-height: 1.56;
+}
+.measureDesk table.cpTable {
+  table-layout: fixed;
+  white-space: normal;
+}
+.measureDesk table.cpTable caption {
+  padding: 0 0 0.58rem;
+  font: 500 0.78rem var(--readout);
+  text-align: left;
+  color: var(--mute);
+}
+.measureDesk .cpTable thead th:first-child {
+  width: 45%;
+}
+.measureDesk .cpFold .cpTable thead th:first-child {
+  width: 28%;
+}
+.measureDesk .cpTable :is(th, td) {
+  padding: 0.45rem 0.55rem;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+.measureDesk .cpTable small {
+  display: inline-block;
+  color: inherit;
+  font: 500 0.78rem var(--readout);
+  margin-left: 0.5rem;
+}
+.measureDesk .cpTable tr[data-pressed='yes'] > * {
+  background: #fbebbd;
+}
+.cpSummary .cpTable tbody + tbody {
+  border-top: 2px solid var(--ink);
+}
+@container bench (max-width: 930px) {
+  .cpDesk {
+    grid-template-columns: 1fr;
+  }
+  .cpLook {
+    display: grid;
+    grid-template-columns: minmax(0, 35%) 1fr;
+    column-gap: 1.35rem;
+    align-items: start;
+  }
+  .cpLook figure {
+    grid-column: 1;
+    grid-row: 1/6;
+  }
+  .cpLook .cpJump {
+    justify-self: start;
+  }
+  .cpLook .cpShortcuts {
+    justify-self: start;
+  }
+  .measureDesk .cpLook .cpShortcuts button {
+    flex: auto;
+    padding-inline: 1rem;
+  }
+  .measureDesk .cpLook .cpTry {
+    padding-top: 0.68rem;
+    margin-top: 0.7rem;
+  }
+  .measureDesk .cpSummary .cpTable thead th:first-child {
+    width: 51%;
+  }
+  .measureDesk .cpSummary .cpTable :is(th, td) {
+    padding-inline: 0.4rem;
+  }
+}
+@container bench (max-width: 760px) {
+  .cpTools {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.8rem;
+  }
+  .cpTools > label {
+    grid-column: 1/-1;
+    max-width: none;
+  }
+  .measureDesk .cpSummary {
+    display: block;
+  }
+  .measureDesk .cpSummary p {
+    margin-block: 0.8rem;
+  }
+  .measureDesk .cpSummary .cpTable {
+    margin-block: 1rem;
+  }
+  .cpHead > div {
+    flex: 1 1 200px;
+  }
+  .cpHead dl {
+    flex: 1 1 326px;
+    justify-content: space-between;
+  }
+}
+@container bench (max-width: 590px) {
+  .cpHead {
+    display: block;
+  }
+  .cpHead dl {
+    margin-top: 1rem;
+  }
+  .measureDesk .expNav {
+    gap: 0.35rem;
+  }
+  .measureDesk .expNav button {
+    flex: auto;
+    min-width: 0;
+    padding: 9px 0.35rem;
+    gap: 0.4rem;
+  }
+  .measureDesk .cpLook {
+    display: block;
+  }
+  .measureDesk .cpLook figure {
+    float: right;
+    width: 38%;
+    margin: 0 0 5px 16px;
+  }
+  .measureDesk .cpLook .cpShortcuts {
+    clear: both;
+  }
+  .measureDesk .cpLook .cpShortcuts button {
+    flex: 1;
+  }
+}
+@container bench (max-width: 442px) {
+  .cpTools {
+    gap: 0.65rem;
+  }
+  .cpPairs button {
+    flex: auto;
+  }
+  .measureDesk .cpPairs button {
+    padding-inline: 0.36rem;
+  }
+  .measureDesk .cpDownload {
+    padding-inline: 0.5rem;
+  }
+  .cpInstrument {
+    --edge: 13px;
+  }
+  .cpHead {
+    padding-block: 0.92rem;
+  }
+  .cpHead dl {
+    column-gap: 0.6rem;
+    row-gap: 0.72rem;
+  }
+  .cpHead dt {
+    font-size: 0.77rem;
+    gap: 0.27rem;
+  }
+  .cpHead .cpPoint {
+    flex-basis: 100%;
+    display: flex;
+    align-items: baseline;
+    gap: 0.7rem;
+  }
+  .cpPoint dd {
+    margin: 0;
+  }
+  .cpControl {
+    gap: 0.6rem;
+  }
+  .cpPlot {
+    padding-inline: 6px;
+    grid-template-columns: 35px minmax(0, 1fr);
+  }
+  .cpAxis > span {
+    right: 4px;
+  }
+  .cpBar b {
+    font-size: 0.8rem;
+  }
+  .cpTimeline {
+    gap: 0.3rem;
+    grid-template-columns: 1.15rem 1fr 5.4rem;
+    font-size: 0.81rem;
+  }
+  .measureDesk .cpTable :is(th, td) {
+    font-size: 0.8rem;
+    padding: 0.45rem 0.28rem;
+  }
+  .measureDesk .cpLook figure {
+    float: none;
+    width: 100%;
+    margin: 0;
+  }
+  .measureDesk .expNav button span {
+    display: none;
+  }
+  .cpHead dd span {
+    font-size: 0.78rem;
+  }
+  .measureDesk .cpLook img {
+    max-width: 368px;
+  }
+}
+@container bench (max-width: 382px) {
+  .measureDesk .cpStudy {
+    padding-inline: 12px;
+  }
+  .cpTools {
+    grid-template-columns: 1fr;
+  }
+  .cpPairs,
+  .cpShortcuts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .measureDesk .cpDownload {
+    width: 100%;
+  }
+  .measureDesk .expNav {
+    padding-inline: 3px;
+    gap: 0;
+  }
+  .measureDesk .expNav button {
+    font-size: 0.8rem;
+    flex: 1;
+    padding-inline: 0.15rem;
+    overflow-wrap: anywhere;
+  }
+  .cpControl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .cpControl p {
+    grid-row: 1;
+    grid-column: 1/3;
+  }
+  .measureDesk .cpControl button {
+    width: 100%;
+  }
+  .measureDesk .cpLook .cpShortcuts button {
+    padding-inline: 0.3rem;
+  }
+  .measureDesk .cpTable small {
+    display: block;
+    margin-left: 0;
+  }
+  .measureDesk .cpFold .cpTable thead th:first-child {
+    width: 25%;
+  }
+  .measureDesk .cpFold .cpTable :is(th, td) {
+    padding-inline: 1px;
+  }
+  .measureDesk .cpSummary .cpTable thead th:first-child {
+    width: 45%;
+  }
+}
+@container bench (max-width:315px) {
+  .measureDesk .cpSummary .cpTable :is(th, td) {
+    padding-inline: 1px;
+  }
+  .cpPlot {
+    grid-template-columns: 1fr;
+    padding-inline: 5px;
+  }
+  .cpAxis {
+    display: none;
+  }
+  .cpHead dt {
+    font-size: 0.76rem;
+  }
+}
+@media (forced-colors: active) {
+  .cpInstrument,
+  .cpHead,
+  .cpControl,
+  .cpTimeline > div {
+    border: 1px solid CanvasText;
+  }
+  .cpInk .cpa,
+  .cpHead .cpa i,
+  .cpTimeline.cpa i {
+    background: Canvas;
+    border: 2px solid CanvasText;
+  }
+  .cpInk .cpb,
+  .cpHead .cpb i,
+  .cpTimeline.cpb i {
+    background: CanvasText;
+    border: 1px solid Canvas;
+  }
+  .cpInk i,
+  .cpHead dt i,
+  .cpTimeline i {
+    forced-color-adjust: none;
+  }
+  .cpTimeline i[data-current='yes']::after {
+    border-color: Highlight;
+  }
+  .cpBar:has(:checked) b {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+  .measureDesk label.cpBar:has(:focus-visible) {
+    outline-color: Highlight;
+  }
+}

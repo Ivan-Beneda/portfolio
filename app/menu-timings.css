@@ -1,0 +1,450 @@
+/* Reading two ABBA series. The printed counts and times remain visible when zoomed. */
+.pipeStudy {
+  --pipeA: var(--teal);
+  --pipeB: var(--rust);
+}
+.pipeTools,
+.pipeLegend,
+.pipeIdentity,
+.pipeCounts,
+.pipeRuler > div {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.pipeTools {
+  align-items: flex-end;
+  padding-block: 1.05rem 1.2rem;
+  flex-wrap: wrap;
+}
+.pipeTools label {
+  flex: 1 1 270px;
+  max-width: 27rem;
+}
+.pipeTools .pipeExport {
+  margin-left: auto;
+}
+.measureDesk .pipeZoom {
+  min-height: 42px;
+}
+.measureDesk .pipeZoom[aria-pressed='true'] {
+  background: var(--teal);
+  color: white;
+  border-color: var(--teal);
+}
+.measureDesk .pipeZoom[aria-pressed='true']:hover {
+  background: var(--pitch);
+}
+.pipeDesk,
+.pipeClues {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(17.25rem, 1fr);
+  gap: clamp(20px, 2.7cqi, 38px);
+  align-items: start;
+}
+.pipeDesk {
+  padding-bottom: 1.55rem;
+}
+.measureDesk .pipeLegend {
+  flex-wrap: wrap;
+  gap: 0.42rem 1.5rem;
+  font:
+    800 0.91rem/1.35 Manrope,
+    Arial,
+    sans-serif;
+}
+.pipeLegend strong {
+  display: flex;
+  align-items: center;
+  gap: 0.48rem;
+}
+.pipeLegend i,
+.pipeTrack i {
+  display: block;
+  width: 1.3rem;
+  height: 0.76rem;
+  background: var(--pipeA);
+}
+.pipeLegend strong + strong i,
+.pipeRow[data-first='no'] .pipeTrack i {
+  background: repeating-linear-gradient(115deg, transparent 0 4px, #ffffff8a 4px 5px), var(--pipeB);
+}
+.measureDesk :is(.pipeChart > p, .pipeDesc, .pipeProfile p, .pipeClues p, .pipeNotes p) {
+  font-size: 0.89rem;
+  line-height: 1.46;
+  color: var(--mute);
+}
+.measureDesk .pipeChart > p {
+  margin-top: 0.7rem;
+  font-size: 0.84rem;
+}
+.measureDesk .pipeDesc {
+  margin-block: 0.65rem 0.98rem;
+  min-height: 2.66rem;
+}
+.pipeDesc b {
+  font: 700 0.88rem/1.35 var(--readout);
+}
+.pipeChart {
+  --s: 0.48rem;
+  --left: calc(24px + 1.84rem + var(--s) * 2);
+  --right: calc(7.4rem + var(--s));
+}
+.pipeRuler,
+.measureDesk .pipeRow {
+  padding-inline: 0.38rem;
+}
+.pipeRuler > div {
+  justify-content: space-between;
+  margin: 0 var(--right) 0 var(--left);
+  gap: 0;
+  position: relative;
+  font: 500 0.77rem/1.4 var(--readout);
+  color: var(--mute);
+  border-bottom: 1px solid #7d8b82;
+  padding-bottom: 0.3rem;
+}
+.pipeRuler span:nth-child(2) {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.pipeBand {
+  font: 700 0.8rem/1.3 var(--readout);
+  margin-block: 0.61rem 0.3rem;
+}
+.measureDesk label.pipeRow {
+  grid-template-columns: 24px 1.84rem minmax(0, 1fr) 7.4rem;
+  gap: var(--s);
+  align-items: center;
+  align-content: center;
+  min-height: 42px;
+  cursor: pointer;
+  font: 500 0.91rem/1.15 var(--readout);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--ink);
+}
+.pipeRow > span:last-child {
+  text-align: right;
+}
+.pipeRow[data-pair='reverse'] {
+  border-top: 1px dashed #b6c3b9;
+}
+.measureDesk label.pipeRow:hover {
+  background: #e8eee6;
+}
+.measureDesk label.pipeRow:has(:checked) {
+  background: #dce7dc;
+}
+.measureDesk label.pipeRow:has(:checked) > span:last-child {
+  font-weight: 700;
+}
+.measureDesk label.pipeRow:has(:focus-visible) {
+  outline: 3px solid #255dcc;
+  outline-offset: 1px;
+}
+.measureDesk .pipeRow input {
+  cursor: pointer;
+  margin: 0;
+  width: 24px;
+  height: 24px;
+  accent-color: var(--teal);
+}
+.measureDesk .pipeRow input:focus-visible {
+  outline: none;
+}
+.pipeTrack {
+  background:
+    linear-gradient(
+      90deg,
+      transparent calc(50% - 0.5px),
+      #b8c2bb calc(50% - 0.5px) calc(50% + 0.5px),
+      transparent calc(50% + 0.5px)
+    ),
+    #e2e8de;
+  position: relative;
+  display: block;
+}
+.pipeTrack i {
+  height: 1.03rem;
+}
+.pipeTrack i[data-capped='yes'] {
+  clip-path: polygon(0 0, calc(100% - 0.64rem) 0, 100% 50%, calc(100% - 0.64rem) 100%, 0 100%);
+}
+.pipeProfile {
+  padding: clamp(15px, 2cqi, 25px);
+  background: var(--wash);
+  border-top: 3px solid var(--ink);
+}
+.measureDesk .pipeStudy h5 {
+  font:
+    800 clamp(1.02rem, 1.48cqi, 1.22rem)/1.21 Manrope,
+    Arial,
+    sans-serif;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+.pipeIdentity {
+  font-weight: 800;
+  font-size: 0.94rem;
+  line-height: 1.3;
+}
+.pipeIdentity strong {
+  padding: 0.33rem 0.56rem;
+  background: var(--ink);
+  color: #fff;
+  font: 700 1rem var(--readout);
+}
+.pipeTime {
+  display: grid;
+  font-size: 0.83rem;
+  color: var(--mute);
+  padding: 0.96rem 0 0.45rem;
+}
+.pipeTime strong {
+  color: var(--ink);
+  font: 700 clamp(1.55rem, 3.54cqi, 2.7rem)/1.26 var(--readout);
+  letter-spacing: -0.044em;
+}
+.measureDesk .pipeProfile h5 {
+  border-top: 1px solid #b1bdb1;
+  margin-block: 0.75rem 0.45rem;
+  padding-top: 0.82rem;
+  font-size: 0.98rem;
+}
+.pipeProfile dl > div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem 0.66rem;
+  justify-content: space-between;
+  padding-block: 0.28rem;
+  flex-wrap: wrap;
+}
+.pipeProfile dt {
+  flex: 1 0 7rem;
+  font-size: 0.825rem;
+  line-height: 1.33;
+  color: var(--mute);
+}
+.pipeProfile dd {
+  font: 700 0.88rem/1.3 var(--readout);
+  white-space: nowrap;
+  margin: 0;
+}
+.measureDesk .pipeProfile p {
+  font-size: 0.815rem;
+  margin-top: 0.62rem;
+}
+.pipeCounts {
+  gap: 0.65rem;
+  margin-top: 0.76rem;
+}
+.pipeCounts span {
+  font-size: 0.82rem;
+  display: grid;
+  color: var(--mute);
+}
+.pipeCounts b {
+  color: var(--ink);
+  font: 700 1.45rem var(--readout);
+}
+.pipeCounts svg {
+  flex: 0 0 1.12rem;
+}
+.measureDesk .pipeProfile a,
+.measureDesk .pipeNotes a {
+  display: inline-block;
+  font-size: 0.88rem;
+  margin-top: 0.73rem;
+  padding-block: 0.46rem;
+}
+.pipeClues {
+  border-top: 1px solid var(--ink);
+  padding-block: 1.18rem;
+  align-items: center;
+}
+.measureDesk .pipeClues p {
+  margin-top: 0.48rem;
+}
+.pipeJumps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.36rem;
+}
+.measureDesk .pipeJumps button {
+  justify-content: flex-start;
+  text-align: left;
+  padding: 0.6rem;
+  font-size: 0.83rem;
+}
+.pipeJumps b {
+  font: 700 0.89rem var(--readout);
+  color: var(--teal);
+}
+.pipeNotes {
+  border-top: var(--exp-rule);
+}
+.pipeNotes summary {
+  padding-block: 0.98rem 0.42rem;
+  cursor: pointer;
+  font-size: 0.94rem;
+  font-weight: 800;
+}
+.measureDesk .pipeNotes p {
+  max-width: 76ch;
+  margin-top: 0.72rem;
+}
+.pipeNotes code {
+  font: 500 0.84rem var(--readout);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+@container bench (min-width: 650px) and (max-width: 860px) {
+  .pipeJumps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@container bench (max-width: 860px) {
+  .pipeDesk,
+  .pipeClues {
+    grid-template-columns: 1fr;
+    gap: 1.18rem;
+  }
+  .pipeProfile {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: 0 2rem;
+  }
+  .pipeProfile > * {
+    grid-column: 1;
+  }
+  .pipeProfile .pipeIdentity {
+    grid-column: 1/-1;
+  }
+  .pipeProfile .pipeIdentity ~ h5:last-of-type {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .pipeProfile .pipeCounts {
+    grid-column: 2;
+    grid-row: 3 / span 2;
+  }
+  .pipeProfile .pipeCounts + p {
+    grid-column: 2;
+    grid-row: 5;
+  }
+  .pipeProfile > a {
+    justify-self: start;
+  }
+}
+@container bench (max-width: 665px) {
+  .pipeTools {
+    gap: 0.5rem;
+  }
+  .pipeTools label {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+  .pipeProfile {
+    display: block;
+  }
+  .measureDesk .pipeDesc {
+    min-height: 0;
+  }
+  .pipeTools .pipeExport {
+    margin: 0;
+  }
+  .measureDesk .pipeTools button {
+    flex: 1 1 auto;
+    padding-inline: 0.48rem;
+  }
+  .pipeRuler span:nth-child(2) {
+    display: none;
+  }
+}
+@container bench (max-width: 498px) {
+  .pipeChart {
+    --s: 0.31rem;
+    --left: calc(24px + 1.29rem + var(--s) * 2);
+    --right: calc(6.6rem + var(--s));
+  }
+  .measureDesk label.pipeRow {
+    font-size: 0.83rem;
+    grid-template-columns: 24px 1.29rem minmax(0, 1fr) 6.6rem;
+    min-height: 44px;
+  }
+  .pipeRuler,
+  .measureDesk label.pipeRow {
+    padding-inline: 0.17rem;
+  }
+  .measureDesk .pipeTools select {
+    font-size: 0.89rem;
+  }
+  .measureDesk .pipeLegend {
+    font-size: 0.83rem;
+    gap: 0.43rem 1.1rem;
+  }
+  .measureDesk .pipeJumps button {
+    min-height: 44px;
+  }
+}
+@container bench (max-width: 350px) {
+  .pipeChart {
+    --s: 0.31rem;
+    --left: calc(24px + 1.29rem + var(--s) * 2);
+    --right: 0;
+  }
+  .measureDesk label.pipeRow {
+    grid-template-columns: 24px 1.29rem minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    padding-block: 0.42rem;
+    align-items: center;
+    row-gap: 0.2rem;
+  }
+  .pipeRow > :is(input, strong) {
+    grid-row: span 2;
+  }
+  .pipeTrack {
+    grid-column: 3;
+    grid-row: 2;
+  }
+  .pipeTrack i {
+    height: 0.64rem;
+  }
+  .pipeRow > span:last-child {
+    grid-row: 1;
+    grid-column: 3;
+  }
+  .measureDesk .pipeTools button {
+    flex: 1 0 100%;
+  }
+  .measureDesk .pipeJumps button {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 0.22rem;
+  }
+}
+@media (forced-colors: active) {
+  .pipeLegend i,
+  .pipeTrack i {
+    forced-color-adjust: none;
+    background: CanvasText;
+    border: 1px solid CanvasText;
+  }
+  .pipeLegend strong + strong i,
+  .pipeRow[data-first='no'] .pipeTrack i {
+    background: repeating-linear-gradient(115deg, Canvas 0 4px, CanvasText 4px 6px);
+  }
+  .measureDesk label.pipeRow:has(:checked) {
+    border-inline: 2px solid CanvasText;
+  }
+  .measureDesk label.pipeRow:has(:focus-visible) {
+    outline-color: Highlight;
+  }
+  .measureDesk .pipeZoom[aria-pressed='true'] {
+    border: 3px solid Highlight;
+  }
+}

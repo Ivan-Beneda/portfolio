@@ -68,16 +68,17 @@ The implementation follows [W3C guidance on media player controls](https://www.w
 
 The [card player](../app/Lab.jsx) waits for 280 ms of hover or 420 ms of keyboard focus. Leaving the link cancels the pending preview. The player respects reduced motion, reduced data when the browser exposes that setting and the device's ability to hover. The [project selector](../lib/collection-media.js) keeps Protisvit and Šachta still. Those two films carry a warning about flashes before playback. No flash-frequency certification is implied. See the [W3C explanation of flash thresholds](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html).
 
-When a project has localized stills, the English card stays still unless an English preview is available. The [Medzník loop](../public/medznik-en-loop.mp4) comes from its English route. The two five-second H.264 loops below have no audio. The interface comes from the game.
+When a project has localized stills, the English card stays still unless an English preview is available. The [Medzník loop](../public/medznik-en-loop.mp4) comes from its English route. The three five-second H.264 loops below have no audio. The interface comes from the game.
 
 | English preview | Source in the running game | Output |
 | --- | --- | --- |
 | [Priehrada](../public/priehrada-en-loop.mp4) | [The Last Mailboat replay](https://github.com/Ivan-Beneda/priehrada/blob/v1.3.0/Game/tests/post_replay.gd) in Godot 4.7.2, `--en --quiet`, ticks 4539 through 4837 at intervals of two | 150 frames at 960 × 540 and 30 fps |
 | [Copperwake](../public/copperwake-en-loop.mp4) | [English Unreal recording](../public/copperwake-all.mp4), frames 145 to 294 counting from zero at 30 fps, resampled with the FFmpeg fps filter and Lanczos scaling | 120 frames at 640 × 360 and 24 fps |
+| [Vetrisko](../public/vetrisko-en-loop.mp4) | English Windows build of [A Second Light](https://github.com/Ivan-Beneda/vetrisko/releases/tag/v1.3.0). The guardian encounter runs from frame 9,574 to 9,723. The cover is frame 129 of the loop. | 150 frames at 960 × 540 and 30 fps |
 
 ### Catalogue images
 
-The title cards use a smaller WebP made from the corresponding capture. Large high-density displays can request the original. The detail gallery is unchanged. The introductory landscape still loads first. This applies [responsive image selection](https://web.dev/articles/serve-responsive-images) and [browser lazy loading](https://web.dev/articles/browser-level-image-lazy-loading). Run the following after any cover change with Node 24 and sharp 0.35.4 available. The verification pass compares 50 main covers and eleven additional English versions with their source images. Append `--english` to restrict either command to the additional versions.
+The title cards use a smaller WebP made from the corresponding capture. Large high-density displays can request the original. The detail gallery is unchanged. The introductory landscape still loads first. This applies [responsive image selection](https://web.dev/articles/serve-responsive-images) and [browser lazy loading](https://web.dev/articles/browser-level-image-lazy-loading). Run the following after any cover change with Node 24 and sharp 0.35.4 available. The verification pass compares 50 main covers and thirteen additional English versions with their source images. Append `--english` to restrict either command to the additional versions.
 
 ```sh
 node scripts/catalogue-cards.cjs --write
@@ -187,6 +188,14 @@ The fictional Sklená valley adapts [DMR 5.0 © ÚGKK SR](https://www.skgeodesy.
 In [Frame Lab](https://ivan-beneda.vezen.chatgpt.site/?watch=frame-pacing&lang=en), the first bearing from the west bank takes 52.66 ms in run A. Step forward. The next interval takes 14.16 ms. The player returns directly to [the same study](https://ivan-beneda.vezen.chatgpt.site/?p=frame&study=medznik&lang=en). The [measurement notes](FRAME-LAB.md) explain why two runs with a 30 fps cap cannot tell us the speed of a GPU.
 
 The [recorder](../scripts/record-pacing.cjs) drove Edge against a production build. The 28-second film contains 672 frames at 1080 × 890 with Slovak and English captions. The other Frame Lab recording, [Nanite and Protisvit](https://ivan-beneda.vezen.chatgpt.site/?watch=frame&lang=en), shows the interface before Medzník was added. Both remain available.
+
+### Saving in the field and closing the menu
+
+The [36-second follow-up](https://ivan-beneda.vezen.chatgpt.site/?watch=frame-saving&lang=en) uses [an Edge session](../scripts/record-saving.cjs) at 1080 × 936 and 24 fps. First, compare pressing E, the next step and a control without a save. At 18.5 s, the film moves to the instrumented menu. These are separate experiments. [Slovak](../public/frame-saving.sk.vtt) and [English](../public/frame-saving.en.vtt) captions accompany the same 864 frames. The return link opens the first exercise. See [measurements and limitations](FRAME-LAB.md#two-releases-and-two-different-clocks).
+
+### Dvorná · moving a hold
+
+[Slovak with a local D1 database](https://ivan-beneda.vezen.chatgpt.site/?watch=dvorna-change) runs for 23.200 s. [English with Java 21 and SQLite](https://ivan-beneda.vezen.chatgpt.site/?watch=dvorna-change-en&lang=en) runs for 22.433 s. Each recording has its own pair of caption tracks. A second session takes 08:00 during the review. The studio keeps 10:00–14:00 for €108, then accepts 10:00–18:00 for €184. Checking the price never resets the ten-minute countdown. The test uses fictional reservations. [Race tests and review states](https://github.com/Ivan-Beneda/dvorna/blob/57ff4588421db9e5e9f9033b849687933a13d0e0/docs/review.md) explain the two implementations. The [earlier booking film](https://ivan-beneda.vezen.chatgpt.site/?watch=dvorna&lang=en) remains available.
 
 ## Design references
 

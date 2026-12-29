@@ -1,6 +1,7 @@
 # Frame Lab · At the mirror and on the lakeshore
 
 [Compare two Medzník surveys](#medzník--po-dlhej-snímke) · [Read the bearing study in English](#comparing-observations-under-a-frame-cap)
+[Ukladanie a odchod z hry](#dve-verzie-medzníka) · [Saving and closing the game](#two-releases-and-two-different-clocks)
 
 [Open the first spike](https://ivan-beneda.vezen.chatgpt.site/?p=frame&study=protisvit&lang=en) · [Watch the walkthrough](https://ivan-beneda.vezen.chatgpt.site/?watch=frame&lang=en) · [The October Nanite series](../BENCHMARK.md) · [The December capture protocol](https://github.com/Ivan-Beneda/protisvit/blob/23afa49036d13189280e8fc2516803df6c098594/Docs/FrameTime.md)
 
@@ -114,3 +115,37 @@ The median averages the two central values for even sample counts. P95 and P99 u
 Run `node --test tests/survey-timing.test.mjs`. With `QA_BASE` set to the running site, `node --test tests/survey-timing.cjs` also checks both interface languages, the downloads, a deliberately edited response, offline export and the link back from the film. The chart verifies the published SHA-256 digests and rejects missing or reordered observations before pairing. The combined CSV has columns `take_id,frame,medium_ms,high_ms`. Use the two original files for the single-trace importer.
 
 The [28-second recording](../public/frame-pacing.mp4) comes from an automated Edge session against a local production build. [The recorder](../scripts/record-pacing.cjs) works at 24 fps and keeps the plots, controls and table in the same crop. The clip has no audio. The [Slovak](../public/frame-pacing.sk.vtt) and [English](../public/frame-pacing.en.vtt) descriptions explain the two consecutive readings and the threshold change. The new comparison and tests were developed with Codex assistance. The game uses modified [DMR 5.0 © ÚGKK SR](https://www.skgeodesy.sk/geoportal/inspire/udaje-stiahnutie/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+## Dve verzie Medzníka
+
+[Ukladanie](https://ivan-beneda.vezen.chatgpt.site/?p=frame&study=checkpoint) · [Nasledujúci krok](https://ivan-beneda.vezen.chatgpt.site/?p=frame&study=checkpoint&point=1.9.1) · [Menu](https://ivan-beneda.vezen.chatgpt.site/?p=frame&study=pipeline&point=B1.140) · [36-sekundová ukážka](https://ivan-beneda.vezen.chatgpt.site/?watch=frame-saving)
+
+V zábere 9 odčítaj trvanie kroku so stlačením E a posuň výber o jeden krok. V prvej dvojici meraní kleslo trvanie intervalu z 52,19 na 33,15 ms. Nasledujúci interval sa predĺžil zo 14,68 na 33,28 ms. Pri porovnaní len jedného stĺpca sa druhá zmena ľahko prehliadne.
+
+Pri všetkých 12 porovnaniach so zápisom bol krok so stlačením E kratší. Súčet deviatich krokov v každej dvojici sa však zmenil o menej ako štvrť milisekundy. Čísla zahŕňajú aj čakanie pri limite 30 snímok za sekundu. V záberoch 6 a 14 sa dá rovnaké tlačidlo skúsiť bez zápisu. [Údaje a postup](https://github.com/Ivan-Beneda/medznik/blob/v1.0.1/Docs/Saves.md) opisujú aj overenie starej pozície.
+
+V časti **Menu** vyber A1 a potom A2. Pri rovnakom nastavení trvalo ukončenie procesu po uzavretí záznamu 67,141 s a 1,228 s. Pod grafom sú aj počty zostávajúcich požiadaviek na prípravu grafických stavov. [Podrobné meranie](https://github.com/Ivan-Beneda/medznik/blob/v1.0.1/Docs/Pipeline.md) vysvetľuje poradie behov a neistotu pri prvom spustení.
+
+## Two releases and two different clocks
+
+**1. What changes around a save?** The [release comparison](https://ivan-beneda.vezen.chatgpt.site/?p=frame&study=checkpoint&lang=en) pairs A1 with B1, then A2 with B2. The Windows builds ran in A1, B1, B2, A2 order on one PC. A is version 1.0.0, B is 1.0.1. Both ran offscreen with DX12, medium settings, 1024 × 576, a 30 fps cap and no frame capture. More than one implementation detail changed. The timings include waits.
+
+Four runs of 1,679 observations provide 3,358 pairs at matching positions in the same 16 shots. The closer view follows six saves and two controls in both pairs of runs. Each window starts two steps before E and ends six steps after it. Download all 144 matched rows from the view. [The release notes and raw traces](https://github.com/Ivan-Beneda/medznik/blob/v1.0.1/Docs/Saves.md) document the checkpoints.
+
+| Median across the twelve saves | 1.0.0 | 1.0.1 |
+| --- | ---: | ---: |
+| Interval with the input | 48.54 ms | 33.35 ms |
+| Next interval | 18.22 ms | 33.32 ms |
+| Total for all nine intervals | 300.00 ms | 300.03 ms |
+
+The median of the twelve paired reductions at E is 15.18 ms. Computing the change within each pair before taking the median matters. Each nine-step total changed by less than 0.25 ms. Compare with [a phone interaction without a write](https://ivan-beneda.vezen.chatgpt.site/?p=frame&study=checkpoint&point=2.6.0&lang=en).
+
+**2. How long did the program remain open?** [Inspect the second run of A](https://ivan-beneda.vezen.chatgpt.site/?p=frame&study=pipeline&point=A2.exit.zoom&lang=en). The menu experiment uses two separate instrumented builds of the 1.0.1 code. A and B here select the earlier and later global shader precaching settings. The second series adds internal timers. Treat run names as local to each experiment.
+
+The exit measurement starts when the diagnostic journal closes and ends when the launcher detects process exit. It includes polling delay. A1 still had 3,824 active graphics requests at the last reading. A2 had none. Their measured tails were 67.141 and 1.228 seconds. The tests did not restore identical cache states between launches. See [Epic’s notes on PSO precaching](https://dev.epicgames.com/documentation/unreal-engine/pso-precaching-for-unreal-engine) and the [exact run order and clocks](https://github.com/Ivan-Beneda/medznik/blob/v1.0.1/Docs/Pipeline.md).
+
+At [step 140 of B1](https://ivan-beneda.vezen.chatgpt.site/?p=frame&study=pipeline&point=B1.140&lang=en) the gap reached 159.73 ms. B2 recorded 33.30 ms there. Two more gaps appeared at steps 153 and 155 in B1. The later instrumented runs did not reproduce them. Their cause remains open. Use the menu CSV for the seven selected intervals in each of eight runs, with the exit value repeated for each run.
+
+**Check an observation.** The save links encode the pair, shot and relative step. The menu links encode the run, measurement and optional exit zoom. Arrow keys move within the selected group. Exact values remain available in text. See [WAI guidance for radio groups](https://www.w3.org/WAI/ARIA/apg/patterns/radio/) and [complex images](https://www.w3.org/WAI/tutorials/images/complex/).
+
+Run `node --test tests/save-timing.test.mjs tests/menu-timings.test.mjs`, then `node --test tests/survey-timing.cjs` with `QA_BASE` set to the preview. [The loader](../lib/survey-load.js) checks the source bytes before [the save comparison](../lib/save-timing.ts) and [menu analysis](../lib/menu-timings.ts) use them. The browser test replaces an input to check that an edited series leaves no mixed chart. The interactive views, recording and tests were built with Codex assistance.

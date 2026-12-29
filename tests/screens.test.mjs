@@ -25,6 +25,30 @@ function image(url) {
   assert.equal(encoded, 1, url);
   return b.length;
 }
+test('All 41 Vetrisko scenes have distinct English and Slovak captures, including touch controls', () => {
+  const view = (url) => readFileSync(new URL('../public' + url, import.meta.url));
+  assert.equal(screenshots.vetrisko.length, 41);
+  for (const [key] of screenshots.vetrisko) {
+    for (const path of [screenshotUrl, thumbnailUrl]) {
+      const sk = path('vetrisko', key);
+      const en = path('vetrisko', key, true);
+      assert.notEqual(sk, en, key);
+      assert(!view(sk).equals(view(en)), key);
+    }
+  }
+});
+
+test('All 24 Frame Lab captions have their own localized application captures', () => {
+  assert.equal(screenshots.frame.length, 24);
+  for (const [key] of screenshots.frame)
+    for (const url of [screenshotUrl, thumbnailUrl])
+      assert.notDeepEqual(
+        readFileSync(new URL('../public' + url('frame', key), import.meta.url)),
+        readFileSync(new URL('../public' + url('frame', key, true), import.meta.url)),
+        key,
+      );
+});
+
 test('Public gallery captures and thumbnails are in the bilingual manifest', () => {
   const shots = new Set(),
     thumbs = new Set();
@@ -56,7 +80,7 @@ test('Public gallery captures and thumbnails are in the bilingual manifest', () 
     }
     assert.ok(previewBytes < 150000, id + ' oversized preview strip');
   }
-  assert.equal(shots.size, 678);
+  assert.equal(shots.size, 769);
   assert.equal(thumbs.size, shots.size);
   for (const [dir, allowed] of [
     ['screens', shots],

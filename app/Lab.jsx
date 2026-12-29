@@ -33,7 +33,8 @@ import {
 import { Film } from './Film.jsx';
 import { FirstSteps } from './FirstSteps.jsx';
 import { footage, originals } from '../lib/films.js';
-import { preferredFilm } from '../lib/collection-media.js';
+import { filmTechnology, preferredFilm } from '../lib/collection-media.js';
+import { studyFilm } from '../lib/frame-links.js';
 
 // Shortcuts open an independent tab so trying a scenario keeps the current
 // session (for example an unfinished game) in the embedded player.
@@ -337,20 +338,22 @@ export function Footage({ p, t, study }) {
   const recordings = footage[p.id] || [[p.id, p.title, p.title]];
   const routes = recordings.map(([, sk, en]) => t(sk, en));
   const hasRoutes = recordings.length > 1;
-  const [picked, selectRoute] = useState(
-    () => {
-      if (p.id === 'frame' && study === 'medznik') return 1;
-      const primary = preferredFilm(p, t(false, true));
-      return Math.max(0, recordings.findIndex(([id]) => id === primary));
-    },
-  );
+  const [picked, selectRoute] = useState(() => {
+    const current = p.id === 'frame' ? studyFilm(study) : null;
+    const primary = current || preferredFilm(p, t(false, true));
+    return Math.max(0, recordings.findIndex(([id]) => id === primary));
+  });
   const index = picked < recordings.length ? picked : 0;
   const filename = recordings[index][0];
   return (
     <section
       className="playback"
       data-project={p.id}
-      aria-label={t('Záznam z hry', 'Gameplay recording')}
+      aria-label={
+        p.webFilm && p.type !== 1
+          ? t('Ukážka práce v aplikácii', 'Application walkthrough')
+          : t('Záznam z hry', 'Gameplay recording')
+      }
     >
       {hasRoutes && (
         <div
@@ -407,7 +410,7 @@ export function Footage({ p, t, study }) {
       </Film>
       <div>
         <p>
-          {p.companion?.title || p.title} · {filename === 'frame-pacing' ? 'UE 5.9 · DX12' : p.filmTech || p.companion?.tech || p.tech[0]} ·{' '}
+          {p.companion?.title || p.title} · {filmTechnology(p, filename)} ·{' '}
           {p.webFilm ? t('Web', 'Browser') : 'Windows'}
           {hasRoutes && ' · ' + routes[index]}
         </p>
