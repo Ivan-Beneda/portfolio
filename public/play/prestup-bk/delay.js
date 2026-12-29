@@ -32,7 +32,9 @@ export function winners(events, start, sweep) {
   return kept;
 }
 
-export function delayBoard(saved, result) {
+// The choice applies *after* missing the planned departure. An original
+// continuation can itself include a change, and must remain unchanged.
+export function delayBoard(saved, result, directOnly = false) {
   const { query, index, picked } = saved;
   const original = saved.result.journeys[picked];
   const transfer = timing(original, index, query.minutes);
@@ -49,7 +51,9 @@ export function delayBoard(saved, result) {
     arrival: original.arrival,
     changes: legs.filter((l) => l.change && !l.change.through).length,
   };
-  const journeys = [planned, ...result.journeys];
+  const later = directOnly ? result.direct : result.journeys;
+  if (!later || (directOnly && later.some((j) => j.changes))) throw Error('replacement');
+  const journeys = [planned, ...later];
   const rows = [];
   let from = 0;
   for (const [i, journey] of journeys.entries()) {
@@ -69,26 +73,73 @@ export function delayBoard(saved, result) {
     alight,
     ready,
     horizon: result.firstEnd - 1,
+    directOnly,
+    used: original.changes - planned.changes,
+    originalChanges: original.changes,
     ...transfer,
   };
 }
 
 export const tolerance = [0, 5, 10, 15, 20, 30, 45, 60];
 
+// Offer the actual arrival times alongside the original minute presets.
+// Use the union so changing the strategy never moves the selected goal.
+export function arrivalOptions(...boards) {
+  const values = new Set(tolerance);
+  for (const board of boards) {
+    for (const row of board?.rows ?? []) {
+      if (row.impact > 0 && row.impact <= 3600) values.add(row.impact / 60);
+    }
+  }
+  return [...values].sort((a, b) => a - b);
+}
+
 // A deadline is a limit on arrival at the destination, not on the
 // incoming delay. It may still be met on one of the later services.
 export function deadline(board, extra = 0) {
-  if (!tolerance.includes(extra)) throw Error('deadline');
-  const target = board.planned.arrival + extra * 60;
-  const last = board.rows.findLast(
-    (row) => row.pick >= 0 && board.journeys[row.pick].arrival <= target
-  );
+  const offset = Math.round(extra * 60);
+  if (!Number.isFinite(extra) || offset < 0 || offset > 3600 || offset / 60 !== extra)
+    throw Error('deadline');
+  const target = board.planned.arrival + offset;
+  const last = board.rows.findLast((row) => row.pick >= 0 && board.journeys[row.pick].arrival <= target);
   return { target, limit: last.to };
 }
 
 export function rowAt(board, seconds) {
   if (!Number.isInteger(seconds) || seconds < 0 || seconds > delayLimit) throw Error('delay');
   return board.rows.find((row) => seconds <= row.to);
+}
+
+export const firstDifference = (fastest) =>
+  fastest.rows.find((row) => row.pick > 0 && fastest.journeys[row.pick].changes);
+
+// Keep three distinct quantities: incoming lateness, missed departure(s)
+// and the change to final arrival. All arithmetic is on the elapsed axis.
+export function decision(board, seconds) {
+  const row = rowAt(board, seconds);
+  const journey = board.journeys[row.pick] ?? null;
+  const previous = row.from ? board.journeys[rowAt(board, row.from - 1).pick] : null;
+  const ready = board.ready + seconds;
+  return {
+    row,
+    journey,
+    previous,
+    alight: board.alight.arr + seconds,
+    ready,
+    spare: journey ? journey.departure - ready : null,
+    missedBy: previous ? ready - previous.departure : null,
+    originalMargin: board.spare - seconds,
+    changes: journey ? board.used + journey.changes : null,
+  };
+}
+
+// A "direct" choice is from the fixed boarding point onwards. Its price
+// is the difference to the fastest feasible arrival at the SAME delay.
+export function compareChoices(fastest, direct, seconds) {
+  const best = decision(fastest, seconds);
+  const other = decision(direct, seconds);
+  const cost = best.journey && other.journey ? other.journey.arrival - best.journey.arrival : null;
+  return { best, other, cost };
 }
 
 // Include the numeric UTC offset, not just a local time which can repeat.
@@ -124,10 +175,7 @@ export function delayCsv(board, view, english = false, extra = 0) {
         .map(
           (f) =>
             (f.id === 'city'
-              ? 'DPB a.s. · ' +
-                (english ? 'adapted' : 'spracované') +
-                ' · CC BY 4.0 ' +
-                publicLinks.ccBy
+              ? 'DPB a.s. · ' + (english ? 'adapted' : 'spracované') + ' · CC BY 4.0 ' + publicLinks.ccBy
               : 'RAD') +
             ' [' +
             f.start +
@@ -202,9 +250,7 @@ export function delayCsv(board, view, english = false, extra = 0) {
   for (const row of rows) {
     const j = journeys[row.pick];
     const label = (
-      english
-        ? ['Planned', 'Alternative', 'None in window']
-        : ['Pôvodné', 'Náhradné', 'Žiadne v okne']
+      english ? ['Planned', 'Alternative', 'None in window'] : ['Pôvodné', 'Náhradné', 'Žiadne v okne']
     )[row.pick === 0 ? 0 : j ? 1 : 2];
     lines.push([
       row.from,
@@ -228,9 +274,16 @@ export function delayCsv(board, view, english = false, extra = 0) {
       row.impact,
       j?.changes,
       civil(board.horizon),
-      english
-        ? 'Scheduled model only. No live data or guarantee.'
-        : 'Model z poriadku. Bez živých údajov a garancie.',
+      (english
+        ? 'Scheduled model only. No live data or guarantee. '
+        : 'Model z poriadku. Bez živých údajov a garancie. ') +
+        (board.directOnly
+          ? english
+            ? 'After a miss, direct from boarding point.'
+            : 'Po zmeškaní priamo z miesta nástupu.'
+          : english
+            ? 'After a miss, earliest arrival.'
+            : 'Po zmeškaní najskorší príchod.'),
       attribution,
       civil(target),
       j ? (j.arrival <= target ? 1 : 0) : '',

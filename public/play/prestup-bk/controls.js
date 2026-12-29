@@ -1,7 +1,7 @@
 import { h, t, shortDate } from './display.js';
 import { panel } from './shell.js';
 import { search } from './places.js';
-import { local } from './clock.js';
+import { local, weekday } from './clock.js';
 import { icon } from './icons.js';
 
 export function recommended(view) {
@@ -35,16 +35,26 @@ export function recommended(view) {
     if (from !== undefined && to !== undefined)
       examples.push({ from, to, time, date, changes: 2, minutes: 3 });
   }
+  // D24 runs only Monday–Friday in the fictional network. Selecting a
+  // weekend date for the comparison would hide the second strategy.
+  if (!real) {
+    const workday = dates.find((d) => d >= date && weekday(d) < 5);
+    const from = view.places.find((p) => p.title === 'Javorové, Škola')?.id;
+    const to = view.places.find((p) => p.title === 'Javorové, Vinice')?.id;
+    if (workday && from !== undefined && to !== undefined)
+      examples.push({ from, to, time: '18:45', date: workday, changes: 2, minutes: 3, comparison: true });
+  }
   if (!examples.length) examples.push({ from: 0, to: 1, time: '07:00', date, minutes: 3, changes: 2 });
   return examples;
 }
 
 export function examplesPanel(state) {
   const { examples, view } = state;
+  const varyingDates = examples.some((item) => item.date !== examples[0].date);
   const options = examples.map(
-    ({ from, to, time }, i) => `<li><button data-example="${i}">
+    ({ from, to, time, date, comparison }, i) => `<li><button data-example="${i}">
   <span>${time}</span>
-  <div>${h(view.places[from].title)} ${icon('arrow')} ${h(view.places[to].title)}</div>
+  <div>${h(view.places[from].title)} ${icon('arrow')} ${h(view.places[to].title)}${comparison ? '<br><strong>' + t('Porovnať prípoje', 'Compare connections') + '</strong>' : ''}${varyingDates ? ' · ' + shortDate(date) : ''}</div>
  </button></li>`
   );
   const label = state.official
@@ -52,7 +62,7 @@ export function examplesPanel(state) {
     : t('Vymyslené ukážkové trasy', 'Fictional practice trips');
   return panel(
     t('Príklady trás', 'Example trips'),
-    `<p>${label} · ${shortDate(examples[0].date)}</p>
+    `<p>${label}${varyingDates ? '' : ' · ' + shortDate(examples[0].date)}</p>
   <ul class="example-list">${options.join('')}</ul>`
   );
 }

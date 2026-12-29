@@ -78,7 +78,7 @@ When a project has localized stills, the English card stays still unless an Engl
 
 ### Catalogue images
 
-The title cards use a smaller WebP made from the corresponding capture. Large high-density displays can request the original. The detail gallery is unchanged. The introductory landscape still loads first. This applies [responsive image selection](https://web.dev/articles/serve-responsive-images) and [browser lazy loading](https://web.dev/articles/browser-level-image-lazy-loading). Run the following after any cover change with Node 24 and sharp 0.35.4 available. The verification pass compares 50 main covers and thirteen additional English versions with their source images. Append `--english` to restrict either command to the additional versions.
+The title cards use a smaller WebP made from the corresponding capture. Large high-density displays can request the original. The detail gallery is unchanged. The introductory landscape still loads first. This applies [responsive image selection](https://web.dev/articles/serve-responsive-images) and [browser lazy loading](https://web.dev/articles/browser-level-image-lazy-loading). Run the following after any cover change with Node 24 and sharp 0.35.4 available. The verification pass compares 50 main covers and seventeen additional English versions with their source images. Append `--english` to restrict either command to the additional versions.
 
 ```sh
 node scripts/catalogue-cards.cjs --write
@@ -196,6 +196,30 @@ The [36-second follow-up](https://ivan-beneda.vezen.chatgpt.site/?watch=frame-sa
 ### Dvorná · moving a hold
 
 [Slovak with a local D1 database](https://ivan-beneda.vezen.chatgpt.site/?watch=dvorna-change) runs for 23.200 s. [English with Java 21 and SQLite](https://ivan-beneda.vezen.chatgpt.site/?watch=dvorna-change-en&lang=en) runs for 22.433 s. Each recording has its own pair of caption tracks. A second session takes 08:00 during the review. The studio keeps 10:00–14:00 for €108, then accepts 10:00–18:00 for €184. Checking the price never resets the ten-minute countdown. The test uses fictional reservations. [Race tests and review states](https://github.com/Ivan-Beneda/dvorna/blob/57ff4588421db9e5e9f9033b849687933a13d0e0/docs/review.md) explain the two implementations. The [earlier booking film](https://ivan-beneda.vezen.chatgpt.site/?watch=dvorna&lang=en) remains available.
+
+## Three choices in the browser
+
+Each of the six new recordings uses a running interface. Every take has its own English and Slovak WebVTT tracks. The shortcuts in the project details open the interactive examples. Earlier recordings remain addressable. The footage, tests and edits were made with AI assistance.
+
+### Prestup BK · two onward routes
+
+[Slovak](https://ivan-beneda.vezen.chatgpt.site/?watch=prestup-choice) runs for 29.400 s and [English](https://ivan-beneda.vezen.chatgpt.site/?watch=prestup-choice-en&lang=en) for 29.467 s. Both use 1440 × 810 at 30 fps. An on-time 250 leaves 45 seconds beyond the three-minute margin at Patrónka. A delay of 46 seconds pushes arrival back ten minutes. At 10 minutes 46 seconds, changing from the 83 to the 91 at Pri sade saves 75 seconds compared with the direct 37. The change meets the 07:53:30 deadline with a delay of up to 11:15. [Second-by-second check](https://github.com/Ivan-Beneda/prestup-bk/blob/cab88c822524dbb9cd30084f2db1cc9a1fb1302a/tests/patronka.py).
+
+The timetable replay uses [IDS BK](https://www.idsbk.sk/system/open-data/) sources retrieved on 28 December 2026 for scheduled service on 4 January 2027. The route diagram, times and predicted transfers include adapted city service data from [Dopravný podnik Bratislava, a. s.](https://www.arcgis.com/home/item.html?id=aba12fd2cbac4843bc7406151bc66106) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The regional listing did not specify a licence at the time of review. The source archives are not redistributed. All delays are hypothetical. This is an independent, AI-assisted exercise.
+
+The [interactive comparison](https://ivan-beneda.vezen.chatgpt.site/play/prestup-bk/?lang=en&view=compare) starts on the fictional network. A fixed delay of 18 minutes and 1 second lets you compare the D12 and D24 connection with the D80. It needs no timetable download.
+
+### Economy Lab · pair 152
+
+[Slovak](https://ivan-beneda.vezen.chatgpt.site/?watch=economy-limits) and [English](https://ivan-beneda.vezen.chatgpt.site/?watch=economy-limits-en&lang=en) each have 852 frames at 1280 × 720 and 24 fps. The 80% target needs 960 finishes. In the close-call preset, cap 2 has 959 by round 60. At 61, cap 1 has 967 and cap 2 has 1,009. The difference of 42 is a net count. On the same rolls, 47 finish only at cap 2 and five only at cap 1. Pair 152 is among the five. The second upgrade costs 382 coins, and the player is still 14 short at the deadline. The [independent calculation](https://github.com/Ivan-Beneda/economy-lab/blob/33ef1213e40ac72897ca9a3093d89c612cef6e03/tools/verify_limits.py) compares policies on the same sequence of random bonuses.
+
+### Montio · two ways a correct total can hide a mistake
+
+[Slovak](https://ivan-beneda.vezen.chatgpt.site/?watch=montio-reconcile) and [English](https://ivan-beneda.vezen.chatgpt.site/?watch=montio-reconcile-en&lang=en) each show the full 40-second workflow at 1600 × 900 and 24 fps. The €145 and €110 payments give the same total after a swap. In one example #005 appears twice and #006 is absent. In another the IDs are right but the amounts are reversed. Open the two-row proposal, cancel it and check the statement again. The corrected copy leaves the [sample journal](https://github.com/Ivan-Beneda/montio-workflow/blob/28e14ab490816e86e886ad41657884108c023a8c/docs/receipt-check.md) untouched. The comparison can be printed on A4.
+
+### Silent previews
+
+The English card loops now cover Copperwake, Economy Lab, Medzník, Montio, Prestup BK, Priehrada, Solstice Drift and Vetrisko. Solstice Drift uses two five-second sequences of the first reflection at 960 × 540 and 30 fps. The [gallery](galleries.md#four-sequences-from-the-working-builds) includes the thumb control, two pilots and the flight log. The recording menu keeps the longer patrol. These samples have no music or other audio.
 
 ## Design references
 

@@ -21,7 +21,7 @@ This is a set of design decisions and review criteria. Versioned screenshots and
 | [Šachta](https://github.com/Ivan-Beneda/sachta) | The player carries the receiver. In the wagon a physical instrument panel takes its place. The drone points down the next tunnel. | A journal keeps numeric echoes and the exit route. Story mode slows the Warden and makes moving rings stationary. |
 | Amber Circuit | Read gear, speed and fuel on the A79 dash. A numbered gantry and lane arrows mark the pit entry. | Pause to change tyre and fuel orders. A crew log sits beside the six lap times. Time trials retain their speed comparison. |
 | Skyweave | Hang the gate and wind direction in space. Keep the centre line unobstructed. | Use a soaring chart for route selection and debriefing. |
-| Solstice Drift | The next obstacle and boost window. A vehicle cockpit can relay energy without covering the canyon. | Compare ghosts in a flight log. |
+| Solstice Drift | A brief reflection cue appears over the approaching shot. Meridian has a separate hull indicator. | When the graphics context returns, a deliberate resume keeps the score, drone count and timer. |
 | Meadowline | Load, capacity and transfer problems live on the stops that need attention. | Use a service diagram for branching and the timetable for planning. |
 | Echo Crossing | Current position, recording length and the moment when the echo closes the switch. | Put the previous loop on a scrub strip. |
 | Bellwood | Faces, promises and the sound source, with an equivalent visual clue for each bell. | Return to a storybook for past choices. |
@@ -73,6 +73,12 @@ In [A second light](https://ivan-beneda.vezen.chatgpt.site/?watch=vetrisko-light
 A standard opening lasts eight seconds. Story mode gives thirteen. It also lengthens the warning and widens the window for a dodge. The [encounter guide](https://github.com/Ivan-Beneda/vetrisko/blob/v1.3.0/docs/LIGHT.md) explains how attempts work, including what happens if a rib closes. Three new jobs can be played from a 1.2 save without repeating the tower.
 
 The [portfolio integration test](../tests/glassworks.cjs) compares the delivered Unity files with the repository, starts a new journey with the keyboard in the Slovak frame and opens the English story shortcut from the same project. In a separate touch context it checks inventory filtering, journal access, rotation and a local save after reload. The [game tests](https://github.com/Ivan-Beneda/vetrisko/blob/v1.3.0/Web/play.cjs) also cover a conversation with Mila, cross-input saves and an embedded fullscreen session. The guide records separate playthroughs of the kiln fight.
+
+### Giving input back to the player
+
+On the web, [Priehrada](https://github.com/Ivan-Beneda/priehrada/commit/60739b79fb9754799be433a9b2835f97fe04d36a) and [Snowline 47](https://github.com/Ivan-Beneda/snowline-47/commit/64cc01ab94d0938d5167b66c921fa6cbae8072bc) both wait until the game has focus and the controller has returned to neutral. Holding a button in another tab cannot confirm a choice on return. Keyboard and touch stay available when the gamepad API is absent or blocked. The checks used a virtual controller and Edge. The downloadable Windows editions did not change in this web update.
+
+In [Solstice Drift](https://github.com/Ivan-Beneda/solstice-drift/commit/ee83b6ec6b8f077df3f862eb6a6372e95f32c315) losing the graphics context pauses the action and gives a recovery message in the page itself. Restoring the context still leaves time to read before continuing. During the check a scripted interruption occurred with 46 seconds remaining, 1,240 points and seven of seventeen drones. The flight was resumed and finished with 10,740 points. The interruption used the browser’s WebGL loss extension. It does not measure a driver crash or frame rate.
 
 ## Playback checks
 

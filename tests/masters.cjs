@@ -40,6 +40,16 @@ for (const [i, id] of Object.keys(masters).entries()) {
       const frame = page.locator('.nativeClip .playback');
       const panel = page.locator('details.nativeClip:has(.playback) > summary');
       await panel.click();
+      // A newer language-specific cut can open first. Exercise the original
+      // pinned recording here and leave the default to the route tests.
+      const options = frame.locator('.routeFilms button');
+      if (await options.count()) {
+        const original = options.first();
+        if (english) await original.tap();
+        else await original.press('Enter');
+        assert.equal(await original.getAttribute('aria-pressed'), 'true');
+        assert.equal(await frame.locator('video').getAttribute('poster'), '/' + id + '.webp');
+      }
       const start = frame.locator('.filmStart');
       await start.waitFor();
       assert.equal(calls.length, 0);

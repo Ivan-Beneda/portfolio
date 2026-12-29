@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { galleryId, screenshotUrl } from '../lib/screens.js';
 import { collection, collectionMeta } from '../lib/projects.js';
 import { previewFile, previewViews } from '../lib/previews.js';
 
@@ -48,6 +49,8 @@ const details = {
   ucm: ['Rozvrh a mapa učební', 'Study planner and room finder'],
 };
 const scenes = new Set([
+  'protisvit',
+  'sachta',
   'vetrisko',
   'medznik',
   'priehrada',
@@ -95,6 +98,26 @@ const typography = {
   'kompas-ucm': 'Kompas\nUCM',
   'semester-fpv': 'Semester\nFPV',
 };
+const sceneKeys = {
+  vetrisko: 'light-cover',
+  'amber-circuit': 'cockpit',
+  priehrada: 'mail-drum',
+};
+
+function projectArt(id) {
+  if (id === 'cabin') return ['screens/cabin/moon', 'cabin'];
+  return [['ember', 'luna'].includes(id) ? `screens/${id}/play` : id];
+}
+
+function picture(id, job) {
+  if (id.includes('/')) return id + '.webp';
+  // Keep the crop-specific CSS keyed to the same project in either language.
+  if (job.mode === 'scene' && sceneKeys[id]) {
+    return screenshotUrl(id, sceneKeys[id], job.en).slice(1);
+  }
+  return galleryId(id, job.en, 'cover') + '.webp';
+}
+
 const jobs = new Map();
 for (const en of [false, true]) {
   const translate = (a, b) => (en ? b : a);
@@ -105,16 +128,7 @@ for (const en of [false, true]) {
     jobs.set(filename, {
       title: typography[p.id] || p.title,
       caption: p.tech.slice(0, scene ? 4 : 3).join(' · '),
-      art:
-        p.id === 'cabin'
-          ? ['screens/cabin/moon', 'cabin']
-          : p.id === 'vetrisko'
-            ? ['vetrisko-light']
-            : p.id === 'amber-circuit'
-              ? ['amber-endurance']
-              : p.id === 'priehrada'
-                ? ['priehrada-mail']
-                : [['ember', 'luna'].includes(p.id) ? `screens/${p.id}/play` : p.id],
+      art: projectArt(p.id),
       mode: scene ? 'scene' : squares.has(p.id) ? 'square' : 'panel',
       theme: bright.has(p.id) ? 'light' : 'dark',
       en,
@@ -148,11 +162,14 @@ p{font-size:28px;line-height:1.4;margin:25px 0 0;color:#cfdaee;font-weight:680;m
 .scene .art,.home .art{position:absolute;width:100%;height:100%;inset:0;object-fit:cover}
 .scene .art{transform:scale(1.055)}
 .scene .art[data-img="medznik"]{transform:scale(1.25) translate(9%,-5%)}
-.scene .art[data-img="vetrisko-light"]{transform:scale(1.26) translate(6%,-2.5%);object-position:55% 43%}
-.scene .art[data-img="amber-endurance"]{transform:scale(1.26) translate(8%,-5%);object-position:50% 65%}
+.scene .art[data-img="sachta"]{transform:scale(1.31) translate(10%,-5.5%)}
+.scene .art[data-img="protisvit"]{transform:scale(1.19) translate(6.8%,-6%)}
+.scene .art[data-img="solstice-drift"]{transform:scale(1.48) translate(9%,-14%)}
+.scene .art[data-img="vetrisko"]{transform:scale(1.26) translate(6%,-2.5%);object-position:55% 43%}
+.scene .art[data-img="amber-circuit"]{transform:scale(1.26) translate(8%,-5%);object-position:50% 65%}
 .scene .art[data-img="copperwake"]{transform:scale(1.43) translate(11%,-4%)}
 .scene .art[data-img="harbor-shift"]{transform:scale(1.27)}
-.scene .art[data-img="priehrada-mail"]{transform:scale(1.02);object-position:54% 60%}
+.scene .art[data-img="priehrada"]{transform:scale(1.02);object-position:54% 60%}
 .scene .art[data-img^="screens/"]{transform:scale(1.14)}
 .scene .art[data-img="screens/cabin/moon"]{width:58%;object-position:62% 50%;transform:none}
 .scene .art[data-img="cabin"]{left:46%;width:54%;object-position:10% 50%;transform:none;clip-path:polygon(17% 0,100% 0,100% 100%,0 100%)}
@@ -219,7 +236,7 @@ try {
     total = 0;
   for (const [filename, job] of jobs) {
     if (only.size && !only.has(filename)) continue;
-    const pictures = await Promise.all(job.art.map((id) => asset(id + '.webp')));
+    const pictures = await Promise.all(job.art.map((id) => asset(picture(id, job))));
     const layout = await page.evaluate(
       async ({ job, pictures }) => {
         const $ = (s) => document.querySelector(s);

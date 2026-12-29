@@ -180,6 +180,17 @@ export function Lab({ p, t, en }) {
               {t(sk, english)}
             </a>
           )}
+          {p.id === 'prestup-bk' && (
+            <a
+              className="labShortcut"
+              target="_blank"
+              rel="noopener noreferrer"
+              href={src + '&view=compare'}
+            >
+              <Route aria-hidden="true" />
+              {t('Porovnať príjazdy', 'Compare arrival times')}
+            </a>
+          )}
           {p.id === 'rozpocet-trnavy' && (
             <a
               className="labShortcut"
@@ -415,6 +426,33 @@ export function Footage({ p, t, study }) {
           {hasRoutes && ' · ' + routes[index]}
         </p>
         <small>{p.note}</small>
+        {p.id === 'prestup-bk' && (
+          <small>
+            <a href="https://www.idsbk.sk/system/open-data/" target="_blank" rel="noreferrer">
+              IDS BK
+            </a>
+            {' · '}
+            <a
+              href="https://www.arcgis.com/home/item.html?id=aba12fd2cbac4843bc7406151bc66106"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Dopravný podnik Bratislava, a. s.
+            </a>
+            {' · '}
+            <a
+              href="https://creativecommons.org/licenses/by/4.0/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              CC BY 4.0
+            </a>
+            {' · '}
+            <a href={p.source + '/blob/main/docs/metodika.md'} target="_blank" rel="noreferrer">
+              {t('Výpočet prestupov', 'Connection model')}
+            </a>
+          </small>
+        )}
         {p.id === 'medznik' && (
           <small>
             <a href="https://www.skgeodesy.sk/geoportal/inspire/udaje-stiahnutie/" target="_blank" rel="noreferrer">
@@ -502,15 +540,18 @@ export function CoverFilm({ p, source = p.clip || p.video }) {
     if (!link || ['protisvit', 'sachta'].includes(p.id)) return;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     let delay;
-    const go = (event) => {
-      if (event.pointerType === 'touch' || motion.matches || document.hidden) return;
+    const schedule = (byKey) => {
+      if (motion.matches || document.hidden) return;
       clearTimeout(delay);
       delay = setTimeout(
         () => {
           if (link.matches(':hover, :focus-visible') && !document.hidden) film(v);
         },
-        event.type === 'focus' ? 420 : 280,
+        byKey ? 420 : 280,
       );
+    };
+    const go = (event) => {
+      if (event.pointerType !== 'touch') schedule(event.type === 'focus');
     };
     const stop = () => {
       clearTimeout(delay);
@@ -524,6 +565,10 @@ export function CoverFilm({ p, source = p.clip || p.video }) {
     document.addEventListener('visibilitychange', stop);
     window.addEventListener('pagehide', stop);
     motion.addEventListener('change', stop);
+    // The server-rendered link may already have the pointer or keyboard focus
+    // when the listeners attach. Keep the same dwell time and exit checks.
+    if (link.matches(':focus-visible')) schedule(true);
+    else if (link.matches(':hover') && matchMedia('(hover: hover)').matches) schedule(false);
     return () => {
       stop();
       link.removeEventListener('pointerenter', go);

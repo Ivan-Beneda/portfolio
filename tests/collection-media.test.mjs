@@ -44,7 +44,7 @@ test('The catalogue shows smaller versions of full captures at unchanged project
   }
   assert(previews < source * 0.35);
 });
-test('Thirteen localized covers keep the same framing at both display densities', () => {
+test('Seventeen localized covers keep the same framing at both display densities', () => {
   const local = [];
   for (const p of projects) {
     const full = artwork(p, true);
@@ -64,12 +64,16 @@ test('Thirteen localized covers keep the same framing at both display densities'
     'copperwake',
     'dielna',
     'dvorna',
+    'economy-lab',
     'frame',
     'kolobeh',
     'medznik',
+    'montio-workflow',
     'pathsmith',
+    'prestup-bk',
     'priehrada',
     'protisvit',
+    'solstice-drift',
     'tune',
     'vetrisko',
     'vyjazd',
@@ -88,7 +92,16 @@ test('Focus previews keep the English interface and use the matching master for 
     assert(!track.includes(Buffer.from('soun')), p.id);
     served.push(p.id);
   }
-  assert.deepEqual(served.sort(), ['copperwake', 'medznik', 'priehrada', 'vetrisko']);
+  assert.deepEqual(served.sort(), [
+    'copperwake',
+    'economy-lab',
+    'medznik',
+    'montio-workflow',
+    'prestup-bk',
+    'priehrada',
+    'solstice-drift',
+    'vetrisko',
+  ]);
   const english = programme(collection(en), en).filter((f) => f.primary && f.p.id === 'copperwake');
   assert.deepEqual(
     english.map((f) => f.id),
@@ -108,6 +121,25 @@ test('The localized studio conflict leads into the two real backends', () => {
     assert.equal(feature.tech, fixture);
     assert.equal(feature.web, true);
     assert.equal(feature.master, null);
+  }
+});
+test('Matched releases open in the current language and leave the earlier walkthrough available', () => {
+  for (const [id, prefix, seconds] of [
+    ['prestup-bk', 'prestup-choice', 29],
+    ['montio-workflow', 'montio-reconcile', 40],
+    ['economy-lab', 'economy-limits', 36],
+  ]) {
+    for (const t of [sk, en]) {
+      const routes = programme(collection(t), t).filter((entry) => entry.p.id === id);
+      assert.deepEqual(routes.map((item) => item.id), [id, prefix, prefix + '-en']);
+      const cut = routes.find((entry) => entry.primary);
+      assert.equal(cut.id, prefix + (t === en ? '-en' : ''));
+      assert.equal(cut.video, '/' + cut.id + '.mp4');
+      assert.equal(cut.poster, '/' + cut.id + '.webp');
+      assert.equal(cut.length, seconds);
+      assert.ok(routes[0].master);
+      for (const track of ['sk', 'en']) assert.ok(bytes(cut.caption + track + '.vtt').length > 100);
+    }
   }
 });
 test('One primary recording per filmed project with a choice of cuts', () => {

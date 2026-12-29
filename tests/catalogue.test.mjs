@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { statSync } from 'node:fs';
 import { collection, collectionMeta } from '../lib/projects.js';
 import { labs } from '../lib/labs.js';
+import { galleryId } from '../lib/screens.js';
 import { linkMetadata, previewViews } from '../lib/previews.js';
 import { handle } from '../lib/labs/meadow/api.ts';
 import { validate } from '../lib/labs/request.ts';
@@ -72,6 +73,14 @@ test('Public links expose localized Open Graph and large image metadata without 
       const other = linkMetadata(project, key, selection, !english);
       assert.notEqual(image.alt, other.openGraph.images[0].alt);
       assert.ok(image.url.startsWith(base + 'og/'));
+      if (project && project.id !== 'cabin') {
+        const name = galleryId(project.id, english, 'cover');
+        assert.equal(image.url, base + 'og/' + name + '.jpg');
+        assert.equal(
+          image.url === other.openGraph.images[0].url,
+          galleryId(project.id, true, 'cover') === project.id,
+        );
+      }
       const local = image.url.slice(base.length);
       assert.match(local, /^og\/[a-z0-9-]+\.jpg$/);
       asset(local);
@@ -89,8 +98,10 @@ test('Public links expose localized Open Graph and large image metadata without 
       assert.deepEqual(linkMetadata(null, invalid, collectionMeta(invalid, t), english), home);
     }
   }
-  // Two languages per view. Cabin also has two localized covers.
-  assert.equal(used.size, previewViews.length * 2 + collection(en).length + 1);
+  const extra = collection(en).filter((p) => galleryId(p.id, true, 'cover') !== p.id);
+  assert.equal(extra.length, 17);
+  // One extra view for Cabin, whose title itself changes with the language.
+  assert.equal(used.size, previewViews.length * 2 + collection(en).length + 1 + extra.length);
 });
 
 test('Catalogue uses stable identifiers, complete local assets and bilingual entries', () => {

@@ -39,7 +39,7 @@ A desktop thumbnail strip gives direct access to every image. Smaller screens re
 
 ### The image archive
 
-The first three full-size images of every project and all thumbnails travel with the website. For 270 other full-size views the [build](../vite.config.ts) verifies the byte length and SHA-256 digest before leaving the file out of the deployment. Every original also remains in this repository. Together those 270 images account for 55,910,930 bytes before packaging.
+The first three full-size images of every project and all thumbnails travel with the website. For 483 other full-size views the [build](../vite.config.ts) verifies the byte length and SHA-256 digest before leaving the file out of the deployment. Every original also remains in this repository. Together those 483 images account for 81,649,388 bytes before packaging.
 
 The [Worker](../worker/gallery.js) accepts exact image paths from a [list pinned to one commit](../lib/mirrored-captures.js). It fetches the image without forwarding the viewer’s query, cookies or headers, rejects redirects and checks the length and digest again before serving WebP. The viewer can display the local thumbnail while waiting or after an error. Replacing a listed image requires a new verified entry or a return to the local build.
 
@@ -47,15 +47,26 @@ The [archive checks](../tests/gallery-mirror.test.mjs) cover damaged data, a fai
 
 ### Localized screens
 
-The gallery uses the same keys in both languages. Amber Circuit, Copperwake, Dvorná, Dielňa, Frame Lab, Kolobeh, Loop Deck, Medzník, Pathsmith, Priehrada, Protisvit, Vetrisko and Výjazd have separate English captures. The viewer normally appends `-en` to the project folder. Cover images can also live at the root. [Checks](../tests/field-work.cjs) open each workshop and studio frame through the catalogue in both languages. Descriptive captions follow the visitor's language even when the underlying capture is shared.
+The gallery uses the same keys in both languages. Amber Circuit, Copperwake, Dielňa, Dvorná, Economy Lab, Frame Lab, Kolobeh, Loop Deck, Medzník, Montio, Pathsmith, Prestup BK, Priehrada, Protisvit, Solstice Drift, Vetrisko and Výjazd have separate English captures. The viewer normally appends `-en` to the project folder. Cover images can also live at the root. [Checks](../tests/field-work.cjs) open each workshop and studio frame through the catalogue in both languages. Descriptive captions follow the visitor's language even when the underlying capture is shared.
 
-[Priehrada](https://ivan-beneda.vezen.chatgpt.site/?p=priehrada&lang=en) has 22 views per language. The English set comes from [Godot 4.7.2 running version 1.3.0](https://github.com/Ivan-Beneda/priehrada/tree/v1.3.0). On 29 December 2026 four images with English controls in the Slovak sequence were replaced with captures from the Slovak run. Those four full-size views are now served locally. The winch, anchor line, crane and postal stamp are distinct stages in the route.
+[Priehrada](https://ivan-beneda.vezen.chatgpt.site/?p=priehrada&lang=en) has 22 views per language. The English set comes from [Godot 4.7.2 running version 1.3.0](https://github.com/Ivan-Beneda/priehrada/tree/v1.3.0). On 29 December 2026 four images with English controls in the Slovak sequence were replaced with captures from the Slovak run. These captures remain in this repository. The winch, anchor line, crane and postal stamp are distinct stages in the route.
 
 [Copperwake](https://ivan-beneda.vezen.chatgpt.site/?p=copperwake&lang=en) has eleven views per language from the [Unreal 5.9 Windows build](https://github.com/Ivan-Beneda/copperwake/tree/v1.2.0). The ring flight and helmet close-up have no text and use the same file. The other nine English images show the same stops as the Slovak sequence, with the game's own English interface. The player reached the stops in separate runs, so the flight counters need not match.
 
 [Amber Circuit](https://ivan-beneda.vezen.chatgpt.site/?p=amber-circuit&lang=en) opens inside the A79. The next images show the 79 gate and the crew at work. Compare the 12-litre order on the pit wall with the completed service, then inspect the same bay on the overhead map. All 19 images have separate English and Slovak captures. [Browser checks](../tests/night-six.cjs) open each image, enlarge the pit stop, return to the garage and start a race.
 
 [Kolobeh](KOLOBEH.md) shows a scheduling decision in nine views per language. The phone view comes from an actual narrow browser window. The final image is a rendering of the one-page handover record printed from the app. A separate [width check](../scripts/check-kolobeh-widths.cjs) covers both the two-column overview and the narrow layout with separate availability and handover views.
+
+### Four sequences from the working builds
+
+- [Economy Lab](https://ivan-beneda.vezen.chatgpt.site/?p=economy-lab&lang=en) has 20 views per language. Follow the close call from round 60 to 61. The player ledger shows why a second purchase misses the deadline for pair 152. A separate example uses the Quarry preset.
+- [Montio](https://ivan-beneda.vezen.chatgpt.site/?p=montio-workflow&lang=en) has 16 per language. In M-002 the €145 sale and €110 commissioning claim add up to €255. A repeated ID changes one field. Swapped values change two. A second example with €470 belongs to a different journal. All device codes, receipts and amounts are fictional.
+- [Prestup BK](https://ivan-beneda.vezen.chatgpt.site/?p=prestup-bk&lang=en) has 13 per language. Look for the transfer at Pri sade, the changing arrival time at Most SNP and the remaining minute after walking between stops. Examples with a D prefix use a separate practice network.
+- [Solstice Drift](https://ivan-beneda.vezen.chatgpt.site/?p=solstice-drift&lang=en) has ten per language, including two portrait views. A practice round shows a reflection 0.17 seconds before impact. In a separate duel, each pilot faces a different swarm. A dashed curve traces the exhibition pilot’s score.
+
+The timetable replay uses [IDS BK](https://www.idsbk.sk/system/open-data/) sources retrieved on 28 December 2026 for scheduled service on 4 January 2027. The route diagram, times and predicted transfers include adapted city service data from [Dopravný podnik Bratislava, a. s.](https://www.arcgis.com/home/item.html?id=aba12fd2cbac4843bc7406151bc66106) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The regional listing did not specify a licence at the time of review. The source archives are not redistributed. All delays are hypothetical. This is an independent, AI-assisted exercise.
+
+The [share-image builder](../scripts/previews.mjs) also selects the appropriate capture when a project link is sent in English. For Vetrisko, Priehrada and Amber Circuit it uses the shot from the featured route. The generated images are separate from the playable build and the gallery thumbnails.
 
 ### Mountain Cottage
 

@@ -1309,6 +1309,80 @@ dialog.map {
   gap: 12px;
   padding-block: 10px;
 }
+.map-list button time {
+  min-width: 4.1em;
+  font: 690 17px/1.2 var(--condensed);
+}
+/* Prevent modal footnote formatting from splitting hh:mm:ss over two lines. */
+.map-list time small,
+#map-legend time small {
+  display: inline;
+  margin: 0;
+  font-size: 0.9em;
+}
+.map-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  margin-bottom: 8px;
+}
+.map-jumps button {
+  min-height: 40px;
+  color: var(--deep);
+  font-size: 15px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.map-jumps button:hover span {
+  text-decoration: underline;
+}
+.map-jumps b {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  background: var(--gold);
+  color: var(--ink);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.map-change,
+.map-change > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 7px;
+}
+.map-change {
+  margin: 6px 0;
+}
+.map-change .badge {
+  font-size: 14px;
+}
+.map-margin {
+  font-weight: 450;
+}
+.map-margin b {
+  white-space: nowrap;
+}
+.map-list button:focus-visible {
+  outline-offset: -3px;
+}
+@media (max-width: 480px) {
+  .map-list button {
+    padding-inline: 5px;
+  }
+  .map-change {
+    display: grid;
+    gap: 3px;
+  }
+  .map-change > .icon {
+    display: none;
+  }
+  .map-margin {
+    font-size: 14px;
+  }
+}
 .map-line {
   display: flex;
   align-items: center;
@@ -2084,6 +2158,29 @@ dialog.map {
   .timeline {
     --time: 56px;
     --marker: 35px;
+  }
+}
+
+/* In a short landscape window, put the stops beside the map. */
+@media screen and (min-width: 670px) and (max-height: 620px) {
+  dialog.map .expanded {
+    grid-template-columns: minmax(0, 43%) minmax(0, 1fr);
+    gap: 16px;
+  }
+  dialog.map .route-map {
+    max-height: 34dvh;
+  }
+  dialog.map .map-list {
+    max-height: clamp(110px, 42dvh, 295px);
+  }
+  dialog.map .modal-bar {
+    padding-block: 6px;
+  }
+  dialog.map .modal-body {
+    padding-block: 10px;
+  }
+  dialog.map .map-change > .icon {
+    display: none;
   }
 }
 

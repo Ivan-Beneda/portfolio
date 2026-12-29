@@ -1,10 +1,10 @@
 import { laterQuery, readiness } from './changes.js';
-import { delayBoard, delayCsv, delayQuery, rowAt } from './delay.js';
+import { delayBoard, delayCsv, delayQuery, firstDifference, rowAt } from './delay.js';
 import { delayStatus, setDelay } from './delay-view.js';
 import { local, wallTimes } from './clock.js';
 import { indexPlaces } from './places.js';
 import { about, attribution, coverageNotices, shell, sourceBar } from './shell.js';
-import { connections, detail, expandedMap, pageSize } from './results.js';
+import { connections, detail, expandedMap, mapSelection, pageSize } from './results.js';
 import { combobox, examplesPanel, recommended } from './controls.js';
 import { diagram } from './diagram.js';
 import { lang, setLanguage, t } from './display.js';
@@ -29,7 +29,8 @@ const state = {
 };
 let fields, worker, pending, dialog, inline;
 let scrollAfter = false;
-let openDemo = new URLSearchParams(location.search).get('view') === 'delay';
+const requested = new URLSearchParams(location.search).get('view');
+let openDemo = requested === 'delay' || requested === 'compare';
 
 function report() {
   if (window.parent !== window)
@@ -178,11 +179,17 @@ function displayResult(data) {
   if (openDemo) {
     openDemo = false;
     const i = state.result.journeys[0]?.legs.findIndex(l => l.change && !l.change.through);
-    if (!state.official && i > 0) return testDelay(i, false);
+    if (!state.official && i > 0) return testDelay(i, scrollAfter);
   }
   if (state.recovery?.test) {
     const board = delayBoard(state.recovery, data.result);
-    state.recovery.board = board;
+    state.recovery.fastest = state.recovery.board = board;
+    state.recovery.direct = data.result.direct ? delayBoard(state.recovery, data.result, true) : null;
+    if (state.recovery.query.comparison && state.recovery.direct) {
+      const first = firstDifference(board);
+      state.recovery.seconds = first.from;
+      if (first.impact > 0 && first.impact <= 3600) state.recovery.grace = first.impact / 60;
+    }
     state.result = { ...data.result, journeys: board.journeys };
     state.picked = rowAt(board, state.recovery.seconds).pick;
     render();
@@ -241,6 +248,24 @@ function adjust(seconds, speak = true) {
     ride.innerHTML = ride.hidden ? '' : detail(state);
   }
   if (speak) announce(delayStatus(state));
+}
+
+function selectRecovery(button) {
+  const recovery = state.recovery;
+  if (!recovery?.direct) return;
+  const board = button.value === 'direct' ? recovery.direct : recovery.fastest;
+  if (board === recovery.board) return;
+  recovery.board = board;
+  state.result.journeys = board.journeys;
+  state.picked = rowAt(board, recovery.seconds).pick;
+  render();
+  const next = $('#' + button.id);
+  next.focus({ preventScroll: true });
+  const active = $('[data-window][aria-pressed=true]');
+  const list = active.closest('ol');
+  const top = active.getBoundingClientRect().top - list.getBoundingClientRect().top;
+  if (top + active.offsetHeight > list.clientHeight) list.scrollTop += top;
+  announce(delayStatus(state));
 }
 
 function exportIntervals() {
@@ -314,7 +339,10 @@ function install(view, official, failures) {
   const previous = state.view?.places;
   const old = formQuery();
   const examples = recommended(view);
-  let initial = examples[0];
+  const example = !official && openDemo && requested === 'compare'
+    ? examples.find((entry) => entry.comparison)
+    : null;
+  let initial = example ?? examples[0];
   const now = currentMinute();
   if (official && initial.date === now.date) initial = { ...initial, time: now.time, instant: now.instant };
   const keepDate =
@@ -485,15 +513,45 @@ function moveWindow(delta) {
   const { date, time } = local(instant);
   route({ ...state.query, date, time, instant }, true);
 }
-function selectPoint(button) {
+// A transfer can expand the legend above the stop list on a short screen.
+// Keep the selected call visible inside the dialog, beneath its sticky title.
+function revealPoint(button, pair = false) {
+  const box = dialog.getBoundingClientRect();
+  const top = dialog.querySelector('.modal-bar').getBoundingClientRect().bottom + 6;
+  const bottom = box.bottom - 8;
+  const target = button.getBoundingClientRect();
+  const list = $('#map-calls').getBoundingClientRect();
+  const next = pair && dialog.querySelector('[data-point="' + (Number(button.dataset.point) + 1) + '"]');
+  const end = next ? Math.min(list.bottom, next.getBoundingClientRect().bottom) : target.bottom;
+  const additional = Math.min(end - bottom, target.top - top);
+  if (target.top < top) dialog.scrollTop += target.top - top;
+  else if (additional > 0) dialog.scrollTop += additional;
+}
+
+function selectPoint(button, jumpToChange = false) {
   const journey = state.result.journeys[state.picked];
   const index = Number(button.dataset.point);
-  const stop = journey.legs.flatMap((leg) => leg.stops)[index];
   for (const item of dialog.querySelectorAll('[data-point]'))
     item.setAttribute('aria-pressed', String(item === button));
   $('#map-view').innerHTML = diagram(journey, true, index);
-  $('#map-legend').textContent =
-    stop.name + (stop.platform ? ' · ' + t('nástupište ', 'platform ') + stop.platform : '');
+  $('#map-legend').innerHTML = mapSelection(state, index);
+  alignModal();
+  if (jumpToChange) {
+    button.focus({ preventScroll: true });
+    const list = $('#map-calls');
+    const outgoing = list.querySelector('[data-point="' + (index + 1) + '"]');
+    const end = outgoing.getBoundingClientRect().bottom;
+    let first = button.parentElement;
+    // Keep at most two complete preceding rows and leave space for the
+    // departing line. The selected arrival remains the keyboard target.
+    for (let n = 0; n < 2; n++) {
+      const earlier = first.previousElementSibling;
+      if (!earlier || end - earlier.getBoundingClientRect().top > list.clientHeight - 6) break;
+      first = earlier;
+    }
+    list.scrollTop += first.getBoundingClientRect().top - list.getBoundingClientRect().top - 3;
+  }
+  revealPoint(button, jumpToChange);
 }
 function language(next) {
   if (next === lang) return;
@@ -513,6 +571,7 @@ app.addEventListener('input', (event) => {
   if (event.target.id === 'delay-range') adjust(event.target.valueAsNumber, false);
 });
 app.addEventListener('change', (event) => {
+  if (event.target.name === 'after-miss') selectRecovery(event.target);
   if (event.target.id === 'delay-range') announce(delayStatus(state));
   if (event.target.id === 'delay-goal') {
     state.recovery.grace = Number(event.target.value);
@@ -532,9 +591,15 @@ app.addEventListener('click', (event) => {
   if (data.readyIn !== undefined) return continueFrom(null, Number(data.readyIn));
   if (data.pick !== undefined) return pick(Number(data.pick));
   if (data.point !== undefined) return selectPoint(button);
+  if (data.goChange !== undefined) {
+    const stop = dialog.querySelector('[data-point="' + Number(data.goChange) + '"]');
+    return selectPoint(stop, true);
+  }
   if (data.example !== undefined) {
     dialog.close();
-    route(state.examples[Number(data.example)], true);
+    const selected = state.examples[Number(data.example)];
+    openDemo = Boolean(selected.comparison);
+    route(selected, true);
     return;
   }
   switch (data.action) {

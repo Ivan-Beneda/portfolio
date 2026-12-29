@@ -258,9 +258,16 @@ export function plan(network, { from, to, date, time, changes = 2, minutes = 3, 
   const results = pareto(candidates);
   if (sweep !== undefined && board === undefined) throw Error('boarding-point');
   const shown = sweep === undefined ? results.slice(0, 60) : winners(results, start, sweep);
+  // A ride with zero changes can only be dominated by a different ride
+  // with zero changes. Round one therefore gives a complete direct-only
+  // frontier, even when an express + transfer wins the general search.
+  // Compute it before the UI cap and only if a replacement needs a change.
+  const choice = sweep !== undefined && shown.some((event) => event.changes > 0);
+  const direct = choice ? winners(results.filter((e) => !e.changes), start, sweep) : null;
   return {
     start,
     firstEnd,
+    ...(direct && { direct: direct.map((event) => describe(network, event)) }),
     repeatedHour: instants.length > 1,
     total: results.length,
     journeys: shown.map((event) => describe(network, event)),

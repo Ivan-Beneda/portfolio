@@ -1,5 +1,5 @@
 import { readiness, timing } from './changes.js';
-import { delayEntry, delayPanel } from './delay-view.js';
+import { delayEntry, delayPanel, onward } from './delay-view.js';
 import { local, wallTimes } from './clock.js';
 import { diagram } from './diagram.js';
 import { icon } from './icons.js';
@@ -29,13 +29,13 @@ const tripTimes = (trip, date) =>
 const controls = (action, glyph, text, disabled = false) =>
   `<button data-action="${action}" aria-label="${text}" title="${text}" ${disabled ? 'disabled' : ''}>${icon(glyph)}</button>`;
 
-function options(trip, date, index, selected) {
+function options(trip, date, index, selected, recovering) {
   const service = trip.legs
     .map((l, i) => (i ? icon(l.change.through ? 'arrow' : 'forward') : '') + badge(l.line, i))
     .join('');
   return `<li><button class="option" data-pick="${index}" aria-pressed="${selected}" aria-controls="ride">
   <span class="pair">${tripTimes(trip, date)}<span class="duration">${duration(trip.arrival - trip.departure)}</span></span>
-  <span class="pair"><span class="codes">${service}</span><span class="transfers">${changeCount(trip.changes)}</span></span>
+  <span class="pair"><span class="codes">${service}</span><span class="transfers">${recovering ? onward(trip.changes) : changeCount(trip.changes)}</span></span>
  </button></li>`;
 }
 
@@ -88,7 +88,7 @@ export function connections(state) {
       `<section class="ride delay-ride" id="ride" aria-label="${t('Cesta z prestupu', 'From the interchange')}" tabindex="-1" ${state.picked < 0 ? 'hidden' : ''}>${state.picked < 0 ? '' : detail(state)}</section>`;
   }
   const { result, page, picked, query } = state;
-  const date = query.date;
+  const date = state.recovery?.query.date ?? query.date;
   const note = clockNote(result, Math.max(result.firstEnd, ...result.journeys.map((j) => j.arrival)));
   const repeated = recoveryHeader(state) + (note
     ? `<div class="coverage-warning" role="status">${icon('alert')}${note}</div>`
@@ -117,7 +117,7 @@ export function connections(state) {
     .slice(page * pageSize, page * pageSize + pageSize)
     .map((trip, i) => {
       const index = i + page * pageSize;
-      return options(trip, date, index, picked === index);
+      return options(trip, date, index, picked === index, state.recovery);
     })
     .join('');
   const heading = state.recovery ? t('Ďalšie spoje', 'Later departures') : t('Spojenia', 'Journeys');
@@ -239,7 +239,7 @@ function legView(leg, index, journey, date, number, state) {
 export function detail(state) {
   const { result, query, picked, official, view } = state;
   const journey = result.journeys[picked],
-    date = query.date;
+    date = state.recovery?.query.date ?? query.date;
   let n = 0;
   const timeline = journey.legs
     .map((leg, i) => {
@@ -262,14 +262,14 @@ export function detail(state) {
   const printed = official
     ? `<strong>IDS BK · ${t('plánované časy bez údajov o meškaní', 'scheduled times without live delay information')}</strong>
   ${feeds.map((f) => sourceName(f.id) + ' ' + shortDate(f.start) + ' – ' + shortDate(f.end)).join(' · ')}
-  <br>${t('Stiahnuté', 'Downloaded')} ${shortDate(local(feeds[0].fetched).date)} · www.idsbk.sk/system/open-data/${cityCredit}`
+  <br>${t('Načítané', 'Loaded')} ${shortDate(local(feeds[0].fetched).date)} · www.idsbk.sk/system/open-data/${cityCredit}`
     : `<strong>${t('UKÁŽKA · NEPLATÍ NA CESTOVANIE', 'DEMO · NOT FOR TRAVEL')}</strong>`;
   const change = clockNote(result, journey.arrival);
   const searchStamp = change ? `<p>${t('Odchod od', 'Depart from')} ${clock(result.start, date)} · ${change}</p>` : '';
   return `<div class="print-only print-header"><b>Prestup BK</b>${shortDate(date)} · ${t('miestny čas Bratislavy', 'Bratislava local time')}${searchStamp}<p>${printed}</p></div>
  <div class="detail-head">
   <div><h2 id="ride-title"><span class="sr">${t('Vybrané spojenie', 'Selected journey')} </span>${tripTimes(journey, date)}</h2>
-  <div class="result-meta">${duration(journey.arrival - journey.departure)} <span>·</span> ${changeCount(journey.changes)}</div></div>
+  <div class="result-meta">${duration(journey.arrival - journey.departure)} <span>·</span> ${state.recovery ? onward(journey.changes) : changeCount(journey.changes)}</div></div>
   <div class="detail-actions">
    <button data-action="map" class="view-map">${icon('map')}${t('Mapa', 'Map')}</button>
    <button data-action="print">${icon('print')}${t('Tlačiť', 'Print')}</button>
@@ -291,6 +291,61 @@ export function detail(state) {
  <button class="return-results" data-action="back-results">${icon('back')}${t('Späť na spojenia', 'Back to journeys')}</button>`;
 }
 
+// The diagram is indexed by call, not by station name. An arrival and
+// the following departure can have separate platforms at one station.
+function changeShortcuts(journey) {
+  let index = 0;
+  let number = 0;
+  const buttons = journey.legs.map((leg, i) => {
+    const incoming = index - 1;
+    index += leg.stops.length;
+    if (!leg.change || leg.change.through) return '';
+    const stop = journey.legs[i - 1].stops.at(-1);
+    return `<button data-go-change="${incoming}" aria-controls="map-legend map-calls">
+      <b>${++number}</b><span>${t('Prestup', 'Change')} · ${h(stop.name)}</span>${icon('down')}
+    </button>`;
+  }).join('');
+  return buttons ? `<div class="map-jumps">${buttons}</div>` : '';
+}
+
+export function mapSelection(state, index) {
+  const journey = state.result.journeys[state.picked];
+  const date = state.recovery?.query.date ?? state.query.date;
+  for (const [i, leg] of journey.legs.entries()) {
+    if (index >= leg.stops.length) {
+      index -= leg.stops.length;
+      continue;
+    }
+    const selected = leg.stops[index];
+    const label = h(selected.name) +
+      (selected.platform ? ' · ' + t('nástupište ', 'platform ') + h(selected.platform) : '');
+    const last = index === leg.stops.length - 1;
+    const changeAt = last && journey.legs[i + 1]?.change ? i + 1 : index === 0 ? i : null;
+    const next = journey.legs[changeAt];
+    const change = changeAt === null ? null : timing(journey, changeAt, state.query.minutes);
+    if (!change) {
+      const reading = clock(last ? selected.arr : selected.dep, date);
+      return `${label} · ${reading}${next?.change?.through
+        ? ' · ' + t('Zostaňte vo vozidle', 'Stay on board')
+        : ''}`;
+    }
+    const before = journey.legs[changeAt - 1];
+    const from = before.stops.at(-1);
+    const to = change.point;
+    const place = from.name === to.name ? h(to.name) : h(from.name) + ' → ' + h(to.name);
+    const show = (s) => s ? duration(s) : '0 s';
+    return `<strong>${place} · ${t('prestup', 'change')} ${show(change.wait)}</strong>
+      <span class="map-change">
+        <span>${badge(before.line, changeAt - 1)} ${clock(from.arr, date)} ${platform(from)}</span>
+        ${icon('arrow')}
+        <span>${badge(next.line, changeAt)} ${clock(to.dep, date)} ${platform(to)}</span>
+      </span>
+      <span class="map-margin">${t('Presun', 'Walk')} ${show(change.walk)}
+        + ${t('rezerva', 'buffer')} ${show(change.buffer)} · ${t('navyše', 'spare')} <b>${show(change.spare)}</b></span>`;
+  }
+  return '';
+}
+
 export function expandedMap(state) {
   const journey = state.result.journeys[state.picked];
   let i = 0;
@@ -301,7 +356,7 @@ export function expandedMap(state) {
   <ol>${l.stops
     .map(
       (p, j) => `<li><button data-point="${i++}" aria-pressed="false">
-   ${clock(j === l.stops.length - 1 ? p.arr : p.dep, state.query.date)}
+   ${clock(j === l.stops.length - 1 ? p.arr : p.dep, state.recovery?.query.date ?? state.query.date)}
    <span>${h(p.name)} ${platform(p)}</span>
   </button></li>`
     )
@@ -313,8 +368,10 @@ export function expandedMap(state) {
     t('Schéma zastávok', 'Stop diagram'),
     `<div class="expanded">
   <div><div id="map-view">${diagram(journey, true)}</div>
-   <div id="map-legend" aria-live="polite">${t('Zvoľte zastávku v zozname.', 'Select a stop in the list.')}</div></div>
-  <ol class="map-list" tabindex="0" aria-label="${t('Zastávky na trase', 'Stops on this route')}">${calls}</ol></div>
+   <div id="map-legend" aria-live="polite" aria-atomic="true">${t('Zvoľte zastávku v zozname.', 'Select a stop in the list.')}</div></div>
+  <div>${changeShortcuts(journey)}
+   <ol class="map-list" id="map-calls" tabindex="0" aria-label="${t('Zastávky na trase', 'Stops on this route')}">${calls}</ol>
+  </div></div>
   <p>${
     state.official
       ? t(
