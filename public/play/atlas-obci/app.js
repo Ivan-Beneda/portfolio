@@ -12,6 +12,7 @@ import {
   mapBucket,
 } from './model.js';
 import { escape as esc, control as btn, icon, select, trend, escapeArea } from './ui.js';
+import { changeProof, measure, paperProof } from './proof.js';
 import { MapView } from './map.js';
 import { mountPeers } from './peer-view.js';
 import { snapshot, decodeSnapshot } from './snapshot.js';
@@ -45,9 +46,11 @@ const put = (key, s) => {
 };
 const num = (n, dec = 0) =>
   n == null || !Number.isFinite(n) ? '—' : fmt[dec].format(Math.abs(n) < 0.5 / 10 ** dec ? 0 : n);
-const delta = (n, d = 0) => (n == null ? '—' : (n > 0 ? '+' : '') + num(n, d));
-const share = (n) => (n == null ? '—' : num(n, 1) + ' %');
-const signed = (n) => (n == null ? '—' : delta(n, 1) + ' %');
+const delta = (n, d = 0) =>
+  n == null ? '—' : (n >= 0.5 / 10 ** d ? '+' : '') + num(n, d);
+const proofContext = { t, num, delta };
+const share = (n) => measure(n, 'child', proofContext);
+const signed = (n) => measure(n, 'change', proofContext);
 const get = (k) => index.byId.get(k);
 const label = (k) =>
   ({
@@ -79,16 +82,7 @@ const navText = (k) =>
     peers: t('Podobné', 'Peers'),
     list: t('Tabuľka', 'Table'),
   })[k];
-const pretty = (n, m = state.metric) =>
-  n == null
-    ? '—'
-    : m === 'change'
-      ? signed(n)
-      : m === 'count'
-        ? num(n)
-        : m === 'median'
-          ? num(n, 1) + ' ' + t('r.', 'yr')
-          : share(n);
+const pretty = (n, m = state.metric) => measure(n, m, proofContext);
 const years = () => index.years.filter((y) => state.from <= y && y <= state.to);
 const growth = (v) =>
   '<span class="growth ' + (v > 0 ? 'plus' : v < 0 ? 'minus' : '') + '">' + signed(v) + '</span>';
@@ -154,7 +148,7 @@ function top() {
   if (language !== lang) {
     language = lang;
     document.documentElement.lang = lang;
-    fmt = [0, 1, 2].map(
+    fmt = [0, 1, 2, 3, 4].map(
       (n) =>
         new Intl.NumberFormat(state.en ? 'en-GB' : 'sk-SK', {
           minimumFractionDigits: n,
@@ -317,6 +311,7 @@ function profile() {
     'profile',
     head +
       val +
+      changeProof([{ a, v }], state, proofContext, $('#profile .proof')?.open) +
       chart +
       group +
       contextRows(a) +
@@ -339,15 +334,11 @@ function chartEvents(box, ids) {
     focus = Math.max(0, Math.min(list.length - 1, i));
     const y = list[focus];
     output.innerHTML =
-      '<strong>' +
-      y +
-      '</strong>' +
-      ids
-        .map(
-          (k) =>
-            '<div>' + esc(get(k).name) + ' <b>' + num(get(k).values[y - 2011][0]) + '</b></div>'
-        )
-        .join('');
+      '<strong>' + y + ' · ' + t('zmena od roku ', 'change since ') + state.from + '</strong>' +
+      ids.map((k) => {
+        const v = facts(get(k), state.from, y);
+        return '<div>' + escapeArea(get(k)) + ' <b>' + num(v.count) + '</b> · <b>' + signed(v.change) + '</b></div>';
+      }).join('');
     output.hidden = false;
     output.style.left =
       Math.max(
@@ -370,6 +361,10 @@ function chartEvents(box, ids) {
   box.onblur = box.onpointerleave = () => (output.hidden = true);
   box.onkeydown = (e) => {
     if (e.key === 'Escape') output.hidden = true;
+    if (e.key === 'Home' || e.key === 'End') {
+      e.preventDefault();
+      show(e.key === 'Home' ? 0 : years().length - 1);
+    }
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault();
       show(focus + (e.key === 'ArrowRight' ? 1 : -1));
@@ -576,16 +571,18 @@ function compareView() {
       (ids.length < 4 ? btn('add', t('Pridať územie', 'Add area'), 'plus', 'add') : '') +
       '</div>' +
       (ids.length
-        ? '<h3>' +
+        ? changeProof(rows, state, proofContext, $('#comparison .proof')?.open) +
+          '<h3>' +
           t('Vývoj oproti roku ', 'Relative to ') +
           state.from +
-          ' (%)</h3><div id="compareChart" class="chartBox" tabindex="0" aria-label="' +
+          ' (%)</h3><div id="compareChart" class="chartBox" tabindex="0" role="group" aria-label="' +
           caption +
           '">' +
           plot +
-          '<output hidden></output></div>' +
+          '<output hidden aria-atomic="true"></output></div>' +
           unavailable +
-          '<div class="scroll"><table class="matrix"><thead><tr><th scope="col">' +
+          '<div class="scroll" tabindex="0" role="region" aria-label="' + caption +
+          '"><table class="matrix"><thead><tr><th scope="col">' +
           t('Ukazovateľ', 'Indicator') +
           '</th>' +
           rows
@@ -636,6 +633,9 @@ function directoryView(onlyRows = false) {
         (state.bin == null ? '' :
           '<div class="restriction"><strong>' + label(state.metric) + ' · ' +
           esc(bucketLabel(state.metric, state.bin)) + '</strong>' +
+          (state.metric === 'change' ? '<span>' +
+            t('Interval vychádza z nezaokrúhlených hodnôt.', 'The interval uses unrounded values.') +
+            '</span>' : '') +
           btn('unbin', t('Zrušiť interval', 'Clear interval'), 'x', 'flat') + '</div>') +
         '<div class="filterList"><input aria-label="' +
         t('Filtrovať riadky', 'Filter rows') +
@@ -704,7 +704,7 @@ function directoryView(onlyRows = false) {
             text.slice(1).map(([m]) => {
               const display = m === 'change' ? growth(v.change)
                 : m === 'diff' ? delta(v.diff)
-                : m === 'median' ? num(v.median, 1)
+                : m === 'median' ? num(v.median, 2)
                 : pretty(v[m], m);
               return '<td>' + display + '</td>';
             }).join('') +
@@ -945,15 +945,22 @@ function about() {
     [
       t('Výpočet zmeny', 'Change calculation'),
       t(
-        'Rozdiel medzi koncovým a počiatočným počtom delím počiatočným počtom a násobím 100. Pomlčka znamená chýbajúci údaj alebo nulový menovateľ. Farba sa určuje pred zaokrúhlením. Každé pásmo zahŕňa svoju dolnú hranicu a vylučuje hornú. Pri porovnaní sa roky vzťahujú k prvému zvolenému roku.',
-        'I divide the difference by the starting population and multiply by 100. A dash means a missing value or zero denominator. Bins use the unrounded figure and include the lower bound only. Comparison curves use the first selected year as their baseline.'
+        'Rozdiel medzi koncovým a počiatočným počtom delíme počiatočným počtom a násobíme číslom 100. Pomlčka znamená chýbajúci údaj alebo nulový menovateľ. Farba sa určuje pred zaokrúhlením. Každé pásmo zahŕňa svoju dolnú hranicu a vylučuje hornú. Pri porovnaní sa roky vzťahujú k prvému zvolenému roku.',
+        'Divide the difference by the starting population and multiply by 100. A dash means a missing value or zero denominator. Bins use the unrounded figure and include the lower bound only. Comparison curves use the first selected year as their baseline.'
       ),
     ],
     [
       t('Podobné územia', 'Peer areas'),
       t(
-        'Skupina obsahuje iné územia podobnej veľkosti ku koncu prvého roka. Svojím výberom nemeníš medián skupiny. Zmenou roka alebo rozpätia sa výber prepočíta. Pri podieloch porovnávame rozdiel v percentuálnych bodoch.',
-        'Peers are other places of similar size at the end of the first year. Highlighting a peer does not change the median. Changing the first year or size band rebuilds the group. Changes in shares are in percentage points.'
+        'Skupina obsahuje iné územia podobnej veľkosti ku koncu prvého roka. Svojím výberom nemeníš medián skupiny. Nový počiatočný rok alebo rozpätie mení podmienky výberu. Zmeny a podiely odčítavame v percentuálnych bodoch. Počítame pred zaokrúhlením.',
+        'Peers are other places of similar size at the end of the first year. Highlighting a peer does not change the median. Changing the first year or size band rebuilds the group. We subtract rates or shares before rounding and report the gap in percentage points.'
+      ),
+    ],
+    [
+      t('Rok v grafe a náhľad', 'Chart year and preview'),
+      t(
+        'Posúvač ukazuje hodnoty v zvolenom roku. Zloženie skupiny, veková tabuľka, odkaz a CSV sa tým nemenia. Vo výpočte si môžeš vyskúšať iný začiatok. Tlač pridá rozbalený výpočet. Po potvrdení nového obdobia sa prepočíta celý výber.',
+        'Move the chart year to inspect a point. Group membership, the age table, the link and CSV stay fixed. Open the calculation to try another start year or include it in print. Applying the new period recalculates the entire selection.'
       ),
     ],
     [
@@ -1152,12 +1159,16 @@ function controls() {
   new ResizeObserver(report).observe(main);
   let previous = innerWidth;
   addEventListener('beforeprint', () => {
+    const current = { map: 'profile', compare: 'comparison', peers: 'peers' }[state.view];
+    const rows = state.view === 'map' ? [state.id] : state.view === 'compare' ? state.compare : [];
+    paperProof(id('printProof'), current ? id(current) : null, state, proofContext, profileRows(rows));
     if (state.view === 'map') geo?.print(true);
     peers.print();
     const link = $('#printNote a');
     if (link) link.href = address();
   });
   addEventListener('afterprint', () => {
+    id('printProof').replaceChildren();
     geo?.print(false);
     peers.resume();
   });

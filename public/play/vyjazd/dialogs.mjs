@@ -31,7 +31,8 @@ import {
 import { detail, tentative, scheduleOptions } from './plan.mjs';
 import { routeSheet, eventDescription, replenishmentSheet } from './records.mjs';
 import { mapView } from './atlas.mjs';
-import { checkSheet, rulesSheet, shiftMap } from './shift.mjs';
+import { batch, checkSheet, rulesSheet, shiftMap } from './shift.mjs';
+import { comparisonSheet } from './briefing.mjs';
 
 const field = (name, body, more = '') =>
   `<label class="field ${more}"><span>${name}</span>${body}</label>`;
@@ -434,6 +435,10 @@ export function dialogContent(ctx, kind, id) {
       : t('Vlastná prevádzka', 'Own desk');
   let heading, body;
   switch (kind) {
+    case 'shift-diff':
+      heading = t('Rozdiely A a B', 'Compare A and B');
+      body = comparisonSheet(ctx, batch(ctx));
+      break;
     case 'shift-check':
       heading = t('Kontrola plánu', 'Review shift');
       body = checkSheet(ctx);

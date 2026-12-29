@@ -78,7 +78,7 @@ When a project has localized stills, the English card stays still unless an Engl
 
 ### Catalogue images
 
-The title cards use a smaller WebP made from the corresponding capture. Large high-density displays can request the original. The detail gallery is unchanged. The introductory landscape still loads first. This applies [responsive image selection](https://web.dev/articles/serve-responsive-images) and [browser lazy loading](https://web.dev/articles/browser-level-image-lazy-loading). Run the following after any cover change with Node 24 and sharp 0.35.4 available. The verification pass compares 50 main covers and seventeen additional English versions with their source images. Append `--english` to restrict either command to the additional versions.
+The title cards use a smaller WebP made from the corresponding capture. Large high-density displays can request the original. The detail gallery is unchanged. The introductory landscape still loads first. This applies [responsive image selection](https://web.dev/articles/serve-responsive-images) and [browser lazy loading](https://web.dev/articles/browser-level-image-lazy-loading). Run the following after any cover change with Node 24 and sharp 0.35.4 available. The verification pass compares 50 main covers and eighteen additional English versions with their source images. Append `--english` to restrict either command to the additional versions.
 
 ```sh
 node scripts/catalogue-cards.cjs --write
@@ -165,6 +165,8 @@ The race ran with timed input in the web build of [Amber Circuit 2.1](https://gi
 
 Twenty-two MP4 files use the [public playback mirror](https://github.com/Ivan-Beneda/portfolio/tree/86b419a0812ce235eb45b3d5ec3e84a270b7a7d1/public/editions). Twenty-one have a separate, higher-resolution option. The original Amber Circuit film has one edition. The list is deliberately exact. [File checks](../tests/films.test.mjs) compare content lengths and SHA-256 digests, and the production build stops on a mismatch. A hover preview never fetches these files. Existing releases retain their pinned URLs when a new one is added.
 
+Six recordings have a single published resolution. The [manifest](../lib/editions.js) points to the exact [public files](https://github.com/Ivan-Beneda/portfolio/tree/739ab05aaa00e8a150d1a662e3081b8daa44872f/public) for both languages of the Prestup BK, Economy Lab and Montio walkthroughs. They total 8,686,582 bytes. The build compares those bytes with local copies. The on-demand player verifies each transfer against its own digest. [Run the delivery checks](../tests/served-recordings.cjs) against the built Worker with `node --test tests/served-recordings.cjs`. They check the original links with GET and HEAD and compare the public bytes against each digest.
+
 The [player](../app/Film.jsx) loads these editions only after a click or a keyboard action, requests no cookies and sends no referral URL. The original MP4 paths remain accessible through an exact-match redirect in the Worker. Neither the gallery nor a visit to a project page starts one of these downloads.
 
 ## Two visits to the Solstice Gallery
@@ -217,9 +219,34 @@ The [interactive comparison](https://ivan-beneda.vezen.chatgpt.site/play/prestup
 
 [Slovak](https://ivan-beneda.vezen.chatgpt.site/?watch=montio-reconcile) and [English](https://ivan-beneda.vezen.chatgpt.site/?watch=montio-reconcile-en&lang=en) each show the full 40-second workflow at 1600 × 900 and 24 fps. The €145 and €110 payments give the same total after a swap. In one example #005 appears twice and #006 is absent. In another the IDs are right but the amounts are reversed. Open the two-row proposal, cancel it and check the statement again. The corrected copy leaves the [sample journal](https://github.com/Ivan-Beneda/montio-workflow/blob/28e14ab490816e86e886ad41657884108c023a8c/docs/receipt-check.md) untouched. The comparison can be printed on A4.
 
+## Changing one decision
+
+### Výjazd · two ways to fit a job
+
+In [Slovak](https://ivan-beneda.vezen.chatgpt.site/?watch=vyjazd-plans) or [English](https://ivan-beneda.vezen.chatgpt.site/?watch=vyjazd-plans-en&lang=en), start with [four crews in Javorov](https://ivan-beneda.vezen.chatgpt.site/play/vyjazd/?lang=en&view=shift). Their current bookings take 179 minutes of driving in total. The two proposals require 255 and 208 minutes. The 47-minute difference between them answers a different question from the 16-minute shortfall against a cap of 179 + 60 minutes.
+
+At 0:21 the dispatcher tries leaving V–244 at the Boathouse in the queue. Both plans then require 230 minutes. Restoring the selection and allowing 76 extra minutes makes room for four visits. At 0:40 a single action books them and reserves €115.16 of materials. [The planner](https://github.com/Ivan-Beneda/vyjazd/blob/v1.2.0/docs/PLANNER.md) explains why increasing a cap does not always select a specific job. [Verification](https://github.com/Ivan-Beneda/vyjazd/blob/v1.2.0/docs/VERIFY.md) includes the web and Windows entry points.
+
+Version 1.2.0 used a local Worker with a fictional shift, an original map and IBM Plex under SIL OFL 1.1. Each silent Edge recording is 1440 × 810 at 30 fps. The Slovak capture has 1,316 frames and the English one has 1,331. Each has 11 cues in each language timed to that take. Both 480 × 270 previews run for 8.5 seconds.
+
+### Atlas obcí · changing the starting year
+
+The [Slovak](https://ivan-beneda.vezen.chatgpt.site/?watch=atlas-years) and [English](https://ivan-beneda.vezen.chatgpt.site/?watch=atlas-years-en&lang=en) recordings start with Nitra's population falling from 77,670 to 75,301. City and district overlap. At 0:16 Banská Bystrica and Trnava are the middle two of four peers. The change in Nitra is 2.41 percentage points above their group's median. With a 2021 start it is 0.21 points below. Period length, baseline population and the 2021 census matter. These observations alone cannot explain why the population changed.
+
+[Try the worksheet](https://ivan-beneda.vezen.chatgpt.site/play/atlas-obci/?lang=en&view=peers&id=SK0233500011&from=2015&to=2025&metric=change&band=25&within=national&peer=SK0217506745) and [check the arithmetic](https://github.com/Ivan-Beneda/atlas-obci/blob/948bcb6e5b5845e1956ac79e2a7cc1a5e5aaae75/docs/CALCULATIONS.md). A preview leaves the URL and CSV alone. Applying it changes both. Each version has 960 frames at 24 fps, 1600 × 900, with 13 cues per language. The edited captures pause briefly for reading and contain no audio. The five-second loops are 640 × 360 at 15 fps.
+
+Data © ŠÚ SR, [om7101rr](https://statdata.statistics.sk/public/api/dc/opendata/cube/dataset/om7101rr) and [om7052rr](https://statdata.statistics.sk/public/api/dc/opendata/cube/dataset/om7052rr). Boundaries © GKÚ Bratislava, [ZBGIS](https://www.skgeodesy.sk/geoportal/zbgis/na-stiahnutie/). [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The atlas selects and normalizes data, converts geometry and visualizes its calculations. Both projects used Codex for research, implementation, captions, checks and capture.
+
+| File | SHA-256 |
+| --- | --- |
+| [atlas-years.mp4](../public/atlas-years.mp4) | `06a36105a99b0e650e5ec44dc633a5bf02e354bbf2fa09eb71786cd57c22edbb` |
+| [atlas-years-en.mp4](../public/atlas-years-en.mp4) | `abd96a0e3c91b687dbd375432ffb5d083f8f2a99ea3a27aa684fe0bae3894f2a` |
+| [vyjazd-plans.mp4](../public/vyjazd-plans.mp4) | `3fae1c9b0a4cfd7f6bfe7377c919470c304ea897bbd20999320fd705a6ef5914` |
+| [vyjazd-plans-en.mp4](../public/vyjazd-plans-en.mp4) | `b69233783157897ad53a2a4d4742ee3290991e9db196f4b076b0fbc75b6c3ebf` |
+
 ### Silent previews
 
-The English card loops now cover Copperwake, Economy Lab, Medzník, Montio, Prestup BK, Priehrada, Solstice Drift and Vetrisko. Solstice Drift uses two five-second sequences of the first reflection at 960 × 540 and 30 fps. The [gallery](galleries.md#four-sequences-from-the-working-builds) includes the thumb control, two pilots and the flight log. The recording menu keeps the longer patrol. These samples have no music or other audio.
+The English card loops now cover Atlas obcí, Copperwake, Economy Lab, Medzník, Montio, Prestup BK, Priehrada, Solstice Drift, Vetrisko and Výjazd. Solstice Drift uses two five-second sequences of the first reflection at 960 × 540 and 30 fps. The [gallery](galleries.md#four-sequences-from-the-working-builds) includes the thumb control, two pilots and the flight log. The recording menu keeps the longer patrol. These samples have no music or other audio.
 
 ## Design references
 

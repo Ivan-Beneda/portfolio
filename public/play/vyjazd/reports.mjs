@@ -27,6 +27,7 @@ import {
 } from './ui.mjs';
 import { jobRows, stockRows, crewRows, eventRows, eventDescription } from './records.mjs';
 
+import { comparisonSheet, driveSentence, impactText } from './briefing.mjs';
 import { batch, selectedPlan, letter, strategyName, reasonText } from './shift.mjs';
 
 const field = (s, id) => local(find(s, id).label);
@@ -233,7 +234,7 @@ function top(ctx, label, code, day) {
  <div class="print-title"><h1>${label}</h1><b>${code}</b></div>`;
 }
 function foot(ctx) {
-  return `<footer><span>Výjazd 1.1 / ${t('Revízia', 'Revision')} ${ctx.s.rev}</span>
+  return `<footer><span>Výjazd 1.2 / ${t('Revízia', 'Revision')} ${ctx.s.rev}</span>
  <span>${ctx.s.book === 'sample' ? t('Vymyslené údaje · cvičný výtlačok', 'Fictional data · sample copy') : t('Miestna evidencia', 'Local records')}</span></footer>`;
 }
 function detailBlock(key, value) {
@@ -540,6 +541,12 @@ function crewSheets(ctx) {
   const intro = `<article class="shift-paper">${top(ctx, t('Plán zmeny', 'Shift plan'), tag, d.date)}
  <section class="summary-print"><h2>${title}</h2><p>${t('Nové termíny', 'New slots')} ${p.slots.length} / ${d.ids.length} · ${t('Jazda', 'Driving')} ${d.matrix.baseline} → ${p.driving} min · ${t('Materiál nových termínov', 'New slot materials')} ${money(p.cost)}</p></section>
  ${comparisonRows(ctx)}
+ <p class="print-verdict"><b>${d.pair.drive ? 'A · ' : ''}${driveSentence(d.pair.drive)}</b> · A ${d.options[0].driving} min · B ${d.options[1].driving} min</p>
+ ${d.ids
+   .map((id) => impactText(d, id))
+   .filter(Boolean)
+   .map((x) => `<p class="print-reason">${x}</p>`)
+   .join('')}
  <h3>${t('Vybrané zásahy', 'Selected jobs')} · ${letter(d.mode)}</h3>
  <table class="selection-print">${headings([t('Zásah', 'Job'), t('Miesto', 'Site'), t('Časové okno', 'Window'), t('Posádka a čas / obmedzenie', 'Crew and slot / constraint'), t('Materiál', 'Materials')])}
  <tbody>${
@@ -573,10 +580,12 @@ function crewSheets(ctx) {
 }
 export function report(ctx, kind, id) {
   const html =
-    kind === 'print-shift'
-      ? crewSheets(ctx)
-      : kind === 'print-job'
-        ? sheet(ctx, id)
-        : roster(ctx, kind === 'print-crew' ? id : 0);
+    kind === 'print-diff'
+      ? `<article class="field-paper">${top(ctx, t('Rozdiely A a B', 'Compare A and B'), 'A / B', ctx.date)}${comparisonSheet(ctx, batch(ctx), true)}${foot(ctx)}</article>`
+      : kind === 'print-shift'
+        ? crewSheets(ctx)
+        : kind === 'print-job'
+          ? sheet(ctx, id)
+          : roster(ctx, kind === 'print-crew' ? id : 0);
   return html.replace(/[\u2011-\u2015]/g, '-');
 }

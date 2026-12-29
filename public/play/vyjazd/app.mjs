@@ -374,8 +374,22 @@ function showReport(command, id) {
   window.print();
 }
 window.addEventListener('beforeprint', () => {
-  if (ctx.s && !printed.firstChild)
-    printed.innerHTML = report(ctx, ctx.view === 'shift' ? 'print-shift' : 'print-day');
+  if (ctx.s && !printed.firstChild) {
+    if (pendingLimit()) {
+      printed.innerHTML =
+        '<article><h1>' +
+        t('Najprv použi nový limit pre B.', 'Apply the new cap for B first.') +
+        '</h1></article>';
+      return;
+    }
+    const kind =
+      mode?.kind === 'shift-diff'
+        ? 'print-diff'
+        : ctx.view === 'shift'
+          ? 'print-shift'
+          : 'print-day';
+    printed.innerHTML = report(ctx, kind);
+  }
 });
 window.addEventListener('afterprint', () => printed.replaceChildren());
 const laneClick = linkRoster(app, ctx, selected, act, notify);
@@ -448,6 +462,19 @@ function pendingLimit() {
   if (!input || ctx.view !== 'shift') return false;
   return !input.checkValidity() || input.valueAsNumber !== ctx.batch.cap;
 }
+function discardLimit() {
+  if (ctx.busy || ctx.view !== 'shift' || ctx.batch?.saved) return;
+  const input = $('#drive-cap');
+  if (!input) return;
+  input.value = String(ctx.batch.cap);
+  ctx.batch.input = null;
+  input.form.classList.remove('pending');
+  $('#applied-cap').hidden = true;
+  input.removeAttribute('aria-describedby');
+  focus(input, true);
+  $('#shift-status').textContent =
+    t('Platný limit B +', 'Current cap B +') + ctx.batch.cap + ' min';
+}
 function applyLimit(form) {
   if (ctx.busy || ctx.view !== 'shift' || !form?.reportValidity()) return;
   refreshBatch('cap', form.elements.cap.valueAsNumber, '#mode-2');
@@ -471,6 +498,8 @@ document.addEventListener('click', (event) => {
       return refreshBatch('select', 0, '[data-cmd=shift-clear]');
     case 'shift-reset':
       return refreshBatch('reset', 0, '#mode-1');
+    case 'shift-discard':
+      return discardLimit();
     case 'shift-cap':
       return refreshBatch('cap', id, '#mode-2');
     case 'shift-focus':
@@ -501,6 +530,10 @@ document.addEventListener('click', (event) => {
       )
         return act(mode.command);
       return;
+    case 'shift-trade':
+    case 'shift-restore':
+    case 'shift-diff':
+    case 'print-diff':
     case 'shift-check':
     case 'shift-csv':
     case 'print-shift':
@@ -508,6 +541,10 @@ document.addEventListener('click', (event) => {
         focus($('#drive-cap'), true);
         return notify(t('Najprv použi nový limit pre B.', 'Apply the new cap for B first.'), true);
       }
+      if (cmd === 'shift-trade') return refreshBatch('trade', id, '[data-cmd=shift-restore]');
+      if (cmd === 'shift-restore') return refreshBatch('restore', 0, '.decision');
+      if (cmd === 'shift-diff') return drawSheet(cmd);
+      if (cmd === 'print-diff') return showReport(cmd, 0);
       if (cmd === 'shift-csv') return exportShift(ctx);
       if (cmd === 'print-shift') return showReport(cmd, 0);
       if (!ctx.batch?.saved && selectedPlan(ctx).command) {
@@ -691,8 +728,12 @@ document.addEventListener('input', (e) => {
   const el = e.target;
   if (ctx.busy) return;
   if (el.id === 'drive-cap') {
-    if (ctx.batch) ctx.batch.input = el.value;
-    el.form.classList.toggle('pending', pendingLimit());
+    const pending = pendingLimit();
+    if (ctx.batch) ctx.batch.input = pending ? el.value : null;
+    el.form.classList.toggle('pending', pending);
+    $('#applied-cap').hidden = !pending;
+    if (pending) el.setAttribute('aria-describedby', 'applied-cap');
+    else el.removeAttribute('aria-describedby');
     return;
   }
   if (el.dataset.input) {
@@ -711,6 +752,10 @@ document.addEventListener('input', (e) => {
   }
 });
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !modal.open && e.target.id === 'drive-cap' && pendingLimit()) {
+    e.preventDefault();
+    return discardLimit();
+  }
   if (e.key === 'Escape' && !modal.open && ctx.searchOpen && ctx.view === 'plan') {
     ctx.searchOpen = false;
     ctx.search = '';

@@ -99,7 +99,7 @@ test('Public links expose localized Open Graph and large image metadata without 
     }
   }
   const extra = collection(en).filter((p) => galleryId(p.id, true, 'cover') !== p.id);
-  assert.equal(extra.length, 17);
+  assert.equal(extra.length, 18);
   // One extra view for Cabin, whose title itself changes with the language.
   assert.equal(used.size, previewViews.length * 2 + collection(en).length + 1 + extra.length);
 });

@@ -295,3 +295,76 @@ body > *:not(#printed) {
   font-weight: 650;
   background: #ebf1ef;
 }
+
+/* A decision note for dispatchers, separate from the confirmed crew sheets. */
+#printed .field-paper .field-head {
+  display: block;
+  padding: 0;
+  margin-bottom: 4mm;
+  border: 0;
+}
+#printed .field-head b {
+  font-size: 12pt;
+}
+#printed .field-comparison {
+  table-layout: fixed;
+  margin-top: 3mm;
+}
+#printed .field-comparison caption {
+  font-size: 11pt;
+  margin-bottom: 1.5mm;
+  break-after: avoid;
+}
+#printed .field-comparison td,
+#printed .field-comparison th {
+  padding: 0.95mm 1.4mm;
+  line-height: 1.22;
+}
+#printed .field-comparison small {
+  font-size: 8.4pt;
+  line-height: 1.25;
+  color: #253b45;
+}
+#printed .field-comparison b {
+  font-size: 9.3pt;
+}
+#printed .field-comparison th:first-child {
+  width: 34%;
+}
+#printed .field-comparison:not(.field-changes) td,
+#printed .field-comparison:not(.field-changes) thead th:not(:first-child) {
+  text-align: right;
+}
+#printed .field-paper p,
+#printed .print-verdict,
+#printed .print-reason {
+  margin-top: 1.6mm;
+  font-size: 8.8pt;
+  line-height: 1.28;
+}
+#printed .field-warnings {
+  background: transparent;
+  padding: 0 0 0 2mm;
+  margin: 1.5mm 0;
+  border-left: 1.5pt solid #273c49;
+}
+#printed .field-warnings p {
+  color: #273c49;
+}
+#printed .field-note {
+  break-inside: avoid;
+}
+#printed .field-paper .field-sheet {
+  font-size: 9.5pt;
+}
+
+#printed .field-paper .field-head div:last-child {
+  text-align: left;
+}
+#printed .field-paper .field-head small {
+  font-size: 9pt;
+}
+#printed .field-paper .field-grid,
+#printed .field-paper .field-head {
+  break-before: auto;
+}

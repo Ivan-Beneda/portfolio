@@ -1,6 +1,8 @@
 import { metrics, folds } from './model.js';
 import { escape as esc, escapeArea, icon, control as btn, select } from './ui.js';
 import { bands, pageSize, cohort, selection, scopes, ageShift, peerCSV } from './peers.js';
+import { measure, spansCensus } from './proof.js';
+import { peerProof, connectProof } from './peer-proof.js';
 import { plot, moveRule, paintPeers } from './peer-plot.js';
 
 const marker = (role, body) =>
@@ -21,7 +23,7 @@ const areas = {
   district: p('Rovnaký okres', 'Same district'),
 };
 
-function bodyFor(c, ctx) {
+function bodyFor(c, ctx, expanded, year) {
   const { t, num, delta, description, label, display } = ctx;
   const type = t(...groupNames[c.type]);
   const inRange = `${num(c.min)} – ${num(c.max)} ${t('obyv.', 'residents')}`;
@@ -95,6 +97,7 @@ function bodyFor(c, ctx) {
   const plotPanel = `<section class="peer-panel" aria-labelledby="peer-measure">
     <div class="peer-heading"><h2 id="peer-measure">${heading} <span> / ${unit}</span></h2>${chooseMeasure}</div>
     ${reader}${plot(c, ctx)}${c.series.some((r) => r.focus !== null) ? detail : ''}
+    ${spansCensus(c.from,c.to) ? `<p class="break-label">${t('Sčítanie 2021 zmenilo základ bilancie.', 'The 2021 census changed the population base.')}</p>` : ''}
   </section>`;
   const biggest = Math.max(
     1,
@@ -112,15 +115,7 @@ function bodyFor(c, ctx) {
         })
         .join('')}
     </tbody></table>
-    ${
-      peer
-        ? `<div class="peer-baseline">
-      <span>${label(c.metric)} · <b id="peer-diff-year">${c.to}</b></span>
-      <p>${targetName(focus)} · ${t('rozdiel oproti mediánu skupiny', 'difference from group median')}</p>
-      <strong id="peer-diff"></strong>
-    </div>`
-        : ''
-    }
+    <p class="endpoints">${t('Vekové skupiny porovnávame vždy na začiatku a konci obdobia.', 'The age table always compares the two endpoints.')}</p>
   </div>`;
   const spatial = `<section class="peer-spatial" aria-labelledby="peer-map-label">
    <div><h2 id="peer-map-label">${t('V skupine', 'Peer group')} <span> / </span> ${num(count)}</h2>
@@ -158,7 +153,7 @@ function bodyFor(c, ctx) {
     title +
     empty +
     `<div class="peer-page">
-    ${plotPanel}${spatial}
+    ${plotPanel}${peerProof(c, ctx, expanded, year)}${spatial}
     <section class="peer-directory" aria-labelledby="peer-neighbours" id="peer-directory"></section>
     ${summary}
   </div><div class="peer-footnotes">${timeline}${method}</div>
@@ -212,13 +207,9 @@ export function mountPeers(root, ctx) {
     year = null,
     query = '',
     page = 0;
-  const display = (value, metric) => {
-    if (!Number.isFinite(value)) return '—';
-    if (metric === 'count') return num(value, Number.isInteger(value) ? 0 : 2);
-    if (metric === 'median') return num(value, 2) + ' ' + t('r.', 'yr');
-    return (metric === 'change' ? delta(value, 2) : num(value, 2)) + ' %';
-  };
+  const display = (value, metric) => measure(value, metric, ctx);
   ctx = { ...ctx, display };
+  let updateProof = () => {};
   const get = (selector) => root.querySelector(selector);
   const scopeControl = () => {
     const anchor = index.byId.get(getState().id);
@@ -268,8 +259,8 @@ export function mountPeers(root, ctx) {
     const state = getState();
     const origin = group.focus.area.id;
     const trackSame = origin === state.id && group.from === state.from && group.to === state.to;
-    if (!trackSame || state.metric !== group.metric) year = null;
     if (!trackSame) {
+      year = null;
       query = '';
       page = 0;
     }
@@ -292,15 +283,38 @@ export function mountPeers(root, ctx) {
     }
     settings.peer = id;
     year ??= group.to;
-    root.innerHTML = bodyFor(group, ctx);
+    const expanded = !!get('.proof.group')?.open;
+    const previousBase = expanded && old?.focus.area === group.focus.area
+      ? old.from === group.from ? Number(get('#test-from')?.value) : old.from
+      : null;
+    root.innerHTML = bodyFor(group, ctx, expanded, year);
     get('#peer-band').disabled = !group.usable;
     browse();
     moveRule(root, group, year, ctx);
+    updateProof = connectProof(root, group, ctx, year, move, usePeriod, previousBase);
     const canvas = get('.peer-canvas');
     if (canvas) {
       map();
       observe.observe(canvas);
     }
+  }
+  function move(next) {
+    if (!group?.years.includes(next)) return;
+    year = next;
+    moveRule(root, group, year, ctx);
+    updateProof(year);
+  }
+  function usePeriod(from, to) {
+    if (!index.years.includes(from) || !index.years.includes(to) || from >= to) return;
+    const state = getState();
+    state.from = from;
+    state.to = to;
+    year = to;
+    render();
+    const label = get('.proof.group summary');
+    label?.focus();
+    label?.scrollIntoView({ block: 'nearest' });
+    announce(t('Zvolené obdobie ', 'Period selected ') + from + ' – ' + to);
   }
   function change() {
     settings.peer = null;
@@ -322,8 +336,7 @@ export function mountPeers(root, ctx) {
   root.addEventListener('input', (event) => {
     const field = event.target;
     if (field.id === 'peer-year') {
-      year = field.valueAsNumber;
-      moveRule(root, group, year, ctx);
+      move(field.valueAsNumber);
     }
     if (field.id === 'peer-search') {
       query = field.value;
@@ -390,7 +403,6 @@ export function mountPeers(root, ctx) {
       else if (key === 'peer-band') settings.band = Number(value);
       else if (key === 'peer-metric' && Object.hasOwn(metrics, value)) {
         getState().metric = value;
-        year = null;
         return true;
       } else return false;
       change();

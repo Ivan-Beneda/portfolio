@@ -213,6 +213,20 @@ export function Lab({ p, t, en }) {
               {t('Preložiť príbeh', 'Translate a story')}
             </a>
           )}
+          {p.id === 'atlas-obci' && (
+            <a
+              className="labShortcut"
+              target="_blank"
+              rel="noopener noreferrer"
+              href={
+                src +
+                '&view=peers&id=SK0233500011&from=2015&to=2025&metric=change&band=25&within=national&peer=SK0217506745'
+              }
+            >
+              <ChartColumn aria-hidden="true" />
+              {t('Nitra v dvoch obdobiach', 'Nitra across two periods')}
+            </a>
+          )}
           {p.id === 'vyjazd' && (
             <a
               className="labShortcut"

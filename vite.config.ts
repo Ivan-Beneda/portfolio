@@ -1,6 +1,6 @@
 import { cpSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { smaller } from "./lib/editions.js";
+import { smaller, singles } from "./lib/editions.js";
 import { mirrored } from "./lib/mirrored-captures.js";
 import { gzipSync, gunzipSync } from "node:zlib";
 import { resolve } from "node:path";
@@ -69,6 +69,18 @@ export default defineConfig(async () => {
             }
             archived.add(local);
             archived.add(mirror);
+          }
+          // Single-edition walkthroughs are pinned to their original full file.
+          for (const [url, [size, integrity]] of Object.entries(singles)) {
+            if (!/^\/[a-z0-9-]+\.mp4$/.test(url) || Object.hasOwn(smaller, url)) {
+              throw new Error("Invalid single-edition film " + url);
+            }
+            const local = resolve(root, url.slice(1));
+            const file = readFileSync(local);
+            if (file.length !== size || "sha256-" + createHash("sha256").update(file).digest("base64") !== integrity) {
+              throw new Error("Check the registered recording " + url);
+            }
+            archived.add(local);
           }
           // A fixed set of secondary gallery views is also available on GitHub.
           // Keep the full set in source and reject a stale manifest at build time.

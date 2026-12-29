@@ -1,3 +1,4 @@
+import { gapValue, spansCensus } from './proof.js';
 // An SVG plot with HTML axis labels. Only geometry stretches on narrow screens.
 // The time scrubber is a native range, so arrows and touch share a value.
 
@@ -95,6 +96,7 @@ export function plot(c, ctx) {
     .join('');
   return `<div class="peer-plot ${metric === 'count' ? 'people' : ''}" data-top="${scale.high}" data-low="${scale.low}">
    <div aria-hidden="true">${grid}
+    ${spansCensus(c.from,c.to) ? `<i class="census-line" style="left:${x(2021-c.from)/10}%"></i>` : ''}
     <svg class="peer-lines" viewBox="0 0 1000 200" preserveAspectRatio="none" focusable="false">
       <path d="${bandPath(series, x, y)}" fill="#cfe8e3"/>${curves}
     </svg>
@@ -137,15 +139,7 @@ export function moveRule(root, c, year, ctx) {
   const diff = root.querySelector('#peer-diff');
   if (diff) {
     root.querySelector('#peer-diff-year').textContent = year;
-    const suffix =
-      c.metric === 'median'
-        ? t('r.', 'yr')
-        : c.metric === 'count'
-          ? t('osôb', 'people')
-          : t('p. b.', 'pp');
-    const amount = r.focus == null || r.median == null ? null : r.focus - r.median;
-    const digits = c.metric === 'count' && Number.isInteger(amount) ? 0 : 2;
-    diff.textContent = amount === null ? '—' : ctx.delta(amount, digits) + ' ' + suffix;
+    diff.textContent = gapValue(r.gap, c.metric, ctx);
     parts.push(t('Rozdiel', 'Difference') + ' ' + diff.textContent);
   }
   input.setAttribute('aria-valuetext', parts.join(', '));

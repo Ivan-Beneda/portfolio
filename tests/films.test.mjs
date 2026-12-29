@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import { collection } from '../lib/projects.js';
-import { footage, originals } from '../lib/films.js';
-import { smaller, smallEdition } from '../lib/editions.js';
+import { footage, masters, originals } from '../lib/films.js';
+import { smaller, singles, smallEdition } from '../lib/editions.js';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 test('The small versions resolve to reviewed files and cannot redirect other URLs', () => {
@@ -45,6 +45,32 @@ test('The small versions resolve to reviewed files and cannot redirect other URL
     '/snowline-47.mp4?next=',
   ])
     assert.equal(smallEdition(path), null);
+});
+
+test('Original-size walkthroughs resolve only to reviewed public recordings', () => {
+  const sources = Object.values(footage).flatMap((cuts) => cuts.map(([id]) => id));
+  assert.equal(Object.keys(singles).length, 6);
+  for (const [url, [size, integrity]] of Object.entries(singles)) {
+    assert.match(url, /^\/[a-z0-9-]+\.mp4$/);
+    const id = url.slice(1, -4);
+    assert.ok(sources.includes(id));
+    assert.ok(!Object.hasOwn(originals, id));
+    assert.ok(!Object.hasOwn(masters, id));
+    assert.ok(!Object.hasOwn(smaller, url));
+    const { url: remote, file } = smallEdition(url);
+    assert.match(file[0], /^[a-f0-9]{40}$/);
+    assert.equal(
+      remote,
+      'https://raw.githubusercontent.com/Ivan-Beneda/portfolio/' + file[0] + '/public' + url,
+    );
+    assert.deepEqual(file.slice(1), [size, integrity]);
+    const src = readFileSync(new URL('../public' + url, import.meta.url));
+    assert.equal(src.length, size);
+    assert.equal('sha256-' + createHash('sha256').update(src).digest('base64'), integrity);
+    for (const key of [url.toUpperCase(), url + '?next=x', '/' + url, '/..' + url, [url], null]) {
+      assert.equal(smallEdition(key), null);
+    }
+  }
 });
 
 test('Each gameplay route offers its own film, matching poster and caption tracks', () => {

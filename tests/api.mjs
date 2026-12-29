@@ -92,6 +92,10 @@ const atlas = (query) => fetch(new URL('/api/atlas?' + query, endpoint));
 assert.equal((await (await atlas('id=SK0')).json()).areas[0].count, 5409407);
 assert.equal((await (await atlas('q=terchova')).json()).results[0].id, 'SK031B518042');
 assert.equal((await atlas('id=SK0&to=2013')).status, 400);
+const ardovo = 'id=SK0428525537&from=2016&to=2021';
+assert.equal((await (await atlas(ardovo)).json()).areas[0].change, -1.875);
+const cells = await (await atlas(ardovo + '&format=csv')).text();
+assert.ok(cells.includes('"Ardovo";2016;2021;160;157;-3;-1,88;'));
 assert.equal(
   (await atlas('id=SK0,SK_CAP&format=csv')).headers.get('Content-Type').split(';')[0],
   'text/csv',

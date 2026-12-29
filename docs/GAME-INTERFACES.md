@@ -80,6 +80,21 @@ On the web, [Priehrada](https://github.com/Ivan-Beneda/priehrada/commit/60739b79
 
 In [Solstice Drift](https://github.com/Ivan-Beneda/solstice-drift/commit/ee83b6ec6b8f077df3f862eb6a6372e95f32c315) losing the graphics context pauses the action and gives a recovery message in the page itself. Restoring the context still leaves time to read before continuing. During the check a scripted interruption occurred with 46 seconds remaining, 1,240 points and seven of seventeen drones. The flight was resumed and finished with 10,740 points. The interruption used the browser’s WebGL loss extension. It does not measure a driver crash or frame rate.
 
+### The first action that changes something
+
+On 29 December 2026 the [opening guides](../lib/first-steps.js) were checked against playable routes in Slovak and English. Each guide separates the input, the visible result and the optional next move. Four examples from the web builds in Edge, with keyboard and emulated touch, are below.
+
+| Route | Action | What confirms it |
+| --- | --- | --- |
+| [Priehrada](https://ivan-beneda.vezen.chatgpt.site/?lang=en&p=priehrada) · The Last Mailboat | Keep the starting aim. Hold F or the orange crosshair for **three** hits. Then aim a little up and left and use the hook. | The gate opens. A hook prompt replaces the lock target. Crossing the gap brings up P2, Sorting room. |
+| [Amber Circuit](https://ivan-beneda.vezen.chatgpt.site/?lang=en&p=amber-circuit) · Night Six | Start on slicks with 44 L and steering assist. Apply throttle before pausing. Switch the planned refill from To flag to +12 L. | On the opening lap the projection falls from +5.7 to −1.3 L and returns to +5.7 L when the previous plan is restored. These values describe that start. They change as the car moves. Wait until lap three to call BOX. |
+| [Vetrisko](https://ivan-beneda.vezen.chatgpt.site/?lang=en&p=vetrisko) · the miller | Walk through the gate to Mila, use F or Talk to Mila and take the first reply. | The task on the left changes to Clear the sentries · Broken spindle. It stays there after the brief save indicator fades. |
+| [Tideglass](https://ivan-beneda.vezen.chatgpt.site/?lang=en&p=tideglass) · Gardens | Use Enter to place the keyboard cursor on B2, then Enter to turn the flower. A single tap also turns it. | The counter jumps from 1/9 to 9/9. Shore poppy appears in the collection. |
+
+Two Windows details were also checked against the actual captures. In [Medzník](../public/screens/medznik-en/optics.webp) the angle on the left updates while aiming. The dash next to A on the right is where the recorded bearing goes. In [Copperwake](../public/screens/copperwake-en/vela.webp) 1/7 confirms a landing even with all three lanterns empty. Neither observation requires a new Windows build.
+
+The [tests](../tests/first-steps.test.mjs) check that every game has three steps per language and keep important prompts in the right mode. They do not play through a route.
+
 ## Playback checks
 
 Use a fresh device profile and one with saved progress. Launch via the public entry point or extracted executable. Select a language, start, pause, adjust settings, trigger a mistake, continue to a real outcome and replay. Repeat important interactions without a pointer when the game supports keys. Check both bright and shadowed backdrops, a small viewport, a wide viewport and the longest translated strings. Capture the same action before and after the change. A recording driven by scripted inputs still comes from a working build and should be identified as such.

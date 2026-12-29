@@ -606,36 +606,6 @@ header {
   font-weight: 700;
   padding-bottom: 7px;
 }
-.peer-baseline {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) max-content;
-  gap: 2px 12px;
-  align-items: center;
-  margin-top: 18px;
-  padding: 13px;
-  background: #e9f4f1;
-  color: #154f47;
-  font-size: 13px;
-}
-.peer-baseline strong {
-  grid-area: 1/2/3/3;
-  font-size: clamp(16px, 1.35cqw, 20px);
-}
-.peer-baseline span {
-  font-weight: 770;
-}
-.peer-baseline p {
-  font-size: 12px;
-}
-@container (max-width:425px) {
-  .peer-baseline {
-    display: block;
-  }
-  .peer-baseline strong {
-    display: block;
-    margin-top: 5px;
-  }
-}
 .peer-paper {
   display: none;
 }
@@ -909,15 +879,6 @@ header {
   }
   #peers .peer-title > div:first-child {
     flex-basis: 42%;
-  }
-  #peers .peer-baseline {
-    font-size: 9pt;
-    margin-top: 9px;
-    padding: 7px;
-    line-height: 1.28;
-  }
-  #peers .peer-baseline strong {
-    font-size: 11pt;
   }
   #peers .peer-title .peer-band {
     order: initial;

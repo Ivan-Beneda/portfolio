@@ -172,10 +172,21 @@ export function readOptions(index, query) {
     en: params.get('lang') === 'en',
   };
 }
+// Round decimal ties away from zero just like the localized UI. In particular,
+// Math.round(-1.875 * 100) would move the negative tie towards zero.
+const csvNumber = [2, 6].map((digits) => new Intl.NumberFormat('en-GB', {
+  useGrouping: false,
+  maximumFractionDigits: digits,
+}));
+export function decimalCell(value, digits = 2) {
+  if (!Number.isFinite(value)) return '';
+  const shown = csvNumber[digits === 6 ? 1 : 0].format(value);
+  return shown === '-0' ? '0' : shown.replace('.', ',');
+}
 export function toCSV(index, rows, from, to) {
   const escape = (x) =>
     typeof x === 'number'
-      ? String(Math.round(x * 100) / 100).replace('.', ',')
+      ? decimalCell(x)
       : x == null
         ? ''
         : '"' + String(x).replaceAll('"', '""') + '"';

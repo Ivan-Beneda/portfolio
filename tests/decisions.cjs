@@ -22,6 +22,21 @@ async function scenario(t, id, film, view, lang, width) {
   context.setDefaultTimeout(18000);
   const errors = [];
   context.on('page', (page) => page.on('pageerror', (e) => errors.push(e.name)));
+  const shiftReads = [];
+  if (id === 'vyjazd') {
+    // Viewing a plan and trying alternatives must never reserve materials.
+    await context.route('**/api/vyjazd', (route) => {
+      const req = route.request();
+      if (req.method() === 'GET' || req.postDataJSON().op === 'read') return route.continue();
+      errors.push('Unexpected dispatch write');
+      return route.abort();
+    });
+    context.on('response', (res) => {
+      if (new URL(res.url()).pathname === '/api/vyjazd' && res.request().method() === 'POST') {
+        shiftReads.push(res.status());
+      }
+    });
+  }
   t.after(async () => {
     await context.close();
     assert.deepEqual(errors, []);
@@ -47,9 +62,13 @@ async function scenario(t, id, film, view, lang, width) {
   const a = page.locator('.labShortcut[href$="' + target + '"]');
   const [p] = await Promise.all([context.waitForEvent('page'), touch ? a.tap() : a.press('Enter')]);
   await p.locator('body[data-ready=true]').waitFor({ state: 'attached' });
+  const expected = new URLSearchParams('lang=' + lang + target);
+  // Atlas serializes all options in a canonical order and expands the default national scope.
+  if (id === 'atlas-obci') expected.set('area', 'SK0');
+  assert.deepEqual([...new URL(p.url()).searchParams].sort(), [...expected].sort());
   assert.deepEqual(
-    await p.evaluate(() => [location.search, document.referrer, window.opener === null]),
-    ['?lang=' + lang + target, '', true],
+    await p.evaluate(() => [document.referrer, window.opener === null]),
+    ['', true],
   );
   await fits(p);
   const use = (sel) => (touch ? p.locator(sel).tap() : p.locator(sel).press('Enter'));
@@ -58,6 +77,7 @@ async function scenario(t, id, film, view, lang, width) {
     assert.equal(await iframe.evaluate((el) => el.contentWindow.location.href), prev);
     assert.ok(await f.locator('body[data-ready=true]').count());
   };
+  if (id === 'vyjazd') assert.deepEqual(shiftReads, [200, 200]);
   return { p, touch, use, check };
 }
 async function fits(page) {
@@ -213,4 +233,89 @@ for (const [lang, width] of [
       await check();
     },
   );
+}
+
+for (const lang of ['sk', 'en']) {
+  for (const width of [1440, 390, 320]) {
+    const title = lang + ' · ' + width + ' px';
+    test('Atlas obcí · preview, apply and reload a new baseline · ' + title, async (t) => {
+      const { p, use, check } = await scenario(
+        t,
+        'atlas-obci',
+        'atlas-years',
+        'peers&id=SK0233500011&from=2015&to=2025&metric=change&band=25&within=national&peer=SK0217506745',
+        lang,
+        width,
+      );
+      const initial = p.url();
+      const csv = async () => {
+        const [file] = await Promise.all([
+          p.waitForEvent('download'),
+          use('[data-do="csv"]:visible'),
+        ]);
+        return require('node:fs/promises').readFile(await file.path(), 'utf8');
+      };
+      const before = await csv();
+      assert.equal(before.trim().split('\r\n').length, 1 + 11 * 5);
+      await use('.proof.group summary');
+      assert.match(await p.innerText('#peer-diff'), /\+2[,.]41/);
+      assert.match(await p.innerText('.centres'), /Banská Bystrica.*Trnava/s);
+      await p.selectOption('#test-from', '2018');
+      await p.selectOption('#test-from', '2021');
+      assert.match(await p.innerText('.gap-test td:last-child'), /-0[,.]21/);
+      assert.equal(p.url(), initial);
+      assert.equal(await csv(), before);
+      await check();
+      await use('.proof.group .use-base');
+      assert.match(await p.innerText('#peer-diff'), /-0[,.]21/);
+      assert.equal(new URL(p.url()).searchParams.get('from'), '2021');
+      const changed = await csv();
+      assert.equal(changed.trim().split('\r\n').length, 1 + 5 * 5);
+      await p.reload({ waitUntil: 'domcontentloaded' });
+      await p.locator('body[data-ready=true]').waitFor({ state: 'attached' });
+      assert.equal(await p.inputValue('#from'), '2021');
+      assert.equal(await csv(), changed);
+      await check();
+    });
+
+    test('Výjazd · drive cap and job trade without booking a shift · ' + title, async (t) => {
+      const { p, use, check } = await scenario(t, 'vyjazd', 'vyjazd-plans', 'shift', lang, width);
+      const visits = () =>
+        p
+          .locator('.roster .proposed-bar')
+          .evaluateAll((bars) => bars.map((node) => Number(node.dataset.id)).sort());
+      assert.deepEqual(await visits(), [241, 242, 244, 245]);
+      assert.match(await p.innerText('.shift-finding'), /16 min/);
+      assert.match(await p.innerText('.shift-finding'), /47 min/);
+      await use('[data-cmd=shift-diff]');
+      assert.match(await p.innerText('.field-changes [data-change-id="245"]'), /135 min/);
+      assert.deepEqual(await p.locator('.field-load tr:last-child td').allTextContents(), [
+        '5 m',
+        '3 m',
+      ]);
+      await fits(p);
+      await use('dialog[open] [data-cmd=shift-step][data-id="242"]');
+      assert.equal(await p.locator('dialog[open]').count(), 0);
+      await use('[data-cmd=shift-trade]');
+      assert.deepEqual(await visits(), [241, 242, 245]);
+      assert.match(await p.innerText('.order-summary'), /230 min/);
+      assert.equal(await p.isChecked('#include-244'), false);
+      await use('[data-cmd=shift-restore]');
+      assert.equal(await p.isChecked('#include-244'), true);
+      await p.locator('#mode-2').check();
+      assert.deepEqual(await visits(), [241, 244, 245]);
+      assert.match(await p.innerText('.order-summary'), /208 min/);
+      for (const value of ['75', '76']) {
+        await p.fill('#drive-cap', value);
+        await p.press('#drive-cap', 'Enter');
+        if (value === '75') {
+          assert.match(await p.innerText('#shift-status'), /1 min/);
+          assert.deepEqual(await visits(), [241, 244, 245]);
+        }
+      }
+      assert.deepEqual(await visits(), [241, 242, 244, 245]);
+      assert.match(await p.innerText('.order-summary'), /255 min/);
+      await check();
+    });
+  }
 }

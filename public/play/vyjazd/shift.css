@@ -1380,3 +1380,497 @@ dialog[data-kind='shift-map'] .sheet-inner {
   grid-template-columns: repeat(2, minmax(42px, 1fr));
   gap: 1px 5px;
 }
+
+/* Two route totals on a common scale. The dark index is the original book. */
+.fleet-strip {
+  display: grid;
+  grid-template-columns: minmax(210px, 0.75fr) minmax(220px, 1fr) minmax(300px, 1.35fr) auto;
+  align-items: center;
+  gap: clamp(18px, 2.1vw, 36px);
+  padding: 8px var(--inset);
+  background: var(--book);
+  border-bottom: 1px solid var(--edge);
+  font-size: 14px;
+  line-height: 1.28;
+}
+.fleet-label,
+.fleet-caption {
+  display: grid;
+  gap: 2px;
+}
+.fleet-strip small {
+  font-size: 12px;
+  color: var(--grey);
+}
+.fleet-label small,
+.fleet-caption small,
+.field-sheet,
+.budget-finding {
+  font-variant-numeric: tabular-nums;
+}
+.fleet-row {
+  display: grid;
+  grid-template-columns: 1em minmax(0, 1fr) minmax(7.5ch, auto);
+  align-items: center;
+  gap: 8px;
+  font: 600 13px/1.45 var(--mono);
+}
+.fleet-row svg {
+  color: var(--teal);
+  display: block;
+  height: 10px;
+  width: 100%;
+}
+.fleet-row strong {
+  text-align: right;
+  white-space: nowrap;
+}
+.fleet-caption {
+  border-left: 1px solid var(--line);
+  padding-left: clamp(16px, 2vw, 28px);
+}
+.fleet-strip button.btn {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+.trade-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px 16px;
+  flex-wrap: wrap;
+  padding: 5px var(--inset);
+  background: #e2f1e9;
+  color: var(--ink);
+  border-bottom: 1px solid var(--edge);
+  font-size: 14px;
+}
+.trade-strip button.text-btn {
+  margin-left: auto;
+}
+.case-file:has(.budget-finding) {
+  gap: 7px;
+}
+.budget-finding {
+  display: grid;
+  gap: 4px;
+}
+.budget-finding > div {
+  display: flex;
+  align-items: baseline;
+  gap: 2px 6px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.budget-finding strong {
+  font-size: 15px;
+  color: #913311;
+}
+.budget-finding span {
+  font-size: 12px;
+  color: var(--grey);
+}
+.budget-finding p {
+  font-size: 13px;
+  line-height: 1.3;
+}
+.budget-finding .case-travel {
+  font-weight: 550;
+}
+.budget-actions {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 3px 8px;
+  flex-wrap: wrap;
+}
+.budget-actions button.text-btn {
+  font-size: 13px;
+  max-width: 100%;
+  line-height: 1.35;
+}
+.budget-actions button.text-btn svg {
+  flex: none;
+}
+.shift-review .shift-recap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+  padding: 10px 12px;
+  margin: 10px 0;
+  background: var(--cold);
+  border-left: 3px solid var(--teal);
+  font-size: 14px;
+}
+/* Paired schedules read down each column even on a phone. */
+dialog[data-kind='shift-diff'] {
+  width: min(97vw, 1050px);
+}
+dialog[data-kind='shift-diff'] .sheet-inner {
+  padding: 0;
+}
+.field-sheet {
+  font-size: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+dialog .field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 18px;
+  flex-wrap: wrap;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--line);
+  background: var(--cold);
+}
+.field-head small {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--grey);
+}
+.field-head b {
+  font-weight: 600;
+  font-size: 17px;
+}
+.field-actions {
+  display: flex;
+  gap: 6px 20px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.field-actions .btn {
+  min-height: 36px;
+}
+dialog .field-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.24fr);
+  gap: 24px;
+  padding: 18px 24px;
+}
+.field-comparison {
+  table-layout: fixed;
+  min-width: 0;
+  font-size: 14px;
+}
+.field-comparison td,
+.field-comparison th {
+  padding: 7px 8px;
+  vertical-align: middle;
+  white-space: normal;
+}
+.field-comparison td:first-child,
+.field-comparison th:first-child {
+  padding-left: 0;
+  width: 40%;
+}
+.field-changes td:first-child,
+.field-changes th:first-child {
+  width: 29%;
+}
+.field-comparison td:last-child,
+.field-comparison th:last-child {
+  padding-right: 0;
+}
+.field-comparison caption {
+  text-align: left;
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.field-comparison thead th {
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 13px;
+  border-block: 1px solid var(--edge);
+  background: transparent;
+}
+.field-comparison thead th:not(:first-child) {
+  font: 600 14px/1.1 var(--mono);
+}
+.field-comparison small {
+  display: block;
+  color: var(--grey);
+  font-size: 12.5px;
+  margin-top: 2px;
+  line-height: 1.33;
+}
+.field-comparison:not(.field-changes) td,
+.field-comparison:not(.field-changes) thead th:not(:first-child) {
+  text-align: right;
+}
+.field-comparison .field-total > * {
+  border-block: 1px solid var(--edge);
+  color: var(--teal);
+  font-weight: 600;
+}
+.field-comparison tbody tr:hover {
+  background: #f2f6f3;
+}
+.field-comparison button.text-btn {
+  min-height: 28px;
+  font: 600 14px/1.2 var(--mono);
+  letter-spacing: 0;
+  gap: 4px;
+}
+.field-comparison th button.text-btn svg {
+  width: 14px;
+  height: 14px;
+}
+.field-changes td {
+  vertical-align: top;
+}
+.field-changes small {
+  line-height: 1.45;
+}
+.field-changes td b {
+  font-size: 14px;
+  font-weight: 600;
+}
+.field-changes th small {
+  color: var(--ink);
+}
+.field-changes tbody td:nth-child(2) {
+  background: #f4f7f5;
+}
+.field-load {
+  margin-top: 16px;
+}
+.field-load :is(td, th):first-child {
+  width: 52%;
+}
+.field-grid p {
+  line-height: 1.38;
+  color: var(--grey);
+  margin-top: 10px;
+}
+.field-grid .diff-equal {
+  color: var(--ink);
+  font-weight: 570;
+  margin-top: 0;
+}
+.field-grid .field-warnings {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-left: 3px solid #c95928;
+  background: #fff2df;
+}
+.field-grid .field-warnings p {
+  color: #76270b;
+  font-size: 13px;
+  margin: 0;
+}
+.field-grid .field-warnings p + p {
+  margin-top: 6px;
+}
+dialog .field-note {
+  border-top: 1px solid var(--line);
+  padding: 12px 24px 16px;
+  font-size: 13px;
+  background: var(--paper);
+}
+@media (min-width: 966px) and (max-width: 1250px) {
+  .case-file:has(.budget-finding) {
+    gap: 6px;
+    padding-block: 7px;
+  }
+  .case-file:has(.budget-finding) .outcome {
+    min-height: 29px;
+    padding-block: 4px;
+  }
+  .budget-actions button.text-btn {
+    font-size: 12.5px;
+    gap: 3px;
+  }
+  .budget-actions button.text-btn svg {
+    display: none;
+  }
+}
+@media (max-width: 1020px) {
+  .fleet-strip {
+    grid-template-columns: minmax(175px, 0.9fr) minmax(170px, 1fr) minmax(248px, 1.4fr) auto;
+    gap: 12px;
+  }
+  .fleet-caption {
+    padding-left: 12px;
+  }
+}
+@media (max-width: 895px) {
+  .fleet-strip {
+    grid-template-columns: minmax(175px, 0.8fr) minmax(0, 1fr) auto;
+    gap: 8px 14px;
+  }
+  .fleet-label small,
+  .fleet-caption small {
+    font-size: 12.5px;
+  }
+  .fleet-caption {
+    grid-column: 1/3;
+    grid-row: 2;
+    border: 0;
+    padding: 0;
+  }
+  .fleet-caption small {
+    display: none;
+  }
+  .fleet-jump {
+    grid-column: 3;
+    grid-row: 1/3;
+  }
+  dialog .field-grid {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+  dialog .field-head,
+  dialog .field-note {
+    padding: 12px 16px;
+  }
+}
+@media (max-width: 620px) {
+  .fleet-strip {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 12px;
+    padding-block: 10px;
+  }
+  .fleet-label,
+  .fleet-caption {
+    grid-column: 1/-1;
+  }
+  .fleet-label {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+  }
+  .fleet-caption {
+    grid-row: 3;
+  }
+  .fleet-jump {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .fleet-strip button.fleet-jump {
+    min-height: 40px;
+    padding: 4px 8px;
+    font-size: 13px;
+  }
+  .fleet-row {
+    gap: 6px;
+  }
+  .trade-strip {
+    gap: 4px 10px;
+  }
+  .trade-strip button.text-btn {
+    margin: 0;
+    min-height: 36px;
+  }
+  .field-actions .btn {
+    min-height: 38px;
+  }
+  .field-comparison td,
+  .field-comparison th {
+    padding: 8px 6px;
+  }
+  .field-comparison th button.text-btn {
+    min-height: 36px;
+  }
+  .field-comparison th button.text-btn svg {
+    display: none;
+  }
+  .field-head b {
+    font-size: 16px;
+  }
+  .field-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .field-comparison small {
+    font-size: 12px;
+  }
+}
+@media (max-width: 410px) {
+  .fleet-strip button.fleet-jump svg {
+    display: none;
+  }
+  dialog .field-grid {
+    padding: 12px 10px;
+  }
+  dialog .field-head,
+  dialog .field-note {
+    padding: 10px;
+  }
+  .field-comparison td,
+  .field-comparison th {
+    font-size: 13px;
+    padding: 7px 4px;
+  }
+  .field-changes td b {
+    font-size: 13px;
+  }
+  .field-actions {
+    gap: 4px 8px;
+  }
+  .field-actions .btn {
+    gap: 4px;
+  }
+  .field-comparison .text-btn {
+    max-width: 100%;
+    font-size: 13px;
+  }
+}
+@media (max-width: 350px) {
+  .field-actions .btn svg {
+    display: none;
+  }
+  .fleet-row {
+    gap: 3px;
+    font-size: 12px;
+  }
+  .fleet-strip {
+    gap: 5px 8px;
+  }
+  .fleet-strip button.fleet-jump {
+    font-size: 12.5px;
+  }
+}
+@media (forced-colors: active) {
+  .fleet-row svg path {
+    stroke: CanvasText;
+  }
+  .fleet-row svg path:first-child {
+    stroke: GrayText;
+  }
+  .fleet-row svg path:nth-child(3) {
+    stroke: Highlight;
+  }
+  .shift-recap,
+  .field-grid .field-warnings {
+    border-color: Highlight;
+  }
+}
+
+.pending-note:not([hidden]) {
+  background: var(--sand);
+  padding: 4px var(--inset);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 16px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  line-height: 1.35;
+  border-bottom: 1px solid var(--edge);
+}
+.pending-note .btn {
+  min-height: 34px;
+}
+.field-grid .field-warnings p,
+.budget-finding p,
+.shift-recap > span {
+  text-wrap: balance;
+}
+@media (min-width: 966px) and (max-width: 1260px) {
+  .shift-desk {
+    --band: 452px;
+  }
+}

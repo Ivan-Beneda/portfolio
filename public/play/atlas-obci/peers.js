@@ -1,6 +1,6 @@
 // Compare like administrative levels and a fixed population band in the first
 // selected year. Nothing in later years can add or remove a member.
-import { capital, east, cities, compareNames, facts, validPeriod, metrics } from './model.js';
+import { capital, east, cities, compareNames, facts, validPeriod, metrics, decimalCell } from './model.js';
 
 export const bands = [10, 25, 50];
 export const boundaries = ['national', 'region', 'district'];
@@ -57,6 +57,52 @@ export function distribution(values) {
   };
 }
 
+// Only the one or two observations bracketing each quantile need rational
+// arithmetic. Keep raw people and published hundredths intact up to subtraction.
+// E.g. 1.545 pp used to become 1.5449999999999982 and display as 1.54.
+function fraction(v, metric) {
+  if (metric === 'change') return [100n * BigInt(v.diff), BigInt(v.start)];
+  if (metric === 'count') return [BigInt(v.count), 1n];
+  return [BigInt(Math.round(v[metric] * 100)), 100n];
+}
+function scalar([n, d]) {
+  let a = n < 0n ? -n : n,
+    b = d;
+  while (b) [a, b] = [b, a % b];
+  return Number(n / a) / Number(d / a);
+}
+function difference([a, b], [c, d]) {
+  return scalar([a * d - c * b, b * d]);
+}
+// Type 7 with p = k / 4. A tie is resolved by name and code solely for
+// identifying representative rows, never by geographic order or weight.
+export function yearStats(rows, focus, i, metric) {
+  const value = (row) => row.values[i][metric];
+  const valid = rows
+    .filter((row) => Number.isFinite(value(row)))
+    .sort((a, b) => value(a) - value(b) || compareNames(a.area, b.area));
+  const n = valid.length;
+  if (!n) return { n, median: null, low: null, high: null, gap: null, centres: [] };
+  function quarter(k) {
+    const h = (n - 1) * k;
+    const lo = Math.floor(h / 4),
+      r = BigInt(h % 4);
+    const [a, b] = fraction(valid[lo].values[i], metric);
+    if (!r) return [a, b];
+    const [c, d] = fraction(valid[lo + 1].values[i], metric);
+    return [(4n - r) * a * d + r * c * b, 4n * b * d];
+  }
+  const centre = quarter(2);
+  return {
+    n,
+    median: scalar(centre),
+    low: n >= 4 ? scalar(quarter(1)) : null,
+    high: n >= 4 ? scalar(quarter(3)) : null,
+    gap: Number.isFinite(focus[metric]) ? difference(fraction(focus, metric), centre) : null,
+    centres: valid.slice(Math.floor((n - 1) / 2), Math.floor(n / 2) + 1).map((row) => row.area.id),
+  };
+}
+
 export function cohort(index, { id, from, to, metric }, settings = {}) {
   const anchor = index.byId.get(id);
   if (!anchor || !validPeriod(index.years, from, to) || !Object.hasOwn(metrics, metric))
@@ -99,7 +145,7 @@ export function cohort(index, { id, from, to, metric }, settings = {}) {
     year,
     focus: focus.values[i][metric],
     other: peer?.values[i][metric] ?? null,
-    ...distribution(rows.map((r) => r.values[i][metric])),
+    ...yearStats(rows, focus.values[i], i, metric),
   }));
   return {
     focus,
@@ -120,6 +166,31 @@ export function cohort(index, { id, from, to, metric }, settings = {}) {
   };
 }
 
+// A preview never alters the URL, the current highlight or either export.
+// Reuse the production group builder so bands, levels and exclusions agree.
+export function trial(index, group, year, from) {
+  if (!group.years.includes(year) || !validPeriod(index.years, from, year))
+    throw RangeError('year or baseline');
+  const settings = { band: group.band, scope: group.scope, peer: group.peer?.area.id };
+  const alternate = cohort(
+    index,
+    { id: group.focus.area.id, from, to: year, metric: group.metric },
+    settings
+  );
+  const before = new Set(group.rows.map((row) => row.area.id));
+  const after = new Set(alternate.rows.map((row) => row.area.id));
+  return {
+    alternate,
+    joined: alternate.rows.filter((r) => !before.has(r.area.id)).map((r) => r.area.id),
+    left: group.rows.filter((r) => !after.has(r.area.id)).map((r) => r.area.id),
+  };
+}
+export function otherBase(years, from, year, requested) {
+  const choices = years.filter((y) => y < year && y !== from);
+  // Where possible, offer a baseline after the 2021 census first.
+  return [requested, 2021, 2015, choices[0]].find((y) => choices.includes(y)) ?? null;
+}
+
 export function ageShift(row, key) {
   const a = row.values[0][key],
     b = row.end[key];
@@ -128,8 +199,7 @@ export function ageShift(row, key) {
 
 const csvCell = (v) => {
   if (v == null) return '';
-  if (typeof v === 'number')
-    return Number.isFinite(v) ? String(Math.round(v * 1000000) / 1000000).replace('.', ',') : '';
+  if (typeof v === 'number') return decimalCell(v, 6);
   return '"' + String(v).replaceAll('"', '""') + '"';
 };
 

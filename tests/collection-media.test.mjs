@@ -44,7 +44,7 @@ test('The catalogue shows smaller versions of full captures at unchanged project
   }
   assert(previews < source * 0.35);
 });
-test('Seventeen localized covers keep the same framing at both display densities', () => {
+test('Eighteen localized covers keep the same framing at both display densities', () => {
   const local = [];
   for (const p of projects) {
     const full = artwork(p, true);
@@ -61,6 +61,7 @@ test('Seventeen localized covers keep the same framing at both display densities
   }
   assert.deepEqual(local.sort(), [
     'amber-circuit',
+    'atlas-obci',
     'copperwake',
     'dielna',
     'dvorna',
@@ -93,6 +94,7 @@ test('Focus previews keep the English interface and use the matching master for 
     served.push(p.id);
   }
   assert.deepEqual(served.sort(), [
+    'atlas-obci',
     'copperwake',
     'economy-lab',
     'medznik',
@@ -101,6 +103,7 @@ test('Focus previews keep the English interface and use the matching master for 
     'priehrada',
     'solstice-drift',
     'vetrisko',
+    'vyjazd',
   ]);
   const english = programme(collection(en), en).filter((f) => f.primary && f.p.id === 'copperwake');
   assert.deepEqual(
@@ -125,6 +128,8 @@ test('The localized studio conflict leads into the two real backends', () => {
 });
 test('Matched releases open in the current language and leave the earlier walkthrough available', () => {
   for (const [id, prefix, seconds] of [
+    ['atlas-obci', 'atlas-years', 40],
+    ['vyjazd', 'vyjazd-plans', 44],
     ['prestup-bk', 'prestup-choice', 29],
     ['montio-workflow', 'montio-reconcile', 40],
     ['economy-lab', 'economy-limits', 36],

@@ -111,6 +111,7 @@ function projectArt(id) {
 
 function picture(id, job) {
   if (id.includes('/')) return id + '.webp';
+  if (id === 'vyjazd' && job.mode === 'panel') return screenshotUrl(id, 'budget', job.en).slice(1);
   // Keep the crop-specific CSS keyed to the same project in either language.
   if (job.mode === 'scene' && sceneKeys[id]) {
     return screenshotUrl(id, sceneKeys[id], job.en).slice(1);

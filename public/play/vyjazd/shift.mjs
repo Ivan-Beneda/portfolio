@@ -2,6 +2,14 @@
 // or day replaces it. The selected, reviewed command is the only one sent.
 import { SHIFT_LIMIT, MAX_DRIVE, cost, absent, Issue } from './dispatch.mjs';
 import { DEFAULT_CAP, waiting, search, proposal } from './optimizer.mjs';
+import { comparePlans, capImpact, tradeFor } from './comparison.mjs';
+import {
+  fleetStrip,
+  tradeStrip,
+  liveComparison,
+  budgetCase,
+  reviewComparison,
+} from './briefing.mjs';
 import { mapView } from './atlas.mjs';
 import { timeline } from './plan.mjs';
 import {
@@ -54,6 +62,7 @@ function chooseFocus(desk) {
 function redraw(ctx, desk, rebuild = true) {
   if (rebuild) desk.matrix = search(ctx.cat, ctx.s, ctx.date, desk.ids);
   desk.options = [proposal(desk.matrix, 1), proposal(desk.matrix, 2, desk.cap)];
+  desk.pair = comparePlans(...desk.options);
   if (!desk.focus && !desk.crew) desk.focus = chooseFocus(desk);
 }
 export function batch(ctx) {
@@ -70,6 +79,7 @@ export function batch(ctx) {
       crew: 0,
       offset: 0,
       saved: null,
+      trade: null,
     };
     redraw(ctx, desk);
     ctx.batch = desk;
@@ -147,6 +157,30 @@ export function editBatch(ctx, action, id) {
     redraw(ctx, d, false);
     return;
   }
+  if (action === 'trade' && !d.trade && id === d.focus) {
+    const next = tradeFor(d.matrix, d.options[1], id);
+    if (!next) return;
+    d.trade = { ...next, ids: [...d.ids], mode: d.mode, cap: d.cap };
+    d.ids = next.keep;
+    d.mode = 2;
+    d.crew = 0;
+    redraw(ctx, d);
+    return;
+  }
+  if (action === 'restore' && d.trade) {
+    const v = d.trade;
+    d.trade = null;
+    d.ids = v.ids;
+    d.mode = v.mode;
+    d.cap = v.cap;
+    d.focus = v.id;
+    d.input = null;
+    d.crew = 0;
+    redraw(ctx, d);
+    return;
+  }
+  if (!['clear', 'select', 'include'].includes(action)) return;
+  d.trade = null;
   if (action === 'clear') d.ids = [];
   else if (action === 'select')
     d.ids = d.queue.slice(d.offset, d.offset + SHIFT_LIMIT).map((j) => j.id);
@@ -167,6 +201,7 @@ export function sealBatch(ctx, state) {
   const d = batch(ctx);
   d.source = state;
   d.saved = state.events.at(-1);
+  d.trade = null;
   d.options[d.mode - 1].after = state;
 }
 export function planStatus(ctx) {
@@ -177,6 +212,7 @@ export function planStatus(ctx) {
     t('Zaradené', 'Placed') + ' ' + p.slots.length,
     extraWord() + ' ' + p.extra + ' min',
     totalWord() + ' ' + money(p.cost),
+    liveComparison(batch(ctx)),
   ].join(' · ');
 }
 
@@ -203,15 +239,20 @@ function matrixHeader(ctx) {
    </label>`;
   };
   const cap = t('Limit B', 'Cap B');
+  const pending = d.input != null && String(d.cap) !== d.input;
   return `<div class="plan-pair"><fieldset class="plan-modes">
  <legend class="screen-label">${t('Stratégia plánovania', 'Planning strategy')}</legend>
  ${d.options.map(option).join('')}</fieldset>
- <form class="cap${d.input != null && String(d.cap) !== d.input ? ' pending' : ''}" data-limit>
+ <form class="cap${pending ? ' pending' : ''}" data-limit>
    <label for="drive-cap">${cap} <span>· ${t('min navyše', 'extra min')}</span></label>
-   <div><input id="drive-cap" name="cap" type="number" step="1" min="0" max="${MAX_DRIVE}" required inputmode="numeric" value="${esc(d.input ?? d.cap)}">
+   <div><input id="drive-cap" ${pending ? 'aria-describedby="applied-cap"' : ''} name="cap" type="number" step="1" min="0" max="${MAX_DRIVE}" required inputmode="numeric" value="${esc(d.input ?? d.cap)}">
     <button class="btn" type="submit" aria-label="${t('Použiť limit jazdy pre B', 'Apply drive cap to B')}" title="${t('Nastaviť a zvoliť B', 'Set and select B')}">${icon('tick', 16)}<span>${t('Použiť', 'Apply')}</span></button>
    </div>
- </form></div>`;
+ </form></div>
+ <div id="applied-cap" class="pending-note" role="status" ${pending ? '' : 'hidden'}>
+   <span>${t('Stále platí limit B +', 'B still uses a cap of +')}${d.cap} min. ${t('Novú hodnotu treba použiť.', 'Apply the new value to update the routes.')}</span>
+   ${button('shift-discard', t('Vrátiť hodnotu', 'Revert value'), 'back', '', 'text-btn')}
+ </div>`;
 }
 function slotMark(plan, j, active, included) {
   const v = slot(plan, j.id),
@@ -361,15 +402,10 @@ function evidence(ctx, j) {
     const both = !one && !two;
     const title = both ? t('Oba plány', 'Both plans') : one ? 'B' : 'A';
     proof = `<b>${title} · </b>${reasonText(ctx, j, failure)}`;
-    if (!d.saved && ['cap', 'together'].includes(failure.code)) {
-      const needed = Number.isFinite(failure.all) ? failure.all : failure.minimum;
-      action = button(
-        'shift-cap',
-        t('Nastaviť B na +', 'Set B to +') + needed + ' min',
-        'adjust',
-        sid(needed),
-        'text-btn',
-      );
+    const impact = capImpact(d.matrix, b, j.id);
+    if (impact) {
+      const first = one ? '' : `<p><b>A · </b>${reasonText(ctx, j, a.excluded.get(j.id))}</p>`;
+      return `<div class="outcomes">${mark(a)}${mark(b)}</div>${first}${budgetCase(d, j.id, impact)}`;
     }
     if (!d.saved && failure.code === 'stock') {
       const item = failure.missing[0];
@@ -459,7 +495,7 @@ export function shift(ctx) {
     p = selectedPlan(ctx),
     now = overlay(ctx);
   return `<section class="shift-desk" aria-label="${t('Plánovač zmeny', 'Shift planner')}">
- ${matrixHeader(ctx)}${urgent(ctx)}
+ ${matrixHeader(ctx)}${fleetStrip(d)}${tradeStrip(d)}${urgent(ctx)}
  <div class="shift-mid">${queue(ctx)}${shiftMap(ctx)}${inspector(ctx)}</div>
  ${timeline({ ...ctx, s: p.after }, find(p.after.jobs, d.focus), null, now)}
  <footer class="shift-summary-line">
@@ -490,11 +526,14 @@ export function checkSheet(ctx) {
  <p>${daystring(d.date)} · ${t('Revízia', 'Revision')} ${d.source.rev}</p>
  <h3>${letter(d.mode)} · ${strategyName(d.mode)} ${p.strategy === 2 ? '(+' + p.cap + ' min)' : ''}</h3>
  <p>${extraWord()} +${p.extra} min · ${t('Spolu', 'Total')} ${p.driving} min</p>
+ ${reviewComparison(d)}
  <ul>${list}</ul>
  <h3>${t('Rezervovať materiál', 'Reserve stock')} · ${money(p.cost)}</h3>
  <ul>${rows.map((r) => `<li><span>${esc(r.item.bin)} · ${label(r.item)}</span><b>${r.n} ${unit(ctx, r.item.unit)}</b></li>`).join('') || `<li>${t('Bez materiálu', 'No materials')}</li>`}</ul>
  ${d.queue.some((j) => j.priority === 1 && p.excluded.has(j.id)) ? `<p class="bad"><b>${t('Pozor, vo výbere ostal súrny zásah bez termínu.', 'An urgent job in your selection still has no slot.')}</b></p>` : ''}
- <p>${t('Zostane čakať', 'Still waiting')} · ${d.queue.length - p.slots.length}${p.excluded.size ? ' (' + [...p.excluded.keys()].map(jobId).join(', ') + ')' : ''}</p>
+ <p>${t('Zostane čakať', 'Still waiting')} · ${d.queue.length - p.slots.length}
+  ${p.excluded.size ? '<br>' + t('Z výberu', 'From selection') + ' · ' + [...p.excluded.keys()].map(jobId).join(', ') : ''}
+  ${d.queue.length > d.ids.length ? '<br>' + t('Mimo výberu', 'Outside selection') + ' · ' + (d.queue.length - d.ids.length) + (d.trade ? ' (' + d.trade.omit.map(jobId).join(', ') + ')' : '') : ''}</p>
  <p>${t('Jedným zápisom priradíš uvedené zásahy. Existujúce termíny sa nemenia, spotreba sa zaúčtuje až pri dokončení.', 'One entry books these jobs. Existing times stay fixed. Stock is issued only on completion.')}</p>
  <div>${button('close', t('Späť', 'Back'), 'back')}${button('shift-write', t('Potvrdiť plán', 'Confirm plan') + ' · ' + p.slots.length, 'tick', '', 'main')}</div></section>`;
 }
@@ -509,6 +548,9 @@ export function rulesSheet() {
  <p>${t('Skráti súčet čakania od začiatku okien, najskôr pri súrnych, potom pri všetkých zaradených zásahoch. Pri zhode zvolí kratšiu jazdu.', 'Reduces waiting from window opening to start, first for urgent jobs and then across all placed jobs. Ties use less driving.')}</p>
  <h3>B · ${strategyName(2)}</h3>
  <p>${t('Pridá pevný strop minút jazdy navyše za všetky posádky spolu. V tomto limite pri rovnakých počtoch uprednostní kratšie trasy a až potom kratšie čakanie. Aj súrny zásah môže ostať mimo limitu.', 'Adds a firm cap on extra driving across all crews. Within that cap, equal counts favour less driving, then less waiting. Even an urgent job can exceed the cap.')}</p>
+ <h3>${t('Rozdiely A a B', 'Compare A and B')}</h3>
+ <p>${t('Limit B platí len na minúty navyše oproti pôvodnej jazde. Ak chceš ponechať skupinu B a pridať ďalší zásah, skontroluj potrebný limit. Rozdiel jazdy medzi A a B je samostatný údaj za všetky posádky aj s návratmi. Pri rovnakej jazde jednej posádky sa ešte môžu líšiť jej termíny a trasy.', 'The B cap only limits driving added to the original schedule. Check the cap needed to keep the B group and add a job. The driving difference between A and B is a separate figure for all crews including returns. A crew with the same driving time can have different appointments and routes.')}</p>
+ <p>${t('Otvoriť môžeš aj zoznam zmien odchodov, termínov a nákladu. Skúška bez zásahu dočasne zmení výber. Vráť ju tlačidlom Obnoviť pôvodný výber ešte pred ďalšou úpravou zoznamu. Zásahy mimo výberu sa neobjednajú.', 'Open the list of changes to departures, visits and materials. A trial omits jobs temporarily. Restore the selection before editing the job list again. Unselected jobs will not be booked.')}</p>
  <h3>${t('Mapa a rozpis', 'Map and schedule')}</h3>
  <p>${t('Plná čiara sleduje vybranú posádku od dielní a späť. Prerušovaná ukazuje druhý plán, po potvrdení pôvodnú trasu. Značka + označuje nový termín, × nezaradený zásah. Zvoľ číslo zásahu alebo názov posádky.', 'The solid line tracks the crew out and back. Dashes show the alternative or, after booking, the original route. + marks a new slot, × an unplaced job. Select a job number or a crew name.')}</p>
  <p>${t('Cena zahŕňa len materiál nových termínov. Náhľad nič nerezervuje. Skontroluj súpis, potom potvrď. Časy sú odhady v zadanej sieti, bez živých dát.', 'Prices include new job materials only. Previewing makes no holds. Review the list before confirming. Times are estimates from the configured network with no live feeds.')}</p>

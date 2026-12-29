@@ -558,7 +558,7 @@ const topics = {
   clockwork:
     'switchboard 07 oprava počítača hardvér servis repair workshop 3D blender Three.js BIOS POST NVMe SATA RAM',
   numerion: '3D matematika vzdelávanie škola education hviezdny atlas star atlas',
-  'atlas-obci': 'demografia mapy samospráva obyvateľstvo population map',
+  'atlas-obci': 'demografia mapy samospráva obyvateľstvo population map medián Nitra Terchová percentá peer group census percent',
   'kota-terrain': 'turistika mapy gpx 3D hory',
   'minitrnava-lab': 'mesto trnava deti žetóny jedlo points lunch',
   'mestsky-servis': 'samospráva mesto podnety trnava',
@@ -582,7 +582,7 @@ const topics = {
   rezia:
     'program podujatí replika skúška svetlá zvuk pokyny stage desk crew rehearsal rundown show Windows Go SQLite',
   vyjazd:
-    'servis dispečing sklad plán výjazdy posádky dielňa plánovač zmeny trasy materiál SQLite Windows stock service crew dispatch shift planner route driving',
+    'servis dispečing sklad plán výjazdy posádky dielňa plánovač zmeny trasy materiál Javorov rozpis jázd limit jazdy drive cap stock holds SQLite Windows stock service crew dispatch shift planner route driving',
   crates: 'lesná dráha lanovka cable freight puzzle puzzle game',
   dielna: 'cenová ponuka služby pdf zákazky varianty odovzdanie quote handover workshop',
   dvorna: 'reservation booking kalendár prenájom ics ateliér presun termínu photography studio',
