@@ -44,6 +44,7 @@ const ids = [
   'copperwake',
   'solstice-drift',
   'prestup-bk',
+  'frame',
   'atlas-obci',
   'vyjazd',
   'montio-workflow',

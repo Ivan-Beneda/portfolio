@@ -31,6 +31,10 @@ test('Named routes keep their real controls and help names', () => {
     assert.match(read('tideglass'), /B2/);
     assert.match(read('vetrisko'), language ? /Broken spindle/ : /Zlomený hriadeľ/);
     assert.match(read('vetrisko'), language ? /Talk to Mila/ : /Osloviť/);
+    assert.match(
+      read('ember'),
+      language ? /third set of thorns.*both beams/ : /tretie tŕne.*oboma trámami/,
+    );
     assert.match(read('medznik'), language ? /Collect survey case/ : /Prevziať meračský kufor/);
     assert.match(read('medznik'), language ? /dash beside/ : /namiesto pomlčky/);
     assert.match(read('copperwake'), language ? /1\/7.*lanterns/ : /lampášoch.*1\/7/);

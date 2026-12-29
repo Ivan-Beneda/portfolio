@@ -1,0 +1,52 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.550
+S1 pri 1080p. S Nanite je čas snímky
+o 42,2 % dlhší.
+
+00:00:03.760 --> 00:00:07.150
+Čas GPU klesol o 17,8 %.
+Bodka je priemer za beh.
+
+00:00:07.350 --> 00:00:11.210
+Podčiarknutý je medián priemerov
+jednotlivých behov.
+
+00:00:11.370 --> 00:00:15.100
+Pri plnom modeli ho dáva druhý beh.
+Pri Nanite aj LOD tretí.
+
+00:00:15.420 --> 00:00:18.550
+Pri listoch v 1440p stúpol aj čas GPU
+o 25,6 %.
+
+00:00:18.700 --> 00:00:22.550
+Protisvit. Tá istá trasa so snímaním
+obrázkov aj bez neho.
+
+00:00:22.650 --> 00:00:26.860
+V kroku 267 trvá snímka so záznamom
+184,30 ms. Bez neho 5,04 ms.
+
+00:00:27.150 --> 00:00:30.640
+Trasa má 3 178 krokov.
+Vyberieme zimnú záhradu.
+
+00:00:30.840 --> 00:00:34.070
+Druhá dvojica behov ukáže
+rovnaký zásah v kroku 838.
+
+00:00:34.240 --> 00:00:37.640
+Pod kupolou nájdi záber s tieňom.
+
+00:00:37.950 --> 00:00:41.450
+Šesť zo 189 snímok vo výreze
+prekročilo limit 16,67 ms.
+
+00:00:41.610 --> 00:00:44.620
+Najviac času nad limitom
+zabral krok 2466.
+
+00:00:44.780 --> 00:00:47.870
+Otvor úsek v Perfette
+alebo ho ulož ako CSV.

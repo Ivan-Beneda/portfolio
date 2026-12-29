@@ -97,6 +97,7 @@ test('Focus previews keep the English interface and use the matching master for 
     'atlas-obci',
     'copperwake',
     'economy-lab',
+    'frame',
     'medznik',
     'montio-workflow',
     'prestup-bk',
@@ -118,12 +119,34 @@ test('The localized studio conflict leads into the two real backends', () => {
     [en, 'dvorna-change-en', 'Java 21 · SQLite'],
   ]) {
     const cuts = programme(collection(t), t).filter((entry) => entry.p.id === 'dvorna');
-    assert.deepEqual(cuts.map((c) => c.length), [36, 23, 22]);
+    assert.deepEqual(
+      cuts.map((c) => c.length),
+      [36, 23, 22],
+    );
     const feature = cuts.find((c) => c.primary);
     assert.equal(feature.id, id);
     assert.equal(feature.tech, fixture);
     assert.equal(feature.web, true);
     assert.equal(feature.master, null);
+  }
+});
+test('Nanite and Protisvit open in the selected language alongside both Medzník recordings', () => {
+  for (const t of [sk, en]) {
+    const cuts = programme(collection(t), t).filter((entry) => entry.p.id === 'frame');
+    assert.deepEqual(
+      cuts.map((entry) => entry.id),
+      ['frame', 'frame-en', 'frame-pacing', 'frame-saving'],
+    );
+    const main = cuts.find((entry) => entry.primary);
+    assert.equal(main.id, t === en ? 'frame-en' : 'frame');
+    assert.equal(main.length, 48);
+    assert.equal(main.poster, '/' + main.id + '.webp');
+    for (const cut of cuts.slice(0, 2))
+      for (const lang of ['sk', 'en']) {
+        const cc = bytes(cut.caption + lang + '.vtt').toString('utf8');
+        assert.equal(cc.split(' --> ').length - 1, 13);
+        assert.match(cc, lang === 'sk' ? /medián priemerov/ : /median\s+of five run averages/);
+      }
   }
 });
 test('Matched releases open in the current language and leave the earlier walkthrough available', () => {
@@ -136,7 +159,10 @@ test('Matched releases open in the current language and leave the earlier walkth
   ]) {
     for (const t of [sk, en]) {
       const routes = programme(collection(t), t).filter((entry) => entry.p.id === id);
-      assert.deepEqual(routes.map((item) => item.id), [id, prefix, prefix + '-en']);
+      assert.deepEqual(
+        routes.map((item) => item.id),
+        [id, prefix, prefix + '-en'],
+      );
       const cut = routes.find((entry) => entry.primary);
       assert.equal(cut.id, prefix + (t === en ? '-en' : ''));
       assert.equal(cut.video, '/' + cut.id + '.mp4');

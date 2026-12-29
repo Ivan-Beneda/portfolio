@@ -1,40 +1,52 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:03.060
-Compare five runs and their median.
+00:00:00.000 --> 00:00:03.550
+S1 at 1080p. Frame time rises by 42.2%
+with Nanite.
 
-00:00:03.180 --> 00:00:06.450
-Detailed geometry takes longer per frame,
-even though GPU time falls by 17.8%.
+00:00:03.760 --> 00:00:07.150
+GPU time falls by 17.8%.
+Each dot is one run’s average.
 
-00:00:06.700 --> 00:00:10.360
-Follow the same route through Protisvit
-with and without screenshot requests.
+00:00:07.350 --> 00:00:11.210
+The underline marks the median
+of five run averages.
 
-00:00:10.650 --> 00:00:14.540
-Step 267 takes 184.30 ms with capture
-and 5.04 ms without.
+00:00:11.370 --> 00:00:15.100
+The full model uses run two.
+Nanite and LODs use run three.
 
-00:00:15.150 --> 00:00:18.640
+00:00:15.420 --> 00:00:18.550
+At 1440p, GPU time for leaf cards
+also rose by 25.6%.
+
+00:00:18.700 --> 00:00:22.550
+Protisvit. The same route with
+and without screenshot requests.
+
+00:00:22.650 --> 00:00:26.860
+At step 267 the frame takes 184.30 ms
+with capture and 5.04 ms without.
+
+00:00:27.150 --> 00:00:30.640
 The route spans 3,178 steps.
 Let’s look at the winter garden.
 
-00:00:18.840 --> 00:00:22.070
-Switch to the second pair of runs
-to inspect the same hit at step 838.
+00:00:30.840 --> 00:00:34.070
+Pair B shows the same hit at step 838.
 
-00:00:22.240 --> 00:00:25.640
+00:00:34.240 --> 00:00:37.640
 Under the dome, advance
 to the shot of the shadow.
 
-00:00:25.920 --> 00:00:29.450
-Six of the 189 frames in this range
-exceed the time budget.
+00:00:37.950 --> 00:00:41.450
+Six of the 189 frames in view
+exceed the 16.67 ms budget.
 
-00:00:29.600 --> 00:00:32.620
-Spikes are ranked by time over budget.
-Step 2466 comes first.
+00:00:41.610 --> 00:00:44.620
+Step 2466 accounts for the most
+time over budget.
 
-00:00:32.780 --> 00:00:35.870
-Inspect this range in Perfetto
-or download it as a CSV.
+00:00:44.780 --> 00:00:47.870
+Open this range in Perfetto
+or save it as a CSV.

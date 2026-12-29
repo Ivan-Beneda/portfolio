@@ -1,8 +1,18 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Download, FileChartColumn, Aperture, Layers2, ArrowDown, ArrowUp, Mountain } from 'lucide-react';
+import {
+  Download,
+  Printer,
+  FileChartColumn,
+  Aperture,
+  Layers2,
+  ArrowDown,
+  ArrowUp,
+  Mountain,
+} from 'lucide-react';
 import measurements from '../lib/measurements.json';
-import { runCell } from '../lib/stats.ts';
+import { milliseconds, scenario } from '../lib/geometry.ts';
+import GeometryReport, { MeasureSummary, RunLedger } from './GeometryReport.jsx';
 import { download } from './ui.jsx';
 
 import TraceDesk from './TraceDesk.jsx';
@@ -11,23 +21,9 @@ import SaveTiming from './SaveTiming.jsx';
 import MenuTiming from './MenuTiming.jsx';
 import { menuHome, markerId, readMarker } from '../lib/menu-timings.ts';
 import { initialSpot, readSpot, spotId } from '../lib/save-timing.ts';
-import { surveyViews, isSurvey } from '../lib/frame-links.js';
+import { surveyViews, isSurvey, defaultBench, readBench, benchId } from '../lib/frame-links.js';
 const hues = ['#075d59', '#b44a28', '#3c506f'];
-const inputs = { N: 'Nanite', L: 'LOD', R: 'Source' };
-const pretty = (n) => n.toFixed(3);
 const percent = (n, t) => Math.abs(n).toFixed(1).replace('.', t(',', '.')) + t(' %', '%');
-function scenario(scene, width, metric) {
-  const runs = measurements.filter((r) => r.s === scene && r.w === width);
-  const rows = Object.keys(inputs).map((v) => {
-    const values = runs
-      .filter((r) => r.v === v)
-      .sort((a, b) => a.i - b.i)
-      .map((r) => r[metric]);
-    return { ...runCell(values), v, values };
-  });
-  const diff = (rows[0].value / rows[1].value - 1) * 100;
-  return { runs, rows, diff };
-}
 
 // An explanatory sketch for each visibility problem, not an image of the measured level.
 function WireScene({ scene }) {
@@ -83,15 +79,15 @@ function WireScene({ scene }) {
     </svg>
   );
 }
-function Atlas({ t, scenes, metric, scene, res, setScene, choose }) {
+function Atlas({ t, scenes, metric, scene, res, inspect }) {
   const cells = Object.keys(scenes).flatMap((s) =>
-    [1920, 2560].map((width) => ({ s, width, ...scenario(s, width, metric) })),
+    [1920, 2560].map((width) => ({ s, width, ...scenario(measurements, s, width, metric) })),
   );
   return (
     <section className="scenarioMatrix" aria-label={t('Všetky konfigurácie', 'All configurations')}>
       <div>
         <h4>{t('Nanite oproti LOD', 'Nanite versus LOD')}</h4>
-        <span>{t('Rozdiel mediánov', 'Median difference')}</span>
+        <span>{t('Rozdiel mediánov v percentách', 'Percentage change in medians')}</span>
       </div>
       <div
         className="matrix"
@@ -119,10 +115,7 @@ function Atlas({ t, scenes, metric, scene, res, setScene, choose }) {
                     percent(c.diff, t)
                   }
                   data-change={c.diff < 0 ? 'lower' : 'higher'}
-                  onClick={() => {
-                    choose(c.width);
-                    setScene(c.s);
-                  }}
+                  onClick={() => inspect({ res: c.width, scene: c.s })}
                 >
                   {c.diff < 0 ? '−' : '+'}
                   {percent(c.diff, t)}
@@ -142,18 +135,22 @@ function Atlas({ t, scenes, metric, scene, res, setScene, choose }) {
 }
 
 export default function FrameLab({ t, onStudy }) {
-  const [scene, setScene] = useState('S1'),
-    [res, choose] = useState(1920),
-    [metric, select] = useState('f'),
+  const [view, setView] = useState(defaultBench),
     [panel, show] = useState('bench'),
     [survey, chooseSurvey] = useState('medznik'),
     [spot, setSpot] = useState(initialSpot),
-    [marker, setMarker] = useState(menuHome),
-    [run, pickRun] = useState(null);
+    [marker, setMarker] = useState(menuHome);
+  const { scene, res, metric, run } = view;
+  const pretty = (n) => milliseconds(n, t(',', '.'));
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const mode = params.get('study');
-    if (!isSurvey(mode) && mode !== 'protisvit') return;
+    if (!isSurvey(mode) && mode !== 'protisvit') {
+      const current = mode === 'nanite' ? readBench(params.get('point')) : defaultBench;
+      setView(current);
+      onStudy?.({ mode: 'nanite', point: benchId(current) });
+      return;
+    }
     show(isSurvey(mode) ? 'survey' : 'sample');
     if (isSurvey(mode)) chooseSurvey(mode);
     const selected = mode === 'checkpoint' ? readSpot(params.get('point')) : initialSpot;
@@ -162,21 +159,33 @@ export default function FrameLab({ t, onStudy }) {
     setMarker(reading);
     onStudy?.({ mode, point: mode === 'pipeline' ? markerId(reading) : spotId(selected) });
   }, [onStudy]);
-  function chooseWork(id, view = survey, selected = spot, reading = marker) {
-    show(id);
-    chooseSurvey(view);
-    setSpot(selected);
-    setMarker(reading);
-    const mode = id === 'sample' ? 'protisvit' : id === 'survey' ? view : '';
-    const point =
-      mode === 'checkpoint' ? spotId(selected) : mode === 'pipeline' ? markerId(reading) : '';
+  function updateAddress(mode, point) {
     onStudy?.({ mode, point });
     const url = new URL(location.href);
-    if (mode) url.searchParams.set('study', mode);
+    if (mode && (mode !== 'nanite' || point)) url.searchParams.set('study', mode);
     else url.searchParams.delete('study');
     if (point) url.searchParams.set('point', point);
     else url.searchParams.delete('point');
     history.replaceState(history.state, '', url);
+  }
+  function inspect(selection) {
+    const next = { ...view, ...selection };
+    setView(next);
+    updateAddress('nanite', benchId(next));
+  }
+  function chooseWork(id, study = survey, selected = spot, reading = marker) {
+    show(id);
+    chooseSurvey(study);
+    setSpot(selected);
+    setMarker(reading);
+    if (id === 'bench') {
+      updateAddress('nanite', benchId(view));
+      return;
+    }
+    const mode = id === 'sample' ? 'protisvit' : id === 'survey' ? study : '';
+    const point =
+      mode === 'checkpoint' ? spotId(selected) : mode === 'pipeline' ? markerId(reading) : '';
+    updateAddress(mode, point);
   }
   const scenes = {
     S1: t('Detailná geometria', 'High detail'),
@@ -192,9 +201,12 @@ export default function FrameLab({ t, onStudy }) {
   const metrics = {
     f: t('Čas snímky', 'Frame time'),
     g: t('Čas GPU', 'GPU time'),
-    p: t('99. percentil snímky', 'P99 frame time'),
+    p: t('P99 času snímky', 'P99 frame time'),
   };
-  const { runs, rows, diff } = scenario(scene, res, metric);
+  const comparison = Object.fromEntries(
+    Object.keys(metrics).map((m) => [m, scenario(measurements, scene, res, m)]),
+  );
+  const { runs, rows, diff } = comparison[metric];
   const max = Math.ceil(Math.max(...rows.map((r) => r.high)) * 2.08) / 2;
   const pct = percent(diff, t);
   function exportRows() {
@@ -262,10 +274,16 @@ export default function FrameLab({ t, onStudy }) {
                 {scenes[scene]} <span>/ {res === 1920 ? '1080' : '1440'}p</span>
               </h4>
             </div>
-            <button type="button" className="csvBench" onClick={exportRows}>
-              <Download aria-hidden="true" />
-              CSV
-            </button>
+            <div className="geometryExport">
+              <button type="button" className="csvBench" onClick={exportRows}>
+                <Download aria-hidden="true" />
+                CSV
+              </button>
+              <button type="button" onClick={() => window.print()}>
+                <Printer aria-hidden="true" />
+                {t('Tlačiť A4', 'Print A4')}
+              </button>
+            </div>
           </div>
           <div className="benchFilters">
             {[
@@ -273,7 +291,7 @@ export default function FrameLab({ t, onStudy }) {
                 t('Scéna', 'Scene'),
                 scene,
                 Object.entries(scenes).map(([k, v]) => [k, k + ' · ' + v]),
-                setScene,
+                (scene) => inspect({ scene }),
               ],
               [
                 t('Rozlíšenie', 'Resolution'),
@@ -282,9 +300,14 @@ export default function FrameLab({ t, onStudy }) {
                   [1920, '1920 × 1080'],
                   [2560, '2560 × 1440'],
                 ],
-                (v) => choose(Number(v)),
+                (v) => inspect({ res: Number(v) }),
               ],
-              [t('Metrika', 'Metric'), metric, Object.entries(metrics), select],
+              [
+                t('Metrika', 'Metric'),
+                metric,
+                Object.entries(metrics),
+                (metric) => inspect({ metric }),
+              ],
             ].map(([label, value, choices, set]) => (
               <label key={label}>
                 {label}
@@ -311,7 +334,7 @@ export default function FrameLab({ t, onStudy }) {
                     <button
                       key={i ?? 'all'}
                       type="button"
-                      onClick={() => pickRun(i)}
+                      onClick={() => inspect({ run: i })}
                       aria-pressed={run === i}
                       aria-label={i === null ? t('Medián', 'Median') : t('Beh ', 'Run ') + (i + 1)}
                     >
@@ -320,6 +343,16 @@ export default function FrameLab({ t, onStudy }) {
                   ))}
                 </div>
               </div>
+              <span className="geometryStatus" role="status" aria-atomic="true">
+                {run === null ? t('Medián', 'Median') : t('Beh ', 'Run ') + (run + 1)}
+                {' · '}
+                {rows
+                  .map(
+                    (r) =>
+                      variants[r.v] + ' ' + pretty(run === null ? r.value : r.values[run]) + ' ms',
+                  )
+                  .join(', ')}
+              </span>
               <div className="measurePaper">
                 {rows.map((r, i) => {
                   const median = run === null;
@@ -357,7 +390,10 @@ export default function FrameLab({ t, onStudy }) {
                 <div className="chartScale">
                   {[0, 1, 2, 3, 4].map((k) => (
                     <span key={k}>
-                      {((max * k) / 4).toFixed(2).replace(/\.?0+$/, '') || 0}
+                      {((max * k) / 4)
+                        .toFixed(3)
+                        .replace(/\.?0+$/, '')
+                        .replace('.', t(',', '.')) || 0}
                       {k === 4 ? ' ms' : ''}
                     </span>
                   ))}
@@ -365,7 +401,10 @@ export default function FrameLab({ t, onStudy }) {
               </div>
               <div className="benchKey">
                 <span>
-                  <i /> {t('Päť meraní', 'Five runs')}
+                  <i />{' '}
+                  {metric === 'p'
+                    ? t('P99 za beh', 'P99 per run')
+                    : t('Priemer za beh', 'Mean per run')}
                 </span>
                 <span>
                   <b /> {run === null ? t('Medián', 'Median') : t('Beh ', 'Run ') + (run + 1)}
@@ -373,7 +412,7 @@ export default function FrameLab({ t, onStudy }) {
                 <span>{t('Menej je lepšie', 'Lower is better')}</span>
               </div>
             </section>
-            <Atlas {...{ t, scenes, metric, scene, res, setScene, choose }} />
+            <Atlas {...{ t, scenes, metric, scene, res, inspect }} />
           </div>
           <section aria-live="polite" className="reading">
             <div className="readTag">
@@ -386,65 +425,41 @@ export default function FrameLab({ t, onStudy }) {
             </div>
             <div>
               <h3>
+                {metrics[metric]}
+                {t(' je pri Nanite o ', ' is ')}
+                <span className="geometryAmount">{pct}</span>
                 {t(
-                  'Nanite má v tejto scéne o ' +
-                    pct +
-                    (diff < 0 ? ' kratší' : ' dlhší') +
-                    ' čas ako klasické LOD.',
-                  'Nanite takes ' +
-                    pct +
-                    (diff < 0 ? ' less' : ' more') +
-                    ' time than traditional LODs here.',
+                  (metric === 'p'
+                    ? diff < 0
+                      ? ' nižší'
+                      : ' vyšší'
+                    : diff < 0
+                      ? ' kratší'
+                      : ' dlhší') + ' ako pri LOD.',
+                  (diff < 0 ? ' lower' : ' higher') + ' with Nanite than with LODs.',
                 )}
               </h3>
-              {scene === 'S1' && res === 1920 && metric !== 'p' ? (
-                <p>
-                  {t(
-                    'Čas GPU sa skrátil z 1,551 na 1,274 ms. Celá snímka pritom trvala 3,257 namiesto 2,290 ms. Na posúdenie plynulosti treba sledovať obe hodnoty.',
-                    'GPU time fell from 1.551 to 1.274 ms. The full frame took 3.257 instead of 2.290 ms. Look at both before drawing a conclusion about smoothness.',
-                  )}
-                </p>
-              ) : (
-                <p>
-                  {t(
-                    'V každom behu sa po 6 000 zahrievacích snímkach meralo ďalších 6 000. Porovnanie vychádza z mediánov piatich behov.',
-                    'Each run measured 6,000 frames after a 6,000-frame warm-up. The comparison uses the medians of five runs.',
-                  )}
-                </p>
-              )}
+              <p>
+                {metric === 'p' ? (
+                  t(
+                    'Pre každý variant berieme medián piatich 99. percentilov času snímky. Každý percentil pochádza zo 6 000 snímok jedného behu.',
+                    'Each variant uses the median of five 99th percentiles. Each percentile covers the 6,000 measured frame times of one run.',
+                  )
+                ) : (
+                  <>
+                    <MeasureSummary {...{ t, comparison }} />{' '}
+                    {t(
+                      'V oboch prípadoch porovnávame mediány priemerov jednotlivých behov.',
+                      'Both comparisons use the median of the five run averages for each variant.',
+                    )}
+                  </>
+                )}
+              </p>
             </div>
           </section>
           <details>
             <summary>{t('Jednotlivé behy a metodika', 'Individual runs and method')}</summary>
-            <div
-              className="tableWrap"
-              tabIndex={0}
-              role="region"
-              aria-label={t('Výsledky behov', 'Run results')}
-            >
-              <table>
-                <thead>
-                  <tr>
-                    <th>ms</th>
-                    {[1, 2, 3, 4, 5].map((i) => (
-                      <th key={i}>
-                        {t('Beh', 'Run')} {i}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((r) => (
-                    <tr key={r.v}>
-                      <th>{variants[r.v]}</th>
-                      {r.values.map((n, i) => (
-                        <td key={i}>{pretty(n)}</td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <RunLedger {...{ t, view, rows, variants }} metricLabel={metrics[metric]} />
             <p>
               09. 10. 2026 · UE 5.7.4 · DX12 · Core Ultra 9 275HX · RTX 5090 Laptop GPU · 617.42.
             </p>
@@ -454,8 +469,19 @@ export default function FrameLab({ t, onStudy }) {
                 'Each run has 6,000 warm-up frames and 6,000 measured frames. Four scenes, three geometry variants, two resolutions and five runs. The GeometryVisibleHUDLightGridHZBOff profile uses TAA at 100% resolution with Lumen and VSync off. Frame and GPU times are per-run averages. P99 uses each run’s frame times. Results apply to this setup. Engine frame time does not measure display latency.',
               )}
             </p>
+            <p className="geometryLinks">
+              <a href="https://github.com/Ivan-Beneda/portfolio/blob/main/BENCHMARK.md">
+                {t('Metodika merania', 'Measurement notes')}
+              </a>
+              <a href="https://github.com/Ivan-Beneda/portfolio/blob/main/lib/measurements.json">
+                {t('Všetkých 120 behov', 'All 120 runs')} · JSON
+              </a>
+            </p>
           </details>
         </div>
+      )}
+      {panel === 'bench' && (
+        <GeometryReport {...{ t, view, comparison, scenes, metrics, variants }} />
       )}
       <TraceDesk t={t} active={panel === 'sample'} sample />
       {panel === 'survey' && (

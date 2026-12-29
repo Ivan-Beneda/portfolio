@@ -189,7 +189,20 @@ The fictional Sklená valley adapts [DMR 5.0 © ÚGKK SR](https://www.skgeodesy.
 
 In [Frame Lab](https://ivan-beneda.vezen.chatgpt.site/?watch=frame-pacing&lang=en), the first bearing from the west bank takes 52.66 ms in run A. Step forward. The next interval takes 14.16 ms. The player returns directly to [the same study](https://ivan-beneda.vezen.chatgpt.site/?p=frame&study=medznik&lang=en). The [measurement notes](FRAME-LAB.md) explain why two runs with a 30 fps cap cannot tell us the speed of a GPU.
 
-The [recorder](../scripts/record-pacing.cjs) drove Edge against a production build. The 28-second film contains 672 frames at 1080 × 890 with Slovak and English captions. The other Frame Lab recording, [Nanite and Protisvit](https://ivan-beneda.vezen.chatgpt.site/?watch=frame&lang=en), shows the interface before Medzník was added. Both remain available.
+The [recorder](../scripts/record-pacing.cjs) drove Edge against a production build. The 28-second film contains 672 frames at 1080 × 890 with Slovak and English captions.
+
+### Reading five run averages
+
+The [Slovak](https://ivan-beneda.vezen.chatgpt.site/?watch=frame) and [English](https://ivan-beneda.vezen.chatgpt.site/?watch=frame-en&lang=en) sessions were recorded on 29 December 2026 using the [same input sequence](../scripts/record-frame-lab.cjs). At 3.75 seconds the scene and resolution stay fixed while the chart switches from frame time to GPU time. The ledger shows the [second repetition](https://ivan-beneda.vezen.chatgpt.site/?p=frame&study=nanite&point=S1.1080.gpu.2&lang=en) and the median of the five run averages in each column. At 15.42 seconds the leaf cards at 1440p give a different result. At 18.7 seconds the film moves to the independent Protisvit experiment. The [previous cut](https://github.com/Ivan-Beneda/portfolio/blob/155985b8038b90a4a061847c04b230ffc16b3a74/public/frame.mp4) remains in the history.
+
+These are two separate local Edge sessions. Each has 1,152 frames over 48 seconds at 24 fps and 41 scripted stops. The capture waits for data and image decoding before showing the second pair. A moving crop follows the actual chart and table. Each session has 13 cues in both languages. The two 480 × 360 card loops use 7.8 seconds of the atrium starting at 18.9 seconds. All four videos are silent.
+
+| Recording | SHA-256 |
+| --- | --- |
+| [1512 × 1134 · EN](../public/frame-en.mp4) | `2e020286a53eaa8743bee69861d5d33349df5cab810de954a00847b35f71df75` |
+| [1512 × 1134 · SK](../public/frame.mp4) | `f61f5bf12ce09f606ee504af17ccd4cfa4fe1cfdf7d0e00f7196d3c00086ead4` |
+| [1152 × 864 · EN](../public/editions/frame-en.mp4) | `2b4c7d0c3b1a113039fe0d3b9e6b7041858ace5f8ce0ab33fc69c23d61898617` |
+| [1152 × 864 · SK](../public/editions/frame.mp4) | `832ff629c7bf005fdbb5fad07bb529377436d08b01117f5d10051dcf50c7318c` |
 
 ### Saving in the field and closing the menu
 
@@ -246,7 +259,7 @@ Data © ŠÚ SR, [om7101rr](https://statdata.statistics.sk/public/api/dc/opendat
 
 ### Silent previews
 
-The English card loops now cover Atlas obcí, Copperwake, Economy Lab, Medzník, Montio, Prestup BK, Priehrada, Solstice Drift, Vetrisko and Výjazd. Solstice Drift uses two five-second sequences of the first reflection at 960 × 540 and 30 fps. The [gallery](galleries.md#four-sequences-from-the-working-builds) includes the thumb control, two pilots and the flight log. The recording menu keeps the longer patrol. These samples have no music or other audio.
+The English card loops now cover Atlas obcí, Copperwake, Economy Lab, Frame Lab, Medzník, Montio, Prestup BK, Priehrada, Solstice Drift, Vetrisko and Výjazd. Solstice Drift uses two five-second sequences of the first reflection at 960 × 540 and 30 fps. The [gallery](galleries.md#four-sequences-from-the-working-builds) includes the thumb control, two pilots and the flight log. The recording menu keeps the longer patrol. These samples have no music or other audio.
 
 ## Design references
 

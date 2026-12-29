@@ -357,7 +357,7 @@ async function earlyFrame(browser, url, slug = 'ink-trail') {
     console.log('Runner score, jump, pause and lander controls OK');
     await go('?p=frame');
     await page.getByText('Jednotlivé behy a metodika').click();
-    assert.equal(await page.locator('tbody td').count(), 15);
+    assert.equal(await page.locator('.benchBody .geometryLedger tbody td').count(), 15);
     await page.locator('select').nth(2).selectOption('g');
     await expectText(page.locator('.bench h3'), '17,8 % kratší');
     const csv = await download('CSV');

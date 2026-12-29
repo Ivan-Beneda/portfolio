@@ -38,8 +38,8 @@ test('All 41 Vetrisko scenes have distinct English and Slovak captures, includin
   }
 });
 
-test('All 24 Frame Lab captions have their own localized application captures', () => {
-  assert.equal(screenshots.frame.length, 24);
+test('All 25 Frame Lab captions have their own localized application captures', () => {
+  assert.equal(screenshots.frame.length, 25);
   for (const [key] of screenshots.frame)
     for (const url of [screenshotUrl, thumbnailUrl])
       assert.notDeepEqual(
@@ -80,7 +80,7 @@ test('Public gallery captures and thumbnails are in the bilingual manifest', () 
     }
     assert.ok(previewBytes < 150000, id + ' oversized preview strip');
   }
-  assert.equal(shots.size, 884);
+  assert.equal(shots.size, 886);
   assert.equal(thumbs.size, shots.size);
   for (const [dir, allowed] of [
     ['screens', shots],

@@ -15,9 +15,13 @@ V [slovenskej verzii](https://ivan-beneda.vezen.chatgpt.site/?p=frame&study=prot
 
 Pôvodné merania bakalárskeho projektu NaniteBench sú z 9. októbra 2026. Aplikácia ich ukazuje oddelene od pokusu s Protisvitom z 28. decembra 2026. Vlastné CSV sa spracuje v prehliadači.
 
+### Ako čítať tabuľku
+
+Otvor [druhý beh pre S1 pri 1080p](https://ivan-beneda.vezen.chatgpt.site/?p=frame&study=nanite&point=S1.1080.gpu.2) a rozbaľ **Jednotlivé behy a metodika**. V každom stĺpci nájdi podčiarknutú hodnotu. Pri plnom modeli ju nájdeš v druhom riadku, pri Nanite a LOD v treťom. Čas GPU aj čas snímky porovnávame cez medián priemerov jednotlivých behov. Pri prechode z LOD na Nanite klesol čas GPU z 1,551 na 1,274 ms a čas celej snímky vzrástol z 2,290 na 3,257 ms. Na vytlačenom liste sa dá kliknúť na názvy metrík. QR kód obnoví zvolený pohľad.
+
 ### Reading the two experiments
 
-The October series compares geometry in UE 5.7.4. Every dot represents a run. S1 at 1080p shows a shorter median GPU time for Nanite and a longer median frame time. Select an individual run to see how much it differs from the median. [Measurement notes](../BENCHMARK.md) describe the source, aggregation and machine.
+The October series compares geometry in UE 5.7.4. [Highlight run two](https://ivan-beneda.vezen.chatgpt.site/?p=frame&study=nanite&point=S1.1080.gpu.2&lang=en) and expand the ledger. Its underlined times come from three independently sorted columns. In S1 at 1080p, the median of the five GPU averages decreases while the median of the five frame averages increases. [Measurement notes](../BENCHMARK.md) describe the source, aggregation and machine.
 
 The December study uses UE 5.9.0 in editor game mode. Three pairs follow a scripted route through six halls. Each file spans 3,178 steps. The simulation advances by a fixed amount per step. The CSV Profiler measures elapsed host frame time separately. Match runs by step, because their elapsed times diverge.
 

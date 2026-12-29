@@ -43,11 +43,15 @@ A desktop thumbnail strip gives direct access to every image. Smaller screens re
 
 ### The image archive
 
-The first three full-size images of every project and all thumbnails travel with the website. For 577 other full-size views the [build](../vite.config.ts) verifies the byte length and SHA-256 digest before leaving the file out of the deployment. Every original also remains in this repository. Together those 577 images account for 89,459,000 bytes before packaging.
+The first three full-size images of every project and all thumbnails travel with the website. For 571 other full-size views the [build](../vite.config.ts) verifies the byte length and SHA-256 digest before leaving the file out of the deployment. Every original also remains in this repository. Together those 571 images account for 88,857,254 bytes before packaging.
 
 The [Worker](../worker/gallery.js) accepts exact image paths from a [list pinned to one commit](../lib/mirrored-captures.js). It fetches the image without forwarding the viewer’s query, cookies or headers, rejects redirects and checks the length and digest again before serving WebP. The viewer can display the local thumbnail while waiting or after an error. Replacing a listed image requires a new verified entry or a return to the local build.
 
 The [archive checks](../tests/gallery-mirror.test.mjs) cover damaged data, a failed connection, other methods, conditional requests and unlisted paths. With a built Worker running at the address in `QA_BASE`, run `node --test tests/served-gallery.cjs` to compare each delivered image with its source. See [Cloudflare fetch options](https://developers.cloudflare.com/workers/runtime-apis/request/) and [Web Crypto in Workers](https://developers.cloudflare.com/workers/runtime-apis/web-crypto/).
+
+### Finding the middle value
+
+[Frame Lab](https://ivan-beneda.vezen.chatgpt.site/?p=frame&study=nanite&point=S1.1080.gpu.2&lang=en) has 25 captures in each language. Open the ledger after the first Nanite chart. The highlighted second row is a reader selection. The underlines show which run supplies each GPU median. The [Slovak](../public/screens/frame/ledger.webp) and [English](../public/screens/frame-en/ledger.webp) views come from the same actions, with no imported files. The [recorder](../scripts/record-frame-lab.cjs) checks the selected row, the source of each median and the result for S4 before moving to the game.
 
 ### Localized screens
 
