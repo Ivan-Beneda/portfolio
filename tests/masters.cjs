@@ -104,6 +104,7 @@ for (const [id, english, recording = id] of [
   ['protisvit', false],
   ['protisvit', true, 'protisvit-en'],
   ['priehrada', false, 'priehrada-mail'],
+  ['amber-circuit', true, 'amber-endurance'],
 ]) {
   test(
     recording + ' · smaller copy, rejected original, live switch preserving position',

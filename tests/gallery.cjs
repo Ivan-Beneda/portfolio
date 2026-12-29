@@ -379,6 +379,10 @@ test('A damaged transfer can be retried and does not block navigation', async (t
   await open.click();
   const fail = p.locator('.proofError');
   await fail.waitFor();
+  const fallback = fail.locator('img');
+  await fallback.evaluate((img) => img.decode());
+  assert.equal(await fallback.getAttribute('src'), thumbnailUrl(id, screenshots[id][0][0], true));
+  assert.ok(await fallback.isVisible());
   assert.equal(requests, 1);
   await fail.getByRole('button', { name: 'Try again' }).click();
   await check(p, id, 0, true);
@@ -435,6 +439,7 @@ test('A zoom request is kept when the next image is still in transit', async (t)
   try {
     await page.keyboard.press('ArrowRight');
     await page.locator('.proofSurface[aria-busy=true]').waitFor();
+    await page.locator('.proofLoading img').evaluate((img) => img.decode());
     await page.keyboard.press('z');
     assert.equal(await page.locator('.proofScale').textContent(), '2×');
   } finally {

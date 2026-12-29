@@ -222,6 +222,23 @@ body:has(.proofViewer[open]) {
   color: var(--mute);
   padding: 0.75rem;
 }
+.proofLoading img,
+.proofError img {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-width: min(94cqw, 374px);
+  max-height: min(60cqh, 390px);
+  object-fit: contain;
+}
+@container (height < 230px) {
+  .proofError img {
+    display: none;
+  }
+  .proofError {
+    padding: 0.25rem;
+    gap: 0.4rem;
+  }
+}
 .proofViewer .proofError button {
   padding-inline: 1rem;
 }

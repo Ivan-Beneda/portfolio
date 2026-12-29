@@ -17,6 +17,42 @@ The exported mesh is selected explicitly. The startup scene is excluded.
 blender --background --factory-startup --python-exit-code 1 --python scripts/build-coupe.py -- a79-new.glb
 ~~~
 
+## A79 driving position and service crew
+
+Added on 28–29 December 2026. [build-cabin.py](../scripts/build-cabin.py)
+takes the A79 bonnet and shell profiles from the existing Blender generator.
+Its independent export contains the dashboard, switch panel, seat cowl,
+windscreen surround, moving steering wheel and gloves, rear-view housing,
+wiper and a kneeling pit technician. Four instances work on the wheels
+during a tyre change. The crew, uniforms, signage and pit equipment are
+original to the fictional Runa Quay race.
+
+The isolated Blender 5.3.1 build writes to a new file. Export uses only
+the five named groups created by the script. Neither an existing scene nor
+a download is needed.
+
+~~~text
+blender --background --factory-startup --threads 2 --python-exit-code 1 --python scripts/build-cabin.py -- new-interior.glb
+~~~
+
+Included `a79-cabin.glb` SHA-256
+`f45617ce2047750a4396b359101f29ebfc28e71eecac2d43af6002c44b02222b`.
+The [geometry tests](../tests/night-six.test.mjs) inspect all five groups,
+mesh bounds, normal counts and absence of external resources.
+
+[Cabin materials and instruments](../src/cockpit.js), [quayside](../src/quayside.js),
+[service equipment](../src/stand.js) and [the alternate plan view](../src/deck.js)
+use generated geometry, shapes, textures and shaders. Witsand Private Harbor,
+Qwantani Night and Asphalt 01 below supply the existing photographic layers.
+The wet surface adds a procedural roughness map. [Vehicle sound](../src/motor.js)
+synthesises the wiper, wet tyres, rival pass, pit coupling, air jack and
+wheel-gun cues from oscillators, filters and seeded noise.
+
+The expansion used OpenAI Codex for research, design, code, modelling,
+writing, tests and capture. The [research log](../docs/night-six.md)
+distinguishes references from original game assumptions. No third-party
+race livery, model, UI artwork, audio sample or music was added.
+
 ## Photography
 
 These five freely downloadable [Poly Haven CC0 assets](https://polyhaven.com/license)

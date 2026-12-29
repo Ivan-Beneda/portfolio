@@ -130,9 +130,15 @@ From the repository root with Edge available, set `QA_BASE` to the URL of a loca
 
 [Kolobeh](https://ivan-beneda.vezen.chatgpt.site/?watch=kolobeh&lang=en) shows a 36-second keyboard session at 1280 × 950. Follow B from the waiting list through three proposals to a fixed Sunday booking and a six-entry calendar download. After undoing two steps, the recording restores one of them and switches to a second example with two textbooks. The [capture script](../scripts/record-kolobeh.cjs) uses the running app with scripted input. The [original silent video](../public/kolobeh.mp4) comes with [Slovak](../public/kolobeh.sk.vtt) and [English](../public/kolobeh.en.vtt) captions. The [planner notes](KOLOBEH.md) cover the scheduling rules, the handover sheet and a separate calendar readback.
 
+## Six laps into night
+
+[The 41.7-second cut](https://ivan-beneda.vezen.chatgpt.site/?watch=amber-endurance&lang=en) follows A79 from third on the grid to the finish. At 12 seconds the pit wall estimates fuel left at the flag. At 22 seconds the crew adds 16 litres. The wheel guns start after refuelling, and the dashboard takes over again as the car leaves its bay.
+
+The race ran with timed input in the web build of [Amber Circuit 2.1](https://github.com/Ivan-Beneda/amber-circuit/commit/f51220a37ee9d9eb0921f4559034c9a960abe8f6). The [original](../public/amber-endurance.mp4) has 1,251 frames at 1280 × 720 and 30 fps. The [960 × 540 copy](../public/editions/amber-endurance.mp4) shares the timing of both caption tracks. The 48 kHz stereo mix comes from the game’s Web Audio graph rendered offline and cut with the picture. The film and some stills precede a change to the temporary graphics quality message outside the recorded area. The six-second preview is silent. The earlier [cup recording](https://ivan-beneda.vezen.chatgpt.site/?watch=amber-circuit&lang=en) remains available.
+
 ## Compact editions and direct links
 
-Eighteen MP4 files use the [public playback mirror](https://github.com/Ivan-Beneda/portfolio/tree/4f355f06cce0203a8748bf45af3c691ed7ff5ce2/public/editions). Seventeen have a separate, higher-resolution option. The original Amber Circuit film has one edition. The list is deliberately exact. [File checks](../tests/films.test.mjs) compare content lengths and SHA-256 digests, and the production build stops on a mismatch. A hover preview never fetches these files. Existing releases retain their pinned URLs when a new one is added.
+Nineteen MP4 files use the [public playback mirror](https://github.com/Ivan-Beneda/portfolio/tree/2ff50546b8a3f48f000e76be3b8db66c4c62262b/public/editions). Eighteen have a separate, higher-resolution option. The original Amber Circuit film has one edition. The list is deliberately exact. [File checks](../tests/films.test.mjs) compare content lengths and SHA-256 digests, and the production build stops on a mismatch. A hover preview never fetches these files. Existing releases retain their pinned URLs when a new one is added.
 
 The [player](../app/Film.jsx) loads these editions only after a click or a keyboard action, requests no cookies and sends no referral URL. The original MP4 paths remain accessible through an exact-match redirect in the Worker. Neither the gallery nor a visit to a project page starts one of these downloads.
 

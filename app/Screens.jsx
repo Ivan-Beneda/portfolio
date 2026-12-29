@@ -324,11 +324,15 @@ function Viewer({ p, frames, viewer, t }) {
           onTouchEnd={swipeEnd}
         >
           {frame && ratio === 0 && (
-            <span className="proofLoading">{t('Načítavam snímku…', 'Loading image…')}</span>
+            <div className="proofLoading">
+              <img src={thumbnailUrl(p.id, frame[0], t(false, true))} alt="" draggable="false" />
+              <span>{t('Načítavam snímku…', 'Loading image…')}</span>
+            </div>
           )}
           {frame && ratio < 0 && (
             <div className="proofError" role="alert">
-              <span>{t('Snímku sa nepodarilo načítať.', 'Could not load this image.')}</span>
+              <img src={thumbnailUrl(p.id, frame[0], t(false, true))} alt="" draggable="false" />
+              <span>{t('Celú snímku sa nepodarilo načítať.', 'Could not load the full image.')}</span>
               <button
                 type="button"
                 onClick={() => {

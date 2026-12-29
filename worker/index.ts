@@ -1,11 +1,16 @@
 import handler from 'vinext/server/fetch-handler';
 import { smallEdition } from '../lib/editions.js';
+import { serveCapture } from './gallery.js';
 
 export default {
-  fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext) {
+  async fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext) {
     const url = new URL(request.url);
     // Older links to a standalone MP4 remain valid. Look up exact paths only.
     if (request.method === 'GET' || request.method === 'HEAD') {
+      if (url.pathname.startsWith('/screens/')) {
+        const image = await serveCapture(request);
+        if (image) return image;
+      }
       const edition = smallEdition(url.pathname);
       if (edition)
         return new Response(null, {

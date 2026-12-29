@@ -1,6 +1,7 @@
 import { cpSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { smaller } from "./lib/editions.js";
+import { mirrored } from "./lib/mirrored-captures.js";
 import { gzipSync, gunzipSync } from "node:zlib";
 import { resolve } from "node:path";
 import vinext from "vinext";
@@ -68,6 +69,18 @@ export default defineConfig(async () => {
             }
             archived.add(local);
             archived.add(mirror);
+          }
+          // A fixed set of secondary gallery views is also available on GitHub.
+          // Keep the full set in source and reject a stale manifest at build time.
+          for (const [url, [size, hash]] of Object.entries(mirrored)) {
+            if (!/^\/screens\/[a-z0-9-]+\/[a-z0-9-]+\.webp$/.test(url))
+              throw new Error("Invalid gallery path");
+            const local = resolve(root, url.slice(1));
+            const file = readFileSync(local);
+            if (file.length !== size || file.length > 1048576 ||
+                createHash("sha256").update(file).digest("hex") !== hash)
+              throw new Error("Check the registered gallery view " + url);
+            archived.add(local);
           }
           cpSync(root, resolve(options.dir), {
             recursive: true,

@@ -8,6 +8,7 @@ import {
   Waves,
   Mail,
   Flower2,
+  Flag,
   Moon,
   Film as Frames,
   ChartNoAxesCombined,
@@ -36,6 +37,7 @@ import { preferredFilm } from '../lib/collection-media.js';
 // Shortcuts open an independent tab so trying a scenario keeps the current
 // session (for example an unfinished game) in the embedded player.
 const shortcuts = {
+  'amber-circuit': [Flag, '&mode=endurance', 'Nočná šestka', 'Night Six'],
   kolobeh: [BookOpen, '&week=seminar', 'Dve učebnice pre ôsmich', 'Two books for eight people'],
   vydajna: [QrCode, '&demo=return', 'Vrátenie súpravy', 'Return a kit'],
   pathsmith: [Route, '&view=convoy', 'Skupina na moste', 'Convoy experiment'],

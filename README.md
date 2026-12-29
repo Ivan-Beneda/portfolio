@@ -33,9 +33,9 @@ Browse [games](https://ivan-beneda.vezen.chatgpt.site/?lang=en&view=games#projek
 
 ## Project galleries
 
-Open **Gallery** on any project for a closer look. The 49 galleries show 507 images in each language. Dvorná, Dielňa, Kolobeh, Loop Deck, Pathsmith, Protisvit and Výjazd also have separate English captures. There are 567 different images in all. Use the arrow buttons or swipe between images. Select a detail to enlarge it, then drag to pan. Escape returns focus to the control that opened the gallery. [Keyboard shortcuts and publishing checks](docs/galleries.md) cover the full viewer.
+Open **Gallery** on any project for a closer look. The 49 galleries show 516 images in each language. Amber Circuit, Dvorná, Dielňa, Kolobeh, Loop Deck, Pathsmith, Protisvit and Výjazd also have separate English captures. There are 595 different images in all. Use the arrow buttons or swipe between images. Select a detail to enlarge it, then drag to pan. Escape returns focus to the control that opened the gallery. [Keyboard shortcuts and publishing checks](docs/galleries.md) cover the full viewer.
 
-[Game interface design](docs/GAME-INTERFACES.md) covers the different ways the games show objectives, feedback and controls. The [recording menu](lib/films.js) has 57 recordings across 48 projects. Choose a campaign or skip a story ending. This repository keeps the full-resolution MP4s. The site includes compact H.264 editions for longer films. For selected recordings the player fetches a pinned copy from this repository only on play. The [smaller editions](public/editions/) include seventeen alternate playback copies and the short Amber Circuit recording. Subtitles, the game and stills remain on the site. [How the patrol and survey films were made](docs/PATROL-AND-SURVEY.md).
+[Game interface design](docs/GAME-INTERFACES.md) covers the different ways the games show objectives, feedback and controls. The [recording menu](lib/films.js) has 58 recordings across 48 projects. Choose a campaign or skip a story ending. This repository keeps the full-resolution MP4s. The site includes compact H.264 editions for longer films. For selected recordings the player fetches a pinned copy from this repository only on play. The [smaller editions](public/editions/) include eighteen alternate playback copies and the short Amber Cup recording. Captions, playable games and gallery previews are included in the site build. Large secondary images use the [verified gallery archive](docs/galleries.md#the-image-archive). [How the patrol and survey films were made](docs/PATROL-AND-SURVEY.md).
 
 ## Standalone projects
 
@@ -54,7 +54,7 @@ Open **Gallery** on any project for a closer look. The 49 galleries show 507 ima
 | [Výdajňa](https://ivan-beneda.vezen.chatgpt.site/?p=vydajna&lang=en) | Swap a faulty camera without moving a studio booking. The fictional equipment desk resets when the session ends. | [Flutter, Dart, C++](https://github.com/Ivan-Beneda/vydajna) | [Release](https://github.com/Ivan-Beneda/vydajna/releases/tag/v1.0.0) |
 | [Dielňa](https://ivan-beneda.vezen.chatgpt.site/?p=dielna&lang=en) | Compare two versions of a quote, prepare a packing list and print a handover sheet. | [Python, SQLite, PDF](https://github.com/Ivan-Beneda/dielna) | [Windows 1.2.0](https://github.com/Ivan-Beneda/dielna/releases/tag/v1.2.0) |
 | [Echo Crossing](https://ivan-beneda.vezen.chatgpt.site/?p=echo-crossing&lang=en) | Replay a ghost path and reverse a jump. Nine star rooms extend the twelve-room route to two endings. | [Canvas 2D, TypeScript](https://github.com/Ivan-Beneda/echo-crossing) | — |
-| [Amber Circuit](https://ivan-beneda.vezen.chatgpt.site/?p=amber-circuit&lang=en) | Choose tyres, recover energy and compete across six championship rounds. | [Three.js, WebGL, TypeScript](https://github.com/Ivan-Beneda/amber-circuit) | — |
+| [Amber Circuit](https://ivan-beneda.vezen.chatgpt.site/?p=amber-circuit&lang=en) | [Race six laps at dusk](https://ivan-beneda.vezen.chatgpt.site/play/amber-circuit/?lang=en&mode=endurance) and call the crew before the rain. Compare stops against two rivals. | [Three.js, WebGL, TypeScript](https://github.com/Ivan-Beneda/amber-circuit) | — |
 | [Atlas Forge](https://ivan-beneda.vezen.chatgpt.site/?p=atlas-forge&lang=en) | Time four clips on a shared sprite sheet. Reopen them on Windows, or import them into Godot and Unity. | [C#, .NET 11, WinForms, Canvas 2D](https://github.com/Ivan-Beneda/atlas-forge) | [Release](https://github.com/Ivan-Beneda/atlas-forge/releases/latest) |
 | [Meshledger](https://ivan-beneda.vezen.chatgpt.site/?p=meshledger&lang=en) | Trace a texture to its surfaces, check the mip levels and enforce the same GLB budgets in the Windows CLI. | [Go, WebAssembly, Three.js, glTF](https://github.com/Ivan-Beneda/meshledger) | [Release](https://github.com/Ivan-Beneda/meshledger/releases/latest) |
 | [Dvorná](https://ivan-beneda.vezen.chatgpt.site/?p=dvorna&lang=en) | Plan a studio shoot around equipment closures and reschedule it without forfeiting the original slot. | [Java 21, SQLite, D1, JavaScript](https://github.com/Ivan-Beneda/dvorna) | — |
@@ -128,6 +128,7 @@ npm run test:studio
 npm run test:campaigns
 node --test tests/stems.cjs
 node --test tests/kolobeh.cjs
+node --test tests/night-six.cjs
 ```
 
 The optional `npm run test:recordings` opens the pinned public videos after a play action. That suite requires an internet connection.
@@ -190,7 +191,7 @@ After updating a title, technology list or screenshot, run `node scripts/preview
 - [Semester FPV](app/api/semester/route.ts) exposes anonymous course proposals and iCalendar deadlines. Weekly classes and completed credits stay in the browser.
 - [Atlas obcí](app/api/atlas/route.ts) provides read-only municipal search, comparative population profiles and CSV downloads. The full data pipeline, reconciliation checks, licensing and official source links are in the [Atlas repository](https://github.com/Ivan-Beneda/atlas-obci).
 - [Harbor Shift](app/api/harbor/route.ts) replays a bounded list of container lifts against a starting position generated from the same C++ rules. It does not save replays.
-- [Amber Circuit](app/api/amber/route.ts) replays the input stream and verifies six sector crossings. This endpoint keeps no recording.
+- [Amber Circuit](app/api/amber/route.ts) replays time trials and verifies six sector crossings. This endpoint keeps no recording. The championship and [Night Six](https://github.com/Ivan-Beneda/amber-circuit/blob/main/docs/night-six.md) keep results in the current browser.
 
 - `POST /api/sky`, `POST /api/echo` and `POST /api/montio` replay input under the same TypeScript rules as their standalone repositories. Request bodies are limited to 32 KiB. These endpoints return computed results and do not write to the score database.
 

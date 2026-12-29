@@ -33,9 +33,19 @@ The starting scale fits the image to the viewing area. Each step from 1× to 8×
 
 A desktop thumbnail strip gives direct access to every image. Smaller screens reserve that space for the picture and retain the directional buttons. The image counter and current caption share one polite live region. Closing the dialog returns focus to the button that opened it.
 
+### The image archive
+
+The first three full-size images of every project and all thumbnails travel with the website. For 178 other full-size views the [build](../vite.config.ts) verifies the byte length and SHA-256 digest before leaving the file out of the deployment. Every original also remains in this repository. Together those 178 images account for 35,334,528 bytes before packaging.
+
+The [Worker](../worker/gallery.js) accepts exact image paths from a [list pinned to one commit](../lib/mirrored-captures.js). It fetches the image without forwarding the viewer’s query, cookies or headers, rejects redirects and checks the length and digest again before serving WebP. The viewer can display the local thumbnail while waiting or after an error. Replacing a listed image requires a new verified entry or a return to the local build.
+
+The [archive checks](../tests/gallery-mirror.test.mjs) cover damaged data, a failed connection, other methods, conditional requests and unlisted paths. With a built Worker running at the address in `QA_BASE`, run `node --test tests/served-gallery.cjs` to compare each delivered image with its source. See [Cloudflare fetch options](https://developers.cloudflare.com/workers/runtime-apis/request/) and [Web Crypto in Workers](https://developers.cloudflare.com/workers/runtime-apis/web-crypto/).
+
 ### Localized screens
 
-The gallery uses the same keys in both languages. Dvorná, Dielňa, Kolobeh, Loop Deck, Pathsmith, Protisvit and Výjazd have separate sets of real captures. The viewer appends `-en` to the project folder for those English images. [Checks](../tests/field-work.cjs) open each workshop and studio frame through the catalogue in both languages. Descriptive captions follow the visitor's language even when the underlying capture is shared.
+The gallery uses the same keys in both languages. Amber Circuit, Dvorná, Dielňa, Kolobeh, Loop Deck, Pathsmith, Protisvit and Výjazd have separate sets of real captures. The viewer appends `-en` to the project folder for those English images. [Checks](../tests/field-work.cjs) open each workshop and studio frame through the catalogue in both languages. Descriptive captions follow the visitor's language even when the underlying capture is shared.
+
+[Amber Circuit](https://ivan-beneda.vezen.chatgpt.site/?p=amber-circuit&lang=en) opens inside the A79. The next images show the 79 gate and the crew at work. Compare the 12-litre order on the pit wall with the completed service, then inspect the same bay on the overhead map. All 19 images have separate English and Slovak captures. [Browser checks](../tests/night-six.cjs) open each image, enlarge the pit stop, return to the garage and start a race.
 
 [Kolobeh](KOLOBEH.md) shows a scheduling decision in nine views per language. The phone view comes from an actual narrow browser window. The final image is a rendering of the one-page handover record printed from the app. A separate [width check](../scripts/check-kolobeh-widths.cjs) covers both the two-column overview and the narrow layout with separate availability and handover views.
 

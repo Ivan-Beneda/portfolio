@@ -471,8 +471,8 @@ const labels = {
     'Numerion and its browser companion, Star Atlas. Light three beacons and find a constellation.',
   ],
   'amber-circuit': [
-    'V pohári rozhoduje aj výber pneumatík pred dažďom. V časovke si porovnáš brzdenie v dvoch kolách.',
-    'Choose tyres before rain hits the cup. Compare your braking points across two laps in time trials.',
+    'Za súmraku štartuješ z tretieho miesta. Za dažďa rozhodne aj to, čo si objednáš v boxoch.',
+    'Start third at dusk. When the rain comes, the right tyre choice can put you in front.',
   ],
   'echo-crossing': [
     'Tvoja predošlá cesta sa prehrá znova. Načasuj si skok, kým ozvena drží spínač.',
@@ -527,7 +527,7 @@ const topics = {
   'snowline-47': '3D vlak tram železnica adventúra rpg príbeh adventure railway story',
   copperwake: '3D lietanie plachtenie flight adventure adventúra',
   'solstice-drift': '3D strieľačka shooter lietadlo',
-  'amber-circuit': '3D preteky autá racing cars',
+  'amber-circuit': '3D preteky autá kokpit boxy pneumatiky šampionát Nočná šestka Runa Quay A79 ERS endurance pit crew Night Six cockpit racing cars',
   bellwood: '2D rpg adventure príbeh dedina adventúra Dvanásť okien divadlo Twelve Windows',
   skyweave: '3D lietanie flight Horská pošta Mountain post padák',
   'harbor-shift': '3D logická hra puzzle prístav',

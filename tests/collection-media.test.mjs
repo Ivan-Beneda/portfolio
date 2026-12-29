@@ -57,6 +57,21 @@ test('One primary recording per filmed project with a choice of cuts', () => {
   assert.equal(timecode(0), '0:00');
   assert.equal(timecode(60), '1:00');
 });
+test('Night Six opens first while the original cup link remains playable', () => {
+  for (const t of [sk, en]) {
+    const races = programme(collection(t), t).filter((f) => f.p.id === 'amber-circuit');
+    assert.deepEqual(races.map((r) => r.id), ['amber-circuit', 'amber-endurance']);
+    const [cup, night] = races;
+    assert.equal(cup.primary, false);
+    assert.equal(night.primary, true);
+    assert.equal(night.original, 'amber-endurance');
+    assert.equal(night.web, true);
+    assert.equal(night.poster, artwork(night.p));
+    assert.equal(night.p.clip, '/amber-endurance-loop.mp4');
+    assert.equal(night.length, 42);
+    assert.equal(cup.length, 18);
+  }
+});
 test('Protisvit defaults to the localized Windows footage in both catalogues', () => {
   for (const [t, id] of [
     [sk, 'protisvit'],
