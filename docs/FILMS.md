@@ -150,6 +150,14 @@ Both films start from the [1.0 Windows release](https://github.com/Ivan-Beneda/p
 
 [Verification and limits](https://github.com/Ivan-Beneda/protisvit/blob/main/Docs/Verification.md) cover the normal launcher, scripted controls, settings, end states and input devices still requiring a physical check. The camera movements were automated. Sound is from the game, with no added music.
 
+## Medzník · before the snow
+
+Two scripted runs through the Windows build show the same investigation with the in-game interface in [Slovak](../public/medznik.mp4) and [English](../public/medznik-en.mp4). In 46.7 seconds, the camera follows the trail to the lodge, takes two bearings on the orange signal and checks a plan against their intersection. The final cut returns to a new survey after snowfall. The 1,401 frames in each cut come from the game. The camera, actions and edits are automated. The film gives away neither the report nor its consequences.
+
+Each language has a 1440 × 810 recording, a [960 × 540 copy](../public/editions/) and a 4.6-second muted preview. Both recordings have 17 timed captions in each language. The 30 fps export rate describes the edit. It does not measure performance. The sound comes from the game, including four ambient recordings generated with OpenAI Sound. OpenAI Codex assisted with the game, tools, capture and editing.
+
+The fictional Sklená valley adapts [DMR 5.0 © ÚGKK SR](https://www.skgeodesy.sk/geoportal/inspire/udaje-stiahnutie/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The terrain tools crop and resample the relief, change the scale and add trails, a lake basin and rock formations. The two skies derive from [Qwantani](https://polyhaven.com/a/qwantani_late_afternoon_puresky) and [Kloofendal](https://polyhaven.com/a/kloofendal_misty_morning_puresky) by Poly Haven.
+
 ## Design references
 
 The short selection and immediate gameplay follow the portfolio advice from [ScreenSkills](https://www.screenskills.com/starting-your-career/building-your-portfolio/build-your-games-portfolio/) and [Riot Games](https://www.riotgames.com/en/portfolio-and-reel-suggestions). Each project links on to implementation details, following [Epic’s advice for programming candidates](https://www.epicgames.com/site/earlycareers/career-paths?lang=en). These are editorial references. No artwork or game footage from those sources appears in the films.
