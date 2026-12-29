@@ -158,6 +158,12 @@ Each language has a 1440 × 810 recording, a [960 × 540 copy](../public/edition
 
 The fictional Sklená valley adapts [DMR 5.0 © ÚGKK SR](https://www.skgeodesy.sk/geoportal/inspire/udaje-stiahnutie/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The terrain tools crop and resample the relief, change the scale and add trails, a lake basin and rock formations. The two skies derive from [Qwantani](https://polyhaven.com/a/qwantani_late_afternoon_puresky) and [Kloofendal](https://polyhaven.com/a/kloofendal_misty_morning_puresky) by Poly Haven.
 
+## A pair of observations
+
+In [Frame Lab](https://ivan-beneda.vezen.chatgpt.site/?watch=frame-pacing&lang=en), the first bearing from the west bank takes 52.66 ms in run A. Step forward. The next interval takes 14.16 ms. The player returns directly to [the same study](https://ivan-beneda.vezen.chatgpt.site/?p=frame&study=medznik&lang=en). The [measurement notes](FRAME-LAB.md) explain why two runs with a 30 fps cap cannot tell us the speed of a GPU.
+
+The [recorder](../scripts/record-pacing.cjs) drove Edge against a production build. The 28-second film contains 672 frames at 1080 × 890 with Slovak and English captions. The other Frame Lab recording, [Nanite and Protisvit](https://ivan-beneda.vezen.chatgpt.site/?watch=frame&lang=en), shows the interface before Medzník was added. Both remain available.
+
 ## Design references
 
 The short selection and immediate gameplay follow the portfolio advice from [ScreenSkills](https://www.screenskills.com/starting-your-career/building-your-portfolio/build-your-games-portfolio/) and [Riot Games](https://www.riotgames.com/en/portfolio-and-reel-suggestions). Each project links on to implementation details, following [Epic’s advice for programming candidates](https://www.epicgames.com/site/earlycareers/career-paths?lang=en). These are editorial references. No artwork or game footage from those sources appears in the films.

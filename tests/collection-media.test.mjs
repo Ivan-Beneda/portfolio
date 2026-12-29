@@ -60,7 +60,10 @@ test('One primary recording per filmed project with a choice of cuts', () => {
 test('Night Six opens first while the original cup link remains playable', () => {
   for (const t of [sk, en]) {
     const races = programme(collection(t), t).filter((f) => f.p.id === 'amber-circuit');
-    assert.deepEqual(races.map((r) => r.id), ['amber-circuit', 'amber-endurance']);
+    assert.deepEqual(
+      races.map((r) => r.id),
+      ['amber-circuit', 'amber-endurance'],
+    );
     const [cup, night] = races;
     assert.equal(cup.primary, false);
     assert.equal(night.primary, true);
@@ -72,28 +75,30 @@ test('Night Six opens first while the original cup link remains playable', () =>
     assert.equal(cup.length, 18);
   }
 });
-test('Protisvit defaults to the localized Windows footage in both catalogues', () => {
-  for (const [t, id] of [
-    [sk, 'protisvit'],
-    [en, 'protisvit-en'],
-  ]) {
-    const entries = programme(collection(t), t).filter((f) => f.p.id === 'protisvit');
-    assert.deepEqual(
-      entries.filter((f) => f.primary).map((f) => f.id),
-      [id],
-    );
-    assert.deepEqual(
-      entries.map((f) => f.id),
-      ['protisvit', 'protisvit-en'],
-    );
-    for (const entry of entries) {
-      assert.equal(entry.web, false);
-      assert.equal(entry.video, '/' + entry.id + '.mp4');
-      assert.equal(entry.original, entry.id);
-      assert.equal(entry.poster, '/' + entry.id + '.webp');
+for (const project of ['medznik', 'protisvit']) {
+  test(project + ' defaults to the localized Windows footage in both catalogues', () => {
+    for (const [t, id] of [
+      [sk, project],
+      [en, project + '-en'],
+    ]) {
+      const entries = programme(collection(t), t).filter((f) => f.p.id === project);
+      assert.deepEqual(
+        entries.filter((f) => f.primary).map((f) => f.id),
+        [id],
+      );
+      assert.deepEqual(
+        entries.map((f) => f.id),
+        [project, project + '-en'],
+      );
+      for (const entry of entries) {
+        assert.equal(entry.web, false);
+        assert.equal(entry.video, '/' + entry.id + '.mp4');
+        assert.equal(entry.original, entry.id);
+        assert.equal(entry.poster, '/' + entry.id + '.webp');
+      }
     }
-  }
-});
+  });
+}
 test('All programme posters, subtitle tracks and durations belong to the released files', () => {
   for (const item of films) {
     const { id, poster, video, length, master, caption } = item;

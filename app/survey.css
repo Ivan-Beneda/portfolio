@@ -1,0 +1,643 @@
+.measureDesk .expedition {
+  padding: 0 var(--bench-pad) 1.5rem;
+  --exp-rule: 1px solid var(--rule);
+}
+.expHead,
+.expTools,
+.expScenes,
+.expAt,
+.expStripLabel,
+.expRangeEnds,
+.expGo,
+.expMethod > div,
+.expCaption,
+.expPending {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.expHead {
+  justify-content: space-between;
+  align-items: end;
+  border-bottom: 1px solid var(--ink);
+  padding: 1.55rem 0 1.15rem;
+}
+.expHead > div {
+  flex: 1;
+}
+.expHead small,
+.expAt small {
+  display: block;
+  font: 500 0.78rem/1.35 var(--readout);
+  color: var(--mute);
+}
+.measureDesk .expHead h4 {
+  font-size: clamp(1.43rem, 3.8cqi, 2.4rem);
+  line-height: 1.13;
+  margin-top: 0.32rem;
+}
+.measureDesk .expHead p {
+  font-size: 0.92rem;
+  color: var(--mute);
+  width: min(43%, 26rem);
+}
+.expTools {
+  justify-content: space-between;
+  align-items: end;
+  padding: 1rem 0 1.25rem;
+}
+.expScenes {
+  align-items: end;
+  gap: 0.45rem;
+  flex: 0 1 27rem;
+}
+.expScenes label {
+  flex: 1;
+}
+.measureDesk .expScenes button {
+  min-width: 42px;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+}
+.measureDesk .expCsv {
+  background: var(--pitch);
+  color: white;
+  border-color: var(--pitch);
+  min-height: 42px;
+}
+.measureDesk .expCsv:not(:disabled):hover {
+  background: var(--teal);
+  color: white;
+}
+.expCompare {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(17rem, 1fr);
+  gap: clamp(18px, 3cqi, 33px);
+  border-top: var(--exp-rule);
+}
+.expGraph {
+  padding-top: 1.23rem;
+}
+.expCaption {
+  justify-content: space-between;
+  font-size: 0.81rem;
+  line-height: 1.3;
+  font-weight: 800;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.expCaption span + span {
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+  font: 500 0.78rem var(--readout);
+  color: var(--mute);
+}
+.expCaption span + span:before {
+  content: '';
+  display: block;
+  width: 22px;
+  border-top: 2px dashed currentColor;
+}
+.expPlot {
+  --axis: 3rem;
+  --knob: 20px;
+  margin: 0.9rem 5px 0 0;
+}
+.expStrip {
+  display: grid;
+  grid-template-columns: var(--axis) minmax(0, 1fr);
+  gap: 0.25rem 0;
+  margin-top: 0.75rem;
+  --run: var(--teal);
+}
+.expStrip[data-run='b'] {
+  --run: var(--rust);
+}
+.expStripLabel {
+  grid-column: 1/-1;
+  flex-wrap: wrap;
+  gap: 0.36rem 0.7rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--run);
+}
+.expStripLabel b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.42rem;
+  width: 1.42rem;
+  color: white;
+  background: var(--run);
+  font: 700 0.88rem var(--readout);
+  margin-right: 0.25rem;
+}
+.expStripLabel small {
+  font: 500 0.79rem var(--readout);
+}
+.expStripLabel strong {
+  margin-left: auto;
+  font: 700 0.95rem var(--readout);
+}
+.expScale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: right;
+  padding: 1px 0.4rem 1px 0;
+  font: 500 0.75rem var(--readout);
+  color: var(--mute);
+}
+.expPaper {
+  position: relative;
+  height: clamp(90px, 11.1cqi, 150px);
+  border-block: 1px solid var(--rule);
+  background: repeating-linear-gradient(to top, #e8eee8 0 1px, transparent 1px 25%), #fff;
+}
+.expPaper svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.expPaper :is(path, line) {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.expLine {
+  stroke: var(--run);
+  stroke-width: 1.55px;
+  stroke-linejoin: round;
+}
+.expBase {
+  stroke: #5b625b;
+  stroke-width: 1.2px;
+  stroke-dasharray: 4 4;
+}
+.expBreak {
+  stroke: var(--rule);
+  stroke-width: 1px;
+}
+.expCursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--pick);
+  width: 1px;
+  background: var(--ink);
+  box-shadow: 0 0 0 0.45px white;
+}
+.expCursor:after {
+  content: '';
+  position: absolute;
+  top: var(--ms);
+  left: 0;
+  transform: translate(-50%, -50%);
+  width: 9px;
+  height: 9px;
+  border-radius: 100%;
+  background: var(--gold);
+  border: 2px solid var(--ink);
+}
+.expSlider {
+  margin-left: var(--axis);
+  position: relative;
+}
+.measureDesk .expSlider input {
+  display: block;
+  appearance: none;
+  accent-color: var(--teal);
+  margin: 0 calc(var(--knob) * -0.5);
+  padding: 0;
+  width: calc(100% + var(--knob));
+  height: 44px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.expSlider input::-webkit-slider-runnable-track {
+  background: var(--pitch);
+  height: 3px;
+}
+.expSlider input::-webkit-slider-thumb {
+  appearance: none;
+  height: var(--knob);
+  width: var(--knob);
+  margin-top: calc(1.5px - var(--knob) * 0.5);
+  border: 2px solid var(--pitch);
+  background: var(--gold);
+  border-radius: 50%;
+}
+.expSlider input::-moz-range-track {
+  background: var(--pitch);
+  height: 3px;
+}
+.expSlider input::-moz-range-thumb {
+  box-sizing: border-box;
+  height: var(--knob);
+  width: var(--knob);
+  border: 2px solid var(--pitch);
+  background: var(--gold);
+  border-radius: 50%;
+}
+.expRangeEnds {
+  justify-content: space-between;
+  font: 500 0.78rem var(--readout);
+  color: var(--mute);
+}
+.expAt {
+  position: relative;
+  gap: 0.8rem;
+  margin-top: 1rem;
+  padding-block: 1rem;
+  border-top: var(--exp-rule);
+}
+.expAt > div {
+  flex: 1;
+}
+.expAt strong,
+.expAt span {
+  display: block;
+  line-height: 1.25;
+}
+.expAt strong {
+  margin: 0.3rem 0;
+  font-size: 1.04rem;
+}
+.expAt span {
+  font: 500 0.765rem/1.5 var(--readout);
+}
+.expAt img {
+  width: clamp(105px, 11cqi, 154px);
+  object-fit: cover;
+  height: auto;
+}
+.expRead {
+  padding: 1.15rem 0 1.1rem;
+}
+.expRead table {
+  border-collapse: collapse;
+  line-height: 1.25;
+  table-layout: auto;
+  width: 100%;
+  font-size: 0.91rem;
+  text-align: right;
+}
+.expRead caption {
+  white-space: normal;
+  font-weight: 800;
+  text-align: left;
+  font-size: 0.97rem;
+  padding-bottom: 0.56rem;
+}
+.expRead :is(th, td) {
+  border-block: var(--exp-rule);
+  padding: 0.52rem 0.22rem;
+  color: var(--ink);
+}
+.expRead td,
+.expRead thead tr th:not(:first-child) {
+  font: 600 0.94rem var(--readout);
+  text-align: right;
+}
+.expRead tr :first-child {
+  text-align: left;
+  padding-left: 0;
+  font-weight: 700;
+}
+.expRead tr :last-child {
+  padding-right: 0;
+}
+.expRead th small {
+  font: 500 0.74rem var(--readout);
+}
+.expRead thead tr th:nth-child(2) {
+  color: var(--teal);
+}
+.expRead thead tr th:nth-child(3) {
+  color: var(--rust);
+}
+.expCount {
+  background: #f4e8bd;
+}
+.expRead .expCount th {
+  padding-left: 0.3rem;
+}
+.expRead .expCount td:last-child {
+  padding-right: 0.3rem;
+}
+.expRead label {
+  margin: 1rem 0 0.6rem;
+}
+.expGo {
+  gap: 0.6rem;
+}
+.expGo button {
+  flex: 1;
+}
+.expRead p[role='status'] {
+  font-size: 0.79rem;
+  color: var(--mute);
+  margin-top: 0.7rem;
+}
+.expMethod {
+  border-top: 1px solid var(--ink);
+  padding-top: 0.45rem;
+}
+.expMethod summary {
+  display: list-item;
+  padding: 0.68rem 0;
+  font-weight: 800;
+  cursor: pointer;
+}
+.expMethod p,
+.expMethod > div {
+  max-width: 79ch;
+  margin: 0.4rem 0 0.82rem;
+  font-size: 0.93rem;
+  line-height: 1.55;
+}
+.expMethod > div {
+  flex-wrap: wrap;
+  gap: 0.5rem 1.55rem;
+}
+.expMethod a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+}
+.measureDesk .expPending {
+  padding: 1rem 0 1.7rem;
+  flex-wrap: wrap;
+}
+@container bench (max-width:850px) {
+  .expCompare {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .expRead {
+    border-top: var(--exp-rule);
+    display: grid;
+    grid-template-columns: 1.38fr 1fr;
+    gap: 0.5rem 1.55rem;
+    align-content: start;
+  }
+  .expRead table {
+    grid-row: span 4;
+  }
+  .expRead label {
+    margin: 0;
+  }
+  .expRead .expGo {
+    flex-wrap: wrap;
+  }
+  .expRead .expGo button {
+    white-space: nowrap;
+  }
+  .expHead {
+    align-items: center;
+  }
+}
+@container bench (max-width:670px) {
+  .measureDesk .benchModes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .measureDesk .benchModes button {
+    min-height: 45px;
+    padding: 0.52rem 0.32rem;
+    border-bottom: 1px solid #50635c;
+  }
+  .expHead,
+  .expTools {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .expScenes {
+    flex: 1 1 auto;
+  }
+  .expHead {
+    gap: 0.65rem;
+  }
+  .measureDesk .expHead p {
+    width: 100%;
+  }
+  .expRead {
+    display: block;
+  }
+  .expRead label {
+    margin: 0.9rem 0;
+  }
+  .expAt {
+    display: grid;
+    grid-template-columns: auto 1fr;
+  }
+  .expAt button {
+    grid-column: 1/-1;
+  }
+}
+@container bench (max-width:425px) {
+  .expedition {
+    --bench-pad: 14px;
+  }
+  .expStripLabel small {
+    order: 4;
+    flex-basis: 100%;
+  }
+  .expAt {
+    grid-template-columns: minmax(0, 1fr) 95px;
+  }
+  .expAt img {
+    width: 95px;
+    order: 2;
+  }
+  .expAt > div {
+    order: 1;
+  }
+  .expAt button {
+    order: 3;
+  }
+  .expRead :is(th, td) {
+    font-size: 0.84rem;
+  }
+  .expPlot {
+    --axis: 2.78rem;
+    margin-right: 8px;
+  }
+  .expScenes {
+    gap: 0.28rem;
+  }
+  .expScenes label {
+    font-size: 0.715rem;
+  }
+  .expScenes select {
+    padding: 0 0.28rem;
+    font-size: 0.85rem;
+  }
+}
+@container bench (max-width:354px) {
+  .expAt {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .expAt img {
+    width: 100%;
+    max-width: 172px;
+  }
+  .expRead td {
+    font-size: 0.8rem;
+  }
+  .expRead :is(th, td) {
+    overflow-wrap: anywhere;
+  }
+  .expGo {
+    flex-wrap: wrap;
+  }
+}
+@media (forced-colors: active) {
+  .expPaper :is(path, line) {
+    stroke: CanvasText;
+  }
+  .expPlot .expCursor,
+  .expCursor:after {
+    forced-color-adjust: none;
+    background: Highlight;
+    border-color: HighlightText;
+  }
+  .expPaper .expBreak {
+    stroke: GrayText;
+  }
+  .expSlider input {
+    appearance: auto;
+  }
+}
+.expPaper {
+  cursor: crosshair;
+}
+.expJumps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+.expJumps > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.2rem 0.72rem;
+  font-size: 0.88rem;
+  text-align: center;
+}
+.expJumps > div strong {
+  color: var(--rust);
+  font: 700 0.88rem var(--readout);
+}
+.measureDesk .expJumps button {
+  min-width: 42px;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+}
+.expRead p.expResult {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.expRead p.expNote {
+  margin-top: 0.65rem;
+  color: var(--mute);
+  font-size: 0.84rem;
+}
+.expFinding {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.42rem 1.6rem;
+  border-top: var(--exp-rule);
+  padding: 1.04rem 0 1.2rem;
+}
+.expFinding strong {
+  font-weight: 800;
+}
+.expFinding p {
+  font-size: 0.94rem;
+  line-height: 1.52;
+  max-width: 76ch;
+}
+.expFinding button {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  max-width: 15rem;
+}
+@container bench (max-width:830px) {
+  .expFinding {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .expFinding button {
+    margin-top: 0.45rem;
+    max-width: 100%;
+  }
+}
+
+.measureDesk .expRangeEnds button {
+  min-width: 44px;
+  min-height: 40px;
+  padding: 0.25rem 0.55rem;
+  font: 700 0.88rem var(--readout);
+}
+.measureDesk .expRead th small {
+  display: inline;
+  margin-inline-start: 0.26rem;
+  color: var(--mute);
+}
+.expRead table th {
+  white-space: normal;
+}
+.expStripLabel strong {
+  white-space: nowrap;
+}
+.expRangeEnds {
+  font-size: 0.875rem;
+}
+.expRangeEnds strong {
+  white-space: nowrap;
+}
+@container bench (max-width:670px) {
+  .expRangeEnds {
+    margin-left: calc(-1 * var(--axis));
+  }
+  .expRead table th:first-child {
+    max-width: 9.6rem;
+  }
+}
+@container bench (max-width:360px) {
+  .expAt {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .expAt img {
+    display: none;
+  }
+  .expAt span {
+    font-size: 0.74rem;
+    line-height: 1.55;
+  }
+  .expAt strong {
+    font-size: 1rem;
+  }
+  .expRangeEnds {
+    gap: 0.22rem;
+  }
+}

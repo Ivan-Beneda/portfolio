@@ -49,6 +49,7 @@ const details = {
 };
 const scenes = new Set([
   'vetrisko',
+  'medznik',
   'priehrada',
   'harbor-shift',
   'tideglass',
@@ -144,6 +145,7 @@ h1{font-family:Jersey,sans-serif;line-height:.9;white-space:pre-line;font-size:1
 p{font-size:28px;line-height:1.4;margin:25px 0 0;color:#cfdaee;font-weight:680;max-width:370px;text-wrap:balance}
 .scene .art,.home .art{position:absolute;width:100%;height:100%;inset:0;object-fit:cover}
 .scene .art{transform:scale(1.055)}
+.scene .art[data-img="medznik"]{transform:scale(1.25) translate(9%,-5%)}
 .scene .art[data-img="vetrisko"]{transform:scale(1.175) translate(5%, -2%)}
 .scene .art[data-img="amber-endurance"]{transform:scale(1.26) translate(8%,-5%);object-position:50% 65%}
 .scene .art[data-img="copperwake"]{transform:scale(1.43) translate(11%,-4%)}

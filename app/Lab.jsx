@@ -328,12 +328,13 @@ export function Lab({ p, t, en }) {
   );
 }
 
-export function Footage({ p, t }) {
+export function Footage({ p, t, study }) {
   const recordings = footage[p.id] || [[p.id, p.title, p.title]];
   const routes = recordings.map(([, sk, en]) => t(sk, en));
   const hasRoutes = recordings.length > 1;
   const [picked, selectRoute] = useState(
     () => {
+      if (p.id === 'frame' && study === 'medznik') return 1;
       if (p.id === 'copperwake' && t(false, true)) return 1;
       const primary = preferredFilm(p, t(false, true));
       return Math.max(0, recordings.findIndex(([id]) => id === primary));
@@ -388,7 +389,7 @@ export function Footage({ p, t }) {
               src={'/' + filename + '.sk.vtt'}
               srcLang="sk"
               label="Slovenčina"
-              default={(index > 0 || p.id === 'protisvit') && t(true, false)}
+              default={(index > 0 || p.id === 'protisvit' || p.id === 'medznik') && t(true, false)}
             />
             <track
               kind="captions"
@@ -402,12 +403,27 @@ export function Footage({ p, t }) {
       </Film>
       <div>
         <p>
-          {p.companion?.title || p.title} · {p.filmTech || p.companion?.tech || p.tech[0]} ·{' '}
+          {p.companion?.title || p.title} · {filename === 'frame-pacing' ? 'UE 5.9 · DX12' : p.filmTech || p.companion?.tech || p.tech[0]} ·{' '}
           {p.webFilm ? t('Web', 'Browser') : 'Windows'}
           {hasRoutes && ' · ' + routes[index]}
         </p>
         <small>{p.note}</small>
-        {p.master && (
+        {p.id === 'medznik' && (
+          <small>
+            <a href="https://www.skgeodesy.sk/geoportal/inspire/udaje-stiahnutie/" target="_blank" rel="noreferrer">
+              DMR 5.0 © ÚGKK SR
+            </a>
+            {' · '}
+            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">
+              CC BY 4.0
+            </a>
+            {' · '}
+            <a href={p.source + '/blob/main/Docs/FieldNotes.md'} target="_blank" rel="noreferrer">
+              {t('Vznik doliny a zdroje', 'Making the valley and credits')}
+            </a>
+          </small>
+        )}
+        {!index && p.master && (
           <small>
             {t(
               'Po spustení sa video načíta z GitHubu.',

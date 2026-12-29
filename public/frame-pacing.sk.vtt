@@ -1,0 +1,36 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.400
+Medzník · 16 záberov, dva behy.
+
+00:00:02.400 --> 00:00:04.600
+Najdlhší interval v A má 52,66 ms.
+
+00:00:04.600 --> 00:00:07.500
+Ďalší trvá len 14,16 ms.
+Priemer to skryje.
+
+00:00:07.500 --> 00:00:10.100
+Pri teodolite máme 181 dvojíc.
+
+00:00:10.100 --> 00:00:13.400
+Jeden krok v grafe odhalí
+krátky interval po dlhom.
+
+00:00:13.400 --> 00:00:16.300
+Oba behy presiahli 40 ms
+na šiestich miestach.
+
+00:00:16.300 --> 00:00:20.350
+Tu hráč otvára kufrík, skúma stopu
+a zaznamená kamzíka.
+
+00:00:20.350 --> 00:00:23.400
+Nad 50 ms ostáva
+jedno spoločné miesto.
+
+00:00:23.400 --> 00:00:25.900
+Pre záber 9 uložíme obe sady do CSV.
+
+00:00:25.900 --> 00:00:28.000
+Intervaly zahŕňajú aj čakanie.

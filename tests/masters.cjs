@@ -101,6 +101,8 @@ for (const [id, english, recording = id] of [
   ['vetrisko', false],
   ['tideglass', false],
   ['sachta', true],
+  ['medznik', false],
+  ['medznik', true, 'medznik-en'],
   ['protisvit', false],
   ['protisvit', true, 'protisvit-en'],
   ['priehrada', false, 'priehrada-mail'],
@@ -170,7 +172,7 @@ for (const [id, english, recording = id] of [
         await video.evaluate((v) => (v.muted = true));
         await click(frame.locator('.filmStart'));
         await isPlaying();
-        if (id === 'protisvit' || id === 'priehrada') {
+        if (id === 'protisvit' || id === 'priehrada' || id === 'medznik') {
           assert.equal(
             await video.evaluate(
               (v) => [...v.textTracks].find((k) => k.mode === 'showing')?.language,

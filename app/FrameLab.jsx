@@ -1,11 +1,12 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Download, FileChartColumn, Aperture, Layers2, ArrowDown, ArrowUp } from 'lucide-react';
+import { Download, FileChartColumn, Aperture, Layers2, ArrowDown, ArrowUp, Mountain } from 'lucide-react';
 import measurements from '../lib/measurements.json';
 import { runCell } from '../lib/stats.ts';
 import { download } from './ui.jsx';
 
 import TraceDesk from './TraceDesk.jsx';
+import SurveyTiming from './SurveyTiming.jsx';
 const hues = ['#075d59', '#b44a28', '#3c506f'];
 const inputs = { N: 'Nanite', L: 'LOD', R: 'Source' };
 const pretty = (n) => n.toFixed(3);
@@ -135,15 +136,28 @@ function Atlas({ t, scenes, metric, scene, res, setScene, choose }) {
   );
 }
 
-export default function FrameLab({ t }) {
+export default function FrameLab({ t, onStudy }) {
   const [scene, setScene] = useState('S1'),
     [res, choose] = useState(1920),
     [metric, select] = useState('f'),
     [panel, show] = useState('bench'),
     [run, pickRun] = useState(null);
   useEffect(() => {
-    if (new URLSearchParams(location.search).get('study') === 'protisvit') show('sample');
-  }, []);
+    const study = new URLSearchParams(location.search).get('study');
+    if (study === 'medznik' || study === 'protisvit') {
+      show(study === 'medznik' ? 'survey' : 'sample');
+      onStudy?.(study);
+    }
+  }, [onStudy]);
+  function chooseWork(id) {
+    show(id);
+    const study = id === 'sample' ? 'protisvit' : id === 'survey' ? 'medznik' : '';
+    onStudy?.(study);
+    const url = new URL(location.href);
+    if (study) url.searchParams.set('study', study);
+    else url.searchParams.delete('study');
+    history.replaceState(history.state, '', url);
+  }
   const scenes = {
     S1: t('Detailná geometria', 'High detail'),
     S2: 'Low poly',
@@ -194,9 +208,10 @@ export default function FrameLab({ t }) {
           {[
             ['bench', 'Nanite', Layers2],
             ['sample', 'Protisvit', Aperture],
+            ['survey', 'Medzník', Mountain],
             ['custom', t('Vlastné dáta', 'My data'), FileChartColumn],
           ].map(([id, label, Icon]) => (
-            <button type="button" key={id} aria-pressed={id === panel} onClick={() => show(id)}>
+            <button type="button" key={id} aria-pressed={id === panel} onClick={() => chooseWork(id)}>
               <Icon aria-hidden="true" />
               {label}
             </button>
@@ -205,7 +220,7 @@ export default function FrameLab({ t }) {
         <span className="deskMark">
           {panel === 'bench'
             ? 'UE 5.7.4 · DX12'
-            : panel === 'sample'
+            : panel === 'sample' || panel === 'survey'
               ? 'UE 5.9.0 · DX12'
               : t('LOKÁLNE', 'OFFLINE')}
         </span>
@@ -418,6 +433,7 @@ export default function FrameLab({ t }) {
         </div>
       )}
       <TraceDesk t={t} active={panel === 'sample'} sample />
+      <SurveyTiming t={t} active={panel === 'survey'} />
       <TraceDesk t={t} active={panel === 'custom'} />
     </div>
   );

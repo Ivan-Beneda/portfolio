@@ -196,7 +196,11 @@ if (process.env.CINEMA_ALL === '1')
       assert.equal(await p.locator('.cutMeta time').innerText(), timecode(row.length));
       assert.equal(
         await p.locator('.cutActions a.primary').getAttribute('href'),
-        '/?p=' + row.p.id + (en ? '&lang=en' : ''),
+        '/?p=' +
+          row.p.id +
+          (en ? '&lang=en' : '') +
+          (row.id === 'frame-pacing' ? '&study=medznik' : ''),
+        row.id,
       );
       assert.equal(movies.length, before, row.id);
       await p.locator('.filmStart').press('Enter');

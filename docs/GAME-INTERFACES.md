@@ -16,6 +16,7 @@ This is a set of design decisions and review criteria. Versioned screenshots and
 | [Tideglass](https://github.com/Ivan-Beneda/tideglass) | A continuous water path, the orientation of a channel and the effect of one move. Read the coast like a navigator. | The pilot book keeps the routes. The herbarium marks each garden with a botanical drawing. A player can preview a move before accepting it. |
 | [Linka 47](https://github.com/Ivan-Beneda/snowline-47) | A readable speed instrument, approach distance, a mark for the next stop. A punched ticket records promises and goods. | Meet passengers and consider repercussions on the platform. Keep text away from the track on the move. |
 | Vetrisko | A needle points to a tracked objective on foot. In flight, the marks and the next lane take the place of combat gauges. The lower edge of the button shows the current lane. | A bound field journal contains accounts, equipment, map, letters and decisions. Dialogue waits for a reply. The [flight chart](https://github.com/Ivan-Beneda/vetrisko/blob/v1.2.0/docs/FLIGHT.md) lets the player choose assist and a steadier camera. |
+| [Medzník](https://github.com/Ivan-Beneda/medznik) | A worn trail, the lodge roof and the cable car guide a surveyor around a lake. Through the T-7 the bearing and magnification sit against the optical mask. | The paper map can overlay the old sketch, the permit and the sight lines. The field journal and equipment list open separately. H calls up a clue. [Field notes](https://github.com/Ivan-Beneda/medznik/blob/v1.0.0/Docs/FieldNotes.md) |
 | [Protisvit](https://github.com/Ivan-Beneda/protisvit) | A floor ring gives the player a fixed viewpoint. The mirror cross and a projected line locate the reflection, while the V‑6 carries its own heat gauge and six battery windows. | Entrance tickets introduce each room. A paper floor plan marks negatives. Sound captions, high contrast, larger type and a toggle for focus give different ways to follow the exhibits. [Design notes](https://github.com/Ivan-Beneda/protisvit/blob/main/Docs/Research.md) |
 | [Šachta](https://github.com/Ivan-Beneda/sachta) | The player carries the receiver. In the wagon a physical instrument panel takes its place. The drone points down the next tunnel. | A journal keeps numeric echoes and the exit route. Story mode slows the Warden and makes moving rings stationary. |
 | Amber Circuit | Read gear, speed and fuel on the A79 dash. A numbered gantry and lane arrows mark the pit entry. | Pause to change tyre and fuel orders. A crew log sits beside the six lap times. Time trials retain their speed comparison. |
@@ -48,6 +49,20 @@ This is a set of design decisions and review criteria. Versioned screenshots and
 [Start Night Six](https://ivan-beneda.vezen.chatgpt.site/play/amber-circuit/?lang=en&mode=endurance) on the first forecast. Hold W and Shift with assistance on. Press P in lap three, then Space. The projected fuel margin shows whether the order is enough. Select 12 litres and compare the shortfall with **To flag**. Once the service is booked, number 79 lights above the lane. The arrows identify it even when the windscreen is wet.
 
 On the same scripted run, a move to wets produced 4:36.03 in first place. Intermediates yielded 4:43.15 in second. Slicks took 5:12.48 in third. Those are simulation results for one set of inputs. See the [rules and racing references](https://github.com/Ivan-Beneda/amber-circuit/blob/main/docs/night-six.md), [model and sound credits](https://github.com/Ivan-Beneda/amber-circuit/blob/main/assets/SOURCES.md) and [host checks](../tests/night-six.cjs).
+
+### Medzník · reading a landscape twice
+
+First find the red roof across the lake. On the way back it becomes a reference point for the opposite bank. The track to the door does the work of a signpost. When the door is behind you, a pool of lamplight leads to the green case.
+
+The [Windows game](https://github.com/Ivan-Beneda/medznik/releases/tag/v1.0.0) gives each tool a different job. At A, press E to plant the tripod, zoom towards the orange signal, hold Shift for fine adjustment and press E again. An accepted reading has to hit the panel with a clear line of sight. A single bearing leaves a whole line on the chart. Sight the signal from B, open the map with M and press F to compare the intersection with the two plans. The search circle is an aid for the fictional survey.
+
+| Looking through the eyepiece | Reading the plotted bearings |
+| --- | --- |
+| ![Scope on the orange panel](../public/screens/medznik-en/optics.webp) | ![Lines from two stations meet on the shore](../public/screens/medznik-en/map.webp) |
+
+The Unreal Canvas pass scales text with the smaller of the two screen factors and measures advances before laying out a page. The field phone, control dial, sample tubes and removable marker have separate controls. A report can lead to any of four outcomes depending on the evidence. The following winter changes the target and requires a third reading.
+
+[See the change of season](https://ivan-beneda.vezen.chatgpt.site/?watch=medznik-en&lang=en) or [compare the timing of the first measurement](https://ivan-beneda.vezen.chatgpt.site/?p=frame&study=medznik&lang=en). The survey uses modified [DMR 5.0 © ÚGKK SR](https://www.skgeodesy.sk/geoportal/inspire/udaje-stiahnutie/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Sources and design decisions](https://github.com/Ivan-Beneda/medznik/blob/v1.0.0/Docs/FieldNotes.md) document the terrain changes, the reference instruments and the use of AI. [Test notes](https://github.com/Ivan-Beneda/medznik/blob/v1.0.0/Docs/Tests.md) distinguish scripted runs from inspections of the game image.
 
 ## Playback checks
 

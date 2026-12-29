@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
-import { labs } from '../lib/labs.js';
+import { collection } from '../lib/projects.js';
 import { footage, originals } from '../lib/films.js';
 import { smaller, smallEdition } from '../lib/editions.js';
 import { createHash } from 'node:crypto';
@@ -50,7 +50,7 @@ test('The small versions resolve to reviewed files and cannot redirect other URL
 test('Each gameplay route offers its own film, matching poster and caption tracks', () => {
   const sources = new Set();
   for (const [id, routes] of Object.entries(footage)) {
-    const p = labs((sk) => sk).find((project) => project.id === id);
+    const p = collection((sk) => sk).find((project) => project.id === id);
     assert.ok(p?.video && p.captions, id);
     assert.equal(routes[0][0], id);
     assert.ok(routes.length > 1);
@@ -60,7 +60,14 @@ test('Each gameplay route offers its own film, matching poster and caption track
       assert.ok(!sources.has(name));
       sources.add(name);
       const file = (ext) => new URL('../public/' + name + '.' + ext, import.meta.url);
-      const bytes = statSync(file('mp4')).size;
+      const remote = name === id && p.master;
+      const available = existsSync(file('mp4'));
+      const bytes = available ? statSync(file('mp4')).size : remote?.[1];
+      if (remote) {
+        assert.equal(bytes, remote[1]);
+        assert.ok(p.video.endsWith('/' + remote[0] + '/public/' + id + '.mp4'));
+        if (available) assert.equal('sha256-' + createHash('sha256').update(readFileSync(file('mp4'))).digest('base64'), remote[2]);
+      } else assert.ok(available, name);
       // In the public checkout a recording can be the larger master.
       // Keep the distribution cap for actual playback editions.
       const compact = smallEdition('/' + name + '.mp4');

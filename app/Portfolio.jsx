@@ -84,6 +84,7 @@ const studioSections = [
     label: ['Hry na vyskúšanie', 'Playable games'],
     list: [
       'vetrisko',
+      'medznik',
       'protisvit',
       'sachta',
       'copperwake',
@@ -393,7 +394,7 @@ function Card({ p, t, en, eager, selected, order = [] }) {
             fetchPriority={eager ? 'auto' : 'low'}
           />
         </picture>
-        {p.video && <CoverFilm p={p} />}
+        {p.video && <CoverFilm key={p.clip || p.video} p={p} />}
         {p.id === 'minitrnava-lab' && <CoverFilm p={p} source="/minitrnava-lab-loop.mp4" />}
       </div>
       <div className="cardCopy">
@@ -422,10 +423,14 @@ function Card({ p, t, en, eager, selected, order = [] }) {
 }
 
 const showcase = {
-  games: ['vetrisko', 'protisvit', 'numerion', 'copperwake', 'priehrada'],
+  games: ['vetrisko', 'medznik', 'numerion', 'copperwake', 'priehrada'],
   tools: ['montio-workflow', 'minitrnava-lab', 'atlas-obci'],
 };
 const labels = {
+  medznik: [
+    'Jeden stĺpik, dve polohy v mape. Zameraj terč cez pleso a zisti, kde stál pôvodný medzník číslo 24.',
+    'One survey post, two positions on the map. Sight a signal across the lake and locate the original site of post 24.',
+  ],
   protisvit: [
     'Nájdi v galérii šesť negatívov. Jediným zábleskom môžeš zastaviť strelu aj otvoriť cestu cez zrkadlá.',
     'Find six negatives in a gallery after dark. A single flash can stop a shot or open a path through mirrors.',
@@ -516,6 +521,8 @@ const collect = (p, name) => {
   }
 };
 const topics = {
+  medznik:
+    '3D príbehová adventúra puzzle vyšetrovanie hory zima lanovka geodézia teodolit mapa kamzík DMR 5.0 adventure investigation mountains winter cableway surveying theodolite bearings chamois field journal',
   kolobeh:
     'výpožička rozpis skupina termín plánovanie kolízia kalkulačka kniha nabíjačka kalendár tlač iCalendar ICS handover sharing study scheduling optimisation availability rota calculator print',
   vydajna:
@@ -572,7 +579,7 @@ const topics = {
     'Modrá hodina Blue Hour horská chalupa Zlatý večer cottage cabin zima sneh wallpaper tapeta architektúra archviz architecture 3D Blender Three.js WebGL PNG',
   pixels: 'kreslenie animácia sprite art',
   frame:
-    'profiling benchmark fps nanite gpu perfetto csv presentmon protisvit čas snímky merania game thread',
+    'profiling benchmark fps nanite gpu perfetto csv presentmon protisvit medzník medznik frame pacing čas snímky merania game thread',
 };
 function ProjectsGallery({ projects, t, en, view, setView }) {
   const [query, search] = useState(''),
@@ -1148,7 +1155,8 @@ function ReturnLink({ order, t, en }) {
   );
 }
 
-function Detail({ p, t, en, map, projects, order, demo, onStep }) {
+function Detail({ p, t, en, map, projects, order, demo, onStep, study, onStudy }) {
+  const recording = p.id === 'frame' && study === 'medznik' ? 'frame-pacing' : preferredFilm(p, en);
   const viewer = useRef(null);
   const Component = available[p.id],
     related = projects.find((x) => x.id === p.related);
@@ -1157,11 +1165,11 @@ function Detail({ p, t, en, map, projects, order, demo, onStep }) {
     <main id="detail-main" className="wrap detail">
       <div className="backStrip">
         <ReturnLink order={order} t={t} en={en} />
-        {preferredFilm(p, en) && (
-          <a href={filmPath(preferredFilm(p, en), en)} className="watchThis">
+        {recording && (
+          <a href={filmPath(recording, en)} className="watchThis">
             <Clapperboard aria-hidden="true" />
             {t('Pozrieť video', 'Watch video')}{' '}
-            <time>{timecode(duration[preferredFilm(p, en)])}</time>
+            <time>{timecode(duration[recording])}</time>
           </a>
         )}
       </div>
@@ -1178,6 +1186,8 @@ function Detail({ p, t, en, map, projects, order, demo, onStep }) {
             path={
               p.id === 'loans'
                 ? loanLink(loanSnapshot(demo), en)
+                : p.id === 'frame' && study
+                  ? route(p.id, en) + '&study=' + study
                 : order.length
                   ? route(p.id, en, decode(map) ? map : null)
                   : undefined
@@ -1209,7 +1219,7 @@ function Detail({ p, t, en, map, projects, order, demo, onStep }) {
       ) : p.video && !Component && !p.companion ? (
         <Footage p={p} t={t} />
       ) : Component ? (
-        <Component game={p.id} t={t} en={en} map={decode(map) ? map : null} />
+        <Component game={p.id} t={t} en={en} map={decode(map) ? map : null} onStudy={onStudy} />
       ) : (
         <Study viewer={viewer} p={p} t={t} en={en} seed={demo} order={order} onStep={onStep} />
       )}
@@ -1226,10 +1236,10 @@ function Detail({ p, t, en, map, projects, order, demo, onStep }) {
                   : p.webFilm
                     ? t('Záznam hry v prehliadači', 'Browser gameplay recording')
                     : t('Záznam z hry pre Windows', 'Windows gameplay recording')}{' '}
-            <span>{p.filmTech || p.companion?.tech || p.tech[0]}</span>
+            <span>{recording === 'frame-pacing' ? 'UE 5.9 · DX12' : p.filmTech || p.companion?.tech || p.tech[0]}</span>
             <ChevronDown aria-hidden="true" />
           </summary>
-          <Footage p={p} t={t} />
+          <Footage p={p} t={t} key={study} study={study} />
         </details>
       )}
       <ModelDetail slug={p.id} t={t} en={en} />
@@ -1273,10 +1283,16 @@ function Detail({ p, t, en, map, projects, order, demo, onStep }) {
           )}
           <div className="row">
             {cityProjects.includes(p.id) && <CitySheet id={p.id} t={t} en={en} />}
-            {p.id === 'protisvit' && (
-              <a className="secondary" href={'/?p=frame&study=protisvit' + (en ? '&lang=en' : '')}>
+            {(p.id === 'protisvit' || p.id === 'medznik') && (
+              <a className="secondary" href={'/?p=frame&study=' + p.id + (en ? '&lang=en' : '')}>
                 <FileText aria-hidden="true" />
                 {t('Porovnať výkon vo Frame Labe', 'Compare timings in Frame Lab')}
+              </a>
+            )}
+            {p.id === 'frame' && (
+              <a className="secondary" href={'/?p=medznik' + (en ? '&lang=en' : '')}>
+                <Play aria-hidden="true" />
+                {t('Hra Medzník', 'Medzník game')}
               </a>
             )}
             {p.id === 'frame' && (
@@ -1347,6 +1363,7 @@ function Detail({ p, t, en, map, projects, order, demo, onStep }) {
 export default function Portfolio({ id, en, map, view, picks, seed, watch }) {
   const [watchId, cue] = useState(watch);
   const [demo, recordDemo] = useState(seed);
+  const [study, setStudy] = useState('');
   const [section, setSection] = useState(views.includes(view) ? view : '');
   const [ready, setReady] = useState(false),
     [menu, toggle] = useState(false),
@@ -1457,6 +1474,7 @@ export default function Portfolio({ id, en, map, view, picks, seed, watch }) {
                     ? (p.id === 'loans'
                         ? loanLink(loanSnapshot(demo), !en)
                         : route(p.id, !en, decode(map) ? map : null)) +
+                      (p.id === 'frame' && study ? '&study=' + study : '') +
                       (order.length ? '&list=' + order.join(',') : '')
                     : order.length
                       ? pickPath(order, !en)
@@ -1491,6 +1509,8 @@ export default function Portfolio({ id, en, map, view, picks, seed, watch }) {
         <Screening programme={films} cut={playing} onChoose={cue} t={t} en={en} />
       ) : p ? (
         <Detail
+          study={study}
+          onStudy={setStudy}
           p={p}
           t={t}
           en={en}

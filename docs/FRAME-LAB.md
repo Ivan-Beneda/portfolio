@@ -1,4 +1,6 @@
-# Frame Lab · At the mirror
+# Frame Lab · At the mirror and on the lakeshore
+
+[Compare two Medzník surveys](#medzník--po-dlhej-snímke) · [Read the bearing study in English](#comparing-observations-under-a-frame-cap)
 
 [Open the first spike](https://ivan-beneda.vezen.chatgpt.site/?p=frame&study=protisvit&lang=en) · [Watch the walkthrough](https://ivan-beneda.vezen.chatgpt.site/?watch=frame&lang=en) · [The October Nanite series](../BENCHMARK.md) · [The December capture protocol](https://github.com/Ivan-Beneda/protisvit/blob/23afa49036d13189280e8fc2516803df6c098594/Docs/FrameTime.md)
 
@@ -69,3 +71,46 @@ At 60 FPS, the middle two samples form one incident. The [parser](../lib/trace-d
 Run `npm test` and `node --test tests/trace-tools.cjs` with `QA_BASE` set to the running site. The latter exercises keyboard and emulated touch, files with invalid values, local-only import and real downloads.
 
 The analysis tool, Protisvit experiment, automated checks and documentation were made with AI assistance. The October data retains its [original attribution](../BENCHMARK.md).
+
+## Medzník · po dlhej snímke
+
+[Spustiť porovnanie](https://ivan-beneda.vezen.chatgpt.site/?p=frame&study=medznik) · [28-sekundová ukážka](https://ivan-beneda.vezen.chatgpt.site/?watch=frame-pacing) · [Hra pre Windows](https://github.com/Ivan-Beneda/medznik/releases/tag/v1.0.0)
+
+Stlač **Maximum A**. Pri prvom zápise smeru na západnom brehu sa čas medzi snímkami predĺžil na 52,66 ms. Prejdi o jeden krok doprava. Ďalší interval trval len 14,16 ms. Za tieto dva kroky uplynulo spolu 66,82 ms, približne toľko, koľko by pri pravidelných 30 snímkach za sekundu trvali dva kroky po 33,33 ms. Priemer za celý beh preto výkyv neukáže.
+
+V prvom behu presiahlo 40 ms šesť intervalov, v druhom desať. Šípky pod grafmi prechádzajú miesta, na ktorých hranicu prekročili oba behy. Pri 40 ms ich je šesť. Pri 50 ms ostane len prvé zameranie. Všetkých šesť spoločných miest sa zhoduje s použitím klávesu E. Z týchto dvoch tabuliek sa nedá zistiť, koľko času zabral zápis na disk.
+
+V [šiestich ďalších behoch](https://github.com/Ivan-Beneda/medznik/blob/dadf07440f63d25df6179f734f99d9cade651643/Docs/Checkpoint.md) sme preto sledovali aj samotné ukladanie. Tri z nich používali pôvodnú hru. V troch meracia kópia zaznamenala čas osemnástich zápisov. Ich medián bol 5,22 ms. V najdlhšom intervale série pritom hra vôbec nezapisovala.
+
+![The first bearing from A, selected on both traces.](../public/screens/frame/single.webp)
+
+### Comparing observations under a frame cap
+
+[Open Medzník in Frame Lab](https://ivan-beneda.vezen.chatgpt.site/?p=frame&study=medznik&lang=en) · [Game source and measurements](https://github.com/Ivan-Beneda/medznik/blob/v1.0.0/Docs/Timing.md) · [Download A](../public/timings/pacing-1024x576-q1.csv) · [Download B](../public/timings/pacing-1440x810-q2.csv)
+
+On **29 December 2026**, two scripted runs in the Windows release replayed the same sixteen autumn shots on one PC with DX12, once per setting. The two files each contain 1,679 game-thread intervals. A shot starts with four unreported frames after settling. The first retained frame has index 4. No pixels were read back for these timings. Loading, fast travel between shots and the later winter sequence are outside this comparison. The related game stills come from a different recording.
+
+| Reading | A · Medium, 1024 × 576 | B · High, 1440 × 810 |
+| --- | ---: | ---: |
+| Median | 33.33 ms | 33.33 ms |
+| P95 | 33.53 ms | 33.55 ms |
+| P99 | 33.75 ms | 34.16 ms |
+| Maximum | 52.66 ms | 51.88 ms |
+| Strictly over 40 ms | 6 | 10 |
+| Strictly over 50 ms | 3 | 2 |
+
+Both clocks include waiting at a 30 fps cap. The engine can compensate for one late interval by shortening the next. At station A, the two successive values measured in run A are 52.65850 and 14.16370 ms. Resolution and quality changed together, so neither effect can be isolated. The data cannot establish uncapped throughput, GPU time or what reached the display. [Epic’s profiling guide](https://dev.epicgames.com/documentation/unreal-engine/introduction-to-performance-profiling-and-configuration-in-unreal-engine) and the [PresentMon capture guide](https://github.com/GameTechDev/PresentMon/blob/main/README-CaptureApplication.md) describe other measurement points.
+
+The [follow-up study](https://github.com/Ivan-Beneda/medznik/blob/dadf07440f63d25df6179f734f99d9cade651643/Docs/Checkpoint.md) covers six separate launches at 1024 × 576. Three ran the released build. Three timed file operations in a separate build. Those three logged 18 completed saves, with a median of 5.219 ms. The longest interval across all six runs took 63.972 ms with no write and no scripted interaction. This limits what the original timing coincidence can tell us. The [tables and reproducible checks](https://github.com/Ivan-Beneda/medznik/blob/dadf07440f63d25df6179f734f99d9cade651643/Docs/Checkpoint.md#dáta--data) stay separate from the two input files above.
+
+**How to read the graphs**
+
+The axes use the same vertical limits, with the actual endpoints labelled. Time is in milliseconds. Observation order runs from left to right. A gap separates shots, so a change of scene never draws a line between two unrelated samples. A matching pair uses both `take_id` and `frame`. Move by a sample with the arrow keys or the **−1** and **+1** buttons. Select one shot for a closer look. Changing the count threshold leaves both traces intact.
+
+The median averages the two central values for even sample counts. P95 and P99 use the observation at one-based rank `ceil(n × p / 100)`. With fewer than 100 values P99 therefore returns the maximum. [NIST outlines alternative percentile conventions](https://www.itl.nist.gov/div898/handbook/prc/section2/prc262.htm). The numeric table, labelled slider and matching text values are alternative paths through the visual comparison. See the [WAI notes on complex images](https://www.w3.org/WAI/tutorials/images/complex/) and [tables](https://www.w3.org/WAI/tutorials/tables/).
+
+**Check the example**
+
+Run `node --test tests/survey-timing.test.mjs`. With `QA_BASE` set to the running site, `node --test tests/survey-timing.cjs` also checks both interface languages, the downloads, a deliberately edited response, offline export and the link back from the film. The chart verifies the published SHA-256 digests and rejects missing or reordered observations before pairing. The combined CSV has columns `take_id,frame,medium_ms,high_ms`. Use the two original files for the single-trace importer.
+
+The [28-second recording](../public/frame-pacing.mp4) comes from an automated Edge session against a local production build. [The recorder](../scripts/record-pacing.cjs) works at 24 fps and keeps the plots, controls and table in the same crop. The clip has no audio. The [Slovak](../public/frame-pacing.sk.vtt) and [English](../public/frame-pacing.en.vtt) descriptions explain the two consecutive readings and the threshold change. The new comparison and tests were developed with Codex assistance. The game uses modified [DMR 5.0 © ÚGKK SR](https://www.skgeodesy.sk/geoportal/inspire/udaje-stiahnutie/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

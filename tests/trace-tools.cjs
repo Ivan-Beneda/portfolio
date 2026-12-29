@@ -47,7 +47,8 @@ async function grab(p, trigger) {
   return body;
 }
 async function go(p, index = 1) {
-  await p.locator('.benchModes button').nth(index).click();
+  const target = [/Nanite/, /Protisvit/, /My data|Vlastné dáta/][index];
+  await p.locator('.benchModes button').filter({ hasText: target }).click();
 }
 async function still(p, letter, step) {
   await p

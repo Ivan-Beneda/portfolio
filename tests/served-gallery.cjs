@@ -21,7 +21,12 @@ test('Published secondary gallery views retain their exact WebP bytes', async (t
         });
         assert.equal(response.status, 200);
         assert.equal(response.headers.get('content-type').split(';')[0], 'image/webp');
-        assert.equal(response.headers.get('set-cookie'), null);
+        // The hosting edge can add its own bot-management cookie to any
+        // response, including local static files. Never record header values.
+        const cookies = response.headers.getSetCookie().map((value) => value.split('=', 1)[0]);
+        const allowed = base.origin === 'https://ivan-beneda.vezen.chatgpt.site';
+        assert.ok(cookies.every((name) => allowed && name === '__cf_bm'), 'unexpected cookie');
+        assert.ok(response.headers.get('etag')?.includes(digest), 'missing gallery revision');
         const data = Buffer.from(await response.arrayBuffer());
         assert.equal(data.length, length);
         assert.equal(createHash('sha256').update(data).digest('hex'), digest);

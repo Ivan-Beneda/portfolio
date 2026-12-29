@@ -163,7 +163,7 @@ export function Screening({ programme, cut, onChoose, t, en }) {
           </div>
         )}
         <div className="cutActions">
-          <a className="primary" href={route(cut.p.id, en)}>
+          <a className="primary" href={route(cut.p.id, en) + (cut.id === 'frame-pacing' ? '&study=medznik' : '')}>
             <MonitorPlay aria-hidden="true" />
             {t('Otvoriť projekt', 'Open project')}
           </a>

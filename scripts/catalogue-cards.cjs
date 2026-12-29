@@ -40,7 +40,7 @@ async function main() {
     assert.equal(target, '/cards/' + id + '.webp');
     const dest = path.join(base, target);
     const prev = await read(dest);
-    const first = id === 'vetrisko' || id === 'sachta';
+    const first = id === 'vetrisko' || id === 'sachta' || id === 'medznik';
     const width = first ? 768 : 600;
     const pic = sharp(input);
     const meta = await pic.metadata();
