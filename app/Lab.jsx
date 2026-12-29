@@ -421,7 +421,7 @@ export function Footage({ p, t, study }) {
               src={'/' + filename + '.sk.vtt'}
               srcLang="sk"
               label="Slovenčina"
-              default={(index > 0 || p.id === 'protisvit' || p.id === 'medznik') && t(true, false)}
+              default={t(true, false)}
             />
             <track
               kind="captions"

@@ -2,13 +2,12 @@
 import { useState, useRef, useEffect, useImperativeHandle } from 'react';
 import { archiveUrl, originals } from '../lib/films.js';
 import { smallEdition } from '../lib/editions.js';
-import { CirclePlay, RotateCcw } from 'lucide-react';
+import { CirclePlay, RotateCcw, LoaderCircle, X } from 'lucide-react';
 
 // Static hosting here returns HTTP 200 even for a byte-range request. A native
 // player can play that stream but has a zero-length seekable range in Edge.
 // Load on explicit play, share the request between jumps and release on close.
-async function prepare(source, node, task, progress, master) {
-  const signal = task.controller.signal;
+async function download(source, signal, progress, master) {
   const response = await fetch(
     source,
     master
@@ -33,7 +32,9 @@ async function prepare(source, node, task, progress, master) {
       if (signal.aborted) return;
       seen += value.byteLength;
       parts.push(value);
-      progress(Math.min(100, Math.floor((seen * 100) / bytes)));
+      // With SRI the browser can withhold the entire body until verification.
+      // Reading the verified bytes from memory is not network progress.
+      if (!master) progress(Math.min(100, Math.floor((seen * 100) / bytes)));
     }
     if (seen !== bytes) throw Error('truncated film');
     blob = new Blob(parts, { type: 'video/mp4' });
@@ -43,6 +44,13 @@ async function prepare(source, node, task, progress, master) {
   if (signal.aborted) return;
   if (!blob.size || (master && blob.size !== master[1])) throw Error('invalid film');
   if (master && blob.type !== 'video/mp4') blob = blob.slice(0, blob.size, 'video/mp4');
+  return blob;
+}
+
+async function prepare(source, node, task, progress, master, cached) {
+  const signal = task.controller.signal;
+  const blob = cached || (await download(source, signal, progress, master));
+  if (signal.aborted) return;
   task.url = URL.createObjectURL(blob);
   await new Promise((resolve, reject) => {
     const finish = (event) => {
@@ -60,12 +68,17 @@ async function prepare(source, node, task, progress, master) {
     node.src = task.url;
     node.load();
   });
+  if (!signal.aborted) return blob;
 }
 
 export function Film({ src, label, poster, t, controller, children, master, original }) {
   const video = useRef(null);
   const current = useRef(null);
   const sequence = useRef(0);
+  const startButton = useRef(null);
+  // One playable, verified smaller copy per mounted player. Never persist an
+  // extra copy in browser storage, nor retain the full-size download here.
+  const smallBlob = useRef(null);
   const [enhanced, enhance] = useState(false);
   const [state, update] = useState('idle');
   const [percent, progress] = useState(0);
@@ -74,6 +87,13 @@ export function Film({ src, label, poster, t, controller, children, master, orig
   const ready = state === 'ready';
   const compact = smallEdition(src);
   const remoteFile = master || compact?.file;
+  const pendingFile = isFull && original ? originals[original] : remoteFile;
+  const loading = state === 'loading';
+  const sizeOf = (file) => {
+    const mb = (file[1] / 1e6).toFixed(1);
+    return t(mb.replace('.', ','), mb) + ' MB';
+  };
+  const waiting = t('Načítavam video', 'Loading video');
 
   function discard() {
     sequence.current++;
@@ -90,6 +110,7 @@ export function Film({ src, label, poster, t, controller, children, master, orig
   }
 
   function close() {
+    smallBlob.current = null;
     discard();
     update('idle');
     selectFull(false);
@@ -118,6 +139,7 @@ export function Film({ src, label, poster, t, controller, children, master, orig
     return () => {
       stage?.removeEventListener('gallery-open', suspend);
       container?.removeEventListener('toggle', onFold);
+      smallBlob.current = null;
       discard();
     };
   }, [src]);
@@ -147,7 +169,15 @@ export function Film({ src, label, poster, t, controller, children, master, orig
         task.controller.signal.removeEventListener('abort', relay);
       }
     }
-    await prepare(compact?.url || src, node, task, progress, remoteFile);
+    const blob = await prepare(
+      compact?.url || src,
+      node,
+      task,
+      progress,
+      remoteFile,
+      smallBlob.current,
+    );
+    if (original && blob && !task.controller.signal.aborted) smallBlob.current = blob;
   }
 
   function switchEdition() {
@@ -214,16 +244,23 @@ export function Film({ src, label, poster, t, controller, children, master, orig
           <button
             type="button"
             className="filmStart"
-            aria-busy={state === 'loading'}
-            aria-disabled={state === 'loading'}
+            ref={startButton}
+            aria-busy={loading}
+            aria-disabled={loading}
             onClick={() => {
-              if (state !== 'loading') play();
+              if (!loading) play();
             }}
           >
             <span>
-              {state === 'loading' ? (
+              {loading ? (
                 <>
-                  {t('Načítavam', 'Loading')} <b>{percent}%</b>
+                  <LoaderCircle aria-hidden="true" />
+                  {percent === 100 ? t('Pripravujem video', 'Preparing video') : waiting}
+                  {percent > 0 && percent < 100 ? (
+                    <b>{percent}%</b>
+                  ) : (
+                    pendingFile && <small>{sizeOf(pendingFile)}</small>
+                  )}
                 </>
               ) : state === 'error' ? (
                 <>
@@ -248,19 +285,26 @@ export function Film({ src, label, poster, t, controller, children, master, orig
                   ) : (
                     t('Prehrať záznam', 'Play recording')
                   )}
-                  {remoteFile && (
-                    <small>
-                      GitHub ·{' '}
-                      {t(
-                        (remoteFile[1] / 1e6).toFixed(1).replace('.', ','),
-                        (remoteFile[1] / 1e6).toFixed(1),
-                      )}{' '}
-                      MB
-                    </small>
-                  )}
+                  {remoteFile && <small>GitHub · {sizeOf(remoteFile)}</small>}
                 </>
               )}
             </span>
+          </button>
+        )}
+        <span className="filmAnnouncement" aria-live="polite" aria-atomic="true">
+          {loading && (pendingFile ? waiting + ' · ' + sizeOf(pendingFile) : waiting)}
+        </span>
+        {loading && (
+          <button
+            type="button"
+            className="filmCancel"
+            onClick={() => {
+              close();
+              startButton.current?.focus({ preventScroll: true });
+            }}
+          >
+            <X aria-hidden="true" />
+            {t('Zrušiť', 'Cancel')}
           </button>
         )}
       </div>
@@ -282,11 +326,7 @@ export function Film({ src, label, poster, t, controller, children, master, orig
               ? t('Prehrať úspornú verziu', 'Play smaller version')
               : t('Prehrať originál', 'Play original') +
                 ' · GitHub · ' +
-                t(
-                  (originals[original][1] / 1e6).toFixed(1).replace('.', ','),
-                  (originals[original][1] / 1e6).toFixed(1),
-                ) +
-                ' MB'}
+                sizeOf(originals[original])}
           </button>
         </div>
       )}

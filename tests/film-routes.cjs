@@ -43,6 +43,7 @@ test('Switch between gameplay recordings with keyboard and touch, captions and s
           await film.evaluate(v=>{v.muted=true});
           await page.locator('.playback .filmStart').click();
           await page.waitForFunction(()=>document.querySelector('.playback video')?.currentTime > .03);
+          assert.equal(await film.evaluate(v=>[...v.textTracks].find(k=>k.mode==='showing')?.language),lang,name);
           await film.evaluate(v=>{v.pause(); v.currentTime=v.duration*.77; v.textTracks[0].mode='showing';});
           await page.waitForFunction(()=>{
             const v=document.querySelector('.playback video');

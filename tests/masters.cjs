@@ -111,6 +111,8 @@ for (const [id, english, recording = id] of [
   ['vetrisko', false, 'vetrisko-light'],
   ['vetrisko', true, 'vetrisko-light'],
   ['tideglass', false],
+  ['frame', false],
+  ['frame', true, 'frame-en'],
   ['sachta', true],
   ['medznik', false],
   ['medznik', true, 'medznik-en'],
@@ -183,7 +185,7 @@ for (const [id, english, recording = id] of [
         await video.evaluate((v) => (v.muted = true));
         await click(frame.locator('.filmStart'));
         await isPlaying();
-        if (['protisvit', 'priehrada', 'medznik', 'vetrisko'].includes(id)) {
+        if (['protisvit', 'priehrada', 'medznik', 'vetrisko', 'frame'].includes(id)) {
           assert.equal(
             await video.evaluate(
               (v) => [...v.textTracks].find((k) => k.mode === 'showing')?.language,
@@ -192,9 +194,11 @@ for (const [id, english, recording = id] of [
           );
           assert.equal(
             await frame.locator('.routeFilms button[aria-pressed=true]').innerText(),
-            id === 'vetrisko'
-              ? english ? 'A second light' : 'Druhé svetlo'
-              : id === 'priehrada' ? 'Posledná pošta' : english ? 'English gameplay' : 'Hra po slovensky',
+            id === 'frame'
+              ? english ? 'Nanite and Protisvit · EN' : 'Nanite a Protisvit · SK'
+              : id === 'vetrisko'
+                ? english ? 'A second light' : 'Druhé svetlo'
+                : id === 'priehrada' ? 'Posledná pošta' : english ? 'English gameplay' : 'Hra po slovensky',
           );
           assert.equal(await video.getAttribute('poster'), '/' + recording + '.webp');
           // The player swaps in a blob URL so an Edge client can seek. Check
@@ -261,6 +265,10 @@ for (const [id, english, recording = id] of [
         await isPlaying();
         assert.equal(await half(), w);
         assert.equal(calls.length, 2);
+        // Rejecting the original and switching back must reuse the playable
+        // small copy even when the network cache is disabled by routing.
+        assert.equal(delivery.length, compact ? 1 : 0);
+        assert.deepEqual(localMovies, compact ? [] : ['/' + recording + '.mp4']);
         assert.deepEqual(errors, []);
       } finally {
         await page.close();

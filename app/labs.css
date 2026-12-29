@@ -1431,6 +1431,53 @@ footer a {
 .filmStart[aria-busy='true'] {
   cursor: progress;
 }
+@keyframes filmWait {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .filmStart[aria-busy='true'] svg {
+    animation: filmWait 1.25s linear infinite;
+  }
+}
+.filmFrame .filmAnnouncement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  inset: 0 auto auto 0;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.filmFrame .filmCancel {
+  position: absolute;
+  inset: clamp(6px, 2%, 18px) clamp(6px, 2%, 18px) auto auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  min-height: 44px;
+  padding: 0 0.85rem;
+  background: #141225;
+  color: #fff;
+  border: 1px solid #fff9;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.filmFrame .filmCancel svg {
+  width: 1.25em;
+  height: 1.25em;
+}
+.filmFrame .filmCancel:hover,
+.filmFrame .filmCancel:focus-visible {
+  border-color: #fff;
+  background: #39354d;
+}
+.filmFrame .filmCancel:focus-visible {
+  outline: 3px solid #ffc475;
+  outline-offset: 2px;
+}
 .filmStart span {
   display: flex;
   align-items: center;
