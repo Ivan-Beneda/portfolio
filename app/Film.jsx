@@ -1,6 +1,7 @@
 'use client';
 import { useState, useRef, useEffect, useImperativeHandle } from 'react';
 import { archiveUrl, originals } from '../lib/films.js';
+import { timecode } from '../lib/collection-media.js';
 import { smallEdition } from '../lib/editions.js';
 import { CirclePlay, RotateCcw, LoaderCircle, X } from 'lucide-react';
 
@@ -83,6 +84,7 @@ export function Film({ src, label, poster, t, controller, children, master, orig
   const [state, update] = useState('idle');
   const [percent, progress] = useState(0);
   const [isFull, selectFull] = useState(false);
+  const [resumeAt, setResumeAt] = useState(null);
   const [failed, fallback] = useState(false);
   const ready = state === 'ready';
   const compact = smallEdition(src);
@@ -109,8 +111,12 @@ export function Film({ src, label, poster, t, controller, children, master, orig
     }
   }
 
-  function close() {
-    smallBlob.current = null;
+  function close(cancelUpgrade = false) {
+    // Cancel aborts the new transfer without resuming playback. A subsequent
+    // Play can use the verified smaller copy at the same point in this film.
+    const retain = cancelUpgrade && isFull && smallBlob.current;
+    setResumeAt(retain ? (current.current?.start ?? 0) : null);
+    if (!retain) smallBlob.current = null;
     discard();
     update('idle');
     selectFull(false);
@@ -186,14 +192,14 @@ export function Film({ src, label, poster, t, controller, children, master, orig
       ? 0
       : current.current?.loaded
         ? node.currentTime
-        : current.current?.start || 0;
+        : (current.current?.start ?? resumeAt ?? 0);
     discard();
     selectFull(!isFull);
     fallback(false);
     play(time, !isFull);
   }
 
-  async function play(time = 0, full = isFull) {
+  async function play(time = resumeAt ?? 0, full = isFull) {
     const node = video.current;
     const token = ++sequence.current;
     if (!current.current) {
@@ -208,6 +214,7 @@ export function Film({ src, label, poster, t, controller, children, master, orig
       await task.promise;
       if (token !== sequence.current) return;
       task.loaded = true;
+      setResumeAt(null);
       update('ready');
       node.controls = true;
       node.currentTime = time;
@@ -262,6 +269,11 @@ export function Film({ src, label, poster, t, controller, children, master, orig
                     pendingFile && <small>{sizeOf(pendingFile)}</small>
                   )}
                 </>
+              ) : resumeAt !== null && state === 'idle' ? (
+                <>
+                  <CirclePlay aria-hidden="true" />
+                  {t('Pokračovať od', 'Resume at')} {timecode(Math.floor(resumeAt))}
+                </>
               ) : state === 'error' ? (
                 <>
                   <RotateCcw aria-hidden="true" />
@@ -299,7 +311,7 @@ export function Film({ src, label, poster, t, controller, children, master, orig
             type="button"
             className="filmCancel"
             onClick={() => {
-              close();
+              close(true);
               startButton.current?.focus({ preventScroll: true });
             }}
           >

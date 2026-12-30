@@ -170,12 +170,25 @@ for (const [view, en, width] of [
         await played();
         assert.ok(await video.evaluate((v) => v.currentTime >= 15.94));
         assert.deepEqual(calls, ['small', 'small', 'small', 'full']);
+        await video.evaluate((v) => {
+          v.pause();
+          v.currentTime = 20;
+        });
         await pending(quality, full, mb(originals[name][1]));
         await stop();
+        assert.match(await start.innerText(), en ? /Resume at 0:20/ : /Pokračovať od 0:20/);
         mode = 'play';
         await activate(start);
         await played();
-        assert.deepEqual(calls, ['small', 'small', 'small', 'full', 'full', 'small']);
+        const after = await video.evaluate((v) => ({
+          time: v.currentTime,
+          focused: document.activeElement === v,
+          language: [...v.textTracks].find((t) => t.mode === 'showing')?.language,
+        }));
+        assert.ok(after.time >= 19.94 && after.time < 22);
+        assert.equal(after.focused, true);
+        assert.equal(after.language, en ? 'en' : 'sk');
+        assert.deepEqual(calls, ['small', 'small', 'small', 'full', 'full']);
         assert.deepEqual(errors, []);
       } finally {
         releases.forEach((done) => done());
