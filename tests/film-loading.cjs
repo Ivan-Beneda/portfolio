@@ -107,7 +107,7 @@ for (const [view, en, width] of [
               r.top >= frame.top - 1 &&
               r.bottom <= frame.bottom + 1;
             return [
-              inside(line),
+              inside(line) && line.bottom <= frame.bottom - frame.height * 0.25,
               inside(cancel),
               cancel.height >= 44 && cancel.width >= 44,
               cancel.bottom <= line.top || cancel.left >= line.right,
@@ -177,6 +177,14 @@ for (const [view, en, width] of [
         await pending(quality, full, mb(originals[name][1]));
         await stop();
         assert.match(await start.innerText(), en ? /Resume at 0:20/ : /Pokračovať od 0:20/);
+        assert.ok(
+          await start.evaluate((button) => {
+            const frame = button.getBoundingClientRect();
+            const label = button.querySelector('span').getBoundingClientRect();
+            return label.bottom <= frame.bottom - frame.height * 0.25;
+          }),
+          'The resume control must leave room for captions',
+        );
         mode = 'play';
         await activate(start);
         await played();

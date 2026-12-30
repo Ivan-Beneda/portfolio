@@ -254,6 +254,7 @@ export function Film({ src, label, poster, t, controller, children, master, orig
             ref={startButton}
             aria-busy={loading}
             aria-disabled={loading}
+            data-over-video={loading || resumeAt !== null ? '' : undefined}
             onClick={() => {
               if (!loading) play();
             }}

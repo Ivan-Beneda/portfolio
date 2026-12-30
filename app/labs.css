@@ -1431,6 +1431,12 @@ footer a {
 .filmStart[aria-busy='true'] {
   cursor: progress;
 }
+/* Leave the bottom of the paused frame clear for native captions. */
+.filmFrame .filmStart[data-over-video] {
+  align-items: center;
+  justify-content: center;
+  background: none;
+}
 @keyframes filmWait {
   to {
     transform: rotate(1turn);
